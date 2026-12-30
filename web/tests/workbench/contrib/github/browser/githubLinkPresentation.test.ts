@@ -5,7 +5,7 @@
 
 import * as assert from 'assert';
 
-import { asPromise, DeferredPromise, timeout } from '@vswork/core/common/async.js';
+import { asPromise, timeout } from '@vswork/core/common/async.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { IDefaultAccount } from '@vswork/core/common/defaultAccount.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
@@ -27,14 +27,7 @@ import {
 } from '@vswork/platform/github/common/githubPullRequestService.js';
 import { GitHubIssue, GitHubRepository } from '@vswork/platform/github/common/githubQueryService.js';
 import { IGitHubClient } from '@vswork/platform/github/common/githubService.js';
-import { GitHubRequestError } from '@vswork/platform/github/common/githubTransport.js';
 import { NullLogService } from '@vswork/platform/log/common/log.js';
-import {
-    INotificationService,
-    NeverShowAgainScope,
-    NoOpNotification,
-    Severity
-} from '@vswork/platform/notification/common/notification.js';
 
 import { GitHubLinkPresentationContribution } from '../../../../../src/vs/workbench/contrib/github/browser/githubLinkPresentation.contribution.js';
 import { IWorkbenchGitHubService } from '../../../../../src/vs/workbench/services/github/common/githubService.js';
@@ -76,8 +69,7 @@ suite('GitHub link presentations', () => {
                         return `https://github.com/${path}`;
                     }
                 })(),
-                new NullLogService(),
-                new TestNotificationService()
+                new NullLogService()
             )
         );
         const watcher = store.add(links.createWatcher(URI.parse('https://github.com/owner/repo/issues/1')));
@@ -99,8 +91,7 @@ suite('GitHub link presentations', () => {
                         return `https://github.com/${path}`;
                     }
                 })(),
-                new NullLogService(),
-                new TestNotificationService()
+                new NullLogService()
             )
         );
 
@@ -162,8 +153,7 @@ suite('GitHub link presentations', () => {
                         return `https://${authority}/${path}`;
                     }
                 })(),
-                new NullLogService(),
-                new TestNotificationService()
+                new NullLogService()
             )
         );
 
@@ -199,8 +189,7 @@ suite('GitHub link presentations', () => {
                         return baseUrl ? `${baseUrl}${path}` : undefined;
                     }
                 })(),
-                new NullLogService(),
-                new TestNotificationService()
+                new NullLogService()
             )
         );
 
@@ -216,74 +205,6 @@ suite('GitHub link presentations', () => {
                 public: linkPresentationService.hasProvider(URI.parse('https://github.com/microsoft/vscode/issues/1'))
             },
             { before: true, enterprise: false, public: false }
-        );
-    });
-
-    test('prompts once to sign in when authentication is required', async () => {
-        const linkPresentationService = new TestLinkPresentationService();
-        const notificationService = new TestNotificationService();
-        let signInOptions: Parameters<IDefaultAccountService['signIn']>[0];
-        store.add(
-            new GitHubLinkPresentationContribution(
-                createGitHubService(
-                    () => {},
-                    () =>
-                        asPromise(() => {
-                            throw new GitHubRequestError('GitHub authentication is required', 'authentication');
-                        })
-                ),
-                linkPresentationService,
-                new (class extends mock<IDefaultAccountService>() {
-                    override readonly onDidChangeDefaultAccount = Event.None;
-                    override resolveGitHubUrl(path: string): string {
-                        return `https://github.com/${path}`;
-                    }
-                    override signIn(
-                        options?: Parameters<IDefaultAccountService['signIn']>[0]
-                    ): Promise<IDefaultAccount | null> {
-                        return asPromise(() => {
-                            signInOptions = options;
-                            return null;
-                        });
-                    }
-                })(),
-                new NullLogService(),
-                notificationService
-            )
-        );
-
-        store.add(linkPresentationService.createWatcher(URI.parse('https://github.com/microsoft/vscode/issues/7')));
-        store.add(linkPresentationService.createWatcher(URI.parse('https://github.com/microsoft/vscode/pull/8')));
-        await notificationService.whenPrompted.p;
-        await notificationService.prompts[0].choices[0].run();
-
-        assert.deepStrictEqual(
-            {
-                prompts: notificationService.prompts.map((prompt) => ({
-                    severity: prompt.severity,
-                    message: prompt.message,
-                    labels: prompt.choices.map((choice) => choice.label),
-                    sticky: prompt.options?.sticky,
-                    neverShowAgain: prompt.options?.neverShowAgain
-                })),
-                signInOptions
-            },
-            {
-                prompts: [
-                    {
-                        severity: Severity.Info,
-                        message: 'Sign in to GitHub to load pull request status and other GitHub link details.',
-                        labels: ['Sign In'],
-                        sticky: true,
-                        neverShowAgain: {
-                            id: 'github.linkPresentation.authenticationRequired',
-                            isSecondary: true,
-                            scope: NeverShowAgainScope.PROFILE
-                        }
-                    }
-                ],
-                signInOptions: { additionalScopes: ['repo'] }
-            }
         );
     });
 
@@ -314,8 +235,7 @@ suite('GitHub link presentations', () => {
                         return `https://github.com/${path}`;
                     }
                 })(),
-                new NullLogService(),
-                new TestNotificationService()
+                new NullLogService()
             )
         );
 
@@ -328,56 +248,7 @@ suite('GitHub link presentations', () => {
 
         assert.deepStrictEqual(watcher.presentation.get()?.status, { kind: 'closed', label: 'Closed' });
     });
-
-    test('prompts to sign in when a pull request subscription reports an authentication error', async () => {
-        const linkPresentationService = new TestLinkPresentationService();
-        const notificationService = new TestNotificationService();
-        store.add(
-            new GitHubLinkPresentationContribution(
-                createGitHubService(() => {}, undefined, {
-                    status: 'error',
-                    complete: false,
-                    error: { message: 'GitHub authentication is required', kind: 'authentication' }
-                }),
-                linkPresentationService,
-                new (class extends mock<IDefaultAccountService>() {
-                    override readonly onDidChangeDefaultAccount = Event.None;
-                    override resolveGitHubUrl(path: string): string {
-                        return `https://github.com/${path}`;
-                    }
-                })(),
-                new NullLogService(),
-                notificationService
-            )
-        );
-
-        store.add(linkPresentationService.createWatcher(URI.parse('https://github.com/microsoft/vscode/pull/8')));
-        await notificationService.whenPrompted.p;
-
-        assert.deepStrictEqual(
-            notificationService.prompts.map((prompt) => prompt.message),
-            ['Sign in to GitHub to load pull request status and other GitHub link details.']
-        );
-    });
 });
-
-class TestNotificationService extends mock<INotificationService>() {
-    readonly whenPrompted = new DeferredPromise<void>();
-    readonly prompts: {
-        readonly severity: Severity;
-        readonly message: Parameters<INotificationService['prompt']>[1];
-        readonly choices: Parameters<INotificationService['prompt']>[2];
-        readonly options: Parameters<INotificationService['prompt']>[3];
-    }[] = [];
-
-    override prompt(
-        ...[severity, message, choices, options]: Parameters<INotificationService['prompt']>
-    ): NoOpNotification {
-        this.prompts.push({ severity, message, choices, options });
-        void this.whenPrompted.complete();
-        return new NoOpNotification();
-    }
-}
 
 class TestLinkPresentationService extends mock<ILinkPresentationService>() {
     private readonly _providers: {
