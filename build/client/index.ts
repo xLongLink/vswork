@@ -99,6 +99,6 @@ if (import.meta.main) {
         throw new Error('Usage: bun build/client/index.ts [--workspace-runtime]');
     process.chdir(root);
     await packageWeb();
-    await $`bash src/artcraft/build/install.sh ${destination}`;
+    if (!workspaceRuntime) await $`bash web/artcraft/build/install.sh ${destination}`;
     console.log(destination);
 }

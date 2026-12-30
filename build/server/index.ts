@@ -141,7 +141,7 @@ if (import.meta.main) {
     await packageServer(target, await ensureNode(), destination);
     if (platform === 'win32') await patchWin32Dependencies(destination);
     if (target === 'server-web') {
-        await $`bash src/artcraft/build/install.sh ${destination}`;
+        await $`bash web/artcraft/build/install.sh ${destination}`;
         if (platform === 'linux') await $`bash build/server/linux.sh ${destination}`;
     }
     console.log(destination);

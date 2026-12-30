@@ -46,7 +46,7 @@ test('workspace builds isolate dependencies and keep assembled modules in sync',
         `export { value } from '@vswork/core/tests/common/helper.js';`
     );
     await write(root, 'src/web/dist/keep', '');
-    const rustOutput = 'src/artcraft/target/debug/editor';
+    const rustOutput = 'web/artcraft/target/debug/editor';
     await write(root, rustOutput, 'native binary');
     await applyIncrementalClientChanges(root, '.build/out', [rustOutput]);
     await buildComponents(['editor'], { repoRoot: root });

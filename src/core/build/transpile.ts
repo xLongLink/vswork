@@ -107,7 +107,7 @@ export function isClientSource(file: string): boolean {
     const [root, name, dir] = file.split('/');
     return (
         root === 'src' &&
-        !['artcraft', 'cli', 'extensions'].includes(name) &&
+        !['cli', 'extensions'].includes(name) &&
         (!moduleRoots.has(name) || dir === 'src' || dir === 'tests') &&
         !file.includes('/node_modules/')
     );

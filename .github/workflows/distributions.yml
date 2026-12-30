@@ -52,8 +52,10 @@ jobs:
           bun run build:client
           test -s dist/client/index.html
           cmp LICENSE dist/client/LICENSE
-          VSWORK_RUNTIME=../dist/client bun run --cwd web build
+          ARTCRAFT_ARCHIVE="$PWD/.build/artcraft.tar.gz" bun run build:workspace-web
           test -s web/dist/index.html
+          test -s web/dist/out/vs/artcraft/gridcraft/gridcraft_bg.wasm
+          test ! -e dist/workspace-runtime/extensions
           test -s web/dist/out/vs/workbench/workbench.web.main.internal.js
           test ! -e web/dist/out/vs/workbench/api/worker/extensionHostWorkerMain.js
           bun run build:server

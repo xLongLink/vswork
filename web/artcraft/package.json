@@ -8,8 +8,5 @@
     "test": "cargo test --locked && bun build/verify.ts",
     "lint": "cargo clippy --locked -- -D warnings",
     "clean": "cargo clean && rm -rf dist"
-  },
-  "devDependencies": {
-    "@vswork/workbench": "workspace:*"
   }
 }

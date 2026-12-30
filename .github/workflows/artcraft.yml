@@ -17,14 +17,14 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-bun
       - name: Check Rust and Docker build inputs
-        run: bun run --cwd src/artcraft check
+        run: bun run --cwd web/artcraft check
       - uses: actions/cache@v4
         with:
           path: .build/artcraft.tar.gz
-          key: artcraft-${{ hashFiles('src/artcraft/build/install.sh') }}
+          key: artcraft-${{ hashFiles('web/artcraft/build/install.sh') }}
       - name: Verify ArtCraft engines
         env:
-          ARTCRAFT_ARCHIVE: .build/artcraft.tar.gz
+          ARTCRAFT_ARCHIVE: ${{ github.workspace }}/.build/artcraft.tar.gz
         run: |
-          bun run --cwd src/artcraft lint
-          bun run --cwd src/artcraft test
+          bun run --cwd web/artcraft lint
+          bun run --cwd web/artcraft test
