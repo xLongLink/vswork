@@ -165,14 +165,13 @@ try {
         await first.getByRole('treeitem', { name: 'ready' }).waitFor();
         await page.reload();
         await connect(port, token);
-        await first.locator('.xterm-screen:visible').first().click();
+        await shell('touch "restored-$VSWORK_TEST"');
+        await first.getByRole('treeitem', { name: 'restored-retained' }).waitFor();
         await page.keyboard.press('F1');
-        await page.keyboard.type('Manage Workspace Processes');
+        await first.locator('.quick-input-widget input:visible').fill('>Manage Workspace Processes');
         await first.getByRole('option', { name: /Manage Workspace Processes/ }).click();
         await first.getByRole('option', { name: /Attached.*PID/ }).waitFor();
         await page.keyboard.press('Escape');
-        await shell('touch "restored-$VSWORK_TEST"');
-        await first.getByRole('treeitem', { name: 'restored-retained' }).waitFor();
     } finally {
         await server.stop(true);
     }
