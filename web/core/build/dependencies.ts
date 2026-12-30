@@ -7,9 +7,6 @@ import fs from 'fs';
 import { createRequire } from 'node:module';
 import path from 'path';
 
-import { BuildFile } from './buildFiles.ts';
-import { through } from './streams.ts';
-
 const root = fs.realpathSync(path.resolve(import.meta.dirname, '../..'));
 
 export interface IProductionDependency {
@@ -78,63 +75,6 @@ export function getProductionDependencies(
         }
     }
     return [...result.values()].sort((a, b) => a.folder.localeCompare(b.folder));
-}
-
-/**
- * Returns a stream that moves the files of production dependencies, read from their `source`
- * folders, to their `folder` (see {@link getProductionDependencies}). Files outside of these
- * folders pass unchanged. With Bun's hoisted linker the folders are the same, and the stream
- * changes nothing.
- *
- * With the isolated linker, it drops the commands that Bun links for the dependencies of each
- * package in the store (`node_modules/.bin`), which point into the store. The product doesn't ship
- * the commands of nested packages with either linker: the packaging filters drop dot folders.
- */
-export function toPackagedLayout(dependencies: readonly IProductionDependency[]): NodeJS.ReadWriteStream {
-    // The hoisted layout can have a package in several folders, which share its folder in the store.
-    const moved = new Map<string, IProductionDependency[]>();
-    for (const dependency of dependencies) {
-        if (dependency.source !== dependency.folder) {
-            moved.set(dependency.source, [...(moved.get(dependency.source) ?? []), dependency]);
-        }
-    }
-    if (moved.size === 0) {
-        return through();
-    }
-    return through(function (file: BuildFile) {
-        for (let current = file.path; path.dirname(current) !== current; current = path.dirname(current)) {
-            const destinations = moved.get(current);
-            if (destinations) {
-                const relative = path.relative(current, file.path);
-                const [first, second] = relative.split(path.sep);
-                if (first === 'node_modules' && second === '.bin') {
-                    return;
-                }
-                // Create every copy before emitting any: the streams downstream can change a file
-                // synchronously when it is emitted (for example its source map URL).
-                const copies = destinations.map((dependency, index) => {
-                    const copy =
-                        index === 0
-                            ? file
-                            : new BuildFile({
-                                  cwd: file.cwd,
-                                  base: file.base,
-                                  path: file.path,
-                                  mode: file.mode,
-                                  mtime: file.mtime,
-                                  contents: Buffer.from(file.contents)
-                              });
-                    copy.path = path.join(dependency.folder, relative);
-                    return copy;
-                });
-                for (const copy of copies) {
-                    this.push(copy);
-                }
-                return;
-            }
-        }
-        this.push(file);
-    });
 }
 
 /**

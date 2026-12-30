@@ -8,16 +8,8 @@ import fs from 'fs';
 import { suite, test } from 'node:test';
 import os from 'os';
 import path from 'path';
-import { Readable } from 'stream';
 
-import { BuildFile } from '../../core/build/buildFiles.ts';
-import {
-    getProductionDependencies,
-    toFlatProductionDependencies,
-    toPackagedLayout
-} from '../../core/build/dependencies.ts';
-import { mapStreamSync } from '../../core/build/streams.ts';
-import { collectStream } from './collectStream.ts';
+import { getProductionDependencies, toFlatProductionDependencies } from '../../core/build/dependencies.ts';
 
 suite('dependencies', () => {
     test('keeps conflicting versions nested and excludes development dependencies', (t) => {
@@ -102,80 +94,6 @@ suite('dependencies', () => {
                 ],
                 sameName: undefined
             }
-        );
-    });
-
-    test("moves files from Bun's virtual store to the hoisted layout, as independent copies", async (t) => {
-        const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-dependencies-'));
-        t.after(() => fs.rmSync(root, { recursive: true, force: true }));
-        const store = path.join(root, 'node_modules', '.bun');
-        const write = (file: string, contents: string) => {
-            fs.mkdirSync(path.dirname(file), { recursive: true });
-            fs.writeFileSync(file, contents);
-        };
-        // `a` and `b` depend on `uuid`, nested in each of them in the hoisted layout because another
-        // version is at the root.
-        const a = {
-            folder: path.join(root, 'node_modules', 'a'),
-            source: path.join(store, 'a@1.0.0', 'node_modules', 'a')
-        };
-        const uuid = {
-            folder: path.join(root, 'node_modules', 'a', 'node_modules', 'uuid'),
-            source: path.join(store, 'uuid@8.0.0', 'node_modules', 'uuid')
-        };
-        const b = {
-            folder: path.join(root, 'node_modules', 'b'),
-            source: path.join(store, 'b@1.0.0', 'node_modules', 'b')
-        };
-        const bUuid = { folder: path.join(root, 'node_modules', 'b', 'node_modules', 'uuid'), source: uuid.source };
-        const hoisted = {
-            folder: path.join(root, 'node_modules', 'vsda'),
-            source: path.join(root, 'node_modules', 'vsda')
-        };
-        write(path.join(a.source, 'index.js'), 'a');
-        write(path.join(a.source, 'node_modules', '.bin', 'uuid'), 'bun command shim');
-        write(path.join(uuid.source, 'index.js'), '//# sourceMappingURL=index.js.map');
-        write(path.join(hoisted.source, 'index.js'), 'vsda');
-        const files = [
-            path.join(a.source, 'index.js'),
-            path.join(a.source, 'node_modules', '.bin', 'uuid'),
-            path.join(uuid.source, 'index.js'),
-            path.join(hoisted.source, 'index.js')
-        ].map((file) => new BuildFile({ base: root, path: file, contents: fs.readFileSync(file) }));
-
-        // Like `rewriteSourceMappingURL`, change each file synchronously, from its packaged path.
-        const packaged = await collectStream<BuildFile>(
-            Readable.from(files)
-                .pipe(toPackagedLayout([a, uuid, b, bUuid, hoisted]))
-                .pipe(
-                    mapStreamSync((file: BuildFile) => {
-                        file.contents = Buffer.from(
-                            file.contents
-                                .toString()
-                                .replace(
-                                    /sourceMappingURL=(.*)$/,
-                                    `sourceMappingURL=https://cdn/${path.dirname(file.relative).split(path.sep).join('/')}/$1`
-                                )
-                        );
-                        return file;
-                    })
-                )
-        );
-
-        assert.deepStrictEqual(
-            packaged.map((file) => [file.relative.split(path.sep).join('/'), file.contents.toString()]),
-            [
-                ['node_modules/a/index.js', 'a'],
-                [
-                    'node_modules/a/node_modules/uuid/index.js',
-                    '//# sourceMappingURL=https://cdn/node_modules/a/node_modules/uuid/index.js.map'
-                ],
-                [
-                    'node_modules/b/node_modules/uuid/index.js',
-                    '//# sourceMappingURL=https://cdn/node_modules/b/node_modules/uuid/index.js.map'
-                ],
-                ['node_modules/vsda/index.js', 'vsda']
-            ]
         );
     });
 });
