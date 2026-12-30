@@ -7,58 +7,36 @@ spreadsheets, presentations, design, and media.
 
 ## Repository layout
 
-- DO keep backend code in `api/` and user interfaces in `web/`.
-- DO keep standalone test suites under the owning component's `tests/` directory.
-- DO keep build logic with the component that owns it.
-- DO keep component build and test tasks in the component's `build/` directory.
-- DO preserve `extensions/` and `resources/` at the application root in packaged builds.
-
-```text
-vswork/                # Repository root
-├── .github/           # GitHub workflows, actions, and issue templates
-├── Makefile           # Combined development and verification targets
-├── api/               # Workspace API and versioned protocol
-│   ├── cli/           # Rust command-line client and remote tunnels
-│   ├── protocol.json  # Source schema for API and web protocol types
-│   └── src/           # Single-workspace API
-├── web/               # Browser application
-│   ├── src/           # Project launcher and workspace client
-│   ├── build/         # Browser runtime assembly and TypeScript configuration
-│   ├── artcraft/      # Browser bindings and editor builds
-│   ├── core/          # Shared utilities, bootstrap and localization
-│   │   └── build/     # Workspace compilation and runtime module paths
-│   ├── editor/        # Code editor and Monaco
-│   ├── extensions/    # Built-in extensions, themes, and language support
-│   ├── platform/      # Platform services
-│   └── workbench/     # Workspace UI, contributions and extension host
-│       └── src/api/vscode-dts/ # Stable and proposed extension APIs
-└── sdk/               # Proposed Python interfaces
-```
-
-## Component workspaces
-
-`make install` installs `api/` and `web/` from their separate Bun lockfiles.
-`web/package.json` lists the browser workspaces. The CLI and ArtCraft use Cargo through Bun scripts.
-
+- DO keep single-workspace server code and the wire schema in `api/`.
+- DO keep the browser application in `web/` and the Python SDK in `sdk/`.
+- DO keep build logic with its owning component.
+- DO keep component tests in `tests/` alongside `src/`.
 - DO keep production dependencies acyclic.
 - DO use relative imports within a component.
-- DO give each component a workflow in `.github/workflows/`.
-- DO keep component tests in the component's `tests/` directory, mirroring its `src/` tree.
-- DO declare each dependency in the consuming workspace's `package.json`.
+- DO declare dependencies in the consuming workspace's `package.json`.
 - DO use `workspace:*` for local packages and import their exported subpaths, such as `@vswork/core/common/uri.js`.
 
 ## Build and verify
 
-`make check`, `make test` and `make build` run both applications. Each accepts
-`bun run check`, `bun run test` and `bun run build` in its own directory.
-Production builds write `api/dist/` and `web/dist/`.
+Run these commands from the repository root with Bun 1.5 and Make:
 
-- DON'T add full application assembly to isolated Node tests.
+| Command | Purpose |
+| --- | --- |
+| `make install` | Install API and web dependencies from their lockfiles |
+| `make api WORKSPACE=/path/to/project` | Serve one workspace on port 8787 |
+| `make web` | Build and serve the browser client on port 5173 |
+| `make contract` | Regenerate both declarations from `api/protocol.json` |
+| `make check` | Type-check API and web |
+| `make test` | Run API and web test suites |
+| `make build` | Build `api/dist/` and `web/dist/` |
+| `bun run --cwd web/editor package` | Package Monaco in `web/.build/monaco/` |
 
+- DO run `make contract` after changing the wire schema.
 - DON'T edit generated `dist/` or `.build/` trees.
 - DO keep packaged entry points and `vs/` runtime module IDs stable.
 - DO update `web/core/build/layout.ts` when moving module roots.
 - DO verify affected bundles when changing module paths, worker entry points or localization.
+- DON'T add full application assembly to isolated tests.
 
 ## Modernize the codebase
 

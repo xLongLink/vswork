@@ -29,12 +29,12 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y ripgrep
-      - run: bun install --cwd ${{ matrix.app }} --frozen-lockfile
+      - if: matrix.app == 'web'
+        run: make install-web
       - if: matrix.app == 'api'
         run: |
-          bun run --cwd api contract
-          git diff --exit-code api/src/protocol.d.ts
-          cmp api/src/protocol.d.ts web/src/protocol.d.ts
+          make contract
+          git diff --exit-code -- api/src/protocol.d.ts web/src/protocol.d.ts
       - run: bun run --cwd ${{ matrix.app }} check
       - run: bun run --cwd ${{ matrix.app }} test
       - run: bun run --cwd ${{ matrix.app }} build

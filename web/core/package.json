@@ -11,7 +11,6 @@
     "./common/semver/semver.js": "./src/common/semver/semver.js",
     "./common/marked/marked.js": "./src/common/marked/marked.js",
     "./browser/dompurify/dompurify.js": "./src/browser/dompurify/dompurify.js",
-    "./build/compile.ts": "./build/compile.ts",
     "./build/watchBuild.ts": "./build/watchBuild.ts",
     "./build/log.ts": "./build/log.ts",
     "./build/buildFiles.ts": "./build/buildFiles.ts",
