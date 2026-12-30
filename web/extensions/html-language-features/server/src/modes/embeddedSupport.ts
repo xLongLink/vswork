@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { LanguageService, Position, Range, TextDocument, TokenType } from './languageModes.js';
+import { LanguageService, Position, Range, TextDocument, TokenType } from 'vscode-html-languageservice';
 
 export interface LanguageRange extends Range {
     languageId: string | undefined;

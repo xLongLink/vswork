@@ -17,6 +17,7 @@ web/src/vs/base/browser/ui/codicons/codicon/codicon.ttf
 /web/src/vs/base/common/marked/marked.js
 /web/src/vs/base/common/semver/semver.js
 /web/src/vs/base/common/jsonc-parser.js
+/web/src/vs/base/common/webLanguages.js
 /out*/
 /web/extensions/**/out/
 /build/**/*.js.map
