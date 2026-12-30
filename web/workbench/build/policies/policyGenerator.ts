@@ -8,8 +8,8 @@ import path from 'path';
 
 import * as JSONC from 'jsonc-parser';
 
-import packageJson from '../../../../package.json' with { type: 'json' };
-import productJson from '../../../../product.json' with { type: 'json' };
+import packageJson from '../../../package.json' with { type: 'json' };
+import productJson from '../../../product.json' with { type: 'json' };
 import { type CategoryDto, type ExportedPolicyDataDto } from '../../src/contrib/policyExport/common/policyDto.ts';
 import { BooleanPolicy } from './booleanPolicy.ts';
 import { NumberPolicy } from './numberPolicy.ts';

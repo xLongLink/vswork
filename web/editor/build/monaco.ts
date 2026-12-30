@@ -19,7 +19,8 @@ import * as i18n from '@vswork/core/build/nls/i18n.ts';
 import { nls } from '@vswork/core/build/nls/nls.ts';
 import { through } from '@vswork/core/build/streams.ts';
 
-import rootPackage from '../../../package.json' with { type: 'json' };
+import { buildBrowserLibraries } from '../../core/build/browserLibraries.ts';
+import rootPackage from '../../package.json' with { type: 'json' };
 import monacoPackage from '../packaging/package.json' with { type: 'json' };
 import monacoConfig from '../tsconfig.monaco.json' with { type: 'json' };
 import { compileEditor } from './compilation.ts';
@@ -27,8 +28,8 @@ import * as monacoapi from './monaco-api.ts';
 import { applyMonacoConditionals } from './monacoConditionals.ts';
 import * as standalone from './standalone.ts';
 
-const root = path.resolve(import.meta.dirname, '../../..');
-const standaloneEnumsPath = path.join(root, 'web/editor/src/common/standalone/standaloneEnums.ts');
+const root = path.resolve(import.meta.dirname, '../..');
+const standaloneEnumsPath = path.join(root, 'editor/src/common/standalone/standaloneEnums.ts');
 const sha1 = getVersion(root);
 const semver = monacoPackage.version;
 const headerVersion = semver + '(' + sha1 + ')';
@@ -45,9 +46,10 @@ const BUNDLED_FILE_HEADER = [
 
 async function extractEditorSrc() {
     copyCodicons();
+    await buildBrowserLibraries();
     await using stage = await assembleBundle('monaco');
     const sourcesRoot = stage.path;
-    const stagedPath = (file: string) => runtimePath(file.replace(/^\.\.\/\.\.\/src\//, ''));
+    const stagedPath = (file: string) => runtimePath(file.replace(/^\.\.\//, ''));
     const config = {
         ...monacoConfig,
         extends: '../../../build/config/tsconfig.base.json',
@@ -57,9 +59,7 @@ async function extractEditorSrc() {
     fs.writeFileSync(path.join(sourcesRoot, 'tsconfig.monaco.json'), JSON.stringify(config));
 
     const apiusages = monacoapi.execute().usageContent;
-    const extrausages = fs
-        .readFileSync(path.join(root, 'web', 'editor', 'packaging', 'monaco.usage.recipe'))
-        .toString();
+    const extrausages = fs.readFileSync(path.join(root, 'editor', 'packaging', 'monaco.usage.recipe')).toString();
     standalone.extractEditor({
         sourcesRoot,
         entryPoints: [
@@ -161,7 +161,7 @@ function toExternalDTS(contents: string) {
 
 async function writeEditorResources() {
     const output = path.join(root, '.build/monaco');
-    const declarations = await fs.promises.readFile(path.join(root, 'web/editor/src/monaco.d.ts'), 'utf8');
+    const declarations = await fs.promises.readFile(path.join(root, 'editor/src/monaco.d.ts'), 'utf8');
     if ('dependencies' in monacoPackage) throw new Error('Monaco dependencies are supplied by the workspace build');
     const manifest = {
         ...monacoPackage,
@@ -215,4 +215,7 @@ export async function packageEditor(name: string) {
     }
 }
 
-if (import.meta.main) await packageEditor(process.argv[2] ?? 'editor-distro');
+if (import.meta.main) {
+    process.chdir(root);
+    await packageEditor(process.argv[2] ?? 'editor-distro');
+}

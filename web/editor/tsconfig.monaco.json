@@ -1,5 +1,5 @@
 {
-	"extends": "../../build/config/tsconfig.base.json",
+	"extends": "../build/config/tsconfig.base.json",
 	"compilerOptions": {
 		"noEmit": true,
 		"types": [
@@ -17,23 +17,23 @@
 		"skipLibCheck": true
 	},
 	"include": [
-		"../../web/core/src/browser/css.d.ts",
-		"../../web/core/src/common/bootstrap.d.ts",
-		"../../web/core/src/browser/editContext.d.ts",
-		"../../web/editor/src/monaco.d.ts",
-		"../../web/editor/src/*",
-		"../../web/core/src/common/*",
-		"../../web/core/src/browser/*",
-		"../../web/platform/src/*/common/*",
-		"../../web/platform/src/*/browser/*"
+		"../core/src/browser/css.d.ts",
+		"../core/src/common/bootstrap.d.ts",
+		"../core/src/browser/editContext.d.ts",
+		"../editor/src/monaco.d.ts",
+		"../editor/src/*",
+		"../core/src/common/*",
+		"../core/src/browser/*",
+		"../platform/src/*/common/*",
+		"../platform/src/*/browser/*"
 	],
 	"exclude": [
 		"node_modules/*",
-		"../../web/platform/src/files/browser/htmlFileSystemProvider.ts",
-		"../../web/platform/src/files/browser/webFileSystemAccess.ts",
-		"../../web/platform/src/telemetry/*",
-		"../../web/platform/src/assignment/*",
-		"../../web/platform/src/terminal/*",
-		"../../web/platform/src/externalTerminal/*"
+		"../platform/src/files/browser/htmlFileSystemProvider.ts",
+		"../platform/src/files/browser/webFileSystemAccess.ts",
+		"../platform/src/telemetry/*",
+		"../platform/src/assignment/*",
+		"../platform/src/terminal/*",
+		"../platform/src/externalTerminal/*"
 	]
 }

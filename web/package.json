@@ -27,7 +27,12 @@
     "typescript": "npm:@typescript/typescript6@^6.0.2",
     "source-map": "0.6.1",
     "svgo": "2.8.4",
-    "@types/svgo": "2.6.4"
+    "@types/svgo": "2.6.4",
+    "dompurify": "3.5.0",
+    "marked": "14.0.0",
+    "semver": "7.8.5",
+    "jsonc-parser": "3.3.1",
+    "yaml": "2.9.0"
   },
   "version": "1.151.1",
   "packageManager": "bun@1.5.0",
@@ -59,5 +64,12 @@
     "tas-client": "0.4.6",
     "vscode-oniguruma": "1.7.0",
     "vscode-textmate": "^9.4.1"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/xLongLink/vswork.git"
+  },
+  "bugs": {
+    "url": "https://github.com/xLongLink/vswork/issues"
   }
 }

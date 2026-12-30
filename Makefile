@@ -2,13 +2,13 @@
 
 .PHONY: web api install install-web install-api check test build clean
 
-WORKSPACE ?= $(CURDIR)
+export WORKSPACE ?= $(CURDIR)
 
 web: install-web
 	bun run --cwd web dev
 
 api: install-api
-	bun api/src/server.ts "$(WORKSPACE)"
+	LIFECYCLE="$${LIFECYCLE:-managed}" bun api/src/server.ts "$$WORKSPACE"
 
 install: install-web install-api
 

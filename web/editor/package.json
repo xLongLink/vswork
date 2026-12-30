@@ -9,6 +9,7 @@
   },
   "scripts": {
     "build": "bun ../core/build/compile.ts",
+    "package": "bun build/monaco.ts",
     "clean": "bun ../core/build/clean.ts"
   },
   "dependencies": {
