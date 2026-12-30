@@ -294,6 +294,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
     private static _nextHandle: number = 0;
 
     private _tasksReconnected: boolean = false;
+    private readonly _hasWorkspaceTerminal: boolean;
     private _schemaVersion: JsonSchemaVersion | undefined;
     private _executionEngine: ExecutionEngine | undefined;
     private _workspaceFolders: IWorkspaceFolder[] | undefined;
@@ -398,7 +399,8 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
     ) {
         super();
         this._register(workspaceEditingService.onWillRemoveFolders((evt) => this._vetoRemoveFolders(evt)));
-        this._whenTaskSystemReady = workspaceTerminal(this._environmentService)
+        this._hasWorkspaceTerminal = !!workspaceTerminal(this._environmentService);
+        this._whenTaskSystemReady = this._hasWorkspaceTerminal
             ? Promise.resolve()
             : Event.toPromise(
                   Event.filter(this.onDidChangeTaskSystemInfo, () => this.hasTaskSystemInfo),
@@ -600,7 +602,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
             })
             .catch(onUnexpectedError);
 
-        if (workspaceTerminal(this._environmentService)) {
+        if (this._hasWorkspaceTerminal) {
             this.registerSupportedExecutions(false, true, true);
         }
         this._upgrade()?.catch(onUnexpectedError);
@@ -611,8 +613,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
             const customContext = CustomExecutionSupportedContext.bindTo(this._contextKeyService);
             customContext.set(custom);
         }
-        const isVirtual =
-            !!VirtualWorkspaceContext.getValue(this._contextKeyService) && !workspaceTerminal(this._environmentService);
+        const isVirtual = !!VirtualWorkspaceContext.getValue(this._contextKeyService) && !this._hasWorkspaceTerminal;
         if (shell !== undefined) {
             const shellContext = ShellExecutionSupportedContext.bindTo(this._contextKeyService);
             shellContext.set(shell && !isVirtual);
@@ -2586,7 +2587,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
                     ? await this.getTask(taskFolder, taskIdentifier, false, taskType)
                     : task) ?? task;
         }
-        if (!workspaceTerminal(this._environmentService)) {
+        if (!this._hasWorkspaceTerminal) {
             await ProblemMatcherRegistry.onReady();
         }
         assertTaskWorkspaceTrust(this._workspaceTrustManagementService);
@@ -3258,7 +3259,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
                 hasErrors: workspaceFolderConfiguration ? workspaceFolderConfiguration.hasErrors : false
             });
         }
-        if (!workspaceTerminal(this._environmentService)) {
+        if (!this._hasWorkspaceTerminal) {
             await ProblemMatcherRegistry.onReady();
         }
         const taskSystemInfo: ITaskSystemInfo | undefined = this._getTaskSystemInfo(workspaceFolder.uri.scheme);
