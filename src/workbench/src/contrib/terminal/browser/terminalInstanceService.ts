@@ -21,6 +21,7 @@ import {
 } from '@vswork/platform/terminal/common/terminal.js';
 
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
+import { workspaceTerminal } from '../../../services/terminal/common/embedderTerminalService.js';
 import { TerminalContextKeys } from '../common/terminalContextKey.js';
 import { ITerminalInstance, ITerminalInstanceService } from './terminal.js';
 import { TerminalInstance } from './terminalInstance.js';
@@ -50,6 +51,9 @@ export class TerminalInstanceService extends Disposable implements ITerminalInst
         super();
         this._terminalShellTypeContextKey = TerminalContextKeys.shellType.bindTo(this._contextKeyService);
 
+        if (workspaceTerminal(environmentService)) {
+            return;
+        }
         for (const remoteAuthority of [undefined, environmentService.remoteAuthority]) {
             const { promise, resolve } = Promise.withResolvers<void>();
             this._backendRegistration.set(remoteAuthority, { promise, resolve });

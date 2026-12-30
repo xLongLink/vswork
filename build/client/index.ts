@@ -16,17 +16,17 @@ import serverRuntime from '../runtimes/package.json' with { type: 'json' };
 
 const root = path.resolve(import.meta.dirname, '../..');
 const runtime = path.join(root, 'build/runtimes');
-const destination = 'dist/client';
+const workspaceRuntime = process.argv[2] === '--workspace-runtime';
+const destination = workspaceRuntime ? 'dist/workspace-runtime' : 'dist/client';
 const assets = new Glob('**/*');
 
 async function packageWeb() {
-    const { bundle, version } = await prepareDistribution('web');
+    const { bundle, version } = await prepareDistribution('web', !workspaceRuntime);
     const files = new Map<string, string>();
     const includeAsset = createGlobFilter(['**', '!**/*.{js,css}.map']);
-    for (const [cwd, prefix] of [
-        [bundle, 'out'],
-        ['.build/web/extensions', 'extensions']
-    ]) {
+    const sources = [[bundle, 'out']];
+    if (!workspaceRuntime) sources.push(['.build/web/extensions', 'extensions']);
+    for (const [cwd, prefix] of sources) {
         for (const relative of assets.scanSync({ cwd, dot: prefix === 'extensions', followSymlinks: true })) {
             if (includeAsset(relative)) {
                 files.set(path.join(prefix, relative), path.join(cwd, relative));
@@ -95,7 +95,8 @@ async function packageWeb() {
 }
 
 if (import.meta.main) {
-    if (process.argv.length > 2) throw new Error('Usage: bun build/client/index.ts');
+    if (process.argv.length > (workspaceRuntime ? 3 : 2))
+        throw new Error('Usage: bun build/client/index.ts [--workspace-runtime]');
     process.chdir(root);
     await packageWeb();
     await $`bash src/artcraft/build/install.sh ${destination}`;

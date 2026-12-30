@@ -1,0 +1,174 @@
+{
+  "title": "WorkspaceProtocol",
+  "description": "GET /v1/workspaces returns Workspace[]. Open /v1/workspace, send credentials first, then one request per reply.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["workspace", "credentials", "request", "reply", "change", "terminal"],
+  "properties": {
+    "change": {
+      "title": "FileChange", "type": "object", "additionalProperties": false,
+      "required": ["changed", "deleted"],
+      "properties": { "changed": { "type": "string" }, "deleted": { "type": "boolean" } }
+    },
+    "terminal": {
+      "title": "TerminalInput",
+      "description": "After credentials on /v1/terminal. Server frames are raw terminal output.",
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["input"],
+          "properties": { "input": { "type": "string" } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["columns", "rows"],
+          "properties": { "columns": { "type": "integer" }, "rows": { "type": "integer" } }
+        }
+      ]
+    },
+    "workspace": {
+      "title": "Workspace", "type": "object", "additionalProperties": false,
+      "required": ["name", "status"],
+      "properties": {
+        "name": { "type": "string" }, "terminal": { "type": "boolean" },
+        "status": { "enum": ["running", "idle", "stopped"] }
+      }
+    },
+    "credentials": {
+      "title": "Credentials", "type": "object", "additionalProperties": false,
+      "required": ["token", "workspace"],
+      "properties": {
+        "token": { "type": "string" }, "workspace": { "type": "string" },
+        "command": { "type": "array", "items": { "type": "string" }, "minItems": 1 }
+      }
+    },
+    "request": {
+      "title": "Operation",
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["op","path"],
+          "properties": {
+            "op": { "enum": ["status", "stage", "unstage"] }, "path": { "type": "string" }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["op", "path"],
+          "properties": {
+            "op": { "const": "search" }, "path": { "type": "string" },
+            "pattern": { "type": "string" }, "regex": { "type": "boolean" },
+            "word": { "type": "boolean" }, "sensitive": { "type": "boolean" },
+            "ignore": { "type": "boolean" }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["op", "path"],
+          "properties": {
+            "op": { "enum": ["stat", "bytes", "mkdir", "delete"] },
+            "path": { "type": "string" }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["op", "path", "to"],
+          "properties": {
+            "op": { "const": "rename" }, "path": { "type": "string" }, "to": { "type": "string" }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["op", "path", "data", "revision"],
+          "properties": {
+            "op": { "const": "write" }, "path": { "type": "string" },
+            "data": { "type": "string" }, "revision": { "type": ["string", "null"] }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["op", "path"],
+          "properties": { "op": { "enum": ["list", "read"] }, "path": { "type": "string" } }
+        },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["op", "path", "text", "revision"],
+          "properties": {
+            "op": { "const": "save" }, "path": { "type": "string" },
+            "text": { "type": "string" }, "revision": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "reply": {
+      "title": "Reply",
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["changes"],
+          "properties": {
+            "changes": {
+              "type": "array",
+              "items": {
+                "type": "object", "title": "GitChange", "additionalProperties": false,
+                "required": ["path","index","working"],
+                "properties": {
+                  "path": { "type": "string" }, "index": { "type": "string" }, "working": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["hits", "limited"],
+          "properties": {
+            "limited": { "type": "boolean" },
+            "hits": {
+              "type": "array",
+              "items": {
+                "type": "object", "title": "Hit", "additionalProperties": false, "required": ["path"],
+                "properties": {
+                  "path": { "type": "string" }, "line": { "type": "number" }, "text": { "type": "string" },
+                  "start": { "type": "number" }, "end": { "type": "number" }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["directory", "mtime", "ctime", "size"],
+          "properties": {
+            "directory": { "type": "boolean" }, "mtime": { "type": "number" },
+            "ctime": { "type": "number" }, "size": { "type": "number" }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["revision"],
+          "properties": { "data": { "type": "string" }, "revision": { "type": "string" } }
+        },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["ok"], "properties": { "ok": { "const": true } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["entries"],
+          "properties": {
+            "entries": {
+              "type": "array",
+              "items": {
+                "title": "Entry", "type": "object", "additionalProperties": false,
+                "required": ["name", "directory"],
+                "properties": { "name": { "type": "string" }, "directory": { "type": "boolean" } }
+              }
+            }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["text", "revision"],
+          "properties": { "text": { "type": "string" }, "revision": { "type": "string" } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["error"],
+          "properties": { "error": { "type": "string" }, "code": { "type": "string" } }
+        }
+      ]
+    }
+  }
+}

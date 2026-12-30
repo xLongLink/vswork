@@ -50,6 +50,26 @@ jobs:
   quality:
     uses: ./.github/workflows/quality.yml
 
+  workspace-api:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-bun
+      - run: sudo apt-get update && sudo apt-get install -y ripgrep
+      - run: bun install --cwd api --frozen-lockfile
+      - run: bun run --cwd api contract
+      - run: git diff --exit-code -- api/src/protocol.d.ts
+      - run: cmp api/src/protocol.d.ts web/src/protocol.d.ts
+      - run: bun run --cwd api check
+      - run: bun run --cwd api test
+      - run: bun run --cwd api build
+      - run: bun install --cwd web --frozen-lockfile
+      - run: bun run --cwd web check
+      - run: bun run --cwd web test
+
   electron:
     runs-on: ubuntu-24.04
     timeout-minutes: 120

@@ -1,0 +1,47 @@
+# VSWork workspace API
+
+Run from `api/` with Bun 1.5:
+
+```sh
+bun install --frozen-lockfile
+bun run dev /absolute/path/to/project
+```
+
+Pass one or more trusted directories with distinct base names. Install `rg` (ripgrep) on the server's `PATH` for search. The API binds to `127.0.0.1:8787` and prints a random session token unless `VSWORK_TOKEN` is set. Anyone with this token can read and edit files in **all** configured directories. Use a strong secret and protect server logs.
+
+`bun run build` produces `dist/server.js` and `dist/workspace.js`. Keep both files together. Run `bun dist/server.js /absolute/path/to/project` to launch the built API. Use `bun run check` and `bun run test` for verification.
+
+## Lifecycle
+
+| Setting | Behavior |
+| --- | --- |
+| `LIFECYCLE=persistent` (default) | The API stays up. A workspace worker exits 30 minutes after its last socket closes. |
+| `LIFECYCLE=managed` | Workers and the API exit after 30 seconds without an open workspace, including after startup. |
+| `IDLE_MS` | Override the idle interval in milliseconds. |
+| `PORT` | Override the listening port. |
+| `WEB_ORIGIN` | Allow this browser origin (default `http://127.0.0.1:5173`). |
+| `VSWORK_TERMINAL=1` | Enable interactive terminals, Git and process execution on Linux and macOS. Disabled by default. |
+
+Each active folder has one worker shared by its clients. Reopening a stopped workspace starts a new worker. Use SIGTERM or SIGINT to stop the API and its workers. A persistent server can be run by a user service manager.
+
+The desktop launcher sets `VSWORK_DESKTOP=1` in managed mode. It registers folders over a private stdin pipe and receives credentials over stdout. Workers still expire when idle. The supervisor exits when the launcher closes the pipe.
+
+**Terminal access grants full command execution as the API user, including outside the workspace.** Only enable it for trusted clients. The process starts in the selected project and is tied to the terminal socket. Closing that connection ends the terminal session.
+
+For remote use, keep the listener on loopback. Forward the port over SSH or put an HTTPS reverse proxy on the same host with WebSocket upgrades enabled. Set `WEB_ORIGIN` to the trusted web client's origin. Use the HTTPS origin as the API address when connecting through a proxy.
+
+## Protocol v1
+
+- `GET /v1/health` returns public liveness information.
+- `GET /v1/workspaces` requires `Authorization: Bearer <token>` and returns a list of workspace names and states.
+- Connect to `/v1/workspace` over WebSocket. Send `{"workspace":"project","token":"..."}` within five seconds. The first reply lists the root.
+- Send one JSON operation at a time. `list` and `read` take a relative `path` with `/` separators. `save` also requires `text` and the `revision` returned by `read`. A stale revision returns an error.
+- `stat`, `bytes`, `write`, `mkdir`, `rename` and `delete` implement the workbench file provider. Binary data uses base64. Supply a null revision to create a new file. Directories must be empty before deletion.
+- `search` lists files or searches contents when `pattern` is provided. The API uses ripgrep and reports zero-based UTF-16 positions.
+- `status`, `stage` and `unstage` use the server's Git executable when terminal access is enabled. Open the repository root as the workspace. `stage` and `unstage` take a literal file path.
+- The server sends `{ "changed": "note.txt", "deleted": false }` notifications independently of replies for up to 512 listed directories per worker.
+- If enabled, `/v1/terminal` accepts the same credentials with an optional command argument array. Send JSON input and resize messages, and consume binary output frames. Normal closure reports the process exit code in the close reason.
+
+`protocol.json` defines the wire types. Run `bun run contract` to regenerate `src/protocol.d.ts`. Publish that declaration to clients when changing the contract. The web client keeps its own generated copy.
+
+The workbench file limit is 16 MiB. The text-only `read` and `save` operations accept UTF-8 files up to 1 MiB. The API skips symlinks and rejects parent traversal. Writes replace files by rename, retaining ordinary permission bits. Use trusted directories only: workers run as the API user and do not provide OS sandboxing or protection against concurrent filesystem manipulation.

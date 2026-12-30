@@ -86,6 +86,7 @@ import { IPaneCompositePartService } from '../../../services/panecomposite/brows
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
+import { workspaceTerminal } from '../../../services/terminal/common/embedderTerminalService.js';
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import {
@@ -293,6 +294,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
     private static _nextHandle: number = 0;
 
     private _tasksReconnected: boolean = false;
+    private readonly _hasWorkspaceTerminal: boolean;
     private _schemaVersion: JsonSchemaVersion | undefined;
     private _executionEngine: ExecutionEngine | undefined;
     private _workspaceFolders: IWorkspaceFolder[] | undefined;
@@ -397,10 +399,13 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
     ) {
         super();
         this._register(workspaceEditingService.onWillRemoveFolders((evt) => this._vetoRemoveFolders(evt)));
-        this._whenTaskSystemReady = Event.toPromise(
-            Event.filter(this.onDidChangeTaskSystemInfo, () => this.hasTaskSystemInfo),
-            this._store
-        );
+        this._hasWorkspaceTerminal = !!workspaceTerminal(this._environmentService);
+        this._whenTaskSystemReady = this._hasWorkspaceTerminal
+            ? Promise.resolve()
+            : Event.toPromise(
+                  Event.filter(this.onDidChangeTaskSystemInfo, () => this.hasTaskSystemInfo),
+                  this._store
+              );
         this._workspaceTasksPromise = undefined;
         this._taskSystem = undefined;
         this._taskSystemListeners = undefined;
@@ -597,6 +602,9 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
             })
             .catch(onUnexpectedError);
 
+        if (this._hasWorkspaceTerminal) {
+            this.registerSupportedExecutions(false, true, true);
+        }
         this._upgrade()?.catch(onUnexpectedError);
     }
 
@@ -605,7 +613,7 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
             const customContext = CustomExecutionSupportedContext.bindTo(this._contextKeyService);
             customContext.set(custom);
         }
-        const isVirtual = !!VirtualWorkspaceContext.getValue(this._contextKeyService);
+        const isVirtual = !!VirtualWorkspaceContext.getValue(this._contextKeyService) && !this._hasWorkspaceTerminal;
         if (shell !== undefined) {
             const shellContext = ShellExecutionSupportedContext.bindTo(this._contextKeyService);
             shellContext.set(shell && !isVirtual);
@@ -2579,7 +2587,9 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
                     ? await this.getTask(taskFolder, taskIdentifier, false, taskType)
                     : task) ?? task;
         }
-        await ProblemMatcherRegistry.onReady();
+        if (!this._hasWorkspaceTerminal) {
+            await ProblemMatcherRegistry.onReady();
+        }
         assertTaskWorkspaceTrust(this._workspaceTrustManagementService);
         const executeResult =
             runSource === TaskRunSource.Reconnect
@@ -3249,7 +3259,9 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
                 hasErrors: workspaceFolderConfiguration ? workspaceFolderConfiguration.hasErrors : false
             });
         }
-        await ProblemMatcherRegistry.onReady();
+        if (!this._hasWorkspaceTerminal) {
+            await ProblemMatcherRegistry.onReady();
+        }
         const taskSystemInfo: ITaskSystemInfo | undefined = this._getTaskSystemInfo(workspaceFolder.uri.scheme);
         const problemReporter = new ProblemReporter(this._outputChannel);
         const problemReporterListener = problemReporter.onDidError(() => this._showOutput(runSource));

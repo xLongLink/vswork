@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "strict": true,
+    "skipLibCheck": true,
+    "module": "Preserve",
+    "target": "ESNext",
+    "lib": ["DOM", "ESNext", "DOM.Iterable"],
+    "types": ["bun"],
+    "noEmit": true
+  },
+  "include": ["src", "tests", "desktop", "dev.ts", "build.ts"]
+}
