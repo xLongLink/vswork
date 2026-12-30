@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as fs from 'fs';
-import { parseArgs } from 'node:util';
 import * as path from 'path';
 
 import { assembleBundle } from '@vswork/core/build/components.ts';
@@ -14,52 +13,31 @@ import { productOutput } from '@vswork/core/build/layout.ts';
 import { Transpiler } from 'bun';
 import type { RawSourceMap } from 'source-map';
 
-import packageJson from '../../../package.json' with { type: 'json' };
-import product from '../../../product.json' with { type: 'json' };
+import packageJson from '../../package.json' with { type: 'json' };
+import product from '../../product.json' with { type: 'json' };
 import { createNLSCollector, finalizeNLS, nlsPlugin, postProcessNLS } from './nls-plugin.ts';
-import { fileContentMapperPlugin, inlineMinimistPlugin } from './plugins.ts';
+import { fileContentMapperPlugin } from './plugins.ts';
 import { adjustSourceMap, convertPrivateFields, type ConvertPrivateFieldsResult } from './private-to-property.ts';
 import { copyResources } from './resources.ts';
 import { rewriteSourceMappingURL } from './source-map-url.ts';
-import {
-    compileEarlyBootstraps,
-    compileLocalizedScripts,
-    compileStandaloneFiles,
-    compileWorkbench
-} from './standalone.ts';
-import { assertOneByteStartupBundle, desktopWorkbenchEntryPoint } from './startup.ts';
+import { compileLocalizedScripts, compileWorkbench } from './standalone.ts';
 import { optimizeSvgFiles } from './svg.ts';
-import {
-    type BuildTarget,
-    bundleDirectory,
-    entryPoints,
-    getBootstrapEntryPointsForTarget,
-    isBundleTarget,
-    isExtensionHostBundle
-} from './targets.ts';
+import { webScripts } from './targets.ts';
 
-const REPO_ROOT = path.resolve(import.meta.dirname, '../../..');
+const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 const commit = getVersion(REPO_ROOT);
 const quality = (product as { quality?: string }).quality;
 const version = quality && quality !== 'stable' ? `${packageJson.version}-${quality}` : packageJson.version;
 
-async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boolean, sourceMapBaseUrl?: string) {
+export async function bundleToOutput(outDir: string, doMinify = true, sourceMapBaseUrl?: string) {
+    const target = 'web';
     await using stage = await assembleBundle(target);
     const root = stage.path;
     const outDirPath = path.join(REPO_ROOT, outDir);
     await fs.promises.rm(outDirPath, { recursive: true, force: true });
 
-    // Write build date file (used by packaging to embed in product.json).
-    // Reuse the date from .build/out-build/date if it exists (written by the
-    // writeISODate task) so that all parallel bundle outputs share the same
-    // timestamp - this is required for deterministic builds (e.g. macOS Universal).
     await fs.promises.mkdir(outDirPath, { recursive: true });
-    let buildDate: string;
-    try {
-        buildDate = await fs.promises.readFile(path.join(REPO_ROOT, productOutput, 'date'), 'utf8');
-    } catch {
-        buildDate = getGitCommitDate();
-    }
+    const buildDate = getGitCommitDate();
     await fs.promises.writeFile(path.join(outDirPath, 'date'), buildDate, 'utf8');
 
     console.log(`[bundle:${target}] ${root} → ${outDir}`);
@@ -72,46 +50,20 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
     }
 
     const nlsCollector = createNLSCollector();
-    const sourceMaps = !process.env['VSCODE_NO_SOURCEMAP'];
+    const sourceMaps = !!sourceMapBaseUrl;
     const localization = nlsPlugin({ baseDir: root, collector: nlsCollector }, sourceMaps);
 
-    const { scripts: scriptEntries, workbenches } = entryPoints[target];
-    const bootstrapEntryPoints = getBootstrapEntryPointsForTarget(target);
-
-    const plugins: Bun.BunPlugin[] = [localization, fileContentMapperPlugin(target, version, commit, buildDate)];
-    const scripts = (entries: string[], target: 'node' | 'browser', extra: Bun.BunPlugin[] = []) => {
-        return compileLocalizedScripts(outDirPath, sourceMaps, {
-            root,
-            target,
-            minify: doMinify,
-            entrypoints: entries.map((entry) => path.join(root, `${entry}.ts`)),
-            plugins: [...plugins, ...extra]
-        });
-    };
-    const groups = Map.groupBy(scriptEntries, (entry) =>
-        /\/(node|electron-utility)\//.test(entry) ? 'node' : 'browser'
-    );
+    const plugins = [localization, fileContentMapperPlugin(version, commit, buildDate)];
     const buildResults = await Promise.all([
-        ...[...groups].map(([kind, entries]) => scripts(entries, kind)),
-        ...workbenches.map((entry) => compileWorkbench(entry, root, outDirPath, doMinify, sourceMaps, plugins))
+        compileLocalizedScripts(outDirPath, sourceMaps, {
+            root,
+            target: 'browser',
+            minify: doMinify,
+            entrypoints: webScripts.map((entry) => path.join(root, `${entry}.ts`)),
+            plugins
+        }),
+        compileWorkbench('vs/workbench/workbench.web.main.internal', root, outDirPath, doMinify, sourceMaps, plugins)
     ]);
-
-    const { early, localized } = Object.groupBy(bootstrapEntryPoints, (entry) =>
-        entry === 'main' || entry === 'bootstrap-fork' ? 'early' : 'localized'
-    );
-    if (early) {
-        await compileEarlyBootstraps(
-            early.map((entry) => path.join(root, `${entry}.ts`)),
-            outDirPath,
-            doMinify,
-            sourceMaps,
-            sourceMapBaseUrl
-        );
-    }
-
-    if (localized) {
-        buildResults.push(await scripts(localized, 'node', [inlineMinimistPlugin()]));
-    }
 
     report('entry points');
 
@@ -142,9 +94,7 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
                 let content = file.text;
 
                 // Convert private fields before NLS so edit offsets match the original bundle.
-                // Skip extension host bundles - they expose API surface to extensions
-                // where true encapsulation matters more than the perf gain.
-                if (file.path.endsWith('.js') && doMinify && !isExtensionHostBundle(file.path)) {
+                if (file.path.endsWith('.js') && doMinify) {
                     const preMangleCode = content;
                     const mangleResult = convertPrivateFields(content, file.path);
                     content = mangleResult.code;
@@ -223,12 +173,6 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
         report('source maps');
     }
 
-    if (doMinify && target === 'desktop') {
-        const file = path.join(outDirPath, `${desktopWorkbenchEntryPoint}.js`);
-        const readSourceMap = sourceMaps ? () => fs.readFileSync(`${file}.map`, 'utf8') : undefined;
-        assertOneByteStartupBundle(file, await fs.promises.readFile(file, 'utf8'), readSourceMap);
-    }
-
     // Log mangle-privates stats
     if (mangleStats.length > 0) {
         let totalClasses = 0;
@@ -249,31 +193,8 @@ async function bundleToOutput(target: BuildTarget, outDir: string, doMinify: boo
         );
     }
 
-    // Copy resources (curated per-target patterns for production)
-    await copyResources(root, outDirPath, target, doMinify, sourceMapBaseUrl);
-
-    // Compile standalone TypeScript files (like Electron preload scripts) that cannot be bundled
-    await compileStandaloneFiles(root, outDirPath, target, doMinify, sourceMapBaseUrl);
-
-    // Finish emitted assets and copied resources before packaging computes integrity data.
+    await copyResources(root, outDirPath, doMinify, sourceMapBaseUrl);
     await optimizeSvgFiles(outDirPath, doMinify);
-
     report('validation and assets');
-    console.log(
-        `[bundle:${target}] Done in ${Date.now() - start}ms (${scriptEntries.length + workbenches.length + bootstrapEntryPoints.length} bundles)`
-    );
-}
-
-const { positionals, values } = parseArgs({
-    allowPositionals: true,
-    options: { minify: { type: 'boolean' }, 'source-map-base-url': { type: 'string' }, help: { type: 'boolean' } }
-});
-const [target = 'desktop'] = positionals;
-if (values.help) {
-    console.log('bun run bundle [desktop|server|server-web|web] [--minify] [--source-map-base-url <url>]');
-} else if (positionals.length <= 1 && isBundleTarget(target)) {
-    const minify = !!values.minify;
-    await bundleToOutput(target, bundleDirectory(target, minify), minify, values['source-map-base-url']);
-} else {
-    throw new Error('Expected one bundle target. Use bun run bundle --help.');
+    console.log(`[bundle:web] Done in ${Date.now() - start}ms (${webScripts.length + 1} bundles)`);
 }

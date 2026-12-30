@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="web/desktop/resources/readme/workspace.svg" width="820" alt="Code, documents, spreadsheets, design files, audio and video all open in one VSWork window." />
+<img src="web/resources/workspace.svg" width="820" alt="Code, documents, spreadsheets, design files, audio and video all open in one VSWork window." />
 
 <h1>VSWork</h1>
 
@@ -9,7 +9,6 @@ One editor that can **open and edit any file**.
 
 [![Latest release](https://img.shields.io/github/v/release/xLongLink/vswork)](https://github.com/xLongLink/vswork/releases/latest)
 [![Build](https://github.com/xLongLink/vswork/actions/workflows/build.yml/badge.svg)](https://github.com/xLongLink/vswork/actions/workflows/build.yml)
-[![Container](https://img.shields.io/badge/ghcr.io-vswork-285eb9)](https://github.com/xLongLink/vswork/pkgs/container/vswork)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 
 </div>
@@ -19,7 +18,7 @@ One editor that can **open and edit any file**.
 ## Goals
 
 - Keep the familiar VSCode interface.
-- Open an edit all the file types.
+- Open and edit all the file types.
 - Client + Server architecture for remote work
 
 <br >
@@ -28,7 +27,7 @@ One editor that can **open and edit any file**.
 
 <table width="100%">
   <tr><th width="400" align="left">Engine</th><th width="700" align="left">File type</th></tr>
-  <tr><td><a href="https://github.com/microsoft/vscode"><img src="web/desktop/resources/readme/vscode-icon.svg" width="22" align="absmiddle" alt="">&nbsp; VS Code</a></td><td>Code, text, configuration files and notebooks</td></tr>
+  <tr><td><a href="https://github.com/microsoft/vscode"><img src="web/resources/vscode-icon.svg" width="22" align="absmiddle" alt="">&nbsp; VS Code</a></td><td>Code, text, configuration files and notebooks</td></tr>
   <tr><td><a href="https://github.com/storytold/wordcraft"><img src="https://raw.githubusercontent.com/storytold/wordcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.wordcraft.png" width="24" height="24" align="absmiddle" alt="">&nbsp; WordCraft</a></td><td>Documents</td></tr>
   <tr><td><a href="https://github.com/storytold/gridcraft"><img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.gridcraft.png" width="24" height="24" align="absmiddle" alt="">&nbsp; GridCraft</a></td><td>Spreadsheets</td></tr>
   <tr><td><a href="https://github.com/storytold/deckcraft"><img src="https://raw.githubusercontent.com/storytold/deckcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png" width="24" height="24" align="absmiddle" alt="">&nbsp; DeckCraft</a></td><td>Presentations</td></tr>
@@ -49,142 +48,20 @@ One editor that can **open and edit any file**.
 
 <br >
 
-## Build from source
+## Run on Linux
 
-Run `bun install` for web development and isolated Node tests.
-Platform tests also need the native file watcher.
-For Platform tests or a full build, run `bun run setup` from the repository root.
-Then run `bun run build` to build the application.
-
-Development builds use `.build/out/`. Bundles go to `.build/bundles/`.
-Temporary source trees under `.build/tmp/` are removed after use.
-Release packages go to `dist/`.
-Setup uses the frozen lockfiles and runs dependency scripts through Bun.
-
-### Workspace API and browser client
-
-The [workspace API](api/README.md) runs one worker per active project. The
-[web client](web/README.md) opens these projects in the VSWork workbench.
-After setup, build the browser runtime and the API from the repository root:
+Install Bun 1.5, Make, Bash, curl, tar and ripgrep. In separate terminals at the repository root, run:
 
 ```sh
-bun run build:workspace-web
-bun run --cwd api build
+make api WORKSPACE=/path/to/project
 ```
 
-Run `bun api/dist/server.js /absolute/path/to/project` in one terminal and
-`bun run --cwd web dev` in another. Open `http://127.0.0.1:5173` and enter the
-token printed by the API. Only expose trusted project directories.
+```sh
+make web
+```
 
-| Command | Purpose |
-| --- | --- |
-| `bun run build` | Update the client and built-in extensions. Use `--client-only` to skip extensions or `--force` to rebuild. |
-| `bun run watch` | Rebuild and type-check as you edit. |
-| `bun run check` | Type-check the client without emitting files. |
-| `bun run test` | Run build tooling tests, update the client, then run Node tests. Requires `bun run setup` once. |
-| `bun run test:build` | Run only the build tooling tests. |
-| `bun run test:all` | Run build tooling, Node, Electron and integration tests. Requires setup and a display. |
-| `bun run bundle desktop --minify` | Bundle `desktop`, `server`, `server-web`, or `web` from source. |
-| `bun run package` | Build and package the desktop app for the current platform. |
-| `bun run clean` | Remove client and bundle outputs and their incremental state. |
+Open http://127.0.0.1:5173, connect to http://127.0.0.1:8787 with the token printed by the API, and select the project. `WORKSPACE` defaults to the current directory. Only serve trusted folders. The first browser build downloads the checksum-verified ArtCraft archive.
 
-For a focused Node test, use a repository-relative path:
-`bun run --cwd web/core test --run web/core/tests/common/network.test.ts`.
-Omit `--run` and the path to test the whole component.
+Set `VSWORK_TERMINAL=1` for Git, terminals and process tasks. This grants command execution as your user. `make api` shuts down after 30 seconds without a connected workspace. Use `make api LIFECYCLE=persistent` to keep it available during the first web build or for remote use. Running the server directly defaults to persistent mode.
 
-[Development builds](build/index.ts) report file discovery, preparation, client, and extension times.
-Client and extension builds can run in parallel. Use the total for elapsed time.
-[Production bundles](web/workbench/build/bundle.ts) report entry points, localization, post-processing, source maps, and assets separately.
-
-### Build a distribution
-
-Use Bun 1.5.0. Run desktop builds on the target operating system.
-The CLI requires Cargo. Linux installers require `dpkg-deb`.
-
-| Command | Output |
-| --- | --- |
-| `bun run build:linux` | Debian package in `dist/` |
-| `bun run build:client` | Static browser client in `dist/client/` |
-| `bun run build:server` | Headless workspace server in `dist/server/` |
-| `bun run build:server:web` | Server with browser UI in `dist/server-web/` and Linux release archives on Linux |
-| `bun run build:docker` | Local image `vswork:latest` from the Linux server with UI |
-| `bun run build:cli` | Release binary in `dist/cli/` |
-
-Run `bun run build:docker --reuse` to use an existing Linux release archive.
-Start the image with `docker run --rm -p 127.0.0.1:8080:8080 vswork:latest`.
-Open the private URL from the startup log.
-
-### Connect a separate client
-
-Start `dist/server/bin/work-server --host 127.0.0.1 --port 8080 --connection-token-file /path/to/token`.
-Serve `dist/client/` over HTTPS. Set `remote-authority` in `dist/client/index.html`
-to the public server host and port, such as `workspace.example.org:443`.
-Set `server-base-path` if the server runs under a URL prefix.
-Forward WebSocket upgrades through the server's HTTPS proxy.
-
-Open `https://client.example.org/?folder=/workspace#tkn=TOKEN` with your token.
-The client removes the token from the URL and keeps it in the tab's session storage.
-For a same-origin reverse proxy, leave `remote-authority` empty and add `?remote` to the client URL.
-
-### Work on a module
-
-Run `bun run --cwd web/editor test` to test the editor.
-Replace `editor` with the workspace name and `test` with `build`, `check`, `lint`, or `clean`.
-The [workspace resolver](web/core/build/layout.ts) follows production dependencies when staging bundles.
-Every pull request runs all component workflows.
-
-Run `bun run transpile-client` once before `bun run --cwd web/editor test:electron`.
-The [build workflow](.github/workflows/build.yml) shares that assembly across Electron suites.
-Scheduled builds also verify native installers, Chromium tests, both server packages, and Docker.
-
-Run `bun run format:check` to verify formatting.
-`bun run lint` rejects all warnings. Pass a path to check one component, for example `bun run lint api/server`.
-CI runs the same repository-wide check and publishes diagnostics in `lint-report`.
-The distribution scripts, web client
-and server also require zero warnings. Existing Code - OSS trees keep their original
-format and import order through scoped Bun overrides.
-
-## Roadmap
-
-### 1. Simplify the codebase
-
-- [ ] Remove built-in AI features and Copilot dependencies.
-- [ ] Remove unused features, dead code and unnecessary dependencies.
-- [ ] Retire obsolete workarounds and modernize outdated code.
-- [ ] Replace custom implementations with maintained libraries where practical.
-
-### 2. Modernize development
-
-- [ ] Migrate development and build tools to Bun.
-- [ ] Simplify dependency management across desktop, server and web builds.
-- [ ] Shorten local build times and simplify CI/CD pipelines.
-
-### 3. Unify the editor
-
-- [x] Integrate 16 ArtCraft editors.
-- [ ] Build essential extension features into VSWork.
-- [ ] Remove the extension marketplace.
-- [ ] Remove the JavaScript extension host.
-- [ ] Switch between projects in a single window.
-
-### 4. Go native
-
-- [ ] Replace Electron with Tauri.
-- [ ] Migrate core services to Rust one at a time.
-- [ ] Rewrite the remaining JavaScript and TypeScript components in Rust.
-- [ ] Remove the Node.js runtime dependency.
-- [ ] Ship a fully native Rust editor.
-
-<br >
-<br >
-
----
-
-<div align="center">
-LongLink 2026
-
-[Website](https://longlink.dev/) &nbsp; - &nbsp; [License](./LICENSE) &nbsp; - &nbsp; [Contact](mailto:info@longlink.dev)
-
-</div>
-
----
+`make check`, `make test` and `make build` run both applications' commands. Each app has its own lockfile and works separately. Deploy [web/dist](web/README.md) as static files and run the [API](api/README.md) with Bun. The browser does not start an extension host.

@@ -9,7 +9,7 @@ import * as path from 'path';
 
 import { build, write } from 'bun';
 
-import { clientOutput, componentPath, linkModules, moduleRoots, runtimePath } from './layout.ts';
+import { clientOutput, linkModules, moduleRoots, runtimePath } from './layout.ts';
 import { watchBuild } from './watchBuild.ts';
 
 export const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf]);
@@ -32,7 +32,7 @@ export async function transpileFiles(
         external: ['*'],
         target: 'browser',
         format: 'esm',
-        tsconfig: path.resolve(import.meta.dirname, '../../../build/config/tsconfig.json'),
+        tsconfig: path.resolve(import.meta.dirname, '../../build/config/tsconfig.json'),
         sourcemap: 'external'
     });
     await mapWithConcurrency(outputs, MAX_CONCURRENT_FILE_OPERATIONS, async (output) => {
@@ -47,10 +47,7 @@ export async function transpileFiles(
             delete map.sourcesContent;
         }
         const encoded = Buffer.from(JSON.stringify(map)).toString('base64');
-        const source = output.path
-            .replaceAll('\\', '/')
-            .replace(/^\.\//, '')
-            .replace(/^(?:web|api)\//, '');
+        const source = output.path.replaceAll('\\', '/').replace(/^\.\//, '');
         const code = linkModules(source, adjustEsmUrl(await output.text()));
         const destination = typeof outDir === 'string' ? path.join(outDir, runtimePath(source)) : outDir(source);
         await write(destination, `${code}//# sourceMappingURL=data:application/json;base64,${encoded}\n`);
@@ -107,28 +104,23 @@ export async function mapWithConcurrency<T, R>(
 }
 
 export function isClientSource(file: string): boolean {
-    const [root, name, dir] = file.split('/');
-    return (
-        moduleRoots.has(name) &&
-        `${root}/${name}` === componentPath(name) &&
-        (dir === 'src' || dir === 'tests') &&
-        !file.includes('/node_modules/')
-    );
+    const [name, dir] = file.split('/');
+    return moduleRoots.has(name) && (dir === 'src' || dir === 'tests') && !file.includes('/node_modules/');
 }
 
 export function watchClientSources(buildClient: (changes: string[]) => Promise<void>) {
     return watchBuild(
-        'web',
+        'core',
         buildClient,
         (file) => isClientSource(path.relative(process.cwd(), file).replaceAll('\\', '/')),
-        ['api/server']
+        [...moduleRoots.keys()].filter((name) => name !== 'core')
     );
 }
 
 export function workspaceOutput(source: string): string | undefined {
     const [name, dir] = source.split('/');
     if (dir === 'src' && moduleRoots.has(name)) {
-        return path.join(componentPath(name), 'dist', runtimePath(source));
+        return path.join(name, 'dist', runtimePath(source));
     }
     return undefined;
 }
@@ -136,7 +128,7 @@ export function workspaceOutput(source: string): string | undefined {
 export async function emitBundleInput(repoRoot: string, source: string) {
     const dist = workspaceOutput(source);
     if (!dist) return;
-    const input = path.join(repoRoot, source.startsWith('server/') ? 'api' : 'web', source);
+    const input = path.join(repoRoot, source);
     const output = path.join(repoRoot, dist);
     if (await isFile(input)) {
         await Bun.write(output, linkModules(source, await Bun.file(input).text()));
@@ -148,11 +140,11 @@ export async function emitBundleInput(repoRoot: string, source: string) {
 export function clientFiles(exclude: string[] = [], cwd = process.cwd(), components = [...moduleRoots.keys()]) {
     const sources: string[] = [];
     const resources: string[] = [];
-    const patterns = components.map((name) => `${componentPath(name)}/{src,tests}/**/*`);
+    const patterns = components.map((name) => `${name}/{src,tests}/**/*`);
     for (const entry of fs.globSync(patterns, {
         cwd,
         withFileTypes: true,
-        exclude: ['**/node_modules/**', ...exclude.map((pattern) => `*/${pattern}`)]
+        exclude: ['**/node_modules/**', ...exclude]
     })) {
         const file = path.join(entry.parentPath, entry.name);
         if (entry.isDirectory() || (entry.isSymbolicLink() && fs.statSync(file).isDirectory())) {
@@ -181,7 +173,7 @@ export async function applyIncrementalClientChanges(
     }
 
     const operations = await mapWithConcurrency([...destinations], MAX_CONCURRENT_FILE_OPERATIONS, async (file) => {
-        const destination = file.slice(file.indexOf('/') + 1);
+        const destination = file;
         const destinationPath = path.join(repoRoot, outDir, runtimePath(destination));
         const dist = outDir === clientOutput ? workspaceOutput(destination) : undefined;
         const outputs = dist ? [destinationPath, path.join(repoRoot, dist)] : [destinationPath];
@@ -233,7 +225,7 @@ export async function applyIncrementalClientChanges(
     if (outDir === clientOutput) {
         await mapWithConcurrency(changedPaths, MAX_CONCURRENT_FILE_OPERATIONS, async (file) => {
             if (!isClientSource(file) || !file.endsWith('.ts') || file.endsWith('.d.ts')) return;
-            await emitBundleInput(repoRoot, file.slice(file.indexOf('/') + 1));
+            await emitBundleInput(repoRoot, file);
         });
     }
 }

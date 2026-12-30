@@ -10,7 +10,7 @@ import { spawnSync, write } from 'bun';
 
 import { productOutput } from './layout.ts';
 
-const root = path.join(import.meta.dirname, '../../..');
+const root = path.join(import.meta.dirname, '../..');
 
 /**
  * Get the ISO date for the build. Uses the git commit date of HEAD

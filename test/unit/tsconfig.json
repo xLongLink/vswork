@@ -27,7 +27,6 @@
 		"node/**/*.ts",
 		"browser/index.ts",
 		"*.ts",
-		"*.mts",
-		"electron/*.mts"
+		"*.mts"
 	]
 }

@@ -1,38 +1,24 @@
-import { cp, mkdir, rm } from 'node:fs/promises';
-import { join, resolve } from 'node:path';
+import { copyFile, mkdir, rm } from 'node:fs/promises';
 
 import { $ } from 'bun';
 
-import { engines } from './artcraft/build/manifest';
+import { copyRuntime } from './build/runtime';
+import { buildBrowserLibraries } from './core/build/browserLibraries';
+import { copyCodicons } from './core/build/codicons';
+import { bundleToOutput } from './workbench/build/bundle';
 
 export async function build() {
-    const runtime = resolve(Bun.env.VSWORK_RUNTIME ?? '../dist/workspace-runtime');
-    const engine = join(runtime, 'out');
-    if (!(await Bun.file(join(engine, 'vs/workbench/workbench.web.main.internal.js')).exists())) {
-        throw new Error('Build the browser runtime first or set VSWORK_RUNTIME. See web/README.md.');
-    }
-    await rm('dist', { force: true, recursive: true });
+    await rm('dist', { recursive: true, force: true });
     await mkdir('dist');
-    const result = await Bun.build({ entrypoints: ['src/index.html'], outdir: 'dist', target: 'browser' });
-    if (!result.success) {
-        throw new AggregateError(result.logs);
-    }
-    const options = {
-        recursive: true,
-        filter: (path: string) =>
-            !path.endsWith('.map') &&
-            !path.endsWith('extensionHostWorkerMain.js') &&
-            !path.endsWith('webWorkerExtensionHostIframe.html')
-    };
-    await cp(engine, 'dist/out', options);
-    const installed = await Promise.all(
-        Object.keys(engines).map((id) => Bun.file(`dist/out/vs/artcraft/${id}/${id}_bg.wasm`).exists())
-    );
-    if (!installed.every(Boolean)) {
-        await $`bash artcraft/build/install.sh dist`;
-    }
-    await cp(join(runtime, 'node_modules'), 'dist/node_modules', options);
-    await cp(join(runtime, 'LICENSE'), 'dist/LICENSE');
+    copyCodicons();
+    await buildBrowserLibraries();
+    await bundleToOutput('dist/out');
+    await Promise.all([
+        copyRuntime('dist'),
+        copyFile('LICENSE', 'dist/LICENSE'),
+        $`bash artcraft/build/install.sh dist`,
+        Bun.build({ entrypoints: ['src/index.html'], outdir: 'dist', target: 'browser' })
+    ]);
 }
 
 if (import.meta.main) {

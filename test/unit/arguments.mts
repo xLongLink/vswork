@@ -9,7 +9,7 @@ const flag = { type: 'boolean', default: false } as const;
 const text = { type: 'string' } as const;
 const list = { type: 'string', multiple: true } as const;
 
-export function parseTestArgs(runner: 'node' | 'browser' | 'electron') {
+export function parseTestArgs(runner: 'node' | 'browser') {
     const options = {
         build: flag,
         help: { ...flag, short: 'h' },

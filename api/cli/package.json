@@ -3,14 +3,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "bun build/cargo.ts",
-    "dev": "bun build/cargo.ts --watch",
-    "check": "bun build/cargo.ts check",
-    "test": "bun build/cargo.ts test",
-    "lint": "bun build/cargo.ts clippy -- -D warnings",
-    "clean": "cargo clean"
-  },
-  "devDependencies": {
-    "@vswork/core": "workspace:*"
+    "build": "cargo build --locked",
+    "check": "cargo check --locked",
+    "test": "cargo test --locked",
+    "lint": "cargo clippy --locked -- -D warnings"
   }
 }

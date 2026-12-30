@@ -1,9 +1,0 @@
-{
-	"extends": "../automation/tsconfig.json",
-	"compilerOptions": {
-		"types": ["node", "mocha"],
-		"noImplicitAny": false,
-		"preserveConstEnums": true
-	},
-	"include": ["src/**/*.ts"]
-}

@@ -9,7 +9,7 @@ import { $, stripANSI } from 'bun';
 
 import log, { style } from './log.ts';
 
-const root = path.resolve(import.meta.dirname, '../../..');
+const root = path.resolve(import.meta.dirname, '../..');
 const timestampRegex = /^\[\d{2}:\d{2}:\d{2}\]\s*/;
 
 interface CompilerOptions {
