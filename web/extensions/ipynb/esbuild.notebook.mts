@@ -4,4 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import { buildWebview } from '../../build/extensions/webview.mts';
 
-await buildWebview(import.meta.dirname, 'notebook-src', 'notebook-out', ['cellAttachmentRenderer.ts']);
+await Promise.all([
+    buildWebview(import.meta.dirname, 'notebook-src', 'notebook-out', ['cellAttachmentRenderer.ts']),
+    buildWebview(import.meta.dirname, 'notebook-src/renderer', 'renderer-out', ['index.ts'])
+]);

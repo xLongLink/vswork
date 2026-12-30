@@ -18,7 +18,7 @@ interface MarkdownEnv {
     outputItem: { metadata?: { attachments?: Record<string, Record<string, string>> } };
 }
 
-export async function activate(ctx: RendererContext<void>) {
+export async function activate(ctx: Pick<RendererContext<void>, 'getRenderer'>) {
     const markdownItRenderer = await ctx.getRenderer('vscode.markdown-it-renderer');
     if (!isMarkdownRenderer(markdownItRenderer)) {
         throw new Error(`Could not load 'vscode.markdown-it-renderer'`);

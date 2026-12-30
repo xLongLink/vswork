@@ -9,7 +9,7 @@
 			"DOM",
 			"DOM.Iterable"
 		],
-		"types": [],
+		"types": ["trusted-types"],
 		"skipLibCheck": true
 	}
 }

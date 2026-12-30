@@ -3,19 +3,20 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as assert from 'assert';
+import assert from 'node:assert/strict';
+import { describe, test } from 'bun:test';
 
 import { JSDOM } from 'jsdom';
 import type { RendererApi } from 'vscode-notebook-renderer';
 
-import { activate } from '..';
-import { LinkDetector } from '../linkify';
-import { IDisposable, IRichRenderContext, OutputWithAppend, RenderOptions } from '../rendererTypes';
+import { activate } from '../../extensions/ipynb/notebook-src/renderer/index';
+import { LinkDetector } from '../../extensions/ipynb/notebook-src/renderer/linkify';
+import { IDisposable, IRichRenderContext, OutputWithAppend, RenderOptions } from '../../extensions/ipynb/notebook-src/renderer/rendererTypes';
 
 const dom = new JSDOM();
 global.document = dom.window.document;
 
-suite('Notebook builtin output renderer', () => {
+describe('Notebook builtin output renderer', () => {
     const error = {
         name: 'TypeError',
         message: "Expected type `str`, but received type `<class 'int'>`",
