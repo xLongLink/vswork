@@ -30,6 +30,10 @@ export const IBrowserWorkbenchEnvironmentService = refineServiceDecorator<
     IBrowserWorkbenchEnvironmentService
 >(IEnvironmentService);
 
+export function usesBuiltinWorkspace(options: IWorkbenchConstructionOptions | undefined): boolean {
+    return !!(options?.workspaceFileSystem || options?.projectsView || options?.localFolder);
+}
+
 /**
  * A subclass of the `IWorkbenchEnvironmentService` to be used only environments
  * where the web API is available (browsers, Electron).

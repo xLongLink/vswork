@@ -13,7 +13,8 @@ const browserLibraries = [
     'common/yaml-parser',
     'common/marked/marked',
     'common/semver/semver',
-    'common/jsonc-parser'
+    'common/jsonc-parser',
+    'common/webLanguages'
 ];
 
 export async function buildBrowserLibraries() {

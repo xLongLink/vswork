@@ -335,6 +335,7 @@ import './contrib/remote/browser/remote.contribution.js';
 
 // Emmet
 import './contrib/emmet/browser/emmet.contribution.js';
+import './contrib/webLanguages/browser/webLanguages.contribution.js';
 
 // CodeEditor Contributions
 import './contrib/codeEditor/browser/codeEditor.contribution.js';

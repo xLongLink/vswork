@@ -58,6 +58,8 @@ try {
         const fixture = Bun.env.VSWORK_BROWSER_FIXTURE;
         const folders = ['src', 'lib'];
         if (fixture) {
+            await Bun.write(`${fixture}/page.html`, 'ul>li*2');
+            await Bun.write(`${fixture}/invalid.json`, '{"broken":}');
             for (const folder of folders) await Bun.write(`${fixture}/${folder}/initial.txt`, 'before');
         }
         const port = Number(Bun.env.API_TEST_PORT ?? 8787);
@@ -65,6 +67,25 @@ try {
         const example = first.getByRole('treeitem', { name: 'example.txt' });
         await example.waitFor();
         if (fixture) {
+            await first.getByRole('treeitem', { name: 'invalid.json' }).dblclick();
+            await first.locator('.monaco-editor .squiggly-error').first().waitFor();
+            await first.getByRole('treeitem', { name: 'page.html' }).dblclick();
+            const lines = first.locator('.view-lines').filter({ hasText: 'ul>li*2' }).first();
+            await lines.click();
+            await page.keyboard.press('Control+End');
+            await page.keyboard.press('F1');
+            await first.locator('.quick-input-widget input:visible').fill('>Emmet: Expand Abbreviation');
+            await page.keyboard.press('Enter');
+            await first.locator('.view-lines').filter({ hasText: /<ul>\s*<li><\/li>\s*<li><\/li>\s*<\/ul>/ }).first().waitFor();
+            await page.keyboard.press('Control+z');
+            await lines.waitFor();
+            await page.keyboard.press('Control+a');
+            await page.keyboard.type('<di');
+            await page.keyboard.press('Control+Space');
+            await first.locator('.suggest-widget .monaco-list-row').filter({ hasText: /^div\b/ }).first().waitFor();
+            await page.keyboard.press('Escape');
+            await page.keyboard.press('Control+z');
+            await lines.waitFor();
             for (const folder of folders) await first.getByRole('treeitem', { name: folder, exact: true }).click();
             await first.getByRole('treeitem', { name: 'initial.txt' }).nth(1).waitFor();
         }

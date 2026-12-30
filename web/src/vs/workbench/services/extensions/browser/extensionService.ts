@@ -33,7 +33,7 @@ import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.j
 import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 
-import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
+import { IBrowserWorkbenchEnvironmentService, usesBuiltinWorkspace } from '../../environment/browser/environmentService.js';
 import { IWorkbenchExtensionEnablementService } from '../../extensionManagement/common/extensionManagement.js';
 import { ILifecycleService, LifecyclePhase } from '../../lifecycle/common/lifecycle.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
@@ -114,22 +114,19 @@ export class ExtensionService extends AbstractExtensionService implements IExten
         @IDialogService dialogService: IDialogService
     ) {
         const extensionsProposedApi = instantiationService.createInstance(ExtensionsProposedApi);
-        const extensionHostFactory =
-            _browserEnvironmentService.options?.workspaceFileSystem ||
-            _browserEnvironmentService.options?.projectsView ||
-            _browserEnvironmentService.options?.localFolder
-                ? { createExtensionHost: () => null }
-                : new BrowserExtensionHostFactory(
-                      extensionsProposedApi,
-                      () => this._scanWebExtensions(),
-                      () => this._scanRemoteExtensionsForInitialStart(),
-                      () => this._getExtensionRegistrySnapshotWhenReady(),
-                      instantiationService,
-                      remoteAgentService,
-                      remoteAuthorityResolverService,
-                      extensionEnablementService,
-                      logService
-                  );
+        const extensionHostFactory = usesBuiltinWorkspace(_browserEnvironmentService.options)
+            ? { createExtensionHost: () => null }
+            : new BrowserExtensionHostFactory(
+                  extensionsProposedApi,
+                  () => this._scanWebExtensions(),
+                  () => this._scanRemoteExtensionsForInitialStart(),
+                  () => this._getExtensionRegistrySnapshotWhenReady(),
+                  instantiationService,
+                  remoteAgentService,
+                  remoteAuthorityResolverService,
+                  extensionEnablementService,
+                  logService
+              );
         super(
             { hasLocalProcess: false, allowRemoteExtensionsInLocalWebWorker: true },
             extensionsProposedApi,
@@ -172,11 +169,7 @@ export class ExtensionService extends AbstractExtensionService implements IExten
 
     private _scanWebExtensionsPromise: Promise<IExtensionDescription[]> | undefined;
     private _scanWebExtensions(): Promise<IExtensionDescription[]> {
-        if (
-            this._browserEnvironmentService.options?.workspaceFileSystem ||
-            this._browserEnvironmentService.options?.projectsView ||
-            this._browserEnvironmentService.options?.localFolder
-        ) {
+        if (usesBuiltinWorkspace(this._browserEnvironmentService.options)) {
             return Promise.resolve([]);
         }
         return (this._scanWebExtensionsPromise ??= this._webExtensionsScannerService
