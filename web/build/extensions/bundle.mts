@@ -2,13 +2,12 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { watchBuild } from '../build/core/watchBuild.ts';
+import { watchBuild } from '../core/watchBuild.ts';
 import type { BuildConfig } from 'bun';
 
-import { BuildLifecycle } from './build/buildEvents.mts';
+import { runBuildTask } from './buildEvents.mts';
 
 export interface RunConfig {
     readonly srcDir: string;
@@ -18,24 +17,6 @@ export interface RunConfig {
     readonly additionalWatchPaths?: readonly string[];
     readonly beforeBuild?: () => unknown;
 }
-
-/**
- * Returns the folder of an installed package, found like Node.js does from `fromDir`. bun can
- * hoist an extension's dependency to a parent folder's `node_modules`.
- */
-export function resolvePackageDirectory(fromDir: string, packageName: string): string {
-    for (let dir = path.resolve(fromDir); ; dir = path.dirname(dir)) {
-        const candidate = path.join(dir, 'node_modules', packageName);
-        if (existsSync(path.join(candidate, 'package.json'))) {
-            return candidate;
-        }
-        if (path.dirname(dir) === dir) {
-            throw new Error(`Cannot find package ${packageName} from ${fromDir}`);
-        }
-    }
-}
-
-const buildLifecycle = new BuildLifecycle();
 
 export function runBuild(
     config: RunConfig,
@@ -104,17 +85,10 @@ export async function runBundle(
 ): Promise<void> {
     const index = args.indexOf('--outputRoot');
     const outdir = index < 0 ? config.outdir : path.join(args[index + 1], path.basename(config.outdir));
-    const build = async () => {
-        const complete = buildLifecycle.start();
-        try {
-            await config.beforeBuild?.();
-            await bundle(outdir);
-        } catch (error) {
-            complete(true);
-            throw error;
-        }
-        complete();
-    };
+    const build = () => runBuildTask(async () => {
+        await config.beforeBuild?.();
+        await bundle(outdir);
+    });
     if (args.includes('--watch')) {
         const source = path.resolve(config.srcDir);
         const output = path.resolve(outdir);

@@ -5,7 +5,6 @@
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 
-import { resolvePackageDirectory } from '../esbuild-common.mts';
 import { run } from '../esbuild-extension-common.mts';
 import { updateMarkdownEditorManifestFiles } from './scripts/updateMarkdownEditorPackageJson.mts';
 
@@ -17,7 +16,7 @@ const outDir = path.join(import.meta.dirname, 'dist');
  */
 async function copyServerWorkerMain(outDir: string): Promise<void> {
     const srcPath = path.join(
-        resolvePackageDirectory(import.meta.dirname, 'vscode-markdown-languageserver'),
+        path.dirname(require.resolve('vscode-markdown-languageserver/package.json')),
         'dist',
         'node',
         'workerMain.js'

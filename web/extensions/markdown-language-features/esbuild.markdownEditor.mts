@@ -1,4 +1,3 @@
-/// <reference types="../../../build/node_modules/@types/bun" />
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
@@ -7,7 +6,7 @@ import { cp, stat } from 'node:fs/promises';
 import path from 'path';
 import { fileURLToPath } from 'url';
 
-import { buildWebview } from '../esbuild-webview-common.mts';
+import { buildWebview } from '../../build/extensions/webview.mts';
 import { markdownEditorOverridePlugin, resolveMarkdownEditorPackage } from './scripts/markdownEditorPackage.mts';
 
 const editorPackage = await resolveMarkdownEditorPackage();

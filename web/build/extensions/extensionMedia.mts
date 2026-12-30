@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { checkProject } from './watch.mts';
 
-const root = path.resolve(import.meta.dirname, '..');
+const root = path.resolve(import.meta.dirname, '../../extensions');
 
 async function bundle(script: string, watch: boolean) {
     const child = Bun.spawn([process.execPath, path.join(root, script), ...(watch ? ['--watch'] : [])], {

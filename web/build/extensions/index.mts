@@ -4,15 +4,14 @@ import { existsSync, globSync } from 'node:fs';
 import { cp, rm } from 'node:fs/promises';
 import path from 'node:path';
 
-import { copyCodicons } from '../../build/core/codicons.ts';
-import { runTypeScript } from '../../build/core/typescript.ts';
-import { watchBuild } from '../../build/core/watchBuild.ts';
+import { copyCodicons } from '../core/codicons.ts';
+import { runTypeScript } from '../core/typescript.ts';
+import { watchBuild } from '../core/watchBuild.ts';
 
-import { BuildLifecycle } from './buildEvents.mts';
+import { runBuildTask } from './buildEvents.mts';
 import { buildExtensionMedia } from './extensionMedia.mts';
 
-const root = path.resolve(import.meta.dirname, '..');
-const lifecycle = new BuildLifecycle();
+const root = path.resolve(import.meta.dirname, '../../extensions');
 const [mode, ...names] = process.argv.slice(2);
 const projects = new Map<string, string>();
 for (const config of globSync(['*/tsconfig.json', '*/{client,server,web}/tsconfig.json'], {
@@ -36,24 +35,17 @@ async function build(directory: string) {
     if (mode === 'clean') return remove(path.join(directory, 'dist'));
 
     const resource = (file: string) => !/\.[cm]?ts$/.test(file);
-    async function compile(changes: string[]) {
-        const finish = lifecycle.start();
-        try {
-            if (!changes.length) {
-                await cp(src, out, { recursive: true, dereference: true, filter: resource });
-            }
-            for (const file of changes.filter(resource)) {
-                const target = path.join(out, path.relative(src, file));
-                if (existsSync(file)) await cp(file, target, { recursive: true, dereference: true, filter: resource });
-                else await remove(target);
-            }
-            await runTypeScript(config, 'extensions', { emit: 'compile' });
-            finish();
-        } catch (error) {
-            finish(true);
-            throw error;
+    const compile = (changes: string[]) => runBuildTask(async () => {
+        if (!changes.length) {
+            await cp(src, out, { recursive: true, dereference: true, filter: resource });
         }
-    }
+        for (const file of changes.filter(resource)) {
+            const target = path.join(out, path.relative(src, file));
+            if (existsSync(file)) await cp(file, target, { recursive: true, dereference: true, filter: resource });
+            else await remove(target);
+        }
+        await runTypeScript(config, 'extensions', { emit: 'compile' });
+    });
     return mode === 'watch' ? watchBuild(src, compile) : compile([]);
 }
 

@@ -2498,7 +2498,7 @@
     "typecheck-web": "bun check --no-script -p tsconfig.browser.json --incremental",
     "watch-web": "bun run --parallel watch-bundle-web watch-typecheck-web",
     "watch-bundle-web": "bun ./esbuild.browser.mts --watch",
-    "watch-typecheck-web": "bun ../build/watch.mts tsconfig.browser.json",
+    "watch-typecheck-web": "bun ../../build/extensions/watch.mts tsconfig.browser.json",
     "build-mermaid": "bun ./esbuild.mermaid.mts",
     "watch-mermaid": "bun ./esbuild.mermaid.mts --watch"
   },
@@ -2513,7 +2513,7 @@
     "markdown-it": "^14.3.3",
     "morphdom": "^2.7.7",
     "picomatch": "^2.3.2",
-    "vscode-languageclient": "^9.0.1",
+    "vscode-languageclient": "^11.0.0",
     "vscode-languageserver-textdocument": "^1.0.11",
     "vscode-markdown-languageserver": "0.5.0",
     "vscode-uri": "^3.0.3",
