@@ -25,4 +25,4 @@ The command palette includes **VSWork: Disconnect**, **VSWork: Reconnect**, and 
 
 Build the web client and the API first. Run `bun run desktop /absolute/path/to/project` in `web/`. The launcher uses the repository's Linux Electron binary and `../api/dist/server.js` by default. Override `ELECTRON` and `VSWORK_API` to use other installations.
 
-The desktop launcher starts a managed local API with terminal access enabled, passes an ephemeral token to the window, and shuts down the API when Electron exits. Only launch trusted folders. The desktop launcher is separate from the existing packaged VSWork application.
+The first desktop launch starts a managed local API with terminal access enabled. Later launches for the same user forward folders to the running Electron instance. Each folder opens in its own window. All windows share access to all folders opened during the session, so only launch trusted folders with distinct names. The API shuts down when Electron exits. The desktop launcher is separate from the existing packaged VSWork application.

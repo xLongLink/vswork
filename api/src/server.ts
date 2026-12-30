@@ -1,5 +1,6 @@
 import { realpathSync, statSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
+import { createInterface } from 'node:readline';
 
 import type { ServerWebSocket } from 'bun';
 
@@ -19,6 +20,7 @@ if (lifecycle !== 'managed' && lifecycle !== 'persistent') {
     throw new Error('LIFECYCLE must be managed or persistent.');
 }
 const managed = lifecycle === 'managed';
+const desktop = managed && Bun.env.VSWORK_DESKTOP === '1';
 const idle = Number(Bun.env.IDLE_MS ?? (managed ? 30_000 : 1_800_000));
 const token = Bun.env.VSWORK_TOKEN || crypto.randomUUID();
 const origin = new URL(Bun.env.WEB_ORIGIN ?? 'http://127.0.0.1:5173').origin;
@@ -26,7 +28,7 @@ let shutdown: Timer | undefined;
 let sequence = 0;
 
 function scheduleShutdown() {
-    if (managed && ![...projects.values()].some((p) => p.clients.size)) {
+    if (managed && !desktop && ![...projects.values()].some((p) => p.clients.size)) {
         clearTimeout(shutdown);
         shutdown = setTimeout(stop, idle);
     }
@@ -164,15 +166,22 @@ function operation(value: unknown): value is Operation {
     }
 }
 
-for (const path of process.argv.slice(2)) {
+function register(path: string) {
     const root = realpathSync(path);
     const name = basename(root);
+    if (projects.get(name)?.root === root) {
+        return name;
+    }
     if (!name || projects.has(name) || !statSync(root).isDirectory()) {
         throw new Error('Provide directories with distinct names.');
     }
     projects.set(name, new Project(root));
+    return name;
 }
-if (!projects.size || !Number.isSafeInteger(idle) || idle < 1 || idle > 2147483647) {
+for (const path of process.argv.slice(2)) {
+    register(path);
+}
+if ((!desktop && !projects.size) || !Number.isSafeInteger(idle) || idle < 1 || idle > 2147483647) {
     throw new Error('Pass at least one workspace directory and a valid IDLE_MS.');
 }
 const server = Bun.serve<Client['data']>({
@@ -302,7 +311,23 @@ function stop() {
 process.on('SIGTERM', stop);
 process.on('SIGINT', stop);
 scheduleShutdown();
-console.log(`VSWork API ${server.url}`);
-if (!Bun.env.VSWORK_TOKEN) {
-    console.log(`Session token: ${token}`);
+if (desktop) {
+    const input = createInterface({ input: process.stdin });
+    input.on('close', stop);
+    input.on('line', (line) => {
+        try {
+            const path: unknown = JSON.parse(line);
+            if (typeof path !== 'string') {
+                throw new Error('Expected a directory.');
+            }
+            console.log(JSON.stringify({ origin: server.url.origin, workspace: register(path), token }));
+        } catch {
+            console.log(JSON.stringify({ error: 'Choose an accessible project with a distinct folder name.' }));
+        }
+    });
+} else {
+    console.log(`VSWork API ${server.url}`);
+    if (!Bun.env.VSWORK_TOKEN) {
+        console.log(`Session token: ${token}`);
+    }
 }

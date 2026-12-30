@@ -24,6 +24,8 @@ Pass one or more trusted directories with distinct base names. Install `rg` (rip
 
 Each active folder has one worker shared by its clients. Reopening a stopped workspace starts a new worker. Use SIGTERM or SIGINT to stop the API and its workers. A persistent server can be run by a user service manager.
 
+The desktop launcher sets `VSWORK_DESKTOP=1` in managed mode. It registers folders over a private stdin pipe and receives credentials over stdout. Workers still expire when idle. The supervisor exits when the launcher closes the pipe.
+
 **Terminal access grants full command execution as the API user, including outside the workspace.** Only enable it for trusted clients. The process starts in the selected project and is tied to the terminal socket. Closing that connection ends the terminal session.
 
 For remote use, keep the listener on loopback. Forward the port over SSH or put an HTTPS reverse proxy on the same host with WebSocket upgrades enabled. Set `WEB_ORIGIN` to the trusted web client's origin. Use the HTTPS origin as the API address when connecting through a proxy.

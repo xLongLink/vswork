@@ -163,8 +163,14 @@ form.onsubmit = (event) => {
         const origin = endpoint(address.value);
         const secret = token.value;
         const items = await discover(origin, secret);
-        if (local === origin && items.length === 1) {
-            await open(origin, secret, items[0]);
+        const selected = params.get('workspace');
+        const project = selected
+            ? items.find((item) => item.name === selected)
+            : items.length === 1
+              ? items[0]
+              : undefined;
+        if (local === origin && project) {
+            await open(origin, secret, project);
             return;
         }
         const choices = document.querySelector('#choices')!;
