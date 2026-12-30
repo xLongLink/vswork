@@ -3,14 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 import { type KatexOptions, ParseError, renderToString } from 'katex';
-import type * as markdownIt from 'markdown-it';
+import type MarkdownIt from 'markdown-it';
 import type { RendererContext } from 'vscode-notebook-renderer';
 
 declare function require(path: '@vscode/markdown-it-katex'): typeof import('@vscode/markdown-it-katex');
 
 function isMarkdownRenderer(
     renderer: unknown
-): renderer is { extendMarkdownIt(plugin: (md: markdownIt.MarkdownIt) => void): void } {
+): renderer is { extendMarkdownIt(plugin: (md: MarkdownIt) => void): void } {
     return (
         !!renderer &&
         typeof renderer === 'object' &&
@@ -61,7 +61,7 @@ export async function activate(ctx: RendererContext<void>) {
 
     const katex = require('@vscode/markdown-it-katex').default;
     const katexOptions = { globalGroup: true, enableBareBlocks: true, enableFencedBlocks: true, macros: {} };
-    markdownItRenderer.extendMarkdownIt((md: markdownIt.MarkdownIt) => {
+    markdownItRenderer.extendMarkdownIt((md) => {
         md.use(katex, katexOptions);
 
         const renderMarkdown = md.render.bind(md);

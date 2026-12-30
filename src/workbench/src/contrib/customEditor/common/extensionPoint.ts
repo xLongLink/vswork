@@ -20,7 +20,6 @@ import {
     ITableData
 } from '../../../services/extensionManagement/common/extensionFeatures.js';
 import { ExtensionsRegistry } from '../../../services/extensions/common/extensionsRegistry.js';
-import { languagesExtPoint } from '../../../services/language/common/languageService.js';
 import { CustomEditorPriority } from './customEditor.js';
 
 const Fields = Object.freeze({
@@ -151,7 +150,6 @@ export type ICustomEditorsExtensionPoint = TypeFromJsonSchema<typeof customEdito
 
 export const customEditorsExtensionPoint = ExtensionsRegistry.registerExtensionPoint<ICustomEditorsExtensionPoint[]>({
     extensionPoint: 'customEditors',
-    deps: [languagesExtPoint],
     jsonSchema: {
         description: nls.localize('contributes.customEditors', 'Contributed custom editors.'),
         type: 'array',

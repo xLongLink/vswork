@@ -19,12 +19,7 @@ import {
     Metadata,
     UninstallExtensionEvent
 } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
-import {
-    ExtensionType,
-    IExtension,
-    IExtensionIdentifier,
-    IExtensionManifest
-} from '@vswork/platform/extensions/common/extensions.js';
+import { IExtension, IExtensionIdentifier, IExtensionManifest } from '@vswork/platform/extensions/common/extensions.js';
 import { createDecorator, refineServiceDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
 export type DidChangeProfileEvent = { readonly added: ILocalExtension[]; readonly removed: ILocalExtension[] };
@@ -222,42 +217,4 @@ export interface IWorkbenchExtensionEnablementService {
 
 export interface IScannedExtension extends IExtension {
     readonly metadata?: Metadata;
-}
-
-export type ScanOptions = { readonly skipInvalidExtensions?: boolean };
-
-export const IWebExtensionsScannerService =
-    createDecorator<IWebExtensionsScannerService>('IWebExtensionsScannerService');
-export interface IWebExtensionsScannerService {
-    readonly _serviceBrand: undefined;
-
-    scanSystemExtensions(): Promise<IExtension[]>;
-    scanUserExtensions(profileLocation: URI, options?: ScanOptions): Promise<IScannedExtension[]>;
-    scanExtensionsUnderDevelopment(): Promise<IExtension[]>;
-    scanExistingExtension(
-        extensionLocation: URI,
-        extensionType: ExtensionType,
-        profileLocation: URI
-    ): Promise<IScannedExtension | null>;
-
-    addExtension(location: URI, metadata: Metadata, profileLocation: URI): Promise<IScannedExtension>;
-    addExtensionFromGallery(
-        galleryExtension: IGalleryExtension,
-        metadata: Metadata,
-        profileLocation: URI
-    ): Promise<IScannedExtension>;
-    removeExtension(extension: IScannedExtension, profileLocation: URI): Promise<void>;
-    copyExtensions(
-        fromProfileLocation: URI,
-        toProfileLocation: URI,
-        filter: (extension: IScannedExtension) => boolean
-    ): Promise<void>;
-
-    updateMetadata(
-        extension: IScannedExtension,
-        metaData: Partial<Metadata>,
-        profileLocation: URI
-    ): Promise<IScannedExtension>;
-
-    scanExtensionManifest(extensionLocation: URI): Promise<IExtensionManifest | null>;
 }

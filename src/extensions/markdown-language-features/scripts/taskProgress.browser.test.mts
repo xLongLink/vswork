@@ -21,10 +21,34 @@ it('renders isolated progress widgets with live checkbox/source updates, localiz
         '- [ ] Todo\n- [x] Done\n\n```widget:task-progress\n```\n\n```widget:task-progress\n```\n\n```text\nOrdinary code\n```\n';
     const themes: Record<string, { css: string; kind: string; id: string }> = {};
     for (const [name, relPath, kind, id, scheme] of [
-        ['dark', '../../theme-defaults/themes/dark_modern.json', 'vscode-dark', 'Dark Modern', 'dark'],
-        ['light', '../../theme-defaults/themes/light_modern.json', 'vscode-light', 'Light Modern', 'light'],
-        ['dark2026', '../../theme-defaults/themes/2026-dark.json', 'vscode-dark', 'Dark 2026', 'dark'],
-        ['abyss', '../../theme-abyss/themes/abyss-color-theme.json', 'vscode-dark', 'Abyss', 'dark']
+        [
+            'dark',
+            '../../../workbench/src/services/themes/media/theme-defaults/themes/dark_modern.json',
+            'vscode-dark',
+            'Dark Modern',
+            'dark'
+        ],
+        [
+            'light',
+            '../../../workbench/src/services/themes/media/theme-defaults/themes/light_modern.json',
+            'vscode-light',
+            'Light Modern',
+            'light'
+        ],
+        [
+            'dark2026',
+            '../../../workbench/src/services/themes/media/theme-defaults/themes/2026-dark.json',
+            'vscode-dark',
+            'Dark 2026',
+            'dark'
+        ],
+        [
+            'abyss',
+            '../../../workbench/src/services/themes/media/theme-abyss/themes/abyss-color-theme.json',
+            'vscode-dark',
+            'Abyss',
+            'dark'
+        ]
     ] as const) {
         const theme: { colors: Record<string, string> } = JSON5.parse(
             await readFile(fileURLToPath(new URL(relPath, import.meta.url)), 'utf8')

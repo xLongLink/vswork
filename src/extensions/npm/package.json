@@ -65,20 +65,6 @@
     }
   },
   "contributes": {
-    "languages": [
-      {
-        "id": "ignore",
-        "extensions": [
-          ".npmignore"
-        ]
-      },
-      {
-        "id": "properties",
-        "extensions": [
-          ".npmrc"
-        ]
-      }
-    ],
     "views": {
       "explorer": [
         {

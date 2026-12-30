@@ -9,14 +9,12 @@ import { Iterable } from '@vswork/core/common/iterator.js';
 import { getNodeType, parse as jsonParse } from '@vswork/core/common/json.js';
 import { Schemas } from '@vswork/core/common/network.js';
 import { basename, extname } from '@vswork/core/common/path.js';
-import { relativePath } from '@vswork/core/common/resources.js';
 import { isObject } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
 import { Placeholder, SnippetParser, Text, Variable } from '@vswork/editor/contrib/snippet/browser/snippetParser.js';
 import { KnownSnippetVariableNames } from '@vswork/editor/contrib/snippet/browser/snippetVariables.js';
 import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResourceLoader/common/extensionResourceLoader.js';
-import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
 
 class SnippetBodyInsights {
@@ -110,8 +108,7 @@ export class Snippet {
         readonly snippetSource: SnippetSource,
         readonly snippetIdentifier: string,
         readonly include?: string[],
-        readonly exclude?: string[],
-        readonly extensionId?: ExtensionIdentifier
+        readonly exclude?: string[]
     ) {
         this.prefixLow = prefix.toLowerCase();
         this._bodyInsights = new WindowIdleValue(getActiveWindow(), () => new SnippetBodyInsights(this.body));
@@ -187,7 +184,7 @@ interface JsonSerializedSnippets {
 export const enum SnippetSource {
     User = 1,
     Workspace = 2,
-    Extension = 3
+    Builtin = 3
 }
 
 export class SnippetFile {
@@ -201,12 +198,12 @@ export class SnippetFile {
         readonly source: SnippetSource,
         readonly location: URI,
         public defaultScopes: string[] | undefined,
-        private readonly _extension: IExtensionDescription | undefined,
+        private readonly _builtinLabel: string | undefined,
         private readonly _fileService: IFileService,
         private readonly _extensionResourceLoaderService: IExtensionResourceLoaderService
     ) {
         this.isGlobalSnippets = extname(location.path) === '.code-snippets';
-        this.isUserSnippets = !this._extension;
+        this.isUserSnippets = this.source !== SnippetSource.Builtin;
     }
 
     select(selector: string, bucket: Snippet[]): void {
@@ -249,7 +246,7 @@ export class SnippetFile {
     }
 
     private async _load(): Promise<string> {
-        if (this._extension) {
+        if (this.source === SnippetSource.Builtin) {
             return this._extensionResourceLoaderService.readExtensionResource(this.location);
         } else {
             const content = await this._fileService.readFile(this.location);
@@ -333,9 +330,8 @@ export class SnippetFile {
         }
 
         let source: string;
-        if (this._extension) {
-            // extension snippet -> show the name of the extension
-            source = this._extension.displayName || this._extension.name;
+        if (this._builtinLabel) {
+            source = this._builtinLabel;
         } else if (this.source === SnippetSource.Workspace) {
             // workspace -> only *.code-snippets files
             source = localize('source.workspaceSnippetGlobal', 'Workspace Snippet');
@@ -359,12 +355,9 @@ export class SnippetFile {
                     body,
                     source,
                     this.source,
-                    this._extension
-                        ? `${relativePath(this._extension.extensionLocation, this.location)}/${name}`
-                        : `${basename(this.location.path)}/${name}`,
+                    `${this.source === SnippetSource.Builtin ? 'snippets/' : ''}${basename(this.location.path)}/${name}`,
                     include,
-                    exclude,
-                    this._extension?.identifier
+                    exclude
                 )
             );
         }

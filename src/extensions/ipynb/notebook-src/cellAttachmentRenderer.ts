@@ -3,8 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type * as MarkdownIt from 'markdown-it';
-import type * as MarkdownItToken from 'markdown-it/lib/token';
+import type MarkdownIt from 'markdown-it';
 import type { RendererContext } from 'vscode-notebook-renderer';
 
 function isMarkdownRenderer(value: unknown): value is { extendMarkdownIt(fn: (md: MarkdownIt) => void): void } {
@@ -25,9 +24,9 @@ export async function activate(ctx: RendererContext<void>) {
         throw new Error(`Could not load 'vscode.markdown-it-renderer'`);
     }
 
-    markdownItRenderer.extendMarkdownIt((md: MarkdownIt) => {
+    markdownItRenderer.extendMarkdownIt((md) => {
         const original = md.renderer.rules.image;
-        md.renderer.rules.image = (tokens: MarkdownItToken[], idx: number, options, env: MarkdownEnv, self) => {
+        md.renderer.rules.image = (tokens, idx, options, env: MarkdownEnv, self) => {
             const token = tokens[idx];
             const src = token.attrGet('src');
             const attachments: Record<string, Record<string, string>> | undefined =

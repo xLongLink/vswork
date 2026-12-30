@@ -13,7 +13,6 @@ import { FileAccess, nodeModulesAsarUnpackedPath, nodeModulesPath } from '@vswor
 import { IObservable, observableFromEvent } from '@vswork/core/common/observable.js';
 import { isWeb } from '@vswork/core/common/platform.js';
 import * as resources from '@vswork/core/common/resources.js';
-import * as types from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import * as nls from '@vswork/core/nls.js';
 import { StandardTokenType } from '@vswork/editor/common/encodedTokenAttributes.js';
@@ -38,14 +37,14 @@ import { IFontTokenOptions } from '@vswork/platform/theme/common/themeService.js
 import type { IGrammar, IOnigLib, IRawTheme } from 'vscode-textmate';
 
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import { ExtensionMessageCollector, IExtensionPointUser } from '../../extensions/common/extensionsRegistry.js';
+import { builtinLanguages } from '../../language/common/builtinLanguages.js';
 import {
     ITextMateThemingRule,
     IWorkbenchColorTheme,
     IWorkbenchThemeService
 } from '../../themes/common/workbenchThemeService.js';
 import { missingTMGrammarErrorMessage, TMGrammarFactory } from '../common/TMGrammarFactory.js';
-import { grammarsExtPoint, ITMSyntaxExtensionPoint } from '../common/TMGrammars.js';
+import { ITMSyntaxExtensionPoint } from '../common/TMGrammars.js';
 import { IValidEmbeddedLanguagesMap, IValidGrammarDefinition, IValidTokenTypeMap } from '../common/TMScopeRegistry.js';
 import { ThreadedBackgroundTokenizerFactory } from './backgroundTokenization/threadedBackgroundTokenizerFactory.js';
 import { ITextMateTokenizationService } from './textMateTokenizationFeature.js';
@@ -58,15 +57,13 @@ export class TextMateTokenizationFeature extends Disposable implements ITextMate
     public _serviceBrand: undefined;
 
     private readonly _styleElement: HTMLStyleElement;
-    private readonly _createdModes: string[];
     private readonly _encounteredLanguages: boolean[];
 
     private _debugMode: boolean;
     private _debugModePrintFunc: (str: string) => void;
 
-    private _grammarDefinitions: IValidGrammarDefinition[] | null;
+    private readonly _grammarDefinitions: IValidGrammarDefinition[] = [];
     private _grammarFactory: TMGrammarFactory | null;
-    private readonly _tokenizersRegistrations;
     private _currentTheme: IRawTheme | null;
     private _currentTokenColorMap: string[] | null;
     private _currentTokenFontMap: IFontTokenOptions[] | null;
@@ -92,13 +89,10 @@ export class TextMateTokenizationFeature extends Disposable implements ITextMate
         @ITelemetryService private readonly _telemetryService: ITelemetryService
     ) {
         super();
-        this._createdModes = [];
         this._encounteredLanguages = [];
         this._debugMode = false;
         this._debugModePrintFunc = () => {};
-        this._grammarDefinitions = null;
         this._grammarFactory = null;
-        this._tokenizersRegistrations = this._register(new DisposableStore());
         this._currentTheme = null;
         this._currentTokenColorMap = null;
         this._currentTokenFontMap = null;
@@ -115,18 +109,11 @@ export class TextMateTokenizationFeature extends Disposable implements ITextMate
         this._styleElement = domStylesheets.createStyleSheet();
         this._styleElement.className = 'vscode-tokens-styles';
 
-        grammarsExtPoint.setHandler((extensions) => this._handleGrammarsExtPoint(extensions));
-
+        this._registerGrammars();
         this._updateTheme(this._themeService.getColorTheme(), true);
         this._register(
             this._themeService.onDidColorThemeChange(() => {
                 this._updateTheme(this._themeService.getColorTheme(), false);
-            })
-        );
-
-        this._register(
-            this._languageService.onDidRequestRichLanguageFeatures((languageId) => {
-                this._createdModes.push(languageId);
             })
         );
     }
@@ -139,57 +126,26 @@ export class TextMateTokenizationFeature extends Disposable implements ITextMate
         return !!this._configurationService.getValue<boolean>('editor.experimental.asyncTokenizationVerification');
     }
 
-    private _handleGrammarsExtPoint(extensions: readonly IExtensionPointUser<ITMSyntaxExtensionPoint[]>[]): void {
-        this._grammarDefinitions = null;
-        if (this._grammarFactory) {
-            this._grammarFactory.dispose();
-            this._grammarFactory = null;
-        }
-        this._tokenizersRegistrations.clear();
-
-        this._grammarDefinitions = [];
-        for (const extension of extensions) {
-            const grammars = extension.value;
+    private _registerGrammars(): void {
+        const base = FileAccess.asFileUri('vs/workbench/services/language/media');
+        for (const { folder, grammars } of builtinLanguages) {
             for (const grammar of grammars) {
-                const validatedGrammar = this._validateGrammarDefinition(extension, grammar);
-                if (validatedGrammar) {
-                    this._grammarDefinitions.push(validatedGrammar);
-                    if (validatedGrammar.language) {
-                        const lazyTokenizationSupport = new LazyTokenizationSupport(() =>
-                            this._createTokenizationSupport(validatedGrammar.language!)
-                        );
-                        this._tokenizersRegistrations.add(lazyTokenizationSupport);
-                        this._tokenizersRegistrations.add(
-                            TokenizationRegistry.registerFactory(validatedGrammar.language, lazyTokenizationSupport)
-                        );
-                    }
+                const definition = this._createGrammarDefinition(URI.joinPath(base, folder), grammar);
+                this._grammarDefinitions.push(definition);
+                const language = definition.language;
+                if (language) {
+                    const support = this._register(
+                        new LazyTokenizationSupport(() => this._createTokenizationSupport(language))
+                    );
+                    this._register(TokenizationRegistry.registerFactory(language, support));
                 }
             }
         }
-
         this._threadedBackgroundTokenizerFactory.setGrammarDefinitions(this._grammarDefinitions);
-
-        for (const createdMode of this._createdModes) {
-            TokenizationRegistry.getOrCreate(createdMode)?.catch(onUnexpectedError);
-        }
     }
 
-    private _validateGrammarDefinition(
-        extension: IExtensionPointUser<ITMSyntaxExtensionPoint[]>,
-        grammar: ITMSyntaxExtensionPoint
-    ): IValidGrammarDefinition | null {
-        if (
-            !validateGrammarExtensionPoint(
-                extension.description.extensionLocation,
-                grammar,
-                extension.collector,
-                this._languageService
-            )
-        ) {
-            return null;
-        }
-
-        const grammarLocation = resources.joinPath(extension.description.extensionLocation, grammar.path);
+    private _createGrammarDefinition(location: URI, grammar: ITMSyntaxExtensionPoint): IValidGrammarDefinition {
+        const grammarLocation = resources.joinPath(location, grammar.path);
 
         const embeddedLanguages = Object.create(null) as IValidEmbeddedLanguagesMap;
         if (grammar.embeddedLanguages) {
@@ -252,8 +208,7 @@ export class TextMateTokenizationFeature extends Disposable implements ITextMate
             tokenTypes: tokenTypes,
             injectTo: grammar.injectTo,
             balancedBracketSelectors: asStringArray(grammar.balancedBracketScopes, ['*']),
-            unbalancedBracketSelectors: asStringArray(grammar.unbalancedBracketScopes, []),
-            sourceExtensionId: extension.description.id
+            unbalancedBracketSelectors: asStringArray(grammar.unbalancedBracketScopes, [])
         };
     }
 
@@ -304,10 +259,6 @@ export class TextMateTokenizationFeature extends Disposable implements ITextMate
         }
     }
 
-    private _canCreateGrammarFactory(): boolean {
-        // Check if extension point is ready
-        return !!this._grammarDefinitions;
-    }
     private async _getOrCreateGrammarFactory(): Promise<TMGrammarFactory> {
         if (this._grammarFactory) {
             return this._grammarFactory;
@@ -342,7 +293,7 @@ export class TextMateTokenizationFeature extends Disposable implements ITextMate
                 logError: (msg: string, err: unknown) => this._logService.error(msg, err),
                 readFile: (resource: URI) => this._extensionResourceLoaderService.readExtensionResource(resource)
             },
-            this._grammarDefinitions || [],
+            this._grammarDefinitions,
             vscodeTextmate,
             onigLib
         );
@@ -356,10 +307,6 @@ export class TextMateTokenizationFeature extends Disposable implements ITextMate
         if (!this._languageService.isRegisteredLanguageId(languageId)) {
             return null;
         }
-        if (!this._canCreateGrammarFactory()) {
-            return null;
-        }
-
         try {
             const grammarFactory = await this._getOrCreateGrammarFactory();
             if (!grammarFactory.has(languageId)) {
@@ -644,101 +591,6 @@ function equalsTokenRules(a: ITextMateThemingRule[] | null, b: ITextMateThemingR
         } else if (!s1 || !s2) {
             return false;
         }
-    }
-    return true;
-}
-
-function validateGrammarExtensionPoint(
-    extensionLocation: URI,
-    syntax: ITMSyntaxExtensionPoint,
-    collector: ExtensionMessageCollector,
-    _languageService: ILanguageService
-): boolean {
-    if (
-        syntax.language &&
-        (typeof syntax.language !== 'string' || !_languageService.isRegisteredLanguageId(syntax.language))
-    ) {
-        collector.error(
-            nls.localize(
-                'invalid.language',
-                'Unknown language in `contributes.{0}.language`. Provided value: {1}',
-                grammarsExtPoint.name,
-                String(syntax.language)
-            )
-        );
-        return false;
-    }
-    if (!syntax.scopeName || typeof syntax.scopeName !== 'string') {
-        collector.error(
-            nls.localize(
-                'invalid.scopeName',
-                'Expected string in `contributes.{0}.scopeName`. Provided value: {1}',
-                grammarsExtPoint.name,
-                String(syntax.scopeName)
-            )
-        );
-        return false;
-    }
-    if (!syntax.path || typeof syntax.path !== 'string') {
-        collector.error(
-            nls.localize(
-                'invalid.path.0',
-                'Expected string in `contributes.{0}.path`. Provided value: {1}',
-                grammarsExtPoint.name,
-                String(syntax.path)
-            )
-        );
-        return false;
-    }
-    if (
-        syntax.injectTo &&
-        (!Array.isArray(syntax.injectTo) || syntax.injectTo.some((scope) => typeof scope !== 'string'))
-    ) {
-        collector.error(
-            nls.localize(
-                'invalid.injectTo',
-                'Invalid value in `contributes.{0}.injectTo`. Must be an array of language scope names. Provided value: {1}',
-                grammarsExtPoint.name,
-                JSON.stringify(syntax.injectTo)
-            )
-        );
-        return false;
-    }
-    if (syntax.embeddedLanguages && !types.isObject(syntax.embeddedLanguages)) {
-        collector.error(
-            nls.localize(
-                'invalid.embeddedLanguages',
-                'Invalid value in `contributes.{0}.embeddedLanguages`. Must be an object map from scope name to language. Provided value: {1}',
-                grammarsExtPoint.name,
-                JSON.stringify(syntax.embeddedLanguages)
-            )
-        );
-        return false;
-    }
-
-    if (syntax.tokenTypes && !types.isObject(syntax.tokenTypes)) {
-        collector.error(
-            nls.localize(
-                'invalid.tokenTypes',
-                'Invalid value in `contributes.{0}.tokenTypes`. Must be an object map from scope name to token type. Provided value: {1}',
-                grammarsExtPoint.name,
-                JSON.stringify(syntax.tokenTypes)
-            )
-        );
-        return false;
-    }
-
-    const grammarLocation = resources.joinPath(extensionLocation, syntax.path);
-    if (!resources.isEqualOrParent(grammarLocation, extensionLocation)) {
-        collector.warn(
-            nls.localize(
-                'invalid.path.1',
-                "Expected `contributes.{0}.path` ({1}) to be included inside extension's folder ({2}). This might make the extension non-portable.",
-                grammarsExtPoint.name,
-                grammarLocation.path,
-                extensionLocation.path
-            )
-        );
     }
     return true;
 }

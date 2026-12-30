@@ -37,10 +37,10 @@ import {
 } from '@vswork/platform/theme/common/themeService.js';
 
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
-import { IExtensionService } from '../../extensions/common/extensions.js';
 import { IHostService } from '../../host/browser/host.js';
 import { IWorkbenchLayoutService } from '../../layout/browser/layoutService.js';
 import { IUserDataInitializationService } from '../../userData/browser/userDataInit.js';
+import { iconThemes, ThemeRegistry, themes } from '../common/builtinThemes.js';
 import { ColorThemeData } from '../common/colorThemeData.js';
 import { registerColorThemeSchemas } from '../common/colorThemeSchema.js';
 import { registerFileIconThemeSchemas } from '../common/fileIconThemeSchema.js';
@@ -52,12 +52,6 @@ import {
     updateFileIconThemeConfigurationSchemas,
     updateProductIconThemeConfigurationSchemas
 } from '../common/themeConfiguration.js';
-import {
-    registerColorThemeExtensionPoint,
-    registerFileIconThemeExtensionPoint,
-    registerProductIconThemeExtensionPoint,
-    ThemeRegistry
-} from '../common/themeExtensionPoints.js';
 import {
     COLOR_THEME_DARK_INITIAL_COLORS,
     COLOR_THEME_LIGHT_INITIAL_COLORS,
@@ -105,10 +99,6 @@ function validateThemeId(theme: string): string {
     return theme;
 }
 
-const colorThemesExtPoint = registerColorThemeExtensionPoint();
-const fileIconThemesExtPoint = registerFileIconThemeExtensionPoint();
-const productIconThemesExtPoint = registerProductIconThemeExtensionPoint();
-
 export class WorkbenchThemeService extends Disposable implements IWorkbenchThemeService {
     declare readonly _serviceBrand: undefined;
 
@@ -137,7 +127,6 @@ export class WorkbenchThemeService extends Disposable implements IWorkbenchTheme
     private readonly productIconThemeSequencer: Sequencer;
 
     constructor(
-        @IExtensionService extensionService: IExtensionService,
         @IStorageService private readonly storageService: IStorageService,
         @IConfigurationService
         private readonly configurationService: IConfigurationService,
@@ -163,9 +152,7 @@ export class WorkbenchThemeService extends Disposable implements IWorkbenchTheme
         this.container = layoutService.mainContainer;
         this.settings = new ThemeConfiguration(configurationService, hostColorService);
 
-        this.colorThemeRegistry = this._register(
-            new ThemeRegistry(colorThemesExtPoint, ColorThemeData.fromExtensionTheme)
-        );
+        this.colorThemeRegistry = new ThemeRegistry(themes, ColorThemeData.fromExtensionTheme);
         this.colorThemeWatcher = this._register(
             new ThemeFileWatcher(fileService, environmentService, this.reloadCurrentColorTheme.bind(this))
         );
@@ -181,13 +168,10 @@ export class WorkbenchThemeService extends Disposable implements IWorkbenchTheme
         this.fileIconThemeWatcher = this._register(
             new ThemeFileWatcher(fileService, environmentService, this.reloadCurrentFileIconTheme.bind(this))
         );
-        this.fileIconThemeRegistry = this._register(
-            new ThemeRegistry(
-                fileIconThemesExtPoint,
-                FileIconThemeData.fromExtensionTheme,
-                true,
-                FileIconThemeData.noIconTheme
-            )
+        this.fileIconThemeRegistry = new ThemeRegistry(
+            iconThemes,
+            FileIconThemeData.fromExtensionTheme,
+            FileIconThemeData.noIconTheme
         );
         this.fileIconThemeLoader = new FileIconThemeLoader(extensionResourceLoaderService, languageService);
         this.onFileIconThemeChange = this._register(
@@ -202,13 +186,10 @@ export class WorkbenchThemeService extends Disposable implements IWorkbenchTheme
         this.productIconThemeWatcher = this._register(
             new ThemeFileWatcher(fileService, environmentService, this.reloadCurrentProductIconTheme.bind(this))
         );
-        this.productIconThemeRegistry = this._register(
-            new ThemeRegistry(
-                productIconThemesExtPoint,
-                ProductIconThemeData.fromExtensionTheme,
-                true,
-                ProductIconThemeData.defaultTheme
-            )
+        this.productIconThemeRegistry = new ThemeRegistry(
+            [],
+            ProductIconThemeData.fromExtensionTheme,
+            ProductIconThemeData.defaultTheme
         );
         this.onProductIconThemeChange = this._register(new Emitter<IWorkbenchProductIconTheme>());
         this.currentProductIconTheme = ProductIconThemeData.createUnloadedTheme('');
@@ -260,15 +241,13 @@ export class WorkbenchThemeService extends Disposable implements IWorkbenchTheme
             this.applyAndSetProductIconTheme(productIconData, true);
         }
 
-        extensionService
-            .whenInstalledExtensionsRegistered()
-            .then((_) => {
-                this.installConfigurationListener();
-                this.installPreferredSchemeListener();
-                this.installRegistryListeners()?.catch(errors.onUnexpectedError);
-                this.initialize(previousColorThemeSetting).catch(errors.onUnexpectedError);
-            })
-            .catch(errors.onUnexpectedError);
+        this.installConfigurationListener();
+        this.installPreferredSchemeListener();
+        this._register(this.languageService.onDidChange(() => this.reloadCurrentFileIconTheme()));
+        updateColorThemeConfigurationSchemas(this.colorThemeRegistry.getThemes());
+        updateFileIconThemeConfigurationSchemas(this.fileIconThemeRegistry.getThemes());
+        updateProductIconThemeConfigurationSchemas(this.productIconThemeRegistry.getThemes());
+        this.initialize(previousColorThemeSetting).catch(errors.onUnexpectedError);
 
         const codiconStyleSheet = createStyleSheet();
         codiconStyleSheet.id = 'codiconStyles';
@@ -286,15 +265,7 @@ export class WorkbenchThemeService extends Disposable implements IWorkbenchTheme
     private async initialize(
         themePreviousSettingsId: string | undefined
     ): Promise<[IWorkbenchColorTheme | null, IWorkbenchFileIconTheme | null, IWorkbenchProductIconTheme | null]> {
-        const extDevLocs = this.environmentService.extensionDevelopmentLocationURI;
-        const extDevLoc = extDevLocs && extDevLocs.length === 1 ? extDevLocs[0] : undefined; // in dev mode, switch to a theme provided by the extension under dev.
-
         const initializeColorTheme = async () => {
-            const devThemes = this.colorThemeRegistry.findThemeByExtensionLocation(extDevLoc);
-            if (devThemes.length) {
-                const matchedColorTheme = devThemes.find((theme) => theme.type === this.currentColorTheme.type);
-                return this.setColorTheme(matchedColorTheme ? matchedColorTheme.id : devThemes[0].id, undefined);
-            }
             let theme = this.colorThemeRegistry.findThemeBySettingsId(this.settings.colorTheme, undefined);
             if (!theme) {
                 // If the current theme is not available, first make sure setting sync is complete
@@ -310,10 +281,6 @@ export class WorkbenchThemeService extends Disposable implements IWorkbenchTheme
         };
 
         const initializeFileIconTheme = async () => {
-            const devThemes = this.fileIconThemeRegistry.findThemeByExtensionLocation(extDevLoc);
-            if (devThemes.length) {
-                return this.setFileIconTheme(devThemes[0].id, ConfigurationTarget.MEMORY);
-            }
             let theme = this.fileIconThemeRegistry.findThemeBySettingsId(this.settings.fileIconTheme);
             if (!theme) {
                 // If the current theme is not available, first make sure setting sync is complete
@@ -324,10 +291,6 @@ export class WorkbenchThemeService extends Disposable implements IWorkbenchTheme
         };
 
         const initializeProductIconTheme = async () => {
-            const devThemes = this.productIconThemeRegistry.findThemeByExtensionLocation(extDevLoc);
-            if (devThemes.length) {
-                return this.setProductIconTheme(devThemes[0].id, ConfigurationTarget.MEMORY);
-            }
             let theme = this.productIconThemeRegistry.findThemeBySettingsId(this.settings.productIconTheme);
             if (!theme) {
                 // If the current theme is not available, first make sure setting sync is complete
@@ -488,99 +451,6 @@ export class WorkbenchThemeService extends Disposable implements IWorkbenchTheme
                     }
                 }
             })
-        );
-    }
-
-    private installRegistryListeners(): Promise<void> {
-        let prevColorId: string | undefined = undefined;
-
-        // update settings schema setting for theme specific settings
-        this._register(
-            this.colorThemeRegistry.onDidChange(async (event) => {
-                updateColorThemeConfigurationSchemas(event.themes);
-                if (await this.restoreColorTheme()) {
-                    // checks if theme from settings exists and is set
-                    // restore theme
-                    if (
-                        this.currentColorTheme.settingsId === ThemeSettingDefaults.COLOR_THEME_DARK &&
-                        !types.isUndefined(prevColorId) &&
-                        this.colorThemeRegistry.findThemeById(prevColorId)
-                    ) {
-                        await this.setColorTheme(prevColorId, 'auto');
-                        prevColorId = undefined;
-                    } else if (event.added.some((t) => t.settingsId === this.currentColorTheme.settingsId)) {
-                        await this.reloadCurrentColorTheme();
-                    }
-                } else if (event.removed.some((t) => t.settingsId === this.currentColorTheme.settingsId)) {
-                    // current theme is no longer available
-                    prevColorId = this.currentColorTheme.id;
-                    const defaultTheme = this.colorThemeRegistry.findThemeBySettingsId(
-                        ThemeSettingDefaults.COLOR_THEME_DARK
-                    );
-                    await this.setColorTheme(defaultTheme, 'auto');
-                }
-            })
-        );
-
-        let prevFileIconId: string | undefined = undefined;
-        this._register(
-            this._register(
-                this.fileIconThemeRegistry.onDidChange(async (event) => {
-                    updateFileIconThemeConfigurationSchemas(event.themes);
-                    if (await this.restoreFileIconTheme()) {
-                        // checks if theme from settings exists and is set
-                        // restore theme
-                        if (
-                            this.currentFileIconTheme.id === DEFAULT_FILE_ICON_THEME_ID &&
-                            !types.isUndefined(prevFileIconId) &&
-                            this.fileIconThemeRegistry.findThemeById(prevFileIconId)
-                        ) {
-                            await this.setFileIconTheme(prevFileIconId, 'auto');
-                            prevFileIconId = undefined;
-                        } else if (event.added.some((t) => t.settingsId === this.currentFileIconTheme.settingsId)) {
-                            await this.reloadCurrentFileIconTheme();
-                        }
-                    } else if (event.removed.some((t) => t.settingsId === this.currentFileIconTheme.settingsId)) {
-                        // current theme is no longer available
-                        prevFileIconId = this.currentFileIconTheme.id;
-                        await this.setFileIconTheme(DEFAULT_FILE_ICON_THEME_ID, 'auto');
-                    }
-                })
-            )
-        );
-
-        let prevProductIconId: string | undefined = undefined;
-        this._register(
-            this.productIconThemeRegistry.onDidChange(async (event) => {
-                updateProductIconThemeConfigurationSchemas(event.themes);
-                if (await this.restoreProductIconTheme()) {
-                    // checks if theme from settings exists and is set
-                    // restore theme
-                    if (
-                        this.currentProductIconTheme.id === DEFAULT_PRODUCT_ICON_THEME_ID &&
-                        !types.isUndefined(prevProductIconId) &&
-                        this.productIconThemeRegistry.findThemeById(prevProductIconId)
-                    ) {
-                        await this.setProductIconTheme(prevProductIconId, 'auto');
-                        prevProductIconId = undefined;
-                    } else if (event.added.some((t) => t.settingsId === this.currentProductIconTheme.settingsId)) {
-                        await this.reloadCurrentProductIconTheme();
-                    }
-                } else if (event.removed.some((t) => t.settingsId === this.currentProductIconTheme.settingsId)) {
-                    // current theme is no longer available
-                    prevProductIconId = this.currentProductIconTheme.id;
-                    await this.setProductIconTheme(DEFAULT_PRODUCT_ICON_THEME_ID, 'auto');
-                }
-            })
-        );
-        this._register(this.languageService.onDidChange(() => this.reloadCurrentFileIconTheme()));
-
-        return Promise.all([this.getColorThemes(), this.getFileIconThemes(), this.getProductIconThemes()]).then(
-            ([ct, fit, pit]) => {
-                updateColorThemeConfigurationSchemas(ct);
-                updateFileIconThemeConfigurationSchemas(fit);
-                updateProductIconThemeConfigurationSchemas(pit);
-            }
         );
     }
 

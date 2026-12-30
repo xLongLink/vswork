@@ -2,7 +2,7 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-import { basename } from 'node:path';
+import { basename, join } from 'node:path';
 
 import { update } from 'vscode-grammar-updater';
 
@@ -194,6 +194,7 @@ function patchRazor(grammar: Grammar): void {
 }
 
 const extension = basename(process.cwd());
+process.chdir(join(import.meta.dirname, '../workbench/src/services/language/media', extension));
 switch (extension) {
     case 'cpp':
         await update(

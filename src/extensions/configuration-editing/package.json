@@ -40,36 +40,26 @@
     }
   },
   "contributes": {
-    "languages": [
+    "jsonValidation": [
       {
-        "id": "jsonc",
-        "extensions": [
-          ".code-workspace",
-          "language-configuration.json",
-          "icon-theme.json",
-          "color-theme.json"
-        ],
-        "filenames": [
-          "settings.json",
-          "launch.json",
-          "tasks.json",
-          "mcp.json",
-          "keybindings.json",
-          "extensions.json",
-          "argv.json",
-          "profiles.json",
-          "devcontainer.json",
-          ".devcontainer.json"
-        ]
+        "fileMatch": "*language-configuration.json",
+        "url": "vscode://schemas/language-configuration"
       },
       {
-        "id": "json",
-        "extensions": [
-          ".code-profile"
-        ]
-      }
-    ],
-    "jsonValidation": [
+        "fileMatch": [
+          "*icon-theme.json",
+          "!*product-icon-theme.json"
+        ],
+        "url": "vscode://schemas/icon-theme"
+      },
+      {
+        "fileMatch": "*product-icon-theme.json",
+        "url": "vscode://schemas/product-icon-theme"
+      },
+      {
+        "fileMatch": "*color-theme.json",
+        "url": "vscode://schemas/color-theme"
+      },
       {
         "fileMatch": "vscode://defaultsettings/keybindings.json",
         "url": "vscode://schemas/keybindings"

@@ -30,7 +30,6 @@ import { createScopedLineTokens, getWordAtColumn, ILineWordScope } from '@vswork
 import { ITextModel } from '@vswork/editor/common/model.js';
 import { SnippetParser } from '@vswork/editor/contrib/snippet/browser/snippetParser.js';
 import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
-import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 
 import { ISnippetsService } from './snippets.js';
 import { Snippet, SnippetSource } from './snippetsFile.js';
@@ -54,7 +53,6 @@ export class SnippetCompletion implements CompletionItem {
     sortText: string;
     kind: CompletionItemKind;
     insertTextRules: CompletionItemInsertTextRule;
-    extensionId?: ExtensionIdentifier;
     command?: Command;
 
     constructor(
@@ -64,9 +62,8 @@ export class SnippetCompletion implements CompletionItem {
         this.label = { label: snippet.prefix, description: snippet.name };
         this.detail = localize('detail.snippet', '{0} ({1})', snippet.description || snippet.name, snippet.source);
         this.insertText = snippet.codeSnippet;
-        this.extensionId = snippet.extensionId;
         this.range = range;
-        this.sortText = `${snippet.snippetSource === SnippetSource.Extension ? 'z' : 'a'}-${snippet.prefix}`;
+        this.sortText = `${snippet.snippetSource === SnippetSource.Builtin ? 'z' : 'a'}-${snippet.prefix}`;
         this.kind = CompletionItemKind.Snippet;
         this.insertTextRules = CompletionItemInsertTextRule.InsertAsSnippet;
         this.command = { id: markSnippetAsUsed, title: '', arguments: [snippet] };

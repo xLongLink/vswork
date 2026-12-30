@@ -9,7 +9,6 @@ import * as domStylesheetsJs from '@vswork/core/browser/domStylesheets.js';
 import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
 import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
 import * as aria from '@vswork/core/browser/ui/aria/aria.js';
-import { Button } from '@vswork/core/browser/ui/button/button.js';
 import { SimpleIconLabel } from '@vswork/core/browser/ui/iconLabel/simpleIconLabel.js';
 import { IInputOptions, InputBox } from '@vswork/core/browser/ui/inputbox/inputBox.js';
 import { CachedListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
@@ -43,7 +42,6 @@ import { URI } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
 import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
-import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import {
     ConfigurationTarget,
     getLanguageTagSettingPlainKey,
@@ -60,13 +58,7 @@ import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IMarkdownRendererService } from '@vswork/platform/markdown/browser/markdownRenderer.js';
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
-import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
-import {
-    defaultButtonStyles,
-    getInputBoxStyle,
-    getListStyles,
-    getSelectBoxStyles
-} from '@vswork/platform/theme/browser/defaultStyles.js';
+import { getInputBoxStyle, getListStyles, getSelectBoxStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
 import { editorBackground, foreground } from '@vswork/platform/theme/common/colorRegistry.js';
 import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
@@ -124,7 +116,6 @@ import {
     SettingsTreeElement,
     SettingsTreeGroupChild,
     SettingsTreeGroupElement,
-    SettingsTreeNewExtensionsElement,
     SettingsTreeSettingElement
 } from './settingsTreeModels.js';
 import {
@@ -622,7 +613,7 @@ export async function createTocTreeForExtensionSettings(
         // Sort the outermost settings.
         extGroups.sort((a, b) => a.label.localeCompare(b.label));
 
-        return { id: 'extensions', label: localize('extensions', 'Extensions'), children: extGroups };
+        return { id: 'extensions', label: localize('builtinFeatures', 'Built-in Features'), children: extGroups };
     });
 }
 
@@ -799,11 +790,6 @@ interface ISettingBoolItemTemplate extends ISettingItemTemplate<boolean> {
     checkbox: Toggle;
 }
 
-interface ISettingExtensionToggleItemTemplate extends ISettingItemTemplate<undefined> {
-    actionButton: Button;
-    dismissButton: Button;
-}
-
 interface ISettingTextItemTemplate extends ISettingItemTemplate<string> {
     inputBox: InputBox;
     validationErrorMessageElement: HTMLElement;
@@ -841,11 +827,6 @@ interface ISettingObjectItemTemplate extends ISettingItemTemplate<Record<string,
     validationErrorMessageElement: HTMLElement;
 }
 
-interface ISettingNewExtensionsTemplate extends IDisposableTemplate {
-    button: Button;
-    context?: SettingsTreeNewExtensionsElement;
-}
-
 interface IGroupTitleTemplate extends IDisposableTemplate {
     context?: SettingsTreeGroupElement;
     parent: HTMLElement;
@@ -863,9 +844,7 @@ const SETTINGS_OBJECT_TEMPLATE_ID = 'settings.object.template';
 const SETTINGS_BOOL_OBJECT_TEMPLATE_ID = 'settings.boolObject.template';
 const SETTINGS_COMPLEX_TEMPLATE_ID = 'settings.complex.template';
 const SETTINGS_COMPLEX_OBJECT_TEMPLATE_ID = 'settings.complexObject.template';
-const SETTINGS_NEW_EXTENSIONS_TEMPLATE_ID = 'settings.newExtensions.template';
 const SETTINGS_ELEMENT_TEMPLATE_ID = 'settings.group.template';
-const SETTINGS_EXTENSION_TOGGLE_TEMPLATE_ID = 'settings.extensionToggle.template';
 
 export interface ISettingChangeEvent {
     key: string;
@@ -962,16 +941,12 @@ export abstract class AbstractSettingRenderer
         @IOpenerService protected readonly _openerService: IOpenerService,
         @IInstantiationService
         protected readonly _instantiationService: IInstantiationService,
-        @ICommandService protected readonly _commandService: ICommandService,
         @IContextMenuService
         protected readonly _contextMenuService: IContextMenuService,
         @IKeybindingService
         protected readonly _keybindingService: IKeybindingService,
         @IConfigurationService
         protected readonly _configService: IConfigurationService,
-        @IExtensionService protected readonly _extensionsService: IExtensionService,
-        @IProductService protected readonly _productService: IProductService,
-        @ITelemetryService protected readonly _telemetryService: ITelemetryService,
         @IHoverService protected readonly _hoverService: IHoverService,
         @IMarkdownRendererService
         private readonly _markdownRendererService: IMarkdownRendererService
@@ -1306,55 +1281,6 @@ class SettingGroupRenderer implements ITreeRenderer<SettingsTreeGroupElement, ne
 
     disposeTemplate(templateData: IGroupTitleTemplate): void {
         templateData.toDispose.dispose();
-    }
-}
-
-export class SettingNewExtensionsRenderer implements ITreeRenderer<
-    SettingsTreeNewExtensionsElement,
-    never,
-    ISettingNewExtensionsTemplate
-> {
-    templateId = SETTINGS_NEW_EXTENSIONS_TEMPLATE_ID;
-
-    constructor(@ICommandService private readonly _commandService: ICommandService) {}
-
-    renderTemplate(container: HTMLElement): ISettingNewExtensionsTemplate {
-        const toDispose = new DisposableStore();
-
-        container.classList.add('setting-item-new-extensions');
-
-        const button = new Button(container, { title: true, ...defaultButtonStyles });
-        toDispose.add(button);
-        toDispose.add(
-            button.onDidClick(() => {
-                if (template.context) {
-                    this._commandService
-                        .executeCommand(
-                            'workbench.extensions.action.showExtensionsWithIds',
-                            template.context.extensionIds
-                        )
-                        ?.catch(onUnexpectedError);
-                }
-            })
-        );
-        button.label = localize('newExtensionsButtonLabel', 'Show matching extensions');
-        button.element.classList.add('settings-new-extensions-button');
-
-        const template: ISettingNewExtensionsTemplate = { button, toDispose };
-
-        return template;
-    }
-
-    renderElement(
-        element: ITreeNode<SettingsTreeNewExtensionsElement, never>,
-        index: number,
-        templateData: ISettingNewExtensionsTemplate
-    ): void {
-        templateData.context = element.element;
-    }
-
-    disposeTemplate(template: IDisposableTemplate): void {
-        template.toDispose.dispose();
     }
 }
 
@@ -2486,92 +2412,11 @@ class SettingBoolRenderer
     }
 }
 
-type ManageExtensionClickTelemetryClassification = {
-    extensionId: {
-        classification: 'SystemMetaData';
-        purpose: 'FeatureInsight';
-        comment: 'The extension the user went to manage.';
-    };
-    owner: 'rzhao271';
-    comment: 'Event used to gain insights into when users interact with an extension management setting';
-};
-
-class SettingsExtensionToggleRenderer
-    extends AbstractSettingRenderer
-    implements ITreeRenderer<SettingsTreeSettingElement, never, ISettingExtensionToggleItemTemplate>
-{
-    templateId = SETTINGS_EXTENSION_TOGGLE_TEMPLATE_ID;
-
-    private readonly _onDidDismissExtensionSetting = this._register(new Emitter<string>());
-    readonly onDidDismissExtensionSetting = this._onDidDismissExtensionSetting.event;
-
-    renderTemplate(_container: HTMLElement): ISettingExtensionToggleItemTemplate {
-        const common = super.renderCommonTemplate(null, _container, 'extension-toggle');
-
-        const actionButton = new Button(common.containerElement, { title: false, ...defaultButtonStyles });
-        actionButton.element.classList.add('setting-item-extension-toggle-button');
-        actionButton.label = localize('showExtension', 'Show Extension');
-
-        const dismissButton = new Button(common.containerElement, {
-            title: false,
-            secondary: true,
-            ...defaultButtonStyles
-        });
-        dismissButton.element.classList.add('setting-item-extension-dismiss-button');
-        dismissButton.label = localize('dismiss', 'Dismiss');
-
-        const template: ISettingExtensionToggleItemTemplate = { ...common, actionButton, dismissButton };
-
-        this.addSettingElementFocusHandler(template);
-
-        return template;
-    }
-
-    renderElement(
-        element: ITreeNode<SettingsTreeSettingElement, never>,
-        index: number,
-        templateData: ISettingExtensionToggleItemTemplate
-    ): void {
-        super.renderSettingElement(element, index, templateData);
-    }
-
-    protected renderValue(
-        dataElement: SettingsTreeSettingElement,
-        template: ISettingExtensionToggleItemTemplate,
-        _onChange: (_: undefined) => void
-    ): void {
-        template.elementDisposables.clear();
-
-        const extensionId = dataElement.setting.displayExtensionId!;
-        template.elementDisposables.add(
-            template.actionButton.onDidClick(() => {
-                this._telemetryService.publicLog2<{ extensionId: string }, ManageExtensionClickTelemetryClassification>(
-                    'ManageExtensionClick',
-                    { extensionId }
-                );
-                this._commandService.executeCommand('extension.open', extensionId)?.catch(onUnexpectedError);
-            })
-        );
-
-        template.elementDisposables.add(
-            template.dismissButton.onDidClick(() => {
-                this._telemetryService.publicLog2<{ extensionId: string }, ManageExtensionClickTelemetryClassification>(
-                    'DismissExtensionClick',
-                    { extensionId }
-                );
-                this._onDidDismissExtensionSetting.fire(extensionId);
-            })
-        );
-    }
-}
-
 export class SettingTreeRenderers extends Disposable {
     readonly onDidClickOverrideElement: Event<ISettingOverrideClickEvent>;
 
     private readonly _onDidChangeSetting = this._register(new Emitter<ISettingChangeEvent>());
     readonly onDidChangeSetting: Event<ISettingChangeEvent>;
-
-    readonly onDidDismissExtensionSetting: Event<string>;
 
     readonly onDidOpenSettings: Event<string>;
 
@@ -2627,12 +2472,6 @@ export class SettingTreeRenderers extends Disposable {
 
         const actionFactory = (setting: ISetting, settingTarget: SettingsTarget) =>
             this.getActionsForSetting(setting, settingTarget);
-        const emptyActionFactory = (_: ISetting) => [];
-        const extensionRenderer = this._instantiationService.createInstance(
-            SettingsExtensionToggleRenderer,
-            [],
-            emptyActionFactory
-        );
         const settingRenderers = [
             this._instantiationService.createInstance(SettingBoolRenderer, this.settingActions, actionFactory),
             this._instantiationService.createInstance(SettingNumberRenderer, this.settingActions, actionFactory),
@@ -2645,8 +2484,7 @@ export class SettingTreeRenderers extends Disposable {
             this._instantiationService.createInstance(SettingIncludeRenderer, this.settingActions, actionFactory),
             this._instantiationService.createInstance(SettingEnumRenderer, this.settingActions, actionFactory),
             this._instantiationService.createInstance(SettingObjectRenderer, this.settingActions, actionFactory),
-            this._instantiationService.createInstance(SettingBoolObjectRenderer, this.settingActions, actionFactory),
-            extensionRenderer
+            this._instantiationService.createInstance(SettingBoolObjectRenderer, this.settingActions, actionFactory)
         ];
 
         this.onDidClickOverrideElement = Event.any(...settingRenderers.map((r) => r.onDidClickOverrideElement));
@@ -2654,18 +2492,13 @@ export class SettingTreeRenderers extends Disposable {
             ...settingRenderers.map((r) => r.onDidChangeSetting),
             this._onDidChangeSetting.event
         );
-        this.onDidDismissExtensionSetting = extensionRenderer.onDidDismissExtensionSetting;
         this.onDidOpenSettings = Event.any(...settingRenderers.map((r) => r.onDidOpenSettings));
         this.onDidClickSettingLink = Event.any(...settingRenderers.map((r) => r.onDidClickSettingLink));
         this.onDidFocusSetting = Event.any(...settingRenderers.map((r) => r.onDidFocusSetting));
         this.onDidChangeSettingHeight = Event.any(...settingRenderers.map((r) => r.onDidChangeSettingHeight));
         this.onApplyFilter = Event.any(...settingRenderers.map((r) => r.onApplyFilter));
 
-        this.allRenderers = [
-            ...settingRenderers,
-            this._instantiationService.createInstance(SettingGroupRenderer),
-            this._instantiationService.createInstance(SettingNewExtensionsRenderer)
-        ];
+        this.allRenderers = [...settingRenderers, this._instantiationService.createInstance(SettingGroupRenderer)];
     }
 
     private getActionsForSetting(setting: ISetting, settingTarget: SettingsTarget): IAction[] {
@@ -2872,13 +2705,6 @@ export class SettingsTreeFilter implements ITreeFilter<SettingsTreeElement> {
             return TreeVisibility.Recurse;
         }
 
-        // Filtered "new extensions" button
-        if (element instanceof SettingsTreeNewExtensionsElement) {
-            if (this.viewState.tagFilters?.size || this.viewState.categoryFilter) {
-                return false;
-            }
-        }
-
         return true;
     }
 
@@ -2927,18 +2753,12 @@ export class SettingsTreeFilter implements ITreeFilter<SettingsTreeElement> {
 }
 
 class SettingsTreeDelegate extends CachedListVirtualDelegate<SettingsTreeGroupChild> {
-    getTemplateId(
-        element: SettingsTreeGroupElement | SettingsTreeSettingElement | SettingsTreeNewExtensionsElement
-    ): string {
+    getTemplateId(element: SettingsTreeGroupElement | SettingsTreeSettingElement): string {
         if (element instanceof SettingsTreeGroupElement) {
             return SETTINGS_ELEMENT_TEMPLATE_ID;
         }
 
         if (element instanceof SettingsTreeSettingElement) {
-            if (element.valueType === SettingValueType.ExtensionToggle) {
-                return SETTINGS_EXTENSION_TOGGLE_TEMPLATE_ID;
-            }
-
             const invalidTypeError = element.isConfigured && getInvalidTypeError(element.value, element.setting.type);
             if (invalidTypeError) {
                 return SETTINGS_COMPLEX_TEMPLATE_ID;
@@ -3000,16 +2820,10 @@ class SettingsTreeDelegate extends CachedListVirtualDelegate<SettingsTreeGroupCh
             return SETTINGS_COMPLEX_TEMPLATE_ID;
         }
 
-        if (element instanceof SettingsTreeNewExtensionsElement) {
-            return SETTINGS_NEW_EXTENSIONS_TEMPLATE_ID;
-        }
-
         throw new Error('unknown element type: ' + String(element));
     }
 
-    hasDynamicHeight(
-        element: SettingsTreeGroupElement | SettingsTreeSettingElement | SettingsTreeNewExtensionsElement
-    ): boolean {
+    hasDynamicHeight(element: SettingsTreeGroupElement | SettingsTreeSettingElement): boolean {
         return !(element instanceof SettingsTreeGroupElement);
     }
 

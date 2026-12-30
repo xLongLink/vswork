@@ -1077,7 +1077,6 @@ export class UserDataSyncWorkbenchContribution extends Disposable implements IWo
                             f1: true,
                             precondition: when,
                             menu: [
-                                { group: '3_configuration', id: MenuId.GlobalActivity, when, order: 2 },
                                 { group: '3_configuration', id: MenuId.MenubarPreferencesMenu, when, order: 2 },
                                 { group: '1_settings', id: MenuId.AccountsContext, when, order: 2 }
                             ]
@@ -1105,10 +1104,7 @@ export class UserDataSyncWorkbenchContribution extends Disposable implements IWo
                             id: 'workbench.userData.actions.turningOn',
                             title: localize('turning on sync', 'Turning on Settings Sync...'),
                             precondition: ContextKeyExpr.false(),
-                            menu: [
-                                { group: '3_configuration', id: MenuId.GlobalActivity, when, order: 2 },
-                                { group: '1_settings', id: MenuId.AccountsContext, when }
-                            ]
+                            menu: [{ group: '1_settings', id: MenuId.AccountsContext, when }]
                         });
                     }
                     async run(): Promise<void> {}
@@ -1252,7 +1248,6 @@ export class UserDataSyncWorkbenchContribution extends Disposable implements IWo
                             title: localize('sync is on', 'Settings Sync is On'),
                             toggled: ContextKeyTrueExpr.INSTANCE,
                             menu: [
-                                { id: MenuId.GlobalActivity, group: '3_configuration', when, order: 2 },
                                 { id: MenuId.MenubarPreferencesMenu, group: '3_configuration', when, order: 2 },
                                 { id: MenuId.AccountsContext, group: '1_settings', when }
                             ]

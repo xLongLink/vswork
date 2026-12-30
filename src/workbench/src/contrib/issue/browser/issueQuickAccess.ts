@@ -3,10 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Codicon } from '@vswork/core/common/codicons.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { matchesFuzzy } from '@vswork/core/common/filters.js';
-import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { localize } from '@vswork/core/nls.js';
 import { IMenuService, MenuId, MenuItemAction, SubmenuItemAction } from '@vswork/platform/actions/common/actions.js';
 import { ICommandService } from '@vswork/platform/commands/common/commands.js';
@@ -17,8 +15,7 @@ import {
     FastAndSlowPicks,
     IPickerQuickAccessItem,
     PickerQuickAccessProvider,
-    Picks,
-    TriggerAction
+    Picks
 } from '@vswork/platform/quickinput/browser/pickerQuickAccess.js';
 import { IQuickPickSeparator } from '@vswork/platform/quickinput/common/quickInput.js';
 
@@ -126,37 +123,15 @@ export class IssueQuickAccess extends PickerQuickAccessProvider<IPickerQuickAcce
         action?: MenuItemAction | SubmenuItemAction,
         extension?: IExtensionDescription
     ): IPickerQuickAccessItem | undefined {
-        const buttons = [
-            {
-                iconClass: ThemeIcon.asClassName(Codicon.info),
-                tooltip: localize('contributedIssuePage', 'Open Extension Page')
-            }
-        ];
-
         let label: string;
-        let trigger: () => TriggerAction;
         let accept: () => void;
         if (action && 'source' in action.item && action.item.source) {
             label = action.item.source?.title;
-            trigger = () => {
-                if ('source' in action.item && action.item.source) {
-                    this.commandService
-                        .executeCommand('extension.open', action.item.source.id)
-                        ?.catch(onUnexpectedError);
-                }
-                return TriggerAction.CLOSE_PICKER;
-            };
             accept = () => {
                 action.run()?.catch(onUnexpectedError);
             };
         } else if (extension) {
             label = extension.displayName ?? extension.name;
-            trigger = () => {
-                this.commandService
-                    .executeCommand('extension.open', extension.identifier.value)
-                    ?.catch(onUnexpectedError);
-                return TriggerAction.CLOSE_PICKER;
-            };
             accept = () => {
                 this.commandService
                     .executeCommand('workbench.action.openIssueReporter', extension.identifier.value)
@@ -168,7 +143,7 @@ export class IssueQuickAccess extends PickerQuickAccessProvider<IPickerQuickAcce
 
         const highlights = matchesFuzzy(filter, label, true);
         if (highlights) {
-            return { label, highlights: { label: highlights }, buttons, trigger, accept };
+            return { label, highlights: { label: highlights }, accept };
         }
         return undefined;
     }

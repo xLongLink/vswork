@@ -16,11 +16,10 @@ import {
 } from 'vscode';
 
 import { Runtime } from './htmlClient';
-import { LanguageParticipants } from './languageParticipants';
 
 export function activateAutoInsertion(
     provider: (kind: 'autoQuote' | 'autoClose', document: TextDocument, position: Position) => Thenable<string | null>,
-    languageParticipants: LanguageParticipants,
+    documentSelector: readonly string[],
     runtime: Runtime
 ): Disposable {
     const disposables: Disposable[] = [];
@@ -46,7 +45,7 @@ export function activateAutoInsertion(
             return;
         }
         const document = editor.document;
-        if (!languageParticipants.useAutoInsert(document.languageId)) {
+        if (!documentSelector.includes(document.languageId)) {
             return;
         }
         const configurations = workspace.getConfiguration(undefined, document.uri);

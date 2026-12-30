@@ -3,37 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Disposable, EventEmitter, extensions, Uri, workspace } from 'vscode';
+import { Disposable, EventEmitter, Uri, workspace } from 'vscode';
 import { Utils } from 'vscode-uri';
 
-import { Runtime } from './htmlClient';
-import { getHtmlContributions } from './languageParticipants';
-
-export function getCustomDataSource(runtime: Runtime, toDispose: Disposable[]) {
-    let localExtensionUris = new Set<string>();
-    let externalExtensionUris = new Set<string>();
+export function getCustomDataSource(toDispose: Disposable[]) {
     const workspaceUris = new Set<string>();
-
     collectInWorkspaces(workspaceUris);
-    collectInExtensions(localExtensionUris, externalExtensionUris);
-
     const onChange = new EventEmitter<void>();
-
-    toDispose.push(
-        extensions.onDidChange((_) => {
-            const newLocalExtensionUris = new Set<string>();
-            const newExternalExtensionUris = new Set<string>();
-            collectInExtensions(newLocalExtensionUris, newExternalExtensionUris);
-            if (
-                hasChanges(newLocalExtensionUris, localExtensionUris) ||
-                hasChanges(newExternalExtensionUris, externalExtensionUris)
-            ) {
-                localExtensionUris = newLocalExtensionUris;
-                externalExtensionUris = newExternalExtensionUris;
-                onChange.fire();
-            }
-        })
-    );
+    toDispose.push(onChange);
     toDispose.push(
         workspace.onDidChangeConfiguration((e) => {
             if (e.affectsConfiguration('html.customData')) {
@@ -47,7 +24,7 @@ export function getCustomDataSource(runtime: Runtime, toDispose: Disposable[]) {
     toDispose.push(
         workspace.onDidChangeTextDocument((e) => {
             const path = e.document.uri.toString();
-            if (externalExtensionUris.has(path) || workspaceUris.has(path)) {
+            if (workspaceUris.has(path)) {
                 onChange.fire();
             }
         })
@@ -55,18 +32,13 @@ export function getCustomDataSource(runtime: Runtime, toDispose: Disposable[]) {
 
     return {
         get uris() {
-            return [...localExtensionUris].concat([...externalExtensionUris], [...workspaceUris]);
+            return [...workspaceUris];
         },
         get onDidChange() {
             return onChange.event;
         },
         getContent(uriString: string): Thenable<string> {
             const uri = Uri.parse(uriString);
-            if (localExtensionUris.has(uriString)) {
-                return workspace.fs.readFile(uri).then((buffer) => {
-                    return new runtime.TextDecoder().decode(buffer);
-                });
-            }
             return workspace.openTextDocument(uri).then((doc) => {
                 return doc.getText();
             });
@@ -74,29 +46,15 @@ export function getCustomDataSource(runtime: Runtime, toDispose: Disposable[]) {
     };
 }
 
-function hasChanges(s1: Set<string>, s2: Set<string>) {
-    if (s1.size !== s2.size) {
-        return true;
-    }
-    for (const uri of s1) {
-        if (!s2.has(uri)) {
-            return true;
-        }
-    }
-    return false;
-}
-
 function isURI(uriOrPath: string) {
     return /^(?<scheme>\w[\w\d+.-]*):/.test(uriOrPath);
 }
 
-function collectInWorkspaces(workspaceUris: Set<string>): Set<string> {
+function collectInWorkspaces(workspaceUris: Set<string>): void {
     const workspaceFolders = workspace.workspaceFolders;
 
-    const dataPaths = new Set<string>();
-
     if (!workspaceFolders) {
-        return dataPaths;
+        return;
     }
 
     const collect = (uriOrPaths: string[] | undefined, rootFolder: Uri) => {
@@ -126,29 +84,6 @@ function collectInWorkspaces(workspaceUris: Set<string>): Set<string> {
                     collect(customDataInspect.workspaceValue, workspace.workspaceFile);
                 }
                 collect(customDataInspect.globalValue, folderUri);
-            }
-        }
-    }
-    return dataPaths;
-}
-
-function collectInExtensions(localExtensionUris: Set<string>, externalUris: Set<string>): void {
-    for (const extension of extensions.allAcrossExtensionHosts) {
-        const contributions = getHtmlContributions(extension.packageJSON);
-        if (!('html' in contributions)) continue;
-        const { html } = contributions;
-        if (!html || typeof html !== 'object' || !('customData' in html)) continue;
-        const { customData } = html;
-        if (Array.isArray(customData)) {
-            for (const uriOrPath of customData) {
-                if (typeof uriOrPath !== 'string') continue;
-                if (!isURI(uriOrPath)) {
-                    // relative path in an extension
-                    localExtensionUris.add(Uri.joinPath(extension.extensionUri, uriOrPath).toString());
-                } else {
-                    // external uri
-                    externalUris.add(uriOrPath);
-                }
             }
         }
     }
