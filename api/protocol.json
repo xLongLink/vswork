@@ -28,7 +28,7 @@
       "title": "Workspace", "type": "object", "additionalProperties": false,
       "required": ["name", "status"],
       "properties": {
-        "name": { "type": "string" }, "terminal": { "type": "boolean" },
+        "name": { "type": "string", "pattern": "^[^\\\\/\\u0000]+$" }, "terminal": { "type": "boolean" },
         "gridcraft": { "type": "boolean" },
         "status": { "enum": ["running", "idle"] }
       }
@@ -44,6 +44,13 @@
     "request": {
       "title": "Operation",
       "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["op","paths"],
+          "properties": {
+            "op": { "const": "refresh" },
+            "paths": { "type": "array", "items": { "type": "string" } }
+          }
+        },
         {
           "title": "GitRequest", "type": "object", "additionalProperties": false, "required": ["op","action","path"],
           "properties": {
@@ -110,6 +117,15 @@
       "title": "Reply",
       "oneOf": [
         {
+          "type": "object", "additionalProperties": false, "required": ["listings"],
+          "properties": {
+            "listings": {
+              "type": "array",
+              "items": { "type": ["array","null"], "items": { "type": "string" } }
+            }
+          }
+        },
+        {
           "title": "GitResult", "type": "object", "additionalProperties": false, "required": ["changes"],
           "properties": {
             "branch": { "type": "string" },
@@ -120,7 +136,8 @@
                 "type": "object", "title": "GitChange", "additionalProperties": false,
                 "required": ["path","index","working"],
                 "properties": {
-                  "path": { "type": "string" }, "index": { "type": "string" }, "working": { "type": "string" }
+                  "path": { "type": "string", "not": { "pattern": "(^|/)\\.\\.(/|$)" } },
+                  "index": { "type": "string" }, "working": { "type": "string" }
                 }
               }
             }
@@ -134,9 +151,11 @@
               "type": "array",
               "items": {
                 "type": "object", "title": "Hit", "additionalProperties": false, "required": ["path"],
+                "dependencies": { "text": ["line", "start", "end"] },
                 "properties": {
-                  "path": { "type": "string" }, "line": { "type": "number" }, "text": { "type": "string" },
-                  "start": { "type": "number" }, "end": { "type": "number" }
+                  "path": { "type": "string", "not": { "pattern": "(^|/)\\.\\.(/|$)" } },
+                  "line": { "type": "integer" }, "text": { "type": "string" },
+                  "start": { "type": "integer" }, "end": { "type": "integer" }
                 }
               }
             }
@@ -162,6 +181,7 @@
         {
           "type": "object", "additionalProperties": false, "required": ["entries"],
           "properties": {
+            "refreshLimit": { "type": "integer", "minimum": 1 },
             "entries": {
               "type": "array",
               "items": {

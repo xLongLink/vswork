@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { findLast } from '@vswork/core/common/arraysFind.js';
 import { BugIndicatingError } from '@vswork/core/common/errors.js';
 import * as strings from '@vswork/core/common/strings.js';
 
@@ -285,8 +284,7 @@ export class GuidesTextModelPart extends TextModelPart implements IGuidesTextMod
                     : this.textModel.bracketPairs.getBracketPairsInRange(Range.fromPositions(activePosition)).toArray()
             ).filter((bp) => Range.strictContainsPosition(bp.range, activePosition));
 
-            activeBracketPairRange = findLast(
-                bracketsContainingActivePosition,
+            activeBracketPairRange = bracketsContainingActivePosition.findLast(
                 (i) => includeSingleLinePairs || i.range.startLineNumber !== i.range.endLineNumber
             )?.range;
         }

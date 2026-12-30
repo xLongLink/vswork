@@ -49,9 +49,18 @@ try {
             await launcher.getByRole('button', { name: 'Connect', exact: true }).click();
             return page.frameLocator(`iframe[title="project (127.0.0.1:${port})"]`);
         }
+        const fixture = Bun.env.VSWORK_BROWSER_FIXTURE;
+        const folders = ['src', 'lib'];
+        if (fixture) {
+            for (const folder of folders) await Bun.write(`${fixture}/${folder}/initial.txt`, 'before');
+        }
         const first = await connect(8787, token);
         const example = first.getByRole('treeitem', { name: 'example.txt' });
         await example.waitFor();
+        if (fixture) {
+            for (const folder of folders) await first.getByRole('treeitem', { name: folder, exact: true }).click();
+            await first.getByRole('treeitem', { name: 'initial.txt' }).nth(1).waitFor();
+        }
         if (
             await first
                 .locator('.part.sidebar .pane-header')
@@ -109,10 +118,15 @@ try {
         await first.locator('body').evaluate(() => window.dispatchEvent(new Event('testDisconnect')));
         const reconnect = first.getByRole('button', { name: 'Reconnect', exact: true });
         await reconnect.waitFor();
-        const fixture = Bun.env.VSWORK_BROWSER_FIXTURE;
-        if (fixture) await Bun.write(`${fixture}/offline.txt`, 'created offline');
+        if (fixture) {
+            await Bun.write(`${fixture}/offline.txt`, 'created offline');
+            for (const folder of folders) await Bun.write(`${fixture}/${folder}/new.txt`, 'created offline');
+        }
         await reconnect.click();
-        if (fixture) await first.getByRole('treeitem', { name: 'offline.txt' }).waitFor();
+        if (fixture) {
+            await first.getByRole('treeitem', { name: 'offline.txt' }).waitFor();
+            await first.getByRole('treeitem', { name: 'new.txt' }).nth(1).waitFor();
+        }
         await draft.first().waitFor();
         await first.getByRole('button', { name: 'Switch Project' }).click();
         for (const [parent, title] of [['one', 'local'], ['two', 'local-1'], ['one', 'local']]) {

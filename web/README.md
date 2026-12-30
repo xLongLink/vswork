@@ -26,4 +26,4 @@ The command palette includes **VSWork: Disconnect**, **VSWork: Reconnect**, and 
 - Use the Source Control menu for history, local branches, merge, fetch, fast-forward pull and push to `origin`. Configure Git identity and credentials on the server.
 - Open a conflicted file to edit it, or right-click to accept the current or incoming version. Review, save and stage the result before committing.
 
-`bun run build` produces a static site in `dist/`. Use `bun run check` and `bun run test` for verification. `src/protocol.d.ts` is a generated copy of the API v1 contract. No server source is needed to build or run the client.
+`bun run build` produces a static site in `dist/`. Use `bun run check` and `bun run test` for verification. The API v1 types and browser validators are generated from `api/protocol.json` by `make contract` at the repository root. No server source is needed to build or run the client.

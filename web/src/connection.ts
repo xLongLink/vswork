@@ -1,4 +1,5 @@
 import type { Credentials, Operation, Reply, Workspace } from './protocol';
+import { isChange, isReply, isWorkspace } from './validators.js';
 
 export function endpoint(address: string) {
     const url = new URL(address);
@@ -14,10 +15,6 @@ export function endpoint(address: string) {
     return url.origin;
 }
 
-function records(value: unknown): value is Record<string, unknown>[] {
-    return Array.isArray(value) && value.every((item: unknown) => !!item && typeof item === 'object');
-}
-
 export async function discover(address: string, token: string): Promise<Workspace> {
     const response = await fetch(`${address}/v1/workspace`, {
         headers: { Authorization: `Bearer ${token}` },
@@ -28,93 +25,21 @@ export async function discover(address: string, token: string): Promise<Workspac
         throw new Error(response.status === 401 ? 'Check your access token.' : 'Cannot load workspace.');
     }
     const data: unknown = await response.json();
-    if (
-        !data ||
-        typeof data !== 'object' ||
-        Array.isArray(data) ||
-        !('name' in data) ||
-        typeof data.name !== 'string' ||
-        !data.name ||
-        /[\\/\0]/.test(data.name) ||
-        !('status' in data) ||
-        (data.status !== 'running' && data.status !== 'idle') ||
-        ('terminal' in data && typeof data.terminal !== 'boolean') ||
-        ('gridcraft' in data && typeof data.gridcraft !== 'boolean')
-    ) {
-        throw new Error('Invalid workspace response.');
-    }
-    return {
-        name: data.name,
-        status: data.status,
-        terminal: 'terminal' in data && data.terminal === true,
-        gridcraft: 'gridcraft' in data && data.gridcraft === true
-    };
+    if (!isWorkspace(data)) throw new Error('Invalid workspace response.');
+    return data;
 }
 
-function isReply(value: unknown): value is Reply {
-    if (!value || typeof value !== 'object') {
-        return false;
+export function openSocket(address: string, channel: 'workspace' | 'terminal', credentials: Credentials) {
+    const socket = new WebSocket(`${address.replace(/^http/, 'ws')}/v1/${channel}`);
+    socket.addEventListener('open', () => socket.send(JSON.stringify(credentials)), { once: true });
+    if (typeof window !== 'undefined') {
+        const hide = (event: PageTransitionEvent) => {
+            if (!event.persisted) socket.close();
+        };
+        window.addEventListener('pagehide', hide);
+        socket.addEventListener('close', () => window.removeEventListener('pagehide', hide), { once: true });
     }
-    if ('error' in value) {
-        return typeof value.error === 'string' && (!('code' in value) || typeof value.code === 'string');
-    }
-    if ('ok' in value) {
-        return value.ok === true;
-    }
-    if ('changes' in value) {
-        return (
-            (!('branch' in value) || typeof value.branch === 'string') &&
-            (!('output' in value) || typeof value.output === 'string') &&
-            records(value.changes) &&
-            value.changes.every(
-                (item) =>
-                    typeof item?.path === 'string' &&
-                    !item.path.split('/').includes('..') &&
-                    typeof item.index === 'string' &&
-                    typeof item.working === 'string'
-            )
-        );
-    }
-    if ('hits' in value) {
-        return (
-            'limited' in value &&
-            typeof value.limited === 'boolean' &&
-            records(value.hits) &&
-            value.hits.every(
-                (hit) =>
-                    typeof hit?.path === 'string' &&
-                    !hit.path.split('/').includes('..') &&
-                    (hit.text === undefined ||
-                        (typeof hit.text === 'string' &&
-                            Number.isInteger(hit.line) &&
-                            Number.isInteger(hit.start) &&
-                            Number.isInteger(hit.end)))
-            )
-        );
-    }
-    if ('directory' in value) {
-        return (
-            typeof value.directory === 'boolean' &&
-            'mtime' in value &&
-            typeof value.mtime === 'number' &&
-            'ctime' in value &&
-            typeof value.ctime === 'number' &&
-            'size' in value &&
-            typeof value.size === 'number'
-        );
-    }
-    if ('entries' in value) {
-        return (
-            records(value.entries) &&
-            value.entries.every((e) => typeof e?.name === 'string' && typeof e.directory === 'boolean')
-        );
-    }
-    return (
-        'revision' in value &&
-        typeof value.revision === 'string' &&
-        (!('text' in value) || typeof value.text === 'string') &&
-        (!('data' in value) || typeof value.data === 'string')
-    );
+    return socket;
 }
 
 export class WorkspaceError extends Error {
@@ -127,33 +52,23 @@ export class WorkspaceError extends Error {
 }
 
 export class Connection {
-    private socket: WebSocket;
-    private queue = Promise.resolve();
+    private readonly socket: WebSocket;
+    readonly initial: Promise<Reply>;
+    private queue: Promise<unknown>;
     onChange?: (path: string, deleted: boolean) => void;
     private pending?: { resolve: (reply: Reply) => void; reject: (error: Error) => void };
 
-    constructor(address: string, onClose: (event: CloseEvent) => void) {
-        this.socket = new WebSocket(`${address.replace(/^http/, 'ws')}/v1/workspace`);
+    constructor(address: string, credentials: Credentials, onClose: (event: CloseEvent) => void) {
+        this.socket = openSocket(address, 'workspace', credentials);
         this.socket.onmessage = (event: MessageEvent<string>) => {
             try {
                 const value: unknown = JSON.parse(event.data);
-                if (
-                    value &&
-                    typeof value === 'object' &&
-                    'changed' in value &&
-                    typeof value.changed === 'string' &&
-                    'deleted' in value &&
-                    typeof value.deleted === 'boolean'
-                ) {
+                if (isChange(value)) {
                     this.onChange?.(value.changed, value.deleted);
                     return;
                 }
-                if (!isReply(value)) {
-                    throw new Error('Unexpected server response.');
-                }
-                if ('error' in value) {
-                    throw new WorkspaceError(value.error, value.code);
-                }
+                if (!isReply(value)) throw new Error('Unexpected server response.');
+                if ('error' in value) throw new WorkspaceError(value.error, value.code);
                 this.pending?.resolve(value);
             } catch (error) {
                 this.pending?.reject(error instanceof Error ? error : new Error('Invalid response.'));
@@ -163,34 +78,24 @@ export class Connection {
             this.pending?.reject(new Error('Connection closed.'));
             onClose(event);
         };
+        this.initial = this.request();
+        this.queue = this.initial;
     }
 
-    send(message: Credentials | Operation) {
+    send(message: Operation) {
         const result = this.queue.then(() => this.request(message));
-        this.queue = result.then(
-            () => {},
-            () => {}
-        );
+        this.queue = result.catch(() => {});
         return result;
     }
 
-    private async request(message: Credentials | Operation) {
-        if (this.pending || this.socket.readyState > WebSocket.OPEN) {
-            throw new Error('Workspace unavailable. Try again.');
-        }
-        const timer = setTimeout(
-            () => this.close(),
-            'op' in message && ['git', 'stage', 'unstage', 'status'].includes(message.op) ? 70000 : 15000
-        );
+    private async request(message?: Operation) {
+        if (this.socket.readyState > WebSocket.OPEN) throw new Error('Workspace unavailable. Try again.');
+        const git = message && ['git', 'stage', 'unstage', 'status'].includes(message.op);
+        const timer = setTimeout(() => this.close(), git ? 70000 : 15000);
         try {
             return await new Promise<Reply>((resolve, reject) => {
                 this.pending = { resolve, reject };
-                const send = () => this.socket.send(JSON.stringify(message));
-                if (this.socket.readyState === WebSocket.OPEN) {
-                    send();
-                } else {
-                    this.socket.onopen = send;
-                }
+                if (message) this.socket.send(JSON.stringify(message));
             });
         } finally {
             clearTimeout(timer);

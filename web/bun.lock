@@ -90,13 +90,10 @@
       "dependencies": {
         "@vscode/iconv-lite-umd": "0.7.1",
         "@vswork/core": "workspace:*",
-        "@xterm/addon-serialize": "^0.15.0-beta.331",
-        "@xterm/addon-unicode11": "^0.10.0-beta.331",
         "@xterm/headless": "^6.1.0-beta.335",
         "@xterm/xterm": "^6.1.0-beta.337",
         "minimist": "^1.2.8",
         "socket.io-client": "^4.8.4",
-        "vscode-regexpp": "^3.1.0",
       },
       "devDependencies": {
         "events": "^3.3.0",
@@ -124,9 +121,7 @@
         "@xterm/xterm": "^6.1.0-beta.337",
         "jschardet": "3.1.4",
         "katex": "^0.16.47",
-        "minimist": "^1.2.8",
         "vscode-oniguruma": "1.7.0",
-        "vscode-regexpp": "^3.1.0",
         "vscode-textmate": "^9.4.1",
         "zod": "^4.6.7",
       },
@@ -135,7 +130,6 @@
         "@types/svgo": "2.6.4",
         "@vscode/component-explorer": "^0.2.1-161",
         "events": "^3.3.0",
-        "jsonc-parser": "3.3.1",
         "sinon": "^12.0.1",
         "source-map": "0.6.1",
         "source-map-support": "^0.5.21",
@@ -552,8 +546,6 @@
     "undici-types": ["undici-types@7.16.0", "", {}, "sha512-Zz+aZWSj8LE6zoxD+xrjh4VfkIG8Ya6LvYkZqtUQGJPZjYl53ypCaUwWqo7eI0x66KBGeRo+mlBEkMSeSZ38Nw=="],
 
     "vscode-oniguruma": ["vscode-oniguruma@1.7.0", "", {}, "sha512-L9WMGRfrjOhgHSdOYgCt/yRMsXzLDJSL7BPrOZt73gU0iWO4mpqzqQzOz5srxqTvMBaR0XZTSrVWo4j55Rc6cA=="],
-
-    "vscode-regexpp": ["vscode-regexpp@3.1.0", "", {}, "sha512-pqtN65VC1jRLawfluX4Y80MMG0DHJydWhe5ZwMHewZD6sys4LbU6lHwFAHxeuaVE6Y6+xZOtAw+9hvq7/0ejkg=="],
 
     "vscode-textmate": ["vscode-textmate@9.4.1", "", {}, "sha512-E783VjU3LhOf9CPCZno+lL/zLtLJzFCBaCXobHiOW1Z6PdWeW0RQy3StXtuEUWyklSbXj2e623EOe7utDmQGOg=="],
 

@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
+import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { Emitter, Event, PauseableEmitter } from '@vswork/core/common/event.js';
 import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import {
@@ -13,13 +13,9 @@ import {
     SocketDiagnosticsEventType
 } from '@vswork/core/parts/ipc/common/ipc.net.js';
 
-export const makeRawSocketHeaders = (path: string, query: string, _deubgLabel: string) => {
+function makeRawSocketHeaders(path: string, query: string) {
     // https://tools.ietf.org/html/rfc6455#section-4
-    const buffer = new Uint8Array(16);
-    for (let i = 0; i < 16; i++) {
-        buffer[i] = Math.round(Math.random() * 256);
-    }
-    const nonce = encodeBase64(VSBuffer.wrap(buffer));
+    const nonce = crypto.getRandomValues(new Uint8Array(16)).toBase64();
 
     const headers = [
         `GET ws://localhost${path}?${query}&skipWebSocketFrames=true HTTP/1.1`,
@@ -29,9 +25,9 @@ export const makeRawSocketHeaders = (path: string, query: string, _deubgLabel: s
     ];
 
     return headers.join('\r\n') + '\r\n\r\n';
-};
+}
 
-export const socketRawEndHeaderSequence = VSBuffer.fromString('\r\n\r\n');
+const socketRawEndHeaderSequence = VSBuffer.fromString('\r\n\r\n');
 
 export interface RemoteSocketHalf {
     onData: Emitter<VSBuffer>;
@@ -44,10 +40,9 @@ export async function connectManagedSocket<T extends ManagedSocket>(
     socket: T,
     path: string,
     query: string,
-    debugLabel: string,
     half: RemoteSocketHalf
 ): Promise<T> {
-    socket.write(VSBuffer.fromString(makeRawSocketHeaders(path, query, debugLabel)));
+    socket.write(VSBuffer.fromString(makeRawSocketHeaders(path, query)));
 
     const d = new DisposableStore();
     try {

@@ -25,7 +25,7 @@ Run these commands from the repository root with Bun 1.5 and Make:
 | `make install` | Install API and web dependencies from their lockfiles |
 | `make api WORKSPACE=/path/to/project` | Serve one workspace on port 8787 |
 | `make web` | Build and serve the browser client on port 5173 |
-| `make contract` | Regenerate both declarations from `api/protocol.json` |
+| `make contract` | Regenerate API and web declarations and browser validators from `api/protocol.json` |
 | `make check` | Type-check API and web |
 | `make test` | Run API and web test suites |
 | `make build` | Build `api/dist/` and `web/dist/` |

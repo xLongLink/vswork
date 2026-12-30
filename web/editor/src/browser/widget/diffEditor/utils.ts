@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { IDimension } from '@vswork/core/browser/dom.js';
-import { findLast } from '@vswork/core/common/arraysFind.js';
 import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { Disposable, DisposableStore, IDisposable, IReference, toDisposable } from '@vswork/core/common/lifecycle.js';
 import {
@@ -440,7 +439,7 @@ export class DisposableCancellationTokenSource extends CancellationTokenSource {
 }
 
 export function translatePosition(posInOriginal: Position, mappings: readonly DetailedLineRangeMapping[]): Range {
-    const mapping = findLast(mappings, (m) => m.original.startLineNumber <= posInOriginal.lineNumber);
+    const mapping = mappings.findLast((m) => m.original.startLineNumber <= posInOriginal.lineNumber);
     if (!mapping) {
         // No changes before the position
         return Range.fromPositions(posInOriginal);
@@ -459,7 +458,7 @@ export function translatePosition(posInOriginal: Position, mappings: readonly De
         return Range.fromPositions(new Position(mapping.modified.startLineNumber, 1));
     }
 
-    const innerMapping = findLast(mapping.innerChanges, (m) =>
+    const innerMapping = mapping.innerChanges.findLast((m) =>
         m.originalRange.getStartPosition().isBeforeOrEqual(posInOriginal)
     );
     if (!innerMapping) {
