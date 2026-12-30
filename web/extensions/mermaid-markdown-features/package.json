@@ -228,10 +228,10 @@
     "typecheck-web": "bun check --no-script -p tsconfig.browser.json --incremental",
     "watch-web": "bun run --parallel watch-bundle-web watch-typecheck-web",
     "watch-bundle-web": "bun ./esbuild.browser.mts --watch",
-    "watch-typecheck-web": "bun ../../../build/watch.ts tsconfig.browser.json"
+    "watch-typecheck-web": "bun ../build/watch.mts tsconfig.browser.json"
   },
   "devDependencies": {
-    "@types/markdown-it": "^14.1.0",
+    "@types/markdown-it": "14.1.2",
     "@types/node": "24.x",
     "@types/vscode-notebook-renderer": "^1.72.0",
     "@vscode/codicons": "^0.0.36",

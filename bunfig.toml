@@ -4,9 +4,8 @@ bun = true
 [lint]
 typeAware = true
 ignorePatterns = [
-	"fixtures/", "colorize-fixtures/", "pathCompletionFixtures/", "dist/", "out/",
+	"fixtures/", "pathCompletionFixtures/", "dist/", "out/",
 	"web/extensions/typescript-language-features/test-workspace/",
-	"web/extensions/vscode-api-tests/testWorkspace*/",
 	"web/core/src/browser/dompurify/", "web/core/src/common/lit-html/",
 	"web/core/src/common/signals-core/", "web/core/src/common/marked/",
 	"web/core/src/common/semver/", "web/core/src/common/jsonc-parser.js",
@@ -57,7 +56,6 @@ ignorePatterns = [
 	"web/core/src/common/lit-html/**",
 	"web/core/src/common/signals-core/**",
 	"web/extensions/**/*.d.ts",
-	"web/extensions/**/colorize-fixtures/**",
 	"web/extensions/**/dist/**",
 	"web/*/dist/**",
 	"api/*/dist/**",
@@ -66,8 +64,6 @@ ignorePatterns = [
 	"web/extensions/typescript-language-features/test-workspace/**",
 	"web/extensions/typescript-language-features/resources/walkthroughs/**",
 	"web/extensions/typescript-language-features/package-manager/node-maintainer/**",
-	"web/extensions/vscode-api-tests/testWorkspace/**",
-	"web/extensions/vscode-api-tests/testWorkspace2/**",
 	"web/extensions/html-language-features/server/src/modes/typescript/**",
 	"test/**/out/**",
 ]

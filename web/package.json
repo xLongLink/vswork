@@ -6,7 +6,7 @@
     "dev": "bun dev.ts",
     "build": "bun build.ts",
     "check": "bun check --no-script -p tsconfig.json && bun check --no-script -p build/config/tsconfig.json",
-    "test": "bun test ./tests"
+    "test": "bun test ./tests && bun run --cwd workbench --shell=bun test && bun run --cwd extensions test"
   },
   "devDependencies": {
     "@types/bun": "1.5.0",
@@ -39,6 +39,9 @@
   "workspaces": [
     "core",
     "editor",
+    "extensions",
+    "extensions/css-language-features/server",
+    "extensions/html-language-features/server",
     "platform",
     "workbench"
   ],

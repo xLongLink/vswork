@@ -24,7 +24,7 @@
     "typecheck-web": "bun check --no-script -p tsconfig.browser.json --incremental",
     "watch-web": "bun run --parallel watch-bundle-web watch-typecheck-web",
     "watch-bundle-web": "bun ./esbuild.browser.mts --watch",
-    "watch-typecheck-web": "bun ../../../build/watch.ts tsconfig.browser.json"
+    "watch-typecheck-web": "bun ../build/watch.mts tsconfig.browser.json"
   },
   "dependencies": {
     "find-up": "^5.0.0",

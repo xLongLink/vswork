@@ -20,7 +20,7 @@ const success = '{"type":"vscode.build","version":1,"event":"finish","success":t
 const failure = '{"type":"vscode.build","version":1,"event":"finish","success":false}';
 
 test('packaged extensions can parse JSONC without loading relative dependencies at runtime', async (t) => {
-    const buildDir = join(import.meta.dirname, '../../.build');
+    const buildDir = join(import.meta.dirname, '../.build');
     await mkdir(buildDir, { recursive: true });
     const root = await mkdtemp(join(buildDir, 'jsonc-bundle-'));
     t.after(() => rm(root, { recursive: true, force: true }));

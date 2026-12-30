@@ -1,7 +1,7 @@
 {
 	"extends": "../tsconfig.base.json",
 	"compilerOptions": {
-		"module": "preserve",
+		"module": "commonjs",
 		"rootDir": "./src",
 		"outDir": "./out",
 		"types": [
