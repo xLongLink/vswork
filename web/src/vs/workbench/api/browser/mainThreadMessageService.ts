@@ -31,11 +31,6 @@ import { MainContext, MainThreadMessageOptions, MainThreadMessageServiceShape } 
 export class MainThreadMessageService implements MainThreadMessageServiceShape {
     private extensionsListener: IDisposable;
 
-    private static readonly URGENT_NOTIFICATION_SOURCES = [
-        'vscode.github-authentication',
-        'vscode.microsoft-authentication'
-    ];
-
     constructor(
         extHostContext: IExtHostContext,
         @INotificationService
@@ -94,7 +89,7 @@ export class MainThreadMessageService implements MainThreadMessageServiceShape {
             let sourceIsUrgent = false;
             if (options.source) {
                 source = { label: options.source.label, id: options.source.identifier.value };
-                sourceIsUrgent = MainThreadMessageService.URGENT_NOTIFICATION_SOURCES.includes(source.id);
+                sourceIsUrgent = source.id === 'vscode.microsoft-authentication';
             }
 
             if (!source) {

@@ -167,8 +167,8 @@ suite('ExtHostMessageService', function () {
                 expected: 'extension.message'
             },
             {
-                identifier: 'vscode.github-authentication',
-                notificationId: 'githubAuthentication.signIn.browser',
+                identifier: 'vscode.git',
+                notificationId: 'typescript.workspaceVersion',
                 expected: 'extension.message'
             },
             { identifier: 'vscode.git', notificationId: 'private/path', expected: 'extension.message' }

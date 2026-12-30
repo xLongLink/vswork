@@ -68,15 +68,6 @@ export enum NotificationActionTelemetryId {
 }
 
 export enum ExtensionNotificationTelemetryId {
-    GitHubSignInBrowser = 'githubAuthentication.signIn.browser',
-    GitHubSignInDeviceCode = 'githubAuthentication.signIn.deviceCode',
-    GitHubSignInRetryAfterCancel = 'githubAuthentication.signIn.retryAfterCancel',
-    GitHubSignInRetryAfterFailure = 'githubAuthentication.signIn.retryAfterFailure',
-    GitHubSignInFailed = 'githubAuthentication.signIn.failed',
-    GitHubSignOutFailed = 'githubAuthentication.signOut.failed',
-    GitHubEnterpriseInvalidUri = 'githubAuthentication.enterprise.invalidUri',
-    GitHubEnterpriseUpdateFailed = 'githubAuthentication.enterprise.updateFailed',
-    GitHubEnterpriseInitializationFailed = 'githubAuthentication.enterprise.initializationFailed',
     GitMissing = 'git.missing',
     GitLegacyVersion = 'git.legacyVersion',
     GitWindowsVersion = 'git.windowsVersion',
@@ -92,22 +83,6 @@ export enum ExtensionNotificationTelemetryId {
 }
 
 const extensionNotificationIds = new Map<string, readonly ExtensionNotificationTelemetryId[]>([
-    [
-        'vscode.github-authentication/message',
-        [
-            ExtensionNotificationTelemetryId.GitHubSignInRetryAfterCancel,
-            ExtensionNotificationTelemetryId.GitHubSignInRetryAfterFailure,
-            ExtensionNotificationTelemetryId.GitHubSignInFailed,
-            ExtensionNotificationTelemetryId.GitHubSignOutFailed,
-            ExtensionNotificationTelemetryId.GitHubEnterpriseInvalidUri,
-            ExtensionNotificationTelemetryId.GitHubEnterpriseUpdateFailed,
-            ExtensionNotificationTelemetryId.GitHubEnterpriseInitializationFailed
-        ]
-    ],
-    [
-        'vscode.github-authentication/progress',
-        [ExtensionNotificationTelemetryId.GitHubSignInBrowser, ExtensionNotificationTelemetryId.GitHubSignInDeviceCode]
-    ],
     [
         'vscode.git/message',
         [

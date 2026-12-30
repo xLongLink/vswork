@@ -212,17 +212,8 @@ suite('Notification telemetry contract', () => {
     test('approved extension notification types are scoped to the originating extension and kind', () => {
         const ids = Object.values(ExtensionNotificationTelemetryId);
         const sources = ids.map((id) => {
-            const extensionId = id.startsWith('githubAuthentication.')
-                ? 'vscode.github-authentication'
-                : id.startsWith('git.')
-                  ? 'vscode.git'
-                  : 'vscode.typescript-language-features';
-            const kind =
-                id === ExtensionNotificationTelemetryId.GitHubSignInBrowser ||
-                id === ExtensionNotificationTelemetryId.GitHubSignInDeviceCode
-                    ? 'progress'
-                    : 'message';
-            return getNotificationTelemetrySource(extensionNotificationTelemetry(extensionId, kind, id));
+            const extensionId = id.startsWith('git.') ? 'vscode.git' : 'vscode.typescript-language-features';
+            return getNotificationTelemetrySource(extensionNotificationTelemetry(extensionId, 'message', id));
         });
 
         assert.deepStrictEqual(
@@ -244,13 +235,6 @@ suite('Notification telemetry contract', () => {
                         ExtensionNotificationTelemetryId.GitParentRepository
                     )
                 ),
-                wrongKind: getNotificationTelemetrySource(
-                    extensionNotificationTelemetry(
-                        'vscode.github-authentication',
-                        'message',
-                        ExtensionNotificationTelemetryId.GitHubSignInBrowser
-                    )
-                ),
                 wrongProgressKind: getNotificationTelemetrySource(
                     extensionNotificationTelemetry(
                         'vscode.git',
@@ -268,11 +252,6 @@ suite('Notification telemetry contract', () => {
                     origin: 'extension',
                     notificationId: 'extension.message',
                     extensionId: 'publisher.extension'
-                },
-                wrongKind: {
-                    origin: 'extension',
-                    notificationId: 'extension.message',
-                    extensionId: 'vscode.github-authentication'
                 },
                 wrongProgressKind: {
                     origin: 'extension',

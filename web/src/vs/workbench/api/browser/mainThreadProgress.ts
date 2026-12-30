@@ -37,11 +37,6 @@ import {
 
 @extHostNamedCustomer(MainContext.MainThreadProgress)
 export class MainThreadProgress implements MainThreadProgressShape {
-    private static readonly URGENT_PROGRESS_SOURCES = [
-        'vscode.github-authentication',
-        'vscode.microsoft-authentication'
-    ];
-
     private readonly _progressService: IProgressService;
     private _progress = new Map<number, { resolve: () => void; progress: IProgress<IProgressStep> }>();
     private readonly _proxy: ExtHostProgressShape;
@@ -72,7 +67,7 @@ export class MainThreadProgress implements MainThreadProgressShape {
             };
 
             if (options.location === ProgressLocation.Notification && extensionId) {
-                const sourceIsUrgent = MainThreadProgress.URGENT_PROGRESS_SOURCES.includes(extensionId);
+                const sourceIsUrgent = extensionId === 'vscode.microsoft-authentication';
                 const notificationOptions: IProgressNotificationOptions = {
                     ...progressOptions,
                     priority: sourceIsUrgent ? NotificationPriority.URGENT : NotificationPriority.DEFAULT,
