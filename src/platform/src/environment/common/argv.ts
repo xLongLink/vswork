@@ -72,16 +72,6 @@ export interface NativeParsedArgs {
     'inspect-brk-sharedprocess'?: string;
     'disable-extensions'?: boolean;
     'disable-extension'?: string[]; // undefined or array of 1 or more
-    'list-extensions'?: boolean;
-    'show-versions'?: boolean;
-    category?: string;
-    'install-extension'?: string[]; // undefined or array of 1 or more
-    'pre-release'?: boolean;
-    'install-builtin-extension'?: string[]; // undefined or array of 1 or more
-    'uninstall-extension'?: string[]; // undefined or array of 1 or more
-    'update-extensions'?: boolean;
-    'do-not-include-pack-dependencies'?: boolean;
-    'locate-extension'?: string[]; // undefined or array of 1 or more
     'enable-proposed-api'?: string[]; // undefined or array of 1 or more
     'open-url'?: boolean;
     'skip-release-notes'?: boolean;
@@ -107,7 +97,6 @@ export interface NativeParsedArgs {
     'skip-sessions-welcome'?: boolean;
     remote?: string;
     force?: boolean;
-    'do-not-sync'?: boolean;
     'preserve-env'?: boolean;
     'force-user-env'?: boolean;
     'force-disable-user-env'?: boolean;

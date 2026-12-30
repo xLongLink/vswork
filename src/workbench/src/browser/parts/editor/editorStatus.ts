@@ -6,7 +6,6 @@
 import { handleAsync, onUnexpectedError } from '@vswork/core/common/errors.js';
 import './media/editorstatus.css';
 import { getWindowById, runAtThisOrScheduleAtNextAnimationFrame } from '@vswork/core/browser/dom.js';
-import { IAction, toAction } from '@vswork/core/common/actions.js';
 import { Promises, timeout } from '@vswork/core/common/async.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { KeyChord, KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
@@ -41,11 +40,10 @@ import {
 } from '@vswork/editor/contrib/indentation/browser/indentation.js';
 import { TrimTrailingWhitespaceAction } from '@vswork/editor/contrib/linesOperations/browser/linesOperations.js';
 import { Action2 } from '@vswork/platform/actions/common/actions.js';
-import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
+import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
-import { IExtensionGalleryService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { FILES_ASSOCIATIONS_CONFIG, IFileService } from '@vswork/platform/files/common/files.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
@@ -1295,8 +1293,6 @@ export class ChangeLanguageAction extends Action2 {
         const preferencesService = accessor.get(IPreferencesService);
         const configurationService = accessor.get(IConfigurationService);
         const telemetryService = accessor.get(ITelemetryService);
-        const commandService = accessor.get(ICommandService);
-        const galleryService = accessor.get(IExtensionGalleryService);
 
         const activeTextEditorControl = getCodeEditor(editorService.activeTextEditorControl);
         if (!activeTextEditorControl) {
@@ -1347,19 +1343,8 @@ export class ChangeLanguageAction extends Action2 {
         // Offer action to configure via settings
         let configureLanguageAssociations: IQuickPickItem | undefined;
         let configureLanguageSettings: IQuickPickItem | undefined;
-        let galleryAction: IAction | undefined;
         if (hasLanguageSupport && resource) {
             const ext = extname(resource) || basename(resource);
-
-            if (galleryService.isEnabled()) {
-                galleryAction = toAction({
-                    id: 'workbench.action.showLanguageExtensions',
-                    label: localize('showLanguageExtensions', "Search Marketplace Extensions for '{0}'...", ext),
-                    run: () =>
-                        commandService.executeCommand('workbench.extensions.action.showExtensionsForLanguage', ext)
-                });
-                picks.unshift(galleryAction);
-            }
 
             configureLanguageSettings = {
                 label: localize(
@@ -1389,11 +1374,6 @@ export class ChangeLanguageAction extends Action2 {
                       matchOnDescription: true
                   });
         if (!pick) {
-            return;
-        }
-
-        if (pick === galleryAction) {
-            galleryAction.run();
             return;
         }
 

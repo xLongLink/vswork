@@ -119,21 +119,7 @@ async function packageApp(platform: string, arch: string, out: string, destinati
         )
         .pipe(setExecutableBit(['**/*.sh']));
 
-    const platformSpecificBuiltInExtensionsExclusions = product.builtInExtensions
-        .filter((ext) => {
-            if (!(ext as { platforms?: string[] }).platforms) {
-                return false;
-            }
-
-            const set = new Set((ext as { platforms?: string[] }).platforms);
-            return !set.has(platform);
-        })
-        .map((ext) => `!.build/extensions/${ext.name}/**`);
-
-    const extensions = readFiles(['.build/extensions/**', ...platformSpecificBuiltInExtensionsExclusions], {
-        base: '.build',
-        dot: true
-    });
+    const extensions = readFiles(['.build/extensions/**'], { base: '.build', dot: true });
 
     const sourceFilterPattern = isCI ? ['**', '!**/*.{js,css}.map'] : ['**'];
     const sources = merge(src, extensions).pipe(filter(sourceFilterPattern, { dot: true }));

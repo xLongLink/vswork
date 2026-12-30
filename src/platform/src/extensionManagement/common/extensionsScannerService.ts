@@ -13,7 +13,7 @@ import { getParseErrorMessage } from '@vswork/core/common/jsonErrorMessages.js';
 import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { ResourceMap } from '@vswork/core/common/map.js';
 import { revive } from '@vswork/core/common/marshalling.js';
-import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { Schemas } from '@vswork/core/common/network.js';
 import * as objects from '@vswork/core/common/objects.js';
 import * as path from '@vswork/core/common/path.js';
 import * as platform from '@vswork/core/common/platform.js';
@@ -127,10 +127,6 @@ interface LocalizedMessages {
     default: URI | null;
 }
 
-interface IBuiltInExtensionControl {
-    [name: string]: string;
-}
-
 function getProductBuiltInExtensionsEnabledWithAutoUpdates(
     productService: IProductService,
     environmentService: IEnvironmentService
@@ -146,7 +142,7 @@ function getProductBuiltInExtensionsEnabledWithAutoUpdates(
     return result;
 }
 
-export type SystemExtensionsScanOptions = { readonly checkControlFile?: boolean; readonly language?: string };
+export type SystemExtensionsScanOptions = { readonly language?: string };
 
 export type UserExtensionsScanOptions = {
     readonly profileLocation: URI;
@@ -213,7 +209,6 @@ export abstract class AbstractExtensionsScannerService extends Disposable implem
     constructor(
         readonly systemExtensionsLocation: URI,
         readonly userExtensionsLocation: URI,
-        private readonly extensionsControlLocation: URI,
         currentProfile: IUserDataProfile,
         @IUserDataProfilesService
         private readonly userDataProfilesService: IUserDataProfilesService,
@@ -267,11 +262,7 @@ export abstract class AbstractExtensionsScannerService extends Disposable implem
     }
 
     async scanSystemExtensions(scanOptions: SystemExtensionsScanOptions): Promise<IScannedExtension[]> {
-        const promises: Promise<IRelaxedScannedExtension[]>[] = [];
-        promises.push(this.scanDefaultSystemExtensions(scanOptions.language));
-        promises.push(this.scanDevSystemExtensions(scanOptions.language, !!scanOptions.checkControlFile));
-        const [defaultSystemExtensions, devSystemExtensions] = await Promise.all(promises);
-        let allSystemExtensions = [...defaultSystemExtensions, ...devSystemExtensions];
+        let allSystemExtensions = await this.scanDefaultSystemExtensions(scanOptions.language);
 
         if (this.environmentService.skipBuiltinExtensions?.length) {
             const skipSet = new Set(this.environmentService.skipBuiltinExtensions.map((id) => id.toLowerCase()));
@@ -670,63 +661,6 @@ export abstract class AbstractExtensionsScannerService extends Disposable implem
         const result = await extensionsScanner.scanExtensions(extensionsScannerInput);
         this.logService.trace('Scanned system extensions:', result.length);
         return result;
-    }
-
-    private async scanDevSystemExtensions(
-        language: string | undefined,
-        checkControlFile: boolean
-    ): Promise<IRelaxedScannedExtension[]> {
-        const devSystemExtensionsList = this.environmentService.isBuilt ? [] : this.productService.builtInExtensions;
-        if (!devSystemExtensionsList?.length) {
-            return [];
-        }
-
-        this.logService.trace('Started scanning dev system extensions');
-        const builtinExtensionControl = checkControlFile ? await this.getBuiltInExtensionControl() : {};
-        const devSystemExtensionsLocations: URI[] = [];
-        const devSystemExtensionsLocation = URI.file(
-            path.join(FileAccess.appRoot.fsPath, '.build', 'builtInExtensions')
-        );
-        for (const extension of devSystemExtensionsList) {
-            const controlState = builtinExtensionControl[extension.name] || 'marketplace';
-            switch (controlState) {
-                case 'disabled':
-                    break;
-                case 'marketplace':
-                    devSystemExtensionsLocations.push(joinPath(devSystemExtensionsLocation, extension.name));
-                    break;
-                default:
-                    devSystemExtensionsLocations.push(URI.file(controlState));
-                    break;
-            }
-        }
-        const result = await Promise.all(
-            devSystemExtensionsLocations.map(async (location) =>
-                this.extensionsScanner.scanExtension(
-                    await this.createExtensionScannerInput(
-                        location,
-                        false,
-                        ExtensionType.System,
-                        language,
-                        true,
-                        undefined,
-                        this.getProductVersion()
-                    )
-                )
-            )
-        );
-        this.logService.trace('Scanned dev system extensions:', result.length);
-        return coalesce(result);
-    }
-
-    private async getBuiltInExtensionControl(): Promise<IBuiltInExtensionControl> {
-        try {
-            const content = await this.fileService.readFile(this.extensionsControlLocation);
-            const data: unknown = JSON.parse(content.value.toString());
-            return isStringMap(data) ? data : {};
-        } catch {
-            return {};
-        }
     }
 
     private async createExtensionScannerInput(
@@ -1518,7 +1452,6 @@ export class NativeExtensionsScannerService
     constructor(
         systemExtensionsLocation: URI,
         userExtensionsLocation: URI,
-        userHome: URI,
         currentProfile: IUserDataProfile,
         userDataProfilesService: IUserDataProfilesService,
         extensionsProfileScannerService: IExtensionsProfileScannerService,
@@ -1532,7 +1465,6 @@ export class NativeExtensionsScannerService
         super(
             systemExtensionsLocation,
             userExtensionsLocation,
-            joinPath(userHome, '.vscode-oss-dev', 'extensions', 'control.json'),
             currentProfile,
             userDataProfilesService,
             extensionsProfileScannerService,

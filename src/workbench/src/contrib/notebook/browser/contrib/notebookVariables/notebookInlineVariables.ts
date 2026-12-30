@@ -6,23 +6,24 @@
 import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { onUnexpectedExternalError } from '@vswork/core/common/errors.js';
 import { Event } from '@vswork/core/common/event.js';
+import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { ResourceMap } from '@vswork/core/common/map.js';
 import { isEqual } from '@vswork/core/common/resources.js';
+import * as strings from '@vswork/core/common/strings.js';
 import { format } from '@vswork/core/common/strings.js';
+import { Constants } from '@vswork/core/common/uint.js';
 import { localize } from '@vswork/core/nls.js';
 import { Position } from '@vswork/editor/common/core/position.js';
 import { Range } from '@vswork/editor/common/core/range.js';
 import { StandardTokenType } from '@vswork/editor/common/encodedTokenAttributes.js';
 import { InlineValueContext } from '@vswork/editor/common/languages.js';
-import { IModelDeltaDecoration, ITextModel } from '@vswork/editor/common/model.js';
+import { IModelDeltaDecoration, InjectedTextCursorStops, ITextModel } from '@vswork/editor/common/model.js';
 import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 import { registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 
-import { createInlineValueDecoration } from '../../../../debug/browser/debugEditorContribution.js';
-import { IDebugService, State } from '../../../../debug/common/debug.js';
 import { NotebookSetting } from '../../../common/notebookCommon.js';
 import {
     ICellExecutionStateChangedEvent,
@@ -60,8 +61,7 @@ export class NotebookInlineVariablesController extends Disposable implements INo
         @ILanguageFeaturesService
         private readonly languageFeaturesService: ILanguageFeaturesService,
         @IConfigurationService
-        private readonly configurationService: IConfigurationService,
-        @IDebugService private readonly debugService: IDebugService
+        private readonly configurationService: IConfigurationService
     ) {
         super();
 
@@ -116,11 +116,6 @@ export class NotebookInlineVariablesController extends Disposable implements INo
         this.currentCancellationTokenSources.set(cell.uri, new CancellationTokenSource());
         const token = this.currentCancellationTokenSources.get(cell.uri)!.token;
 
-        if (this.debugService.state !== State.Inactive) {
-            this._clearNotebookInlineDecorations();
-            return;
-        }
-
         if (!this.notebookEditor.textModel?.uri || !isEqual(this.notebookEditor.textModel.uri, event.notebook)) {
             return;
         }
@@ -145,7 +140,6 @@ export class NotebookInlineVariablesController extends Disposable implements INo
         const inlineDecorations: IModelDeltaDecoration[] = [];
 
         if (hasInlineValueProvider) {
-            // use extension based provider, borrowed from https://github.com/microsoft/vscode/blob/main/src/vs/workbench/contrib/debug/browser/debugEditorContribution.ts#L679
             const lastLine = model.getLineCount();
             const lastColumn = model.getLineMaxColumn(lastLine);
             const ctx: InlineValueContext = {
@@ -686,3 +680,95 @@ registerAction2(
         }
     }
 );
+
+function formatHoverContent(contentText: string): MarkdownString {
+    if (contentText.includes(',') && contentText.includes('=')) {
+        // Custom split: for each equals sign after the first, backtrack to the nearest comma
+        const customSplit = (text: string): string[] => {
+            const splits: number[] = [];
+            let equalsFound = 0;
+            let start = 0;
+            for (let i = 0; i < text.length; i++) {
+                if (text[i] === '=') {
+                    if (equalsFound === 0) {
+                        equalsFound++;
+                        continue;
+                    }
+                    const commaIndex = text.lastIndexOf(',', i);
+                    if (commaIndex !== -1 && commaIndex >= start) {
+                        splits.push(commaIndex);
+                        start = commaIndex + 1;
+                    }
+                    equalsFound++;
+                }
+            }
+            const result: string[] = [];
+            let s = 0;
+            for (const index of splits) {
+                result.push(text.substring(s, index).trim());
+                s = index + 1;
+            }
+            if (s < text.length) {
+                result.push(text.substring(s).trim());
+            }
+            return result;
+        };
+
+        const pairs = customSplit(contentText);
+        const formattedPairs = pairs.map((pair) => {
+            const equalsIndex = pair.indexOf('=');
+            if (equalsIndex !== -1) {
+                const indent = ' '.repeat(equalsIndex + 2);
+                const [firstLine, ...restLines] = pair.split(/\r?\n/);
+                return [firstLine, ...restLines.map((line) => indent + line)].join('\n');
+            }
+            return pair;
+        });
+        return new MarkdownString().appendCodeblock('', formattedPairs.join(',\n'));
+    }
+    return new MarkdownString().appendCodeblock('', contentText);
+}
+
+function createInlineValueDecoration(
+    lineNumber: number,
+    contentText: string,
+    classNamePrefix: string,
+    column = Constants.MAX_SAFE_SMALL_INTEGER,
+    viewportMaxCol: number = 150
+): IModelDeltaDecoration[] {
+    const rawText = contentText; // store raw text for hover message
+
+    // Truncate contentText if it exceeds the viewport max column
+    if (contentText.length > viewportMaxCol) {
+        contentText = contentText.substring(0, viewportMaxCol) + '...';
+    }
+
+    return [
+        {
+            range: { startLineNumber: lineNumber, endLineNumber: lineNumber, startColumn: column, endColumn: column },
+            options: {
+                description: `${classNamePrefix}-inline-value-decoration-spacer`,
+                after: { content: strings.noBreakWhitespace, cursorStops: InjectedTextCursorStops.None },
+                showIfCollapsed: true
+            }
+        },
+        {
+            range: { startLineNumber: lineNumber, endLineNumber: lineNumber, startColumn: column, endColumn: column },
+            options: {
+                description: `${classNamePrefix}-inline-value-decoration`,
+                after: {
+                    content: replaceWsWithNoBreakWs(contentText),
+                    inlineClassName: `${classNamePrefix}-inline-value`,
+                    inlineClassNameAffectsLetterSpacing: true,
+                    cursorStops: InjectedTextCursorStops.None
+                },
+                showIfCollapsed: true,
+                hoverMessage: formatHoverContent(rawText)
+            }
+        }
+    ];
+}
+
+function replaceWsWithNoBreakWs(str: string): string {
+    return str.replace(/[ \t\n]/g, strings.noBreakWhitespace);
+}

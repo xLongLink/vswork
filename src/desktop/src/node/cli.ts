@@ -44,15 +44,7 @@ import { Utils } from '@vswork/platform/profiling/common/profiling.js';
 import { combineUriFlags } from './cliArgs.js';
 
 function shouldSpawnCliProcess(argv: NativeParsedArgs): boolean {
-    return (
-        !!argv['install-source'] ||
-        !!argv['list-extensions'] ||
-        !!argv['install-extension'] ||
-        !!argv['uninstall-extension'] ||
-        !!argv['update-extensions'] ||
-        !!argv['locate-extension'] ||
-        !!argv.telemetry
-    );
+    return !!argv['install-source'] || !!argv.telemetry;
 }
 
 function hasCliMain(module: unknown): module is { main(args: NativeParsedArgs): unknown } {

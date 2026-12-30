@@ -129,16 +129,6 @@ const toggleTerminal: WatermarkEntry = {
     ),
     when: { web: ContextKeyExpr.equals('terminalProcessSupported', true) }
 };
-const startDebugging: WatermarkEntry = {
-    text: localize('watermark.startDebugging', 'Start Debugging'),
-    id: 'workbench.action.debug.start',
-    icon: registerIcon(
-        'watermark-debug',
-        Codicon.run,
-        localize('watermark.debugIcon', 'Icon for starting debugging in the editor watermark.')
-    ),
-    when: { web: ContextKeyExpr.equals('terminalProcessSupported', true) }
-};
 const openSettings: WatermarkEntry = {
     text: localize('watermark.openSettings', 'Open Settings'),
     id: 'workbench.action.openSettings',
@@ -160,7 +150,7 @@ const emptyWindowEntries: WatermarkEntry[] = coalesce([
 
 const workspaceEntries: WatermarkEntry[] = [...baseEntries];
 
-const otherEntries: WatermarkEntry[] = [gotoFile, findInFiles, startDebugging, toggleTerminal, openSettings];
+const otherEntries: WatermarkEntry[] = [gotoFile, findInFiles, toggleTerminal, openSettings];
 
 const allEntries: WatermarkEntry[] = [...new Set([...emptyWindowEntries, ...workspaceEntries, ...otherEntries])];
 

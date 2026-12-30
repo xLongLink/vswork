@@ -3,12 +3,14 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
+import { $ } from '@vswork/core/browser/dom.js';
 import { CodeWindow } from '@vswork/core/browser/window.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { Event } from '@vswork/core/common/event.js';
 import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { IObservable } from '@vswork/core/common/observable.js';
 import { URI } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { ICodeEditor } from '@vswork/editor/browser/editorBrowser.js';
 import { IEditorContributionDescription } from '@vswork/editor/browser/editorExtensions.js';
 import { IEditorCommentsOptions, IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
@@ -74,18 +76,6 @@ export const IPYNB_VIEW_TYPE = 'jupyter-notebook';
 export const JUPYTER_EXTENSION_ID = 'ms-toolsai.jupyter';
 /** @deprecated use the notebookKernel<Type> "keyword" instead */
 export const KERNEL_EXTENSIONS = new Map<string, string>([[IPYNB_VIEW_TYPE, JUPYTER_EXTENSION_ID]]);
-// @TODO lramos15, place this in a similar spot to our normal recommendations.
-export const KERNEL_RECOMMENDATIONS = new Map<string, Map<string, INotebookExtensionRecommendation>>();
-KERNEL_RECOMMENDATIONS.set(IPYNB_VIEW_TYPE, new Map<string, INotebookExtensionRecommendation>());
-KERNEL_RECOMMENDATIONS.get(IPYNB_VIEW_TYPE)?.set('python', {
-    extensionIds: ['ms-python.python', JUPYTER_EXTENSION_ID],
-    displayName: 'Python + Jupyter'
-});
-
-export interface INotebookExtensionRecommendation {
-    readonly extensionIds: string[];
-    readonly displayName?: string;
-}
 
 //#endregion
 
@@ -115,6 +105,18 @@ export interface IRenderOutputViaExtension {
 }
 
 export type IInsetRenderOutput = IRenderPlainHtmlOutput | IRenderOutputViaExtension;
+
+export function renderMissingOutput(source: ICellOutputViewModel, preferredMimeType?: string): IRenderPlainHtmlOutput {
+    const outputs = source.model.outputs;
+    const message = outputs.length
+        ? localize(
+              'missingRenderer',
+              'No renderer is available for {0}.',
+              preferredMimeType || outputs.map((output) => output.mime).join(', ')
+          )
+        : localize('empty', 'Cell has no output');
+    return { type: RenderOutputType.Html, source, htmlContent: $('p', undefined, message).outerHTML };
+}
 
 export interface ICellOutputViewModel extends IDisposable {
     cellViewModel: IGenericCellViewModel;

@@ -69,3 +69,7 @@
 	cursor: pointer;
 	color: var(--vscode-editorLink-activeForeground) !important;
 }
+
+.monaco-editor .view-overlays .test-top-stack-frame-line {
+	background-color: var(--vscode-editor-stackFrameHighlightBackground);
+}

@@ -19,11 +19,9 @@ import { Delayer } from '@vswork/core/common/async.js';
 import { KeyCode } from '@vswork/core/common/keyCodes.js';
 import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { Schemas } from '@vswork/core/common/network.js';
-import { isWeb } from '@vswork/core/common/platform.js';
 import { ProcessItem } from '@vswork/core/common/processes.js';
 import { localize } from '@vswork/core/nls.js';
 import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
-import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { IRemoteDiagnosticError, isRemoteDiagnosticError } from '@vswork/platform/diagnostics/common/diagnostics.js';
 import { ByteSize } from '@vswork/platform/files/common/files.js';
@@ -35,9 +33,6 @@ import { IResolvedProcessInformation } from '@vswork/platform/process/common/pro
 import { IProductService } from '@vswork/platform/product/common/productService.js';
 
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
-
-const DEBUG_FLAGS_PATTERN = /\s--inspect(?:-brk|port)?=(?<port>\d+)?/;
-const DEBUG_PORT_PATTERN = /\s--inspect-port=(?<port>\d+)/;
 
 //#region --- process explorer tree
 
@@ -363,7 +358,6 @@ export abstract class ProcessExplorerControl extends Disposable {
         @IProductService private readonly productService: IProductService,
         @IContextMenuService
         private readonly contextMenuService: IContextMenuService,
-        @ICommandService private readonly commandService: ICommandService,
         @IClipboardService private readonly clipboardService: IClipboardService
     ) {
         super();
@@ -505,45 +499,7 @@ export abstract class ProcessExplorerControl extends Disposable {
             })
         );
 
-        if (this.isDebuggable(item.cmd)) {
-            actions.push(new Separator());
-            actions.push(toAction({ id: 'debug', label: localize('debug', 'Debug'), run: () => this.attachTo(item) }));
-        }
-
         this.contextMenuService.showContextMenu({ getAnchor: () => e.anchor, getActions: () => actions });
-    }
-
-    private isDebuggable(cmd: string): boolean {
-        if (isWeb) {
-            return false;
-        }
-
-        const matches = DEBUG_FLAGS_PATTERN.exec(cmd);
-
-        return (matches && matches.groups!.port !== '0') || cmd.indexOf('node ') >= 0 || cmd.indexOf('node.exe') >= 0;
-    }
-
-    private attachTo(item: ProcessItem): void {
-        const config: { type: string; request: string; name: string; port?: number; processId?: string } = {
-            type: 'node',
-            request: 'attach',
-            name: `process ${item.pid}`
-        };
-
-        let matches = DEBUG_FLAGS_PATTERN.exec(item.cmd);
-        if (matches) {
-            config.port = Number(matches.groups!.port);
-        } else {
-            config.processId = String(item.pid); // no port -> try to attach via pid (send SIGUSR1)
-        }
-
-        // a debug-port=n or inspect-port=n overrides the port
-        matches = DEBUG_PORT_PATTERN.exec(item.cmd);
-        if (matches) {
-            config.port = Number(matches.groups!.port); // override port
-        }
-
-        this.commandService.executeCommand('debug.startFromConfig', config)?.catch(onUnexpectedError);
     }
 
     private getSelectedPids(): number[] {
@@ -622,13 +578,12 @@ export class BrowserProcessExplorerControl extends ProcessExplorerControl {
         @IInstantiationService instantiationService: IInstantiationService,
         @IProductService productService: IProductService,
         @IContextMenuService contextMenuService: IContextMenuService,
-        @ICommandService commandService: ICommandService,
         @IClipboardService clipboardService: IClipboardService,
         @IRemoteAgentService
         private readonly remoteAgentService: IRemoteAgentService,
         @ILabelService private readonly labelService: ILabelService
     ) {
-        super(instantiationService, productService, contextMenuService, commandService, clipboardService);
+        super(instantiationService, productService, contextMenuService, clipboardService);
 
         this.create(container);
     }

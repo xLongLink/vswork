@@ -19,7 +19,6 @@ import { URI } from '@vswork/core/common/uri.js';
 import * as nls from '@vswork/core/nls.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
-import { InstallOperation } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { ImplicitActivationEvents } from '@vswork/platform/extensionManagement/common/implicitActivationEvents.js';
 import {
     ExtensionIdentifier,
@@ -59,10 +58,7 @@ import {
     IExtensionFeaturesRegistry,
     IRenderedData
 } from '../../extensionManagement/common/extensionFeatures.js';
-import {
-    IWorkbenchExtensionEnablementService,
-    IWorkbenchExtensionManagementService
-} from '../../extensionManagement/common/extensionManagement.js';
+import { IWorkbenchExtensionEnablementService } from '../../extensionManagement/common/extensionManagement.js';
 import { ILifecycleService, WillShutdownJoinerOrder } from '../../lifecycle/common/lifecycle.js';
 import { IExtensionHostExitInfo, IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
 import {
@@ -182,8 +178,6 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
         protected readonly _extensionEnablementService: IWorkbenchExtensionEnablementService,
         @IFileService protected readonly _fileService: IFileService,
         @IProductService protected readonly _productService: IProductService,
-        @IWorkbenchExtensionManagementService
-        protected readonly _extensionManagementService: IWorkbenchExtensionManagementService,
         @IWorkspaceContextService
         private readonly _contextService: IWorkspaceContextService,
         @IConfigurationService
@@ -242,74 +236,6 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
                     );
                 }
                 this._handleDeltaExtensions(new DeltaExtensionsQueueItem(toAdd, toRemove))?.catch(onUnexpectedError);
-            })
-        );
-
-        this._register(
-            this._extensionManagementService.onDidChangeProfile(({ added, removed }) => {
-                if (added.length || removed.length) {
-                    if (isCI) {
-                        this._logService.info(`AbstractExtensionService.onDidChangeProfile fired`);
-                    }
-                    this._handleDeltaExtensions(new DeltaExtensionsQueueItem(added, removed))?.catch(onUnexpectedError);
-                }
-            })
-        );
-
-        this._register(
-            this._extensionManagementService.onDidEnableExtensions((extensions) => {
-                if (extensions.length) {
-                    if (isCI) {
-                        this._logService.info(`AbstractExtensionService.onDidEnableExtensions fired`);
-                    }
-                    this._handleDeltaExtensions(new DeltaExtensionsQueueItem(extensions, []))?.catch(onUnexpectedError);
-                }
-            })
-        );
-
-        this._register(
-            this._extensionManagementService.onDidInstallExtensions((result) => {
-                const extensions: IExtension[] = [];
-                const toRemove: string[] = [];
-                for (const { local, operation } of result) {
-                    if (
-                        local &&
-                        local.isValid &&
-                        operation !== InstallOperation.Migrate &&
-                        this._safeInvokeIsEnabled(local)
-                    ) {
-                        extensions.push(local);
-                        if (operation === InstallOperation.Update) {
-                            toRemove.push(local.identifier.id);
-                        }
-                    }
-                }
-                if (extensions.length) {
-                    if (isCI) {
-                        this._logService.info(
-                            `AbstractExtensionService.onDidInstallExtensions fired for ${extensions.map((e) => e.identifier.id).join(', ')}`
-                        );
-                    }
-                    this._handleDeltaExtensions(new DeltaExtensionsQueueItem(extensions, toRemove))?.catch(
-                        onUnexpectedError
-                    );
-                }
-            })
-        );
-
-        this._register(
-            this._extensionManagementService.onDidUninstallExtension((event) => {
-                if (!event.error) {
-                    // an extension has been uninstalled
-                    if (isCI) {
-                        this._logService.info(
-                            `AbstractExtensionService.onDidUninstallExtension fired for ${event.identifier.id}`
-                        );
-                    }
-                    this._handleDeltaExtensions(new DeltaExtensionsQueueItem([], [event.identifier.id]))?.catch(
-                        onUnexpectedError
-                    );
-                }
             })
         );
 
@@ -528,6 +454,9 @@ export abstract class AbstractExtensionService extends Disposable implements IEx
         extension: IExtensionDescription,
         extensionsBeingRemoved: IExtensionDescription[]
     ): boolean {
+        if (!extension.isBuiltin) {
+            return false;
+        }
         // (Also check for renamed extensions)
         const existing = this._registry.getExtensionDescriptionByIdOrUUID(extension.identifier, extension.id);
         if (existing) {

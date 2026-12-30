@@ -458,7 +458,7 @@ const identifier: IJSONSchema = {
     type: 'string',
     description: nls.localize(
         'JsonSchema.tasks.identifier',
-        'A user defined identifier to reference the task in launch.json or a dependsOn clause.'
+        'A user-defined identifier to reference the task in a dependsOn clause.'
     ),
     deprecationMessage: nls.localize(
         'JsonSchema.tasks.identifier.deprecated',

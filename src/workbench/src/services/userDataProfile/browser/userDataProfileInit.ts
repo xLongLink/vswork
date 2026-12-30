@@ -8,7 +8,6 @@ import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { isString } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
-import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { asJson, IRequestService } from '@vswork/platform/request/common/request.js';
 import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
@@ -22,7 +21,6 @@ import {
     IUserDataProfileService,
     IUserDataProfileTemplate
 } from '../common/userDataProfile.js';
-import { ExtensionsResourceInitializer } from './extensionsResource.js';
 import { GlobalStateResourceInitializer } from './globalStateResource.js';
 import { KeybindingsResourceInitializer } from './keybindingsResource.js';
 import { McpResourceInitializer } from './mcpProfileResource.js';
@@ -90,7 +88,7 @@ export class UserDataProfileInitializer implements IUserDataInitializer {
         await Promise.all(promises);
     }
 
-    async initializeOtherResources(instantiationService: IInstantiationService): Promise<void> {
+    async initializeOtherResources(): Promise<void> {
         try {
             this.logService.trace(`UserDataProfileInitializer#initializeOtherResources`);
             const promises = [];
@@ -140,28 +138,10 @@ export class UserDataProfileInitializer implements IUserDataInitializer {
                     )
                 );
             }
-            promises.push(this.initializeInstalledExtensions(instantiationService));
             await Promises.settled(promises);
         } finally {
             this.initializationFinished.open();
         }
-    }
-
-    private initializeInstalledExtensionsPromise: Promise<void> | undefined;
-    async initializeInstalledExtensions(instantiationService: IInstantiationService): Promise<void> {
-        if (!this.initializeInstalledExtensionsPromise) {
-            const profileTemplate = await this.getProfileTemplate();
-            if (profileTemplate?.extensions) {
-                this.initializeInstalledExtensionsPromise = this.initialize(
-                    instantiationService.createInstance(ExtensionsResourceInitializer),
-                    profileTemplate.extensions,
-                    ProfileResourceType.Extensions
-                );
-            } else {
-                this.initializeInstalledExtensionsPromise = Promise.resolve();
-            }
-        }
-        return this.initializeInstalledExtensionsPromise;
     }
 
     private profileTemplatePromise: Promise<IUserDataProfileTemplate | null> | undefined;

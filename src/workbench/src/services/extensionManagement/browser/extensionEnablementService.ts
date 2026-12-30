@@ -78,7 +78,6 @@ import {
     IWorkbenchExtensionEnablementService,
     IWorkbenchExtensionManagementService
 } from '../common/extensionManagement.js';
-import { IExtensionBisectService } from './extensionBisect.js';
 
 const SOURCE = 'IWorkbenchExtensionEnablementService';
 
@@ -123,8 +122,6 @@ export class ExtensionEnablementService extends Disposable implements IWorkbench
         @INotificationService
         private readonly notificationService: INotificationService,
         @IHostService hostService: IHostService,
-        @IExtensionBisectService
-        private readonly extensionBisectService: IExtensionBisectService,
         @IAllowedExtensionsService
         private readonly allowedExtensionsService: IAllowedExtensionsService,
         @IWorkspaceTrustManagementService
@@ -643,8 +640,6 @@ export class ExtensionEnablementService extends Disposable implements IWorkbench
             enablementState = EnablementState.DisabledByAllowlist;
         } else if (isEnabled && !extension.isValid) {
             enablementState = EnablementState.DisabledByInvalidExtension;
-        } else if (this.extensionBisectService.isDisabledByBisect(extension)) {
-            enablementState = EnablementState.DisabledByEnvironment;
         } else if (this._isDisabledInEnv(extension)) {
             enablementState = EnablementState.DisabledByEnvironment;
         } else if (this._isDisabledByVirtualWorkspace(extension, workspaceType)) {

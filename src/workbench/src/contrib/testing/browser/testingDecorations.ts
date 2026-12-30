@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as dom from '@vswork/core/browser/dom.js';
-import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
 import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
 import { Action, IAction, Separator, SubmenuAction } from '@vswork/core/common/actions.js';
 import { equals } from '@vswork/core/common/arrays.js';
@@ -15,7 +14,6 @@ import { Emitter, Event } from '@vswork/core/common/event.js';
 import { IMarkdownString, MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { stripIcons } from '@vswork/core/common/iconLabels.js';
 import { Iterable } from '@vswork/core/common/iterator.js';
-import { KeyCode } from '@vswork/core/common/keyCodes.js';
 import {
     Disposable,
     DisposableMap,
@@ -99,13 +97,7 @@ import {
     TestRunProfileBitset
 } from '../common/testTypes.js';
 import { getTestItemContextOverlay } from './explorerProjections/testItemContextOverlay.js';
-import {
-    testingDebugAllIcon,
-    testingDebugIcon,
-    testingRunAllIcon,
-    testingRunIcon,
-    testingStatesToIcons
-} from './icons.js';
+import { testingRunAllIcon, testingRunIcon, testingStatesToIcons } from './icons.js';
 import { TestingOutputPeekController } from './testingOutputPeek.js';
 import { renderTestMessageAsText } from './testMessageColorizer.js';
 import { MessageSubject } from './testResultsView/testResultsSubject.js';
@@ -178,7 +170,6 @@ export class TestingDecorationService extends Disposable implements ITestingDeco
         rangeUpdateVersionId?: number;
         /** Counter for the results rendered in the document */
         generation: number;
-        isAlt?: boolean;
         value: CachedDecorations;
     }>();
 
@@ -330,29 +321,6 @@ export class TestingDecorationService extends Disposable implements ITestingDeco
     private invalidate() {
         this.generation++;
         this.changeEmitter.fire();
-    }
-
-    /**
-     * Sets whether alternate actions are shown for the model.
-     */
-    public updateDecorationsAlternateAction(resource: URI, isAlt: boolean) {
-        const model = this.modelService.getModel(resource);
-        const cached = this.decorationCache.get(resource);
-        if (!model || !cached || cached.isAlt === isAlt) {
-            return;
-        }
-
-        cached.isAlt = isAlt;
-        model.changeDecorations((accessor) => {
-            for (const decoration of cached.value) {
-                if (decoration instanceof RunTestDecoration && decoration.editorDecoration.alternate) {
-                    accessor.changeDecorationOptions(
-                        decoration.id,
-                        isAlt ? decoration.editorDecoration.alternate : decoration.editorDecoration.options
-                    );
-                }
-            }
-        });
     }
 
     /**
@@ -533,35 +501,6 @@ export class TestingDecorations extends Disposable implements IEditorContributio
             )(() => this.applyResults())
         );
 
-        const win = dom.getWindow(editor.getDomNode());
-        this._register(
-            dom.addDisposableListener(win, 'keydown', (e) => {
-                if (new StandardKeyboardEvent(e).keyCode === KeyCode.Alt && this._currentUri) {
-                    decorations.updateDecorationsAlternateAction(this._currentUri, true);
-                }
-            })
-        );
-        this._register(
-            dom.addDisposableListener(win, 'keyup', (e) => {
-                if (new StandardKeyboardEvent(e).keyCode === KeyCode.Alt && this._currentUri) {
-                    decorations.updateDecorationsAlternateAction(this._currentUri, false);
-                }
-            })
-        );
-        this._register(
-            dom.addDisposableListener(win, 'blur', () => {
-                if (this._currentUri) {
-                    decorations.updateDecorationsAlternateAction(this._currentUri, false);
-                }
-            })
-        );
-        this._register(
-            this.editor.onKeyUp((e) => {
-                if (e.keyCode === KeyCode.Alt && this._currentUri) {
-                    decorations.updateDecorationsAlternateAction(this._currentUri, false);
-                }
-            })
-        );
         this._register(this.editor.onDidChangeModel((e) => this.attachModel(e.newModelUrl || undefined)));
         this._register(
             this.editor.onMouseDown((e) => {
@@ -874,9 +813,8 @@ const collapseRange = (originalRange: IRange) => ({
 const createRunTestDecoration = (
     tests: readonly IncrementalTestCollectionItem[],
     states: readonly (TestResultItem | undefined)[],
-    visible: boolean,
-    defaultGutterAction: DefaultGutterClickAction
-): IModelDeltaDecoration & { alternate?: IModelDecorationOptions } => {
+    visible: boolean
+): IModelDeltaDecoration => {
     const range = tests[0]?.item.range;
     if (!range) {
         throw new Error('Test decorations can only be created for tests with a range');
@@ -913,15 +851,6 @@ const createRunTestDecoration = (
                 : testingRunIcon
             : testingStatesToIcons.get(computedState)!;
 
-    const alternateIcon =
-        defaultGutterAction === DefaultGutterClickAction.Debug
-            ? hasMultipleTests
-                ? testingRunAllIcon
-                : testingRunIcon
-            : hasMultipleTests
-              ? testingDebugAllIcon
-              : testingDebugIcon;
-
     let hoverMessage: IMarkdownString | undefined;
 
     let glyphMarginClassName = 'testing-run-glyph';
@@ -956,12 +885,7 @@ const createRunTestDecoration = (
             : undefined
     };
 
-    const alternateOptions: IModelDecorationOptions = {
-        ...defaultOptions,
-        glyphMarginClassName: `${ThemeIcon.asClassName(alternateIcon)} ${glyphMarginClassName}`
-    };
-
-    return { range: collapseRange(range), options: defaultOptions, alternate: alternateOptions };
+    return { range: collapseRange(range), options: defaultOptions };
 };
 
 const enum LensContentWidgetVars {
@@ -1090,7 +1014,7 @@ abstract class RunTestDecoration {
         return this.tests.map((t) => t.test.item.extId);
     }
 
-    public editorDecoration: IModelDeltaDecoration & { alternate?: IModelDecorationOptions };
+    public editorDecoration: IModelDeltaDecoration;
     public displayedStates: readonly (TestResultState | undefined)[];
 
     constructor(
@@ -1114,8 +1038,7 @@ abstract class RunTestDecoration {
         this.editorDecoration = createRunTestDecoration(
             tests.map((t) => t.test),
             tests.map((t) => t.resultItem),
-            visible,
-            getTestingConfiguration(this.configurationService, TestingConfigKeys.DefaultGutterClickAction)
+            visible
         );
         this.editorDecoration.options.glyphMarginHoverMessage = new MarkdownString().appendText(this.getGutterLabel());
     }
@@ -1132,26 +1055,16 @@ abstract class RunTestDecoration {
             return false;
         }
 
-        const alternateAction = e.event.altKey;
         switch (getTestingConfiguration(this.configurationService, TestingConfigKeys.DefaultGutterClickAction)) {
             case DefaultGutterClickAction.ContextMenu:
                 this.showContextMenu(e);
                 break;
-            case DefaultGutterClickAction.Debug:
-                this.runWith(alternateAction ? TestRunProfileBitset.Run : TestRunProfileBitset.Debug)?.catch(
-                    onUnexpectedError
-                );
-                break;
             case DefaultGutterClickAction.Coverage:
-                this.runWith(alternateAction ? TestRunProfileBitset.Debug : TestRunProfileBitset.Coverage)?.catch(
-                    onUnexpectedError
-                );
+                this.runWith(TestRunProfileBitset.Coverage)?.catch(onUnexpectedError);
                 break;
             case DefaultGutterClickAction.Run:
             default:
-                this.runWith(alternateAction ? TestRunProfileBitset.Debug : TestRunProfileBitset.Run)?.catch(
-                    onUnexpectedError
-                );
+                this.runWith(TestRunProfileBitset.Run)?.catch(onUnexpectedError);
                 break;
         }
 
@@ -1175,15 +1088,13 @@ abstract class RunTestDecoration {
         this.displayedStates = displayedStates;
         this.visible = visible;
 
-        const { options, alternate } = createRunTestDecoration(
+        const { options } = createRunTestDecoration(
             newTests.map((t) => t.test),
             newTests.map((t) => t.resultItem),
-            visible,
-            getTestingConfiguration(this.configurationService, TestingConfigKeys.DefaultGutterClickAction)
+            visible
         );
 
         this.editorDecoration.options = options;
-        this.editorDecoration.alternate = alternate;
         this.editorDecoration.options.glyphMarginHoverMessage = new MarkdownString().appendText(this.getGutterLabel());
         return true;
     }
@@ -1219,8 +1130,6 @@ abstract class RunTestDecoration {
         switch (getTestingConfiguration(this.configurationService, TestingConfigKeys.DefaultGutterClickAction)) {
             case DefaultGutterClickAction.ContextMenu:
                 return localize('testing.gutterMsg.contextMenu', 'Click for test options');
-            case DefaultGutterClickAction.Debug:
-                return localize('testing.gutterMsg.debug', 'Click to debug tests, right click for more options');
             case DefaultGutterClickAction.Coverage:
                 return localize(
                     'testing.gutterMsg.coverage',
@@ -1241,7 +1150,6 @@ abstract class RunTestDecoration {
 
         [
             { bitset: TestRunProfileBitset.Run, label: localize('run test', 'Run Test') },
-            { bitset: TestRunProfileBitset.Debug, label: localize('debug test', 'Debug Test') },
             { bitset: TestRunProfileBitset.Coverage, label: localize('coverage test', 'Run with Coverage') }
         ].forEach(({ bitset, label }) => {
             if (capabilities & bitset) {
@@ -1385,8 +1293,7 @@ class MultiRunTestDecoration extends RunTestDecoration implements ITestDecoratio
             {
                 bitset: TestRunProfileBitset.Coverage,
                 label: localize('run all test with coverage', 'Run All Tests with Coverage')
-            },
-            { bitset: TestRunProfileBitset.Debug, label: localize('debug all test', 'Debug All Tests') }
+            }
         ].forEach(({ bitset, label }, i) => {
             const canRun = this.tests.some(
                 ({ test }) => this.testProfileService.capabilitiesForTest(test.item) & bitset

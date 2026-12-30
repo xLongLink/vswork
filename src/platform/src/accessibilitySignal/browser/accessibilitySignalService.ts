@@ -398,7 +398,6 @@ export class Sound {
     public static readonly warning = Sound.register({ fileName: 'warning.mp3' });
     public static readonly success = Sound.register({ fileName: 'success.mp3' });
     public static readonly foldedArea = Sound.register({ fileName: 'foldedAreas.mp3' });
-    public static readonly break = Sound.register({ fileName: 'break.mp3' });
     public static readonly quickFixes = Sound.register({ fileName: 'quickFixes.mp3' });
     public static readonly taskCompleted = Sound.register({ fileName: 'taskCompleted.mp3' });
     public static readonly taskFailed = Sound.register({ fileName: 'taskFailed.mp3' });
@@ -533,14 +532,6 @@ export class AccessibilitySignal {
         announcementMessage: localize('accessibility.signals.lineHasFoldedArea', 'Folded'),
         settingsKey: 'accessibility.signals.lineHasFoldedArea'
     });
-    public static readonly break = AccessibilitySignal.register({
-        name: localize('accessibilitySignals.lineHasBreakpoint.name', 'Breakpoint on Line'),
-        sound: Sound.break,
-        legacySoundSettingsKey: 'audioCues.lineHasBreakpoint',
-        legacyAnnouncementSettingsKey: 'accessibility.alert.breakpoint',
-        announcementMessage: localize('accessibility.signals.lineHasBreakpoint', 'Breakpoint'),
-        settingsKey: 'accessibility.signals.lineHasBreakpoint'
-    });
     public static readonly inlineSuggestion = AccessibilitySignal.register({
         name: localize('accessibilitySignals.lineHasInlineSuggestion.name', 'Inline Suggestion on Line'),
         sound: Sound.quickFixes,
@@ -561,15 +552,6 @@ export class AccessibilitySignal {
         legacyAnnouncementSettingsKey: 'accessibility.alert.terminalQuickFix',
         announcementMessage: localize('accessibility.signals.terminalQuickFix', 'Quick Fix'),
         settingsKey: 'accessibility.signals.terminalQuickFix'
-    });
-
-    public static readonly onDebugBreak = AccessibilitySignal.register({
-        name: localize('accessibilitySignals.onDebugBreak.name', 'Debugger Stopped on Breakpoint'),
-        sound: Sound.break,
-        legacySoundSettingsKey: 'audioCues.onDebugBreak',
-        legacyAnnouncementSettingsKey: 'accessibility.alert.onDebugBreak',
-        announcementMessage: localize('accessibility.signals.onDebugBreak', 'Breakpoint'),
-        settingsKey: 'accessibility.signals.onDebugBreak'
     });
 
     public static readonly noInlayHints = AccessibilitySignal.register({

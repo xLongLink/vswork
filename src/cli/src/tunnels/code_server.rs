@@ -15,11 +15,8 @@ use crate::tunnels::paths::{get_server_folder_name, SERVER_FOLDER_NAME};
 use crate::update_service::{
 	unzip_downloaded_release, Platform, Release, TargetKind, UpdateService,
 };
-use crate::util::command::{
-	capture_command, capture_command_and_check_status, check_output_status, kill_tree,
-	new_script_command,
-};
-use crate::util::errors::{wrap, AnyError, CodeError, ExtensionInstallFailed, WrappedError};
+use crate::util::command::{capture_command_and_check_status, kill_tree, new_script_command};
+use crate::util::errors::{wrap, AnyError, CodeError, WrappedError};
 use crate::util::http::{self, BoxedHttp};
 use crate::util::io::SilentCopyProgress;
 use crate::util::machine::process_exists;
@@ -53,16 +50,6 @@ pub struct CodeServerArgs {
 	pub verbose: bool,
 	pub server_data_dir: Option<String>,
 	pub extensions_dir: Option<String>,
-	// extension management
-	pub install_extensions: Vec<String>,
-	pub uninstall_extensions: Vec<String>,
-	pub update_extensions: bool,
-	pub list_extensions: bool,
-	pub show_versions: bool,
-	pub category: Option<String>,
-	pub pre_release: bool,
-	pub donot_include_pack_and_dependencies: bool,
-	pub force: bool,
 	pub start_server: bool,
 	// connection tokens
 	pub connection_token: Option<String>,
@@ -120,32 +107,6 @@ impl CodeServerArgs {
 			args.push(format!("--reconnection-grace-time={t}"));
 		}
 
-		for extension in &self.install_extensions {
-			args.push(format!("--install-extension={extension}"));
-		}
-		if !&self.install_extensions.is_empty() {
-			if self.pre_release {
-				args.push(String::from("--pre-release"));
-			}
-			if self.force {
-				args.push(String::from("--force"));
-			}
-		}
-		for extension in &self.uninstall_extensions {
-			args.push(format!("--uninstall-extension={extension}"));
-		}
-		if self.update_extensions {
-			args.push(String::from("--update-extensions"));
-		}
-		if self.list_extensions {
-			args.push(String::from("--list-extensions"));
-			if self.show_versions {
-				args.push(String::from("--show-versions"));
-			}
-			if let Some(i) = &self.category {
-				args.push(format!("--category={i}"));
-			}
-		}
 		if let Some(d) = &self.server_data_dir {
 			args.push(format!("--server-data-dir={d}"));
 		}
@@ -294,37 +255,6 @@ impl CodeServerOrigin {
 	}
 }
 
-/// Ensures the given list of extensions are installed on the running server.
-async fn do_extension_install_on_running_server(
-	start_script_path: &Path,
-	extensions: &[String],
-	log: &log::Logger,
-) -> Result<(), AnyError> {
-	if extensions.is_empty() {
-		return Ok(());
-	}
-
-	debug!(log, "Installing extensions...");
-	let command = format!(
-		"{} {}",
-		start_script_path.display(),
-		extensions
-			.iter()
-			.map(|s| get_extensions_flag(s))
-			.collect::<Vec<String>>()
-			.join(" ")
-	);
-
-	let result = capture_command("bash", &["-c", &command]).await?;
-	if !result.status.success() {
-		Err(AnyError::from(ExtensionInstallFailed(
-			String::from_utf8_lossy(&result.stderr).to_string(),
-		)))
-	} else {
-		Ok(())
-	}
-}
-
 pub struct ServerBuilder<'a> {
 	logger: &'a log::Logger,
 	server_params: &'a ResolvedServerParams,
@@ -391,13 +321,6 @@ impl<'a> ServerBuilder<'a> {
 			warning!(self.logger, "{} Server is running but its logfile is missing. Don't delete the {} Server manually, run the command '{} prune'.", QUALITYLESS_PRODUCT_NAME, QUALITYLESS_PRODUCT_NAME, APPLICATION_NAME);
 			return Ok(None);
 		}
-
-		do_extension_install_on_running_server(
-			&self.server_paths.executable,
-			&self.server_params.code_server_args.install_extensions,
-			self.logger,
-		)
-		.await?;
 
 		let origin = Arc::new(CodeServerOrigin::Existing(pid));
 		let contents = fs::read_to_string(&self.server_paths.logfile)
@@ -541,28 +464,6 @@ impl<'a> ServerBuilder<'a> {
 			port,
 			origin: Arc::new(origin),
 		})
-	}
-
-	/// Runs the command that just installs extensions and exits.
-	pub async fn install_extensions(&self) -> Result<(), AnyError> {
-		// cmd already has --install-extensions from base
-		let mut cmd = self.get_base_command();
-		let cmd_str = || {
-			self.server_params
-				.code_server_args
-				.command_arguments()
-				.join(" ")
-		};
-
-		let r = cmd.output().await.map_err(|e| CodeError::CommandFailed {
-			command: cmd_str(),
-			code: -1,
-			output: e.to_string(),
-		})?;
-
-		check_output_status(r, cmd_str)?;
-
-		Ok(())
 	}
 
 	pub async fn listen_on_default_socket(&self) -> Result<SocketCodeServer, AnyError> {
@@ -768,10 +669,6 @@ where
 
 	let origin = CodeServerOrigin::New(Box::new(child));
 	(origin, listen_rx)
-}
-
-fn get_extensions_flag(extension_id: &str) -> String {
-	format!("--install-extension={extension_id}")
 }
 
 /// A type that can be used to scan stdout from the VS Code server. Returns

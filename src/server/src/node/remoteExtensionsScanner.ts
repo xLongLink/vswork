@@ -3,12 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Schemas } from '@vswork/core/common/network.js';
-import { isAbsolute, join, resolve } from '@vswork/core/common/path.js';
 import * as performance from '@vswork/core/common/performance.js';
 import * as platform from '@vswork/core/common/platform.js';
-import { cwd } from '@vswork/core/common/process.js';
-import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { IURITransformer, transformOutgoingURIs } from '@vswork/core/common/uriIpc.js';
 import { IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
 import {
@@ -29,286 +25,34 @@ import {
     IContextKeyExprMapper
 } from '@vswork/platform/contextkey/common/contextkey.js';
 import {
-    IExtensionGalleryService,
-    IExtensionManagementService,
-    InstallExtensionSummary,
-    InstallOptions
-} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionManagementCLI } from '@vswork/platform/extensionManagement/common/extensionManagementCLI.js';
-import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
-import {
     IExtensionsScannerService,
     toExtensionDescription
 } from '@vswork/platform/extensionManagement/common/extensionsScannerService.js';
-import { ExtensionType, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
-import { dedupExtensions } from '@vswork/platform/extensions/common/extensionsUtil.js';
-import { ILanguagePackService } from '@vswork/platform/languagePacks/common/languagePacks.js';
+import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { RemoteAgentConnectionContext } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
 import { IRemoteExtensionsScannerService } from '@vswork/platform/remote/common/remoteExtensionsScanner.js';
-import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
-
-import { IServerEnvironmentService } from './serverEnvironmentService.js';
-
 export class RemoteExtensionsScannerService implements IRemoteExtensionsScannerService {
     readonly _serviceBrand: undefined;
 
-    private readonly _whenBuiltinExtensionsReady = Promise.resolve<InstallExtensionSummary>({ failed: [] });
-    private readonly _whenExtensionsReady = Promise.resolve<InstallExtensionSummary>({ failed: [] });
-
     constructor(
-        private readonly _extensionManagementCLI: ExtensionManagementCLI,
-        environmentService: IServerEnvironmentService,
-        private readonly _userDataProfilesService: IUserDataProfilesService,
         private readonly _extensionsScannerService: IExtensionsScannerService,
-        private readonly _logService: ILogService,
-        private readonly _extensionGalleryService: IExtensionGalleryService,
-        private readonly _languagePackService: ILanguagePackService,
-        private readonly _extensionManagementService: IExtensionManagementService
-    ) {
-        const builtinExtensionsToInstall = environmentService.args['install-builtin-extension'];
-        if (builtinExtensionsToInstall) {
-            _logService.trace('Installing builtin extensions passed via args...');
-            const installOptions: InstallOptions = {
-                isMachineScoped: !!environmentService.args['do-not-sync'],
-                installPreReleaseVersion: !!environmentService.args['pre-release']
-            };
-            performance.mark('code/server/willInstallBuiltinExtensions');
-            this._whenExtensionsReady = this._whenBuiltinExtensionsReady = _extensionManagementCLI
-                .installExtensions(
-                    [],
-                    this._asExtensionIdOrVSIX(builtinExtensionsToInstall),
-                    installOptions,
-                    !!environmentService.args.force
-                )
-                .then(
-                    () => {
-                        performance.mark('code/server/didInstallBuiltinExtensions');
-                        _logService.trace('Finished installing builtin extensions');
-                        return { failed: [] };
-                    },
-                    (error) => {
-                        _logService.error(error instanceof Error ? error : String(error));
-                        return { failed: [] };
-                    }
-                );
-        }
+        private readonly _logService: ILogService
+    ) {}
 
-        const extensionsToInstall = environmentService.args['install-extension'];
-        if (extensionsToInstall) {
-            _logService.trace('Installing extensions passed via args...');
-            const installOptions: InstallOptions = {
-                isMachineScoped: !!environmentService.args['do-not-sync'],
-                installPreReleaseVersion: !!environmentService.args['pre-release'],
-                isApplicationScoped: true // extensions installed during server startup are available to all profiles
-            };
-            this._whenExtensionsReady = this._whenBuiltinExtensionsReady
-                .then(() =>
-                    _extensionManagementCLI.installExtensions(
-                        this._asExtensionIdOrVSIX(extensionsToInstall),
-                        [],
-                        installOptions,
-                        !!environmentService.args.force
-                    )
-                )
-                .then(
-                    () => {
-                        _logService.trace('Finished installing extensions');
-                        return { failed: [] };
-                    },
-                    async (error) => {
-                        _logService.error(error instanceof Error ? error : String(error));
-
-                        const failed: { id: string; installOptions: InstallOptions }[] = [];
-                        const alreadyInstalled = await this._extensionManagementService.getInstalled(
-                            ExtensionType.User
-                        );
-
-                        for (const id of this._asExtensionIdOrVSIX(extensionsToInstall)) {
-                            if (typeof id === 'string') {
-                                if (!alreadyInstalled.some((e) => areSameExtensions(e.identifier, { id }))) {
-                                    failed.push({ id, installOptions });
-                                }
-                            }
-                        }
-
-                        if (!failed.length) {
-                            _logService.trace(`No extensions to report as failed`);
-                            return { failed: [] };
-                        }
-
-                        _logService.info(
-                            `Relaying the following extensions to install later: ${failed.map((f) => f.id).join(', ')}`
-                        );
-                        return { failed };
-                    }
-                );
-        }
-    }
-
-    private _asExtensionIdOrVSIX(inputs: string[]): (string | URI)[] {
-        return inputs.map((input) =>
-            /\.vsix$/i.test(input) ? URI.file(isAbsolute(input) ? input : join(cwd(), input)) : input
-        );
-    }
-
-    whenExtensionsReady(): Promise<InstallExtensionSummary> {
-        return this._whenExtensionsReady;
-    }
-
-    async scanExtensions(
-        language?: string,
-        profileLocation?: URI,
-        workspaceExtensionLocations?: URI[],
-        extensionDevelopmentLocations?: URI[],
-        languagePackId?: string
-    ): Promise<IExtensionDescription[]> {
+    async scanExtensions(language?: string): Promise<IExtensionDescription[]> {
         performance.mark('code/server/willScanExtensions');
         this._logService.trace(`Scanning extensions using UI language: ${language}`);
 
-        await this._whenBuiltinExtensionsReady;
-
-        const extensionDevelopmentPaths = extensionDevelopmentLocations
-            ? extensionDevelopmentLocations.filter((url) => url.scheme === Schemas.file).map((url) => url.fsPath)
-            : undefined;
-        profileLocation = profileLocation ?? this._userDataProfilesService.defaultProfile.extensionsResource;
-
-        const extensions = await this._scanExtensions(
-            profileLocation,
-            language ?? platform.language,
-            workspaceExtensionLocations,
-            extensionDevelopmentPaths,
-            languagePackId
-        );
-
+        const scanned = await this._extensionsScannerService.scanSystemExtensions({
+            language: language ?? platform.language
+        });
+        const extensions = scanned.map((extension) => toExtensionDescription(extension, false));
         this._logService.trace('Scanned Extensions', extensions);
         this._massageWhenConditions(extensions);
 
         performance.mark('code/server/didScanExtensions');
         return extensions;
-    }
-
-    private async _scanExtensions(
-        profileLocation: URI,
-        language: string,
-        workspaceInstalledExtensionLocations: URI[] | undefined,
-        extensionDevelopmentPath: string[] | undefined,
-        languagePackId: string | undefined
-    ): Promise<IExtensionDescription[]> {
-        await this._ensureLanguagePackIsInstalled(language, languagePackId);
-
-        const [builtinExtensions, installedExtensions, workspaceInstalledExtensions, developedExtensions] =
-            await Promise.all([
-                this._scanBuiltinExtensions(language),
-                this._scanInstalledExtensions(profileLocation, language),
-                this._scanWorkspaceInstalledExtensions(language, workspaceInstalledExtensionLocations),
-                this._scanDevelopedExtensions(language, extensionDevelopmentPath)
-            ]);
-
-        return dedupExtensions(
-            builtinExtensions,
-            installedExtensions,
-            workspaceInstalledExtensions,
-            developedExtensions,
-            this._logService
-        );
-    }
-
-    private async _scanDevelopedExtensions(
-        language: string,
-        extensionDevelopmentPaths?: string[]
-    ): Promise<IExtensionDescription[]> {
-        if (extensionDevelopmentPaths) {
-            return (
-                await Promise.all(
-                    extensionDevelopmentPaths.map((extensionDevelopmentPath) =>
-                        this._extensionsScannerService.scanOneOrMultipleExtensions(
-                            URI.file(resolve(extensionDevelopmentPath)),
-                            ExtensionType.User,
-                            { language }
-                        )
-                    )
-                )
-            )
-                .flat()
-                .map((e) => toExtensionDescription(e, true));
-        }
-        return [];
-    }
-
-    private async _scanWorkspaceInstalledExtensions(
-        language: string,
-        workspaceInstalledExtensions?: URI[]
-    ): Promise<IExtensionDescription[]> {
-        const result: IExtensionDescription[] = [];
-        if (workspaceInstalledExtensions?.length) {
-            const scannedExtensions = await Promise.all(
-                workspaceInstalledExtensions.map((location) =>
-                    this._extensionsScannerService.scanExistingExtension(location, ExtensionType.User, { language })
-                )
-            );
-            for (const scannedExtension of scannedExtensions) {
-                if (scannedExtension) {
-                    result.push(toExtensionDescription(scannedExtension, false));
-                }
-            }
-        }
-        return result;
-    }
-
-    private async _scanBuiltinExtensions(language: string): Promise<IExtensionDescription[]> {
-        const scannedExtensions = await this._extensionsScannerService.scanSystemExtensions({ language });
-        return scannedExtensions.map((e) => toExtensionDescription(e, false));
-    }
-
-    private async _scanInstalledExtensions(profileLocation: URI, language: string): Promise<IExtensionDescription[]> {
-        const scannedExtensions = await this._extensionsScannerService.scanUserExtensions({
-            profileLocation,
-            language,
-            useCache: true
-        });
-        return scannedExtensions.map((e) => toExtensionDescription(e, false));
-    }
-
-    private async _ensureLanguagePackIsInstalled(language: string, languagePackId: string | undefined): Promise<void> {
-        if (
-            // No need to install language packs for the default language
-            language === platform.LANGUAGE_DEFAULT ||
-            // The extension gallery service needs to be available
-            !this._extensionGalleryService.isEnabled()
-        ) {
-            return;
-        }
-
-        try {
-            const installed = await this._languagePackService.getInstalledLanguages();
-            if (installed.find((p) => p.id === language)) {
-                this._logService.trace(
-                    `Language Pack ${language} is already installed. Skipping language pack installation.`
-                );
-                return;
-            }
-        } catch (err) {
-            // We tried to see what is installed but failed. We can try installing anyway.
-            this._logService.error(err instanceof Error ? err : String(err));
-        }
-
-        if (!languagePackId) {
-            this._logService.trace(
-                `No language pack id provided for language ${language}. Skipping language pack installation.`
-            );
-            return;
-        }
-
-        this._logService.trace(
-            `Language Pack ${languagePackId} for language ${language} is not installed. It will be installed now.`
-        );
-        try {
-            await this._extensionManagementCLI.installExtensions([languagePackId], [], { isMachineScoped: true }, true);
-        } catch (err) {
-            // We tried to install the language pack but failed. We can continue without it thus using the default language.
-            this._logService.error(err instanceof Error ? err : String(err));
-        }
     }
 
     private _massageWhenConditions(extensions: IExtensionDescription[]): void {
@@ -442,30 +186,9 @@ export class RemoteExtensionsScannerChannel implements IServerChannel<RemoteAgen
     async call(context: RemoteAgentConnectionContext, command: string, args?: unknown): Promise<unknown> {
         const uriTransformer = this.getUriTransformer(context);
         switch (command) {
-            case 'whenExtensionsReady':
-                return await this.service.whenExtensionsReady();
-
             case 'scanExtensions': {
-                const [language, profile, workspace, development, languagePackId] = args as [
-                    string,
-                    UriComponents?,
-                    UriComponents[]?,
-                    UriComponents[]?,
-                    string?
-                ];
-                const profileLocation = profile ? URI.revive(uriTransformer.transformIncoming(profile)) : undefined;
-                const workspaceExtensionLocations = Array.isArray(workspace)
-                    ? workspace.map((u) => URI.revive(uriTransformer.transformIncoming(u)))
-                    : undefined;
-                const extensionDevelopmentPath = Array.isArray(development)
-                    ? development.map((u) => URI.revive(uriTransformer.transformIncoming(u)))
-                    : undefined;
                 const extensions = await this.service.scanExtensions(
-                    language,
-                    profileLocation,
-                    workspaceExtensionLocations,
-                    extensionDevelopmentPath,
-                    languagePackId
+                    Array.isArray(args) && typeof args[0] === 'string' ? args[0] : undefined
                 );
                 return extensions.map((extension) => transformOutgoingURIs(extension, uriTransformer));
             }

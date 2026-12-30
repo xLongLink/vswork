@@ -6,58 +6,10 @@
 import * as fs from 'fs';
 import * as path from 'path';
 
-import { isJsonObject } from 'vscode-extensions/build/json.mts';
-
 import product from '../../../product.json' with { type: 'json' };
 import type { BuildTarget } from './targets.ts';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../../..');
-
-/**
- * Scan for built-in extensions in the given directory.
- * Returns an array of extension entries for the builtinExtensionsScannerService.
- */
-async function scanBuiltinExtensions(extensionsRoot: string) {
-    const { isWebExtension } = await import('vscode-extensions/build/extensions.mts');
-    const extensionsPath = path.join(REPO_ROOT, extensionsRoot);
-
-    if (!fs.existsSync(extensionsPath)) {
-        return [];
-    }
-
-    const scannedExtensions = [];
-    for (const extensionFolder of fs.readdirSync(extensionsPath).sort()) {
-        const packageJSONPath = path.join(extensionsPath, extensionFolder, 'package.json');
-        if (!fs.existsSync(packageJSONPath)) {
-            continue;
-        }
-        try {
-            const packageJSON: unknown = JSON.parse(fs.readFileSync(packageJSONPath, 'utf8'));
-            if (!isJsonObject(packageJSON) || !isWebExtension(packageJSON)) {
-                continue;
-            }
-            const children = fs.readdirSync(path.join(extensionsPath, extensionFolder)).sort();
-            const packageNLSPath = children.find((child) => child === 'package.nls.json');
-            const packageNLS: unknown = packageNLSPath
-                ? JSON.parse(fs.readFileSync(path.join(extensionsPath, extensionFolder, packageNLSPath), 'utf8'))
-                : undefined;
-            const readme = children.find((child) => /^readme(\.txt|\.md|)$/i.test(child));
-            const changelog = children.find((child) => /^changelog(\.txt|\.md|)$/i.test(child));
-
-            scannedExtensions.push({
-                extensionPath: extensionFolder,
-                packageJSON,
-                packageNLS,
-                readmePath: readme ? path.join(extensionFolder, readme) : undefined,
-                changelogPath: changelog ? path.join(extensionFolder, changelog) : undefined
-            });
-        } catch {
-            // Skip invalid extensions
-        }
-    }
-
-    return scannedExtensions;
-}
 
 export function inlineMinimistPlugin(): Bun.BunPlugin {
     return {
@@ -119,7 +71,8 @@ export function fileContentMapperPlugin(
                         if (target === 'web' || target === 'server-web') {
                             const extensionsRoot =
                                 target === 'server-web' ? '.build/extensions' : '.build/web/extensions';
-                            const builtinExtensions = JSON.stringify(await scanBuiltinExtensions(extensionsRoot));
+                            const { scanBuiltinExtensions } = await import('vscode-extensions/build/extensions.mts');
+                            const builtinExtensions = JSON.stringify(scanBuiltinExtensions(extensionsRoot));
                             // Remove the outer brackets since the placeholder is inside an array literal
                             builtinExtensionsReplacement = builtinExtensions.substring(1, builtinExtensions.length - 1);
                         } else {

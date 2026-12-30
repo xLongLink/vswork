@@ -92,7 +92,6 @@ import { ExtensionEnablementWorkspaceTrustTransitionParticipant } from '../../..
 import { parse, TaskConfigSource } from '../../../../src/contrib/tasks/common/taskConfiguration.js';
 import { ShellExecutionSupportedContext } from '../../../../src/contrib/tasks/common/taskService.js';
 import { IWorkbenchEnvironmentService } from '../../../../src/services/environment/common/environmentService.js';
-import { IExtensionBisectService } from '../../../../src/services/extensionManagement/browser/extensionBisect.js';
 import { ExtensionEnablementService } from '../../../../src/services/extensionManagement/browser/extensionEnablementService.js';
 import {
     DidChangeProfileEvent,
@@ -219,11 +218,6 @@ export class TestExtensionEnablementService extends ExtensionEnablementService {
             instantiationService.get(INotificationService) ||
                 instantiationService.stub(INotificationService, new TestNotificationService()),
             instantiationService.get(IHostService),
-            new (class extends mock<IExtensionBisectService>() {
-                override isDisabledByBisect() {
-                    return false;
-                }
-            })(),
             instantiationService.stub(
                 IAllowedExtensionsService,
                 disposables.add(
@@ -2166,11 +2160,6 @@ suite('ExtensionEnablementService Test', () => {
             aContributes('viewsContainers'),
             ExtensionType.System
         );
-        const builtinWithDebuggers = aLocalExtension(
-            'pub.builtinWithDebuggers',
-            aContributes('debuggers'),
-            ExtensionType.System
-        );
         const builtinWithWalkthroughs = aLocalExtension(
             'pub.builtinWithWalkthroughs',
             aContributes('walkthroughs'),
@@ -2190,7 +2179,6 @@ suite('ExtensionEnablementService Test', () => {
                 builtinWithMain,
                 builtinWithViews,
                 builtinWithViewContainers,
-                builtinWithDebuggers,
                 builtinWithWalkthroughs,
                 userNpm
             ].map((ext) => testObject.getEnablementState(ext)),
@@ -2203,7 +2191,6 @@ suite('ExtensionEnablementService Test', () => {
                 EnablementState.DisabledByEnvironment,
                 EnablementState.DisabledByEnvironment,
                 EnablementState.EnabledGlobally,
-                EnablementState.DisabledByEnvironment,
                 EnablementState.DisabledByEnvironment,
                 EnablementState.DisabledByEnvironment,
                 EnablementState.DisabledByEnvironment,

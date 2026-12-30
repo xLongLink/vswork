@@ -33,14 +33,6 @@ export const TestingContextKeys = (() => {
         description: localize('testing.isContinuousModeOn', 'Indicates whether continuous test mode is on.')
     });
 
-    const hasDebuggableTests = new RawContextKey('testing.hasDebuggableTests', false, {
-        type: 'boolean',
-        description: localize(
-            'testing.hasDebuggableTests',
-            'Indicates whether any test controller has registered a debug configuration'
-        )
-    });
-
     const hasRunnableTests = new RawContextKey('testing.hasRunnableTests', false, {
         type: 'boolean',
         description: localize(
@@ -167,7 +159,6 @@ export const TestingContextKeys = (() => {
     const capabilityToContextKey: { [K in TestRunProfileBitset]: RawContextKey<boolean> } = {
         [TestRunProfileBitset.Run]: hasRunnableTests,
         [TestRunProfileBitset.Coverage]: hasCoverableTests,
-        [TestRunProfileBitset.Debug]: hasDebuggableTests,
         [TestRunProfileBitset.HasNonDefaultProfile]: hasNonDefaultProfile,
         [TestRunProfileBitset.HasConfigurable]: hasConfigurableProfile,
         [TestRunProfileBitset.SupportsContinuousRun]: supportsContinuousRun
@@ -247,7 +238,7 @@ export const TestingContextKeys = (() => {
         type: 'string',
         description: localize(
             'testing.profile.context.group',
-            'Type of menu where the configure testing profile submenu exists. Either "run", "debug", or "coverage"'
+            'Type of menu where the configure testing profile submenu exists. Either "run" or "coverage"'
         )
     });
     return {
@@ -255,7 +246,6 @@ export const TestingContextKeys = (() => {
         canRefreshTests,
         isRefreshingTests,
         isContinuousModeOn,
-        hasDebuggableTests,
         hasRunnableTests,
         hasCoverableTests,
         hasNonDefaultProfile,

@@ -114,7 +114,7 @@ import './contrib/logs/electron-browser/logs.contribution.js';
 import './contrib/telemetry/electron-browser/telemetry.contribution.js';
 
 // Localizations
-import './contrib/localization/electron-browser/localization.contribution.js';
+import './contrib/localization/browser/localization.contribution.js';
 
 // Explorer
 import './contrib/files/electron-browser/fileActions.contribution.js';
@@ -124,10 +124,6 @@ import './contrib/codeEditor/electron-browser/codeEditor.contribution.js';
 
 // Debug
 import './contrib/debug/electron-browser/extensionHostDebugService.js';
-
-// Extensions Management
-import './contrib/extensions/electron-browser/extensions.contribution.js';
-import './contrib/extensions/electron-browser/devtoolsExtensionHost.contribution.js';
 
 // Issues
 import './contrib/issue/electron-browser/issue.contribution.js';

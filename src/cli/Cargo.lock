@@ -417,7 +417,6 @@ dependencies = [
  "bytes",
  "cfg-if",
  "clap",
- "clap_lex",
  "console",
  "const_format",
  "core-foundation",

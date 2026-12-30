@@ -77,15 +77,7 @@ async function packageServer(target: 'server' | 'server-web', nodePath: string, 
         })
         .map((extensionPath) => path.basename(path.dirname(extensionPath)))
         .filter((name) => name !== 'copilot' && name !== 'vscode-api-tests' && name !== 'vscode-test-resolver');
-    const builtInExtensions: Array<{ name: string; platforms?: string[]; clientOnly?: boolean }> =
-        product.builtInExtensions;
-    const marketplaceExtensions = builtInExtensions
-        .filter((entry) => !entry.platforms || entry.platforms.includes(platform))
-        .filter((entry) => !entry.clientOnly)
-        .map((entry) => entry.name);
-    const extensionPaths = [...localWorkspaceExtensions, ...marketplaceExtensions].map(
-        (name) => `.build/extensions/${name}/**`
-    );
+    const extensionPaths = localWorkspaceExtensions.map((name) => `.build/extensions/${name}/**`);
 
     extensionPaths.push('.build/extensions/node_modules/**');
     const extensions = readFiles(extensionPaths, { base: '.build', dot: true });

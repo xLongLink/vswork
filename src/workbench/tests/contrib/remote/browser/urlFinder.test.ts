@@ -9,7 +9,6 @@ import { Emitter } from '@vswork/core/common/event.js';
 import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-import { IDebugService } from '../../../../src/contrib/debug/common/debug.js';
 import { UrlFinder } from '../../../../src/contrib/remote/browser/urlFinder.js';
 import { ITerminalInstance, ITerminalService } from '../../../../src/contrib/terminal/browser/terminal.js';
 
@@ -44,22 +43,12 @@ suite('UrlFinder', () => {
         } as unknown as ITerminalService;
     }
 
-    function createMockDebugService(localStore: DisposableStore): IDebugService {
-        const onDidNewSession = localStore.add(new Emitter<never>());
-        const onDidEndSession = localStore.add(new Emitter<never>());
-        return {
-            onDidNewSession: onDidNewSession.event,
-            onDidEndSession: onDidEndSession.event
-        } as unknown as IDebugService;
-    }
-
     test('should debounce terminal data processing', async () => {
         const store = ds.add(new DisposableStore());
         const mockInstance = store.add(new MockTerminalInstance());
         const terminalService = createMockTerminalService([mockInstance as unknown as ITerminalInstance], store);
-        const debugService = createMockDebugService(store);
 
-        const urlFinder = store.add(new UrlFinder(terminalService, debugService));
+        const urlFinder = store.add(new UrlFinder(terminalService));
 
         const matchedUrls: { host: string; port: number }[] = [];
         store.add(urlFinder.onDidMatchLocalUrl((url: { host: string; port: number }) => matchedUrls.push(url)));
@@ -88,9 +77,8 @@ suite('UrlFinder', () => {
         const store = ds.add(new DisposableStore());
         const mockInstance = store.add(new MockTerminalInstance());
         const terminalService = createMockTerminalService([mockInstance as unknown as ITerminalInstance], store);
-        const debugService = createMockDebugService(store);
 
-        const urlFinder = store.add(new UrlFinder(terminalService, debugService));
+        const urlFinder = store.add(new UrlFinder(terminalService));
 
         const matchedUrls: { host: string; port: number }[] = [];
         store.add(urlFinder.onDidMatchLocalUrl((url: { host: string; port: number }) => matchedUrls.push(url)));
@@ -116,9 +104,8 @@ suite('UrlFinder', () => {
         const store = ds.add(new DisposableStore());
         const mockInstance = store.add(new MockTerminalInstance());
         const terminalService = createMockTerminalService([mockInstance as unknown as ITerminalInstance], store);
-        const debugService = createMockDebugService(store);
 
-        const urlFinder = store.add(new UrlFinder(terminalService, debugService));
+        const urlFinder = store.add(new UrlFinder(terminalService));
 
         const matchedUrls: { host: string; port: number }[] = [];
         store.add(urlFinder.onDidMatchLocalUrl((url: { host: string; port: number }) => matchedUrls.push(url)));
@@ -139,9 +126,8 @@ suite('UrlFinder', () => {
         const store = ds.add(new DisposableStore());
         const mockInstance = store.add(new MockTerminalInstance());
         const terminalService = createMockTerminalService([mockInstance as unknown as ITerminalInstance], store);
-        const debugService = createMockDebugService(store);
 
-        const urlFinder = store.add(new UrlFinder(terminalService, debugService));
+        const urlFinder = store.add(new UrlFinder(terminalService));
 
         const matchedUrls: { host: string; port: number }[] = [];
         store.add(urlFinder.onDidMatchLocalUrl((url: { host: string; port: number }) => matchedUrls.push(url)));
@@ -162,9 +148,8 @@ suite('UrlFinder', () => {
         const store = ds.add(new DisposableStore());
         const mockInstance = store.add(new MockTerminalInstance());
         const terminalService = createMockTerminalService([mockInstance as unknown as ITerminalInstance], store);
-        const debugService = createMockDebugService(store);
 
-        const urlFinder = store.add(new UrlFinder(terminalService, debugService));
+        const urlFinder = store.add(new UrlFinder(terminalService));
 
         const matchedUrls: { host: string; port: number }[] = [];
         store.add(urlFinder.onDidMatchLocalUrl((url: { host: string; port: number }) => matchedUrls.push(url)));

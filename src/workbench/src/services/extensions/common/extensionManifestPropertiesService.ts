@@ -78,7 +78,6 @@ export type SessionsWindowLLMContributionPoint = (typeof SESSIONS_WINDOW_LLM_CON
  */
 export const enum SessionsWindowMissingFeature {
     Views = 'views',
-    Debugging = 'debugging',
     StatusBar = 'statusBar',
     Walkthroughs = 'walkthroughs'
 }
@@ -91,10 +90,6 @@ const SESSIONS_WINDOW_WARNING_SIGN_CONTRIBUTION_POINTS: ReadonlyMap<string, Sess
     ['viewsContainers', SessionsWindowMissingFeature.Views],
     ['views', SessionsWindowMissingFeature.Views],
     ['viewsWelcome', SessionsWindowMissingFeature.Views],
-    // Debugging is not available.
-    ['debuggers', SessionsWindowMissingFeature.Debugging],
-    ['breakpoints', SessionsWindowMissingFeature.Debugging],
-    ['debugVisualizers', SessionsWindowMissingFeature.Debugging],
     // There is no Status Bar.
     ['statusBarItems', SessionsWindowMissingFeature.StatusBar],
     // There is no Getting Started page.
@@ -295,12 +290,7 @@ export class ExtensionManifestPropertiesService extends Disposable implements IE
 
         if (isBuiltin) {
             const contributes = manifest.contributes;
-            return (
-                !contributes?.debuggers &&
-                !contributes?.views &&
-                !contributes?.viewsContainers &&
-                !contributes?.walkthroughs
-            );
+            return !contributes?.views && !contributes?.viewsContainers && !contributes?.walkthroughs;
         }
 
         // Extensions without declared support must not have executable code.

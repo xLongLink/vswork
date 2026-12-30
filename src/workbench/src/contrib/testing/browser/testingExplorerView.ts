@@ -134,7 +134,7 @@ import { getTestItemContextOverlay } from './explorerProjections/testItemContext
 import { TreeProjection } from './explorerProjections/treeProjection.js';
 import * as icons from './icons.js';
 import './media/testing.css';
-import { DebugLastRun, ReRunLastRun } from './testExplorerActions.js';
+import { ReRunLastRun } from './testExplorerActions.js';
 import { TestingExplorerFilter } from './testingExplorerFilter.js';
 
 const enum LastFocusState {
@@ -407,8 +407,6 @@ export class TestingExplorerView extends ViewPane {
                 return this.filter.value;
             case TestCommandId.RunSelectedAction:
                 return this.getRunGroupDropdown(TestRunProfileBitset.Run, action, options);
-            case TestCommandId.DebugSelectedAction:
-                return this.getRunGroupDropdown(TestRunProfileBitset.Debug, action, options);
             case TestCommandId.CoverageSelectedAction:
                 return this.getRunGroupDropdown(TestRunProfileBitset.Coverage, action, options);
             case TestCommandId.StartContinousRun:
@@ -477,12 +475,8 @@ export class TestingExplorerView extends ViewPane {
         }
 
         const contextKeys: [string, unknown][] = [];
-        // allow extension author to define context for when to show the test menu actions for run or debug menus
         if (group === TestRunProfileBitset.Run) {
             contextKeys.push(['testing.profile.context.group', 'run']);
-        }
-        if (group === TestRunProfileBitset.Debug) {
-            contextKeys.push(['testing.profile.context.group', 'debug']);
         }
         if (group === TestRunProfileBitset.Coverage) {
             contextKeys.push(['testing.profile.context.group', 'coverage']);
@@ -551,12 +545,7 @@ export class TestingExplorerView extends ViewPane {
             {
                 id: defaultAction.id,
                 title: defaultAction.label,
-                icon:
-                    group === TestRunProfileBitset.Run
-                        ? icons.testingRunAllIcon
-                        : group === TestRunProfileBitset.Debug
-                          ? icons.testingDebugAllIcon
-                          : icons.testingCoverageAllIcon
+                icon: group === TestRunProfileBitset.Run ? icons.testingRunAllIcon : icons.testingCoverageAllIcon
             },
             undefined,
             undefined,
@@ -616,11 +605,7 @@ export class TestingExplorerView extends ViewPane {
         const dropdownActions: IAction[] = [];
         const groups = groupBy(allProfiles, (p) => p.group);
         const crService = this.crService;
-        for (const group of [
-            TestRunProfileBitset.Run,
-            TestRunProfileBitset.Debug,
-            TestRunProfileBitset.Coverage
-        ] as const) {
+        for (const group of [TestRunProfileBitset.Run, TestRunProfileBitset.Coverage] as const) {
             const profiles = groups[group];
             if (!profiles) {
                 continue;
@@ -750,7 +735,7 @@ class ResultSummaryView extends Disposable {
             instantiationService.createInstance(
                 MenuItemAction,
                 { ...new ReRunLastRun().desc, icon: icons.testingRerunIcon },
-                { ...new DebugLastRun().desc, icon: icons.testingDebugIcon },
+                undefined,
                 {},
                 undefined,
                 undefined

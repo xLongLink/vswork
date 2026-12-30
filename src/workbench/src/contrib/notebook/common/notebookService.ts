@@ -101,7 +101,6 @@ export interface INotebookService {
         output: IOutputDto
     ): readonly IOrderedMimeType[];
 
-    getViewTypeProvider(viewType: string): string | undefined;
     getRendererInfo(id: string): INotebookRendererInfo | undefined;
     getRenderers(): INotebookRendererInfo[];
 
