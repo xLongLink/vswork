@@ -30,6 +30,7 @@ export type Operation =
   | {
       op: "search";
       path: string;
+      fuzzy?: string;
       pattern?: string;
       regex?: boolean;
       word?: boolean;
@@ -37,7 +38,7 @@ export type Operation =
       ignore?: boolean;
     }
   | {
-      op: "stat" | "bytes" | "mkdir" | "delete" | "importSpreadsheet";
+      op: "stat" | "bytes" | "revision" | "mkdir" | "delete" | "importSpreadsheet";
       path: string;
     }
   | {
@@ -65,6 +66,9 @@ export type Reply =
   | ProcessResult
   | {
       listings: (string[] | null)[];
+    }
+  | {
+      output: string;
     }
   | GitResult
   | {
@@ -116,6 +120,7 @@ export interface Workspace {
   name: string;
   terminal?: boolean;
   sessions?: boolean;
+  compactReads?: boolean;
   gridcraft?: boolean;
   status: "running" | "idle";
 }
@@ -155,6 +160,7 @@ export interface GitRequest {
     | "ours"
     | "theirs";
   path: string;
+  outputOnly?: boolean;
   value?: string;
 }
 export interface ProcessResult {

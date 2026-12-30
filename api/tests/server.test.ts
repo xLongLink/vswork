@@ -136,6 +136,17 @@ test('rejects mixed operation fields and unavailable capabilities before dispatc
     expect(readFileSync(join(dir, 'project/note.txt'), 'utf8')).toBe('original');
 });
 
+test('revision-only reads protect overwrites without transferring file contents', async () => {
+    await start();
+    const ws = await open();
+    const path = 'note.txt';
+    const revision = Bun.SHA256.hash('original', 'hex');
+    expect(await send(ws, { op: 'revision', path })).toEqual({ revision });
+    writeFileSync(join(dir, 'project', path), 'external');
+    expect(await send(ws, { op: 'write', path, revision, data: 'YQ==' })).toMatchObject({ code: 'ESTALE' });
+    expect(readFileSync(join(dir, 'project', path), 'utf8')).toBe('external');
+});
+
 test('spreadsheet import converts an isolated copy without altering the original', async () => {
     const engine = join(import.meta.dir, 'gridcraft-fixture.sh');
     await start('persistent', '0', engine);
@@ -243,8 +254,16 @@ async function repository() {
     git('add', 'note.txt');
     git('commit', '-qm', 'Original');
     const run = (action: string, value?: string, path = '') => send(ws, { op: 'git', action, path, value });
-    return { cwd, git, run, note: join(cwd, 'note.txt') };
+    return { ws, cwd, git, run, note: join(cwd, 'note.txt') };
 }
+
+test('compact history skips status while legacy requests still include working changes', async () => {
+    const { ws, run, note } = await repository();
+    writeFileSync(note, 'draft');
+    const request = { op: 'git', action: 'history', path: '', outputOnly: true };
+    expect(await send(ws, request)).toEqual({ output: expect.stringContaining('Original') });
+    expect(await run('history')).toMatchObject({ changes: [{ path: 'note.txt', working: 'M' }] });
+});
 
 test('compares the index and worktree separately and commits only staged content', async () => {
     const { cwd, git, run, note } = await repository();
@@ -312,6 +331,17 @@ test('pushes to origin, fetches without editing files, and fast-forwards on pull
     expect(readFileSync(note, 'utf8')).toBe('original');
     expect(await run('pull')).toHaveProperty('changes');
     expect(readFileSync(note, 'utf8')).toBe('upstream');
+});
+
+test('file search filters relative paths in order before returning results', async () => {
+    await start();
+    const ws = await open();
+    mkdirSync(join(dir, 'project/src'));
+    writeFileSync(join(dir, 'project/src/İndex.ts'), '');
+    writeFileSync(join(dir, 'project/src/exit.ts'), '');
+    expect(await send(ws, { op: 'search', path: '', fuzzy: 'SİX' })).toEqual({
+        hits: [{ path: 'src/İndex.ts' }], limited: false
+    });
 });
 
 test('search respects workspace boundaries and returns editor columns for Unicode', async () => {
@@ -400,7 +430,7 @@ function disconnect(ws: WebSocket, code = 1000) {
 test('keeps discovery compatible with strict clients until they request session support', async () => {
     await start();
     expect(await state()).toEqual({ name: 'project', status: 'idle', terminal: true });
-    expect(await state('?sessions')).toMatchObject({ terminal: true, sessions: true });
+    expect(await state('?sessions&compactReads')).toMatchObject({ terminal: true, sessions: true, compactReads: true });
 });
 
 test('reattaches a detached task, replays output and preserves shell state without relaunching', async () => {

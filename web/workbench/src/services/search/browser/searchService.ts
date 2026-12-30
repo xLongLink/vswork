@@ -73,9 +73,9 @@ export class RemoteSearchService extends SearchService {
         const searchProvider = this.instantiationService.createInstance(LocalFileSearchWorkerClient);
         this.registerSearchResultProvider(Schemas.file, SearchProviderType.file, searchProvider);
         this.registerSearchResultProvider(Schemas.file, SearchProviderType.text, searchProvider);
-        const workspace = environment.options?.workspaceFileSystem;
+        const workspace = environment.options?.workspaceSearch;
         if (workspace) {
-            const provider = new WorkspaceSearch(workspace.find.bind(workspace));
+            const provider = new WorkspaceSearch(workspace);
             this.registerSearchResultProvider('vswork', SearchProviderType.file, provider);
             this.registerSearchResultProvider('vswork', SearchProviderType.text, provider);
         }
@@ -83,7 +83,7 @@ export class RemoteSearchService extends SearchService {
 }
 
 class WorkspaceSearch implements ISearchResultProvider {
-    constructor(private readonly find: NonNullable<IWorkbenchConstructionOptions['workspaceFileSystem']>['find']) {}
+    constructor(private readonly find: NonNullable<IWorkbenchConstructionOptions['workspaceSearch']>) {}
 
     async clearCache(): Promise<void> {}
 
@@ -111,7 +111,8 @@ class WorkspaceSearch implements ISearchResultProvider {
             const found = await this.find(
                 folder.folder,
                 'contentPattern' in query ? query.contentPattern : undefined,
-                !folder.disregardIgnoreFiles
+                !folder.disregardIgnoreFiles,
+                'filePattern' in query && !query.shouldGlobMatchFilePattern ? query.filePattern : undefined
             );
             limitHit ||= found.limited;
             const matches = new Map<string, IFileMatch>();
@@ -124,6 +125,7 @@ class WorkspaceSearch implements ISearchResultProvider {
                     continue;
                 }
                 if (
+                    !found.filtered &&
                     'filePattern' in query &&
                     query.filePattern &&
                     !isFilePatternMatch(

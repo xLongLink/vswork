@@ -42,8 +42,9 @@ class WorkspaceGit extends Disposable {
     ) {
         super();
         const files = environment.options?.workspaceFileSystem;
+        const git = environment.options?.workspaceGit;
         const root = context.getWorkspace().folders[0]?.uri;
-        if (!files || !environment.options?.workspaceTerminal || root?.scheme !== 'vswork') {
+        if (!files || !git || root?.scheme !== 'vswork') {
             return;
         }
         const changed = this._register(new Emitter<void>());
@@ -79,10 +80,11 @@ class WorkspaceGit extends Disposable {
             getOriginalResource: () => Promise.resolve(null),
             dispose() {}
         };
-        type Action = Parameters<typeof files.git>[0];
+        type Action = Parameters<typeof git>[0];
         let input: ISCMInput | undefined;
         const refresh = async (op: Action, uri?: URI, value?: string) => {
-            const result = await files.git(op, uri, value);
+            const result = await git(op, uri, value);
+            if (!('changes' in result)) throw new Error('Missing repository status.');
             const { changes } = result;
             if (this._store.isDisposed) {
                 return;
@@ -150,7 +152,7 @@ class WorkspaceGit extends Disposable {
         const show = async (action: 'diff' | 'staged' | 'history' | 'blame', uri: URI, preserveFocus = false) => {
             const resource = uri.with({ scheme: 'vswork-git', query: action });
             const existing = models.getModel(resource);
-            if (existing) existing.setValue((await files.git(action, uri)).output ?? '');
+            if (existing) existing.setValue((await git(action, uri)).output ?? '');
             await editors.openEditor({ resource, label: `${basename(uri)} (${action})`, options: { preserveFocus } });
         };
         this._register(
@@ -160,7 +162,7 @@ class WorkspaceGit extends Disposable {
                     if (action !== 'diff' && action !== 'staged' && action !== 'history' && action !== 'blame')
                         return null;
                     const uri = resource.with({ scheme: root.scheme, query: '' });
-                    const { output } = await files.git(action, uri);
+                    const { output } = await git(action, uri);
                     return (
                         models.getModel(resource) ??
                         models.createModel(
@@ -208,7 +210,9 @@ class WorkspaceGit extends Disposable {
                         value = await quick.input({ prompt: 'New branch name' });
                         if (!value) return;
                     } else if (action === 'branches' || action === 'deleteBranch' || action === 'merge') {
-                        const { output, branch } = await files.git('branches');
+                        const result = await git('branches');
+                        if (!('changes' in result)) throw new Error('Missing repository status.');
+                        const { output, branch } = result;
                         const names = output?.split('\n').filter((name) => name && name !== branch) ?? [];
                         value = (
                             await quick.pick(

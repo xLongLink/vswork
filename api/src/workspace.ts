@@ -181,7 +181,7 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
             }
             return { ok: true };
         }
-        const binary = op === 'bytes' || op === 'importSpreadsheet';
+        const binary = op === 'revision' || op === 'bytes' || op === 'importSpreadsheet';
         if (!stat.isFile() || stat.size > (binary ? binaryLimit : textLimit)) {
             return { error: 'File exceeds the size limit or is not a regular file.', code: 'EFBIG' };
         }
@@ -190,6 +190,7 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
         if (op === 'importSpreadsheet') {
             return importSpreadsheet(path, bytes, revision, binaryLimit);
         }
+        if (op === 'revision') return { revision };
         if (op === 'bytes') {
             return { data: bytes.toString('base64'), revision };
         }

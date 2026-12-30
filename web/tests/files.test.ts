@@ -8,7 +8,7 @@ function uri(path: string): Resource {
     return { authority: 'server', path, with: (change) => uri(change.path) };
 }
 
-function setup(send: (request: Operation) => Promise<Reply>) {
+function setup(send: (request: Operation) => Promise<Reply>, compactReads = false) {
     const events: unknown[] = [];
     const socket = { send };
     const engine = {
@@ -22,7 +22,7 @@ function setup(send: (request: Operation) => Promise<Reply>) {
             errors: {}, createError: (message: string) => new Error(message)
         }
     };
-    return { ...workspaceFiles(engine, uri('/root'), () => socket), events, socket };
+    return { ...workspaceFiles(engine, uri('/root'), () => socket, compactReads), events, socket };
 }
 
 test('reconnect batches listings, reports missed changes and falls back for older servers', async () => {
@@ -96,4 +96,19 @@ test('a watcher deletion before the rename reply still restores watches at the n
     listed.length = 0;
     await refresh(socket, { entries: [{ name: 'after', directory: true }] });
     expect(listed).toEqual(['after', 'after/sub']);
+});
+
+test('overwriting an unopened file gets only its revision when supported', async () => {
+    for (const compact of [false, true]) {
+        const requests: Operation[] = [];
+        const { provider } = setup(async (request) => {
+            requests.push(request);
+            return request.op === 'write' ? { revision: 'saved' } : { revision: 'current' };
+        }, compact);
+        await provider.writeFile(uri('/root/report'), Uint8Array.of(65), { create: true, overwrite: true });
+        expect(requests).toEqual([
+            { op: compact ? 'revision' : 'bytes', path: 'report' },
+            { op: 'write', path: 'report', data: 'QQ==', revision: 'current' }
+        ]);
+    }
 });

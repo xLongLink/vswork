@@ -71,7 +71,9 @@ function operation(value: unknown): value is Operation {
         case 'unstage':
             return terminals;
         case 'search':
-            return !value.pattern || value.pattern.length < 8192;
+            return value.fuzzy === undefined
+                ? !value.pattern || value.pattern.length < 8192
+                : value.pattern === undefined && value.fuzzy.length < 8192;
         default:
             return true;
     }
@@ -107,6 +109,7 @@ const server = Bun.serve<Client['data']>({
         if (path === '/v1/workspace' || path === '/v1/workspaces') {
             const info: Workspace = {
                 name,
+                ...(searchParams.has('compactReads') && { compactReads: true }),
                 status: clients.size ? 'running' : 'idle',
                 ...(terminals && { terminal: true }),
                 ...(terminals && searchParams.has('sessions') && { sessions: true }),

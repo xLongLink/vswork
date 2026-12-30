@@ -262,21 +262,22 @@ export interface IWorkbenchConstructionOptions {
     readonly importSpreadsheet?: (resource: URI) => Promise<Uint8Array>;
 
     /** Host-supplied storage for an API-backed workspace. */
-    readonly workspaceFileSystem?: IFileSystemProvider & {
-        git(
-            op: 'status' | 'stage' | 'unstage' | GitRequest['action'],
-            resource?: URI,
-            value?: string
-        ): Promise<GitResult>;
-        find(
-            folder: URI,
-            content: IPatternInfo | undefined,
-            ignore: boolean
-        ): Promise<{
-            hits: { path: string; line?: number; start?: number; end?: number; text?: string }[];
-            limited: boolean;
-        }>;
-    };
+    readonly workspaceFileSystem?: IFileSystemProvider;
+    readonly workspaceGit?: (
+        op: 'status' | 'stage' | 'unstage' | GitRequest['action'],
+        resource?: URI,
+        value?: string
+    ) => Promise<GitResult | { output: string }>;
+    readonly workspaceSearch?: (
+        folder: URI,
+        content: IPatternInfo | undefined,
+        ignore: boolean,
+        filePattern?: string
+    ) => Promise<{
+        filtered: boolean;
+        hits: { path: string; line?: number; start?: number; end?: number; text?: string }[];
+        limited: boolean;
+    }>;
 
     /**
      * Settings sync options

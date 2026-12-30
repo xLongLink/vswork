@@ -87,6 +87,11 @@ try {
             .first()
             .waitFor();
         await first.locator('.view-lines .view-line').first().click();
+        await page.keyboard.press('Control+p');
+        await page.keyboard.type('xmptxt');
+        await first.locator('.quick-input-list .monaco-list-row').filter({ hasText: 'example.txt' }).first().waitFor();
+        await page.keyboard.press('Escape');
+        await first.locator('.view-lines .view-line').first().click();
         await page.keyboard.press('Home');
         await page.keyboard.type('draft ');
         const draft = first.locator('.view-lines').filter({ hasText: /draft\s+browser/ });
