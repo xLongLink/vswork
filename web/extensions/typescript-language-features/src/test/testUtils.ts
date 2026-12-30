@@ -83,7 +83,13 @@ export const joinLines = (...args: string[]) => args.join(os.platform() === 'win
 export async function createTestEditor(uri: vscode.Uri, ...lines: string[]) {
     const document = await vscode.workspace.openTextDocument(uri);
     const editor = await vscode.window.showTextDocument(document);
-    await editor.insertSnippet(new vscode.SnippetString(joinLines(...lines)), new vscode.Range(0, 0, 1000, 0));
+    const text = joinLines(...lines);
+    const cursor = text.indexOf('$0');
+    await editor.edit((builder) => builder.replace(new vscode.Range(0, 0, 1000, 0), text.replace('$0', '')));
+    if (cursor >= 0) {
+        const position = document.positionAt(cursor);
+        editor.selection = new vscode.Selection(position, position);
+    }
     return editor;
 }
 
@@ -124,9 +130,7 @@ export async function updateConfig(
 
 export const Config = Object.freeze({
     autoClosingBrackets: 'editor.autoClosingBrackets',
-    completeFunctionCalls: 'js/ts.suggest.completeFunctionCalls',
     insertMode: 'editor.suggest.insertMode',
-    snippetSuggestions: 'editor.snippetSuggestions',
     suggestSelection: 'editor.suggestSelection',
     quoteStyle: 'js/ts.preferences.quoteStyle'
 } as const);

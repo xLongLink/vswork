@@ -51,7 +51,7 @@ function getFileRequestService(): RequestService {
         async getContent(location: string, encoding?: BufferEncoding) {
             try {
                 const uri = Uri.parse(location);
-                return (await fs.readFile(uri.fsPath, encoding)).toString();
+                return await fs.readFile(uri.fsPath, encoding ?? 'utf8');
             } catch (e: unknown) {
                 if (!(e instanceof Error && 'code' in e)) {
                     throw e;

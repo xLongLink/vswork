@@ -20,20 +20,10 @@ import { fetchSelectItem } from './selectItem';
 import { splitJoinTag } from './splitJoinTag';
 import { toggleComment } from './toggleComment';
 import { updateTag } from './updateTag';
-import {
-    getEmmetMode,
-    getMappingForIncludedLanguages,
-    getPathBaseName,
-    getSyntaxes,
-    LANGUAGE_MODES,
-    migrateEmmetExtensionsPath,
-    updateEmmetExtensionsPath
-} from './util';
+import { getEmmetMode, getMappingForIncludedLanguages, getSyntaxes, LANGUAGE_MODES } from './util';
 
 export function activateEmmetExtension(context: vscode.ExtensionContext) {
-    migrateEmmetExtensionsPath();
     refreshCompletionProviders(context);
-    updateEmmetExtensionsPath();
 
     context.subscriptions.push(
         vscode.commands.registerCommand('editor.emmet.action.wrapWithAbbreviation', (args?: AbbreviationArgs) => {
@@ -183,18 +173,6 @@ export function activateEmmetExtension(context: vscode.ExtensionContext) {
                 e.affectsConfiguration('emmet.useInlineCompletions')
             ) {
                 refreshCompletionProviders(context);
-            }
-            if (e.affectsConfiguration('emmet.extensionsPath')) {
-                updateEmmetExtensionsPath();
-            }
-        })
-    );
-
-    context.subscriptions.push(
-        vscode.workspace.onDidSaveTextDocument((e) => {
-            const basefileName: string = getPathBaseName(e.fileName);
-            if (basefileName.startsWith('snippets') && basefileName.endsWith('.json')) {
-                updateEmmetExtensionsPath(true);
             }
         })
     );

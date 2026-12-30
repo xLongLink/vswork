@@ -9,9 +9,9 @@ import { suite, test, type TestContext } from 'node:test';
 import * as os from 'os';
 import * as path from 'path';
 
-import { copyFile } from '../../core/build/transpile.ts';
-import { compileWorkbench } from '../../workbench/build/standalone.ts';
-import { optimizeSvgFiles } from '../../workbench/build/svg.ts';
+import { copyFile } from '../../build/core/transpile.ts';
+import { compileWorkbench } from '../../build/workbench/standalone.ts';
+import { optimizeSvgFiles } from '../../build/workbench/svg.ts';
 
 const sourceSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
 	<rect x="0" y="0" width="16" height="16" fill="#ff0000"/>
@@ -169,9 +169,9 @@ suite('SVG finishing', () => {
         const { outDir } = await createFixture(context);
         const sourceRoot = path.resolve(import.meta.dirname, '../..');
         const examples = [
-            'workbench/src/browser/media/code-icon.svg',
-            'workbench/src/browser/parts/editor/media/letterpress-dark.svg',
-            'workbench/src/services/themes/media/theme-defaults/fileicons/images/folder-dark.svg'
+            'src/vs/workbench/browser/media/code-icon.svg',
+            'src/vs/workbench/browser/parts/editor/media/letterpress-dark.svg',
+            'src/vs/workbench/services/themes/media/theme-defaults/fileicons/images/folder-dark.svg'
         ];
         const inputs = await Promise.all(
             examples.map(async (file) => {

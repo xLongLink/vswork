@@ -177,16 +177,14 @@ suite('Markdown editor diagnostics and completion', () => {
                     label: 'Image',
                     highlightLength: 1,
                     detail: undefined,
-                    type: undefined,
-                    unsupported: undefined
+                    type: undefined
                 },
                 {
                     id: '1',
                     label: 'Other',
                     highlightLength: 0,
                     detail: undefined,
-                    type: undefined,
-                    unsupported: undefined
+                    type: undefined
                 }
             ],
             incomplete: false
@@ -226,15 +224,6 @@ suite('Markdown editor diagnostics and completion', () => {
         assert.strictEqual((await test.features.accept({ requestId: 1, id: '0' })).offset, 22);
         assert.strictEqual(test.document.getText(), 'Top\r\n# Title\r\n\r\nTarget');
         assert.deepStrictEqual(test.commands, [{ command: 'test.followUp', title: '', arguments: [42] }]);
-    });
-
-    test('clearly marks snippet completions and never inserts snippet syntax literally', async () => {
-        const test = await setup();
-        test.item.insertText = new vscode.SnippetString('Target${1:value}$0');
-        const result = await test.features.completions(request);
-        assert.match(result.items[0].unsupported!, /Snippet editing is not supported/);
-        await assert.rejects(test.features.accept({ requestId: 1, id: '0' }), /Snippet editing is not supported/);
-        assert.strictEqual(test.applied, 0);
     });
 
     test('rejects stale, cancelled, and unknown sessions', async () => {

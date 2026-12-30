@@ -16,7 +16,6 @@ import {
     Position,
     ProviderResult,
     Range,
-    SnippetString,
     TextDocument,
     TextEdit,
     workspace
@@ -177,14 +176,14 @@ export async function startClient(
                 const match = lineUntilPos.match(regionCompletionRegExpr);
                 if (match) {
                     const range = new Range(new Position(pos.line, match[1].length), pos);
-                    const beginProposal = new CompletionItem('#region', CompletionItemKind.Snippet);
+                    const beginProposal = new CompletionItem('#region', CompletionItemKind.Text);
                     beginProposal.range = range;
                     TextEdit.replace(range, '/* #region */');
-                    beginProposal.insertText = new SnippetString('/* #region $1*/');
+                    beginProposal.insertText = '/* #region */';
                     beginProposal.documentation = l10n.t('Folding Region Start');
                     beginProposal.filterText = match[2];
                     beginProposal.sortText = 'za';
-                    const endProposal = new CompletionItem('#endregion', CompletionItemKind.Snippet);
+                    const endProposal = new CompletionItem('#endregion', CompletionItemKind.Text);
                     endProposal.range = range;
                     endProposal.insertText = '/* #endregion */';
                     endProposal.documentation = l10n.t('Folding Region End');

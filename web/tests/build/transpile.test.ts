@@ -6,7 +6,7 @@
 import assert from 'assert';
 import { suite, test } from 'node:test';
 
-import { mapWithConcurrency } from '../../core/build/transpile.ts';
+import { mapWithConcurrency } from '../../build/core/transpile.ts';
 
 suite('transpile', () => {
     test('bounds concurrent work and preserves result order', async () => {

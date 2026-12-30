@@ -56,7 +56,7 @@ class DirectiveCommentCompletionProvider implements vscode.CompletionItemProvide
             const directives = this.client.apiVersion.gte(API.v390) ? tsDirectives390 : tsDirectives;
 
             return directives.map((directive) => {
-                const item = new vscode.CompletionItem(directive.value, vscode.CompletionItemKind.Snippet);
+                const item = new vscode.CompletionItem(directive.value, vscode.CompletionItemKind.Text);
                 item.detail = directive.description;
                 item.range = new vscode.Range(
                     position.line,

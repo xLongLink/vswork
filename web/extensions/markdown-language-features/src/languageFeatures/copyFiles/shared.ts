@@ -13,7 +13,6 @@ import { getDocumentDir } from '../../util/document';
 import { mediaFileExtensions, MediaKind } from '../../util/mimes';
 import { Schemes } from '../../util/schemes';
 import { UriList } from '../../util/uriList';
-import { resolveSnippet } from './snippets';
 
 /** Base kind for any sort of markdown link, including both path and media links */
 export const baseLinkEditKind = vscode.DocumentDropOrPasteEditKind.Empty.append('markdown', 'link');
@@ -25,7 +24,7 @@ export const imageEditKind = baseLinkEditKind.append('image');
 export const audioEditKind = baseLinkEditKind.append('audio');
 export const videoEditKind = baseLinkEditKind.append('video');
 
-export function getSnippetLabelAndKind(counter: {
+export function getLinkLabelAndKind(counter: {
     readonly insertedAudioCount: number;
     readonly insertedVideoCount: number;
     readonly insertedImageCount: number;
@@ -83,47 +82,40 @@ export function createInsertUriListEdit(
     document: ITextDocument,
     ranges: readonly vscode.Range[],
     urlList: UriList,
-    options?: UriListSnippetOptions
-): { edits: vscode.SnippetTextEdit[]; label: string; kind: vscode.DocumentDropOrPasteEditKind } | undefined {
+    options?: UriListTextOptions
+): { edits: vscode.TextEdit[]; label: string; kind: vscode.DocumentDropOrPasteEditKind } | undefined {
     if (!ranges.length || !urlList.entries.length) {
         return;
     }
 
-    const edits: vscode.SnippetTextEdit[] = [];
+    const edits: vscode.TextEdit[] = [];
 
     let insertedLinkCount = 0;
     let insertedImageCount = 0;
     let insertedAudioCount = 0;
     let insertedVideoCount = 0;
 
-    // Use 1 for all empty ranges but give non-empty range unique indices starting after 1
-    let placeHolderStartIndex = 1 + urlList.entries.length;
-
     // Sort ranges by start position
     const orderedRanges = [...ranges].sort((a, b) => a.start.compareTo(b.start));
-    const allRangesAreEmpty = orderedRanges.every((range) => range.isEmpty);
 
     for (const range of orderedRanges) {
-        const snippet = createUriListSnippet(document.uri, urlList.entries, {
+        const link = createUriListText(document.uri, urlList.entries, {
             placeholderText: range.isEmpty ? undefined : document.getText(range),
-            placeholderStartIndex: allRangesAreEmpty ? 1 : placeHolderStartIndex,
             ...options
         });
-        if (!snippet) {
+        if (!link) {
             continue;
         }
 
-        insertedLinkCount += snippet.insertedLinkCount;
-        insertedImageCount += snippet.insertedImageCount;
-        insertedAudioCount += snippet.insertedAudioCount;
-        insertedVideoCount += snippet.insertedVideoCount;
+        insertedLinkCount += link.insertedLinkCount;
+        insertedImageCount += link.insertedImageCount;
+        insertedAudioCount += link.insertedAudioCount;
+        insertedVideoCount += link.insertedVideoCount;
 
-        placeHolderStartIndex += urlList.entries.length;
-
-        edits.push(new vscode.SnippetTextEdit(range, snippet.snippet));
+        edits.push(new vscode.TextEdit(range, link.text));
     }
 
-    const { label, kind } = getSnippetLabelAndKind({
+    const { label, kind } = getLinkLabelAndKind({
         insertedAudioCount,
         insertedVideoCount,
         insertedImageCount,
@@ -132,10 +124,8 @@ export function createInsertUriListEdit(
     return { edits, label, kind };
 }
 
-interface UriListSnippetOptions {
+interface UriListTextOptions {
     readonly placeholderText?: string;
-
-    readonly placeholderStartIndex?: number;
 
     /**
      * Hints how links should be inserted, e.g. as normal markdown link or as an image.
@@ -154,25 +144,24 @@ interface UriListSnippetOptions {
     readonly preserveAbsoluteUris?: boolean;
 }
 
-export interface UriSnippet {
-    readonly snippet: vscode.SnippetString;
+export interface UriListResult {
+    readonly text: string;
     readonly insertedLinkCount: number;
     readonly insertedImageCount: number;
     readonly insertedVideoCount: number;
     readonly insertedAudioCount: number;
 }
 
-export function createUriListSnippet(
+export function createUriListText(
     document: vscode.Uri,
     uris: ReadonlyArray<{ readonly uri: vscode.Uri; readonly str?: string; readonly kind?: MediaKind }>,
-    options?: UriListSnippetOptions
-): UriSnippet | undefined {
+    options?: UriListTextOptions
+): UriListResult | undefined {
     if (!uris.length) {
         return;
     }
 
     const documentDir = getDocumentDir(document);
-    const config = vscode.workspace.getConfiguration('markdown', document);
     const title = options?.placeholderText || 'Title';
 
     let insertedLinkCount = 0;
@@ -180,8 +169,7 @@ export function createUriListSnippet(
     let insertedAudioCount = 0;
     let insertedVideoCount = 0;
 
-    const snippet = new vscode.SnippetString();
-    let placeholderIndex = options?.placeholderStartIndex ?? 1;
+    let text = '';
 
     uris.forEach((uri, i) => {
         const mdPath =
@@ -193,9 +181,9 @@ export function createUriListSnippet(
 
         if (desiredKind === DesiredLinkKind.Link) {
             insertedLinkCount++;
-            snippet.appendText('[');
-            snippet.appendPlaceholder(escapeBrackets(options?.placeholderText ?? 'text'), placeholderIndex);
-            snippet.appendText(`](${escapeMarkdownLinkPath(mdPath)})`);
+            text += '[';
+            text += escapeBrackets(options?.placeholderText ?? 'text');
+            text += `](${escapeMarkdownLinkPath(mdPath)})`;
         } else {
             const insertAsVideo = desiredKind === DesiredLinkKind.Video;
             const insertAsAudio = desiredKind === DesiredLinkKind.Audio;
@@ -205,37 +193,23 @@ export function createUriListSnippet(
                 } else {
                     insertedAudioCount++;
                 }
-                const mediaSnippet = insertAsVideo
-                    ? config.get<string>(
-                          'editor.filePaste.videoSnippet',
-                          '<video controls src="${src}" title="${title}"></video>'
-                      )
-                    : config.get<string>(
-                          'editor.filePaste.audioSnippet',
-                          '<audio controls src="${src}" title="${title}"></audio>'
-                      );
-                snippet.value += resolveSnippet(
-                    mediaSnippet,
-                    new Map<string, string>([
-                        ['src', mdPath],
-                        ['title', `\${${placeholderIndex++}:${title}}`]
-                    ])
-                );
+                const tag = insertAsVideo ? 'video' : 'audio';
+                text += `<${tag} controls src="${mdPath}" title="${title}"></${tag}>`;
             } else {
                 insertedImageCount++;
-                snippet.appendText('![');
+                text += '![';
                 const placeholderText = escapeBrackets(options?.placeholderText || 'alt text');
-                snippet.appendPlaceholder(placeholderText, placeholderIndex);
-                snippet.appendText(`](${escapeMarkdownLinkPath(mdPath)})`);
+                text += placeholderText;
+                text += `](${escapeMarkdownLinkPath(mdPath)})`;
             }
         }
 
         if (i < uris.length - 1 && uris.length > 1) {
-            snippet.appendText(options?.separator ?? ' ');
+            text += options?.separator ?? ' ';
         }
     });
 
-    return { snippet, insertedAudioCount, insertedVideoCount, insertedImageCount, insertedLinkCount };
+    return { text, insertedAudioCount, insertedVideoCount, insertedImageCount, insertedLinkCount };
 }
 
 enum DesiredLinkKind {
@@ -248,7 +222,7 @@ enum DesiredLinkKind {
 function getDesiredLinkKind(
     uri: vscode.Uri,
     uriFileKind: MediaKind | undefined,
-    options: UriListSnippetOptions | undefined
+    options: UriListTextOptions | undefined
 ): DesiredLinkKind {
     if (options?.linkKindHint instanceof vscode.DocumentDropOrPasteEditKind) {
         if (linkEditKind.contains(options.linkKindHint)) {
@@ -346,7 +320,7 @@ function needsBracketLink(mdPath: string): boolean {
 }
 
 export interface DropOrPasteEdit {
-    readonly snippet: vscode.SnippetString;
+    readonly text: string;
     readonly kind: vscode.DocumentDropOrPasteEditKind;
     readonly label: string;
     readonly additionalEdits: vscode.WorkspaceEdit;

@@ -64,17 +64,88 @@ function send(ws: WebSocket, data: object) {
 
 async function open() {
     const ws = await connect();
-    expect(await send(ws, { token, workspace: 'project' })).toEqual({
+    expect(await send(ws, { token, workspace: 'project' })).toMatchObject({
         entries: [{ name: 'note.txt', directory: false }]
     });
     return ws;
 }
 
-async function state() {
-    const response = await fetch(url + 'v1/workspace', { headers: { Authorization: `Bearer ${token}` } });
+async function state(query = '') {
+    const response = await fetch(url + 'v1/workspace' + query, { headers: { Authorization: `Bearer ${token}` } });
     const result: unknown = await response.json();
     return result;
 }
+
+test('refresh restores nested watches and distinguishes missing from empty directories', async () => {
+    await start();
+    const ws = await open();
+    const root = join(dir, 'project');
+    mkdirSync(join(root, 'nested/empty'), { recursive: true });
+    expect(await send(ws, { op: 'refresh', paths: ['nested', 'missing', 'nested/empty', 'note.txt'] }))
+        .toEqual({ listings: [['empty'], null, [], null] });
+    expect(await send(ws, { op: 'refresh', paths: ['../'] })).toHaveProperty('error');
+    expect(await send(ws, { op: 'refresh', paths: Array(33).fill('nested') })).toHaveProperty('error');
+    const changed = new Promise<unknown>((resolve) => {
+        ws.onmessage = (event) => {
+            const notice: unknown = JSON.parse(String(event.data));
+            if (notice && typeof notice === 'object' && 'changed' in notice && notice.changed === 'nested/empty/new.txt') {
+                resolve(notice);
+            }
+        };
+    });
+    writeFileSync(join(root, 'nested/empty/new.txt'), 'new');
+    expect(await changed).toMatchObject({ deleted: false });
+});
+
+test('a renamed tree keeps reporting changes under its new path', async () => {
+    await start();
+    const ws = await open();
+    const root = join(dir, 'project');
+    mkdirSync(join(root, 'before/nested'), { recursive: true });
+    mkdirSync(join(root, 'before-other'));
+    await send(ws, { op: 'list', path: 'before/nested' });
+    await send(ws, { op: 'list', path: 'before-other' });
+    expect(await send(ws, { op: 'rename', path: 'before', to: 'after' })).toEqual({ ok: true });
+    const paths = new Set<string>();
+    const received = new Promise<void>((resolve) => {
+        ws.onmessage = (event) => {
+            const value: unknown = JSON.parse(String(event.data));
+            if (value && typeof value === 'object' && 'changed' in value && typeof value.changed === 'string') {
+                paths.add(value.changed);
+                if (paths.has('after/nested/a.txt') && paths.has('before-other/b.txt')) resolve();
+            }
+        };
+    });
+    writeFileSync(join(root, 'after/nested/a.txt'), 'one');
+    writeFileSync(join(root, 'before-other/b.txt'), 'two');
+    await received;
+    expect(paths.has('before/nested/a.txt')).toBe(false);
+});
+
+test('rejects mixed operation fields and unavailable capabilities before dispatch', async () => {
+    await start('persistent', '0');
+    for (const request of [
+        { op: 'delete', path: 'note.txt', to: 'other' },
+        { op: 'search', path: '', regex: 'true' },
+        { op: 'stage', path: 'note.txt' },
+        { op: 'git', action: 'history', path: '' },
+        { op: 'importSpreadsheet', path: 'note.txt' }
+    ]) {
+        await expect(send(await open(), request)).rejects.toThrow('closed');
+    }
+    expect(readFileSync(join(dir, 'project/note.txt'), 'utf8')).toBe('original');
+});
+
+test('revision-only reads protect overwrites without transferring file contents', async () => {
+    await start();
+    const ws = await open();
+    const path = 'note.txt';
+    const revision = Bun.SHA256.hash('original', 'hex');
+    expect(await send(ws, { op: 'revision', path })).toEqual({ revision });
+    writeFileSync(join(dir, 'project', path), 'external');
+    expect(await send(ws, { op: 'write', path, revision, data: 'YQ==' })).toMatchObject({ code: 'ESTALE' });
+    expect(readFileSync(join(dir, 'project', path), 'utf8')).toBe('external');
+});
 
 test('spreadsheet import converts an isolated copy without altering the original', async () => {
     const engine = join(import.meta.dir, 'gridcraft-fixture.sh');
@@ -183,8 +254,27 @@ async function repository() {
     git('add', 'note.txt');
     git('commit', '-qm', 'Original');
     const run = (action: string, value?: string, path = '') => send(ws, { op: 'git', action, path, value });
-    return { cwd, git, run, note: join(cwd, 'note.txt') };
+    return { ws, cwd, git, run, note: join(cwd, 'note.txt') };
 }
+
+test('branch choices omit HEAD and do not include working tree status', async () => {
+    const { git, run, note } = await repository();
+    git('branch', 'topic/one');
+    git('branch', 'topic/two');
+    writeFileSync(note, 'dirty');
+    expect(await run('branchChoices')).toEqual({ output: 'topic/one\ntopic/two' });
+    git('switch', '-q', 'topic/one');
+    expect(await run('branchChoices')).toEqual({ output: 'main\ntopic/two' });
+    expect(await run('branches')).toMatchObject({ changes: [{ path: 'note.txt', working: 'M' }] });
+});
+
+test('compact history skips status while legacy requests still include working changes', async () => {
+    const { ws, run, note } = await repository();
+    writeFileSync(note, 'draft');
+    const request = { op: 'git', action: 'history', path: '', outputOnly: true };
+    expect(await send(ws, request)).toEqual({ output: expect.stringContaining('Original') });
+    expect(await run('history')).toMatchObject({ changes: [{ path: 'note.txt', working: 'M' }] });
+});
 
 test('compares the index and worktree separately and commits only staged content', async () => {
     const { cwd, git, run, note } = await repository();
@@ -254,6 +344,17 @@ test('pushes to origin, fetches without editing files, and fast-forwards on pull
     expect(readFileSync(note, 'utf8')).toBe('upstream');
 });
 
+test('file search filters relative paths in order before returning results', async () => {
+    await start();
+    const ws = await open();
+    mkdirSync(join(dir, 'project/src'));
+    writeFileSync(join(dir, 'project/src/İndex.ts'), '');
+    writeFileSync(join(dir, 'project/src/exit.ts'), '');
+    expect(await send(ws, { op: 'search', path: '', fuzzy: 'SİX' })).toEqual({
+        hits: [{ path: 'src/İndex.ts' }], limited: false
+    });
+});
+
 test('search respects workspace boundaries and returns editor columns for Unicode', async () => {
     await start();
     const ws = await open();
@@ -317,6 +418,137 @@ test.skipIf(process.platform === 'win32')(
         expect(output).toBe('one $two');
     }
 );
+
+function readUntil(ws: WebSocket, marker: string) {
+    ws.binaryType = 'arraybuffer';
+    return new Promise<string>((resolve, reject) => {
+        let text = '';
+        ws.onmessage = (event) => {
+            text += new TextDecoder().decode(event.data);
+            if (text.includes(marker)) resolve(text);
+        };
+        ws.onclose = (event) => reject(new Error(`Closed: ${event.code} ${event.reason}`));
+    });
+}
+
+function disconnect(ws: WebSocket, code = 1000) {
+    return new Promise<void>((resolve) => {
+        ws.onclose = () => resolve();
+        ws.close(code);
+    });
+}
+
+test('keeps discovery compatible with strict clients until they request session support', async () => {
+    await start();
+    expect(await state()).toEqual({ name: 'project', status: 'idle', terminal: true });
+    expect(await state('?sessions&compactReads')).toMatchObject({ terminal: true, sessions: true, compactReads: true });
+});
+
+test('reattaches a detached task, replays output and preserves shell state without relaunching', async () => {
+    await start();
+    const control = await open();
+    const session = crypto.randomUUID();
+    const credentials = { token, workspace: 'project', session };
+    const first = await connect('terminal');
+    const ready = readUntil(first, 'READY');
+    first.send(
+        JSON.stringify({
+            ...credentials,
+            command: ['/bin/sh', '-c', 'echo start >> starts; echo READY; read line; echo "result:$line"; exit 7']
+        })
+    );
+    await ready;
+    await expect(send(await connect('terminal'), { ...credentials, resume: true })).rejects.toThrow('closed');
+    await disconnect(first);
+    const request = { op: 'processes', path: '' };
+    expect(await send(control, request)).toMatchObject({
+        processes: [{ id: session, attached: false, pid: expect.any(Number), rssKiB: expect.any(Number) }]
+    });
+    const second = await connect('terminal');
+    const replay = readUntil(second, 'READY');
+    second.send(JSON.stringify({ ...credentials, resume: true }));
+    await replay;
+    const result = readUntil(second, 'result:hello');
+    second.send(JSON.stringify({ input: 'hello\r' }));
+    await result;
+    const exit = await new Promise<string>((resolve) => {
+        second.onclose = (event) => resolve(event.reason);
+    });
+    expect(exit).toBe('7');
+    expect(await send(control, { ...request, action: 'output', id: session })).toMatchObject({
+        output: expect.stringContaining('result:hello'),
+        processes: [{ exit: 7 }]
+    });
+    await expect(send(await connect('terminal'), { ...credentials, resume: true })).rejects.toThrow('closed');
+    expect(readFileSync(join(dir, 'project/starts'), 'utf8')).toBe('start\n');
+});
+
+test('restarts and stops detached processes, and bounds retained output', async () => {
+    await start();
+    const control = await open();
+    const id = crypto.randomUUID();
+    const ws = await connect('terminal');
+    const ready = readUntil(ws, 'END');
+    ws.send(
+        JSON.stringify({
+            token,
+            workspace: 'project',
+            session: id,
+            command: ['/bin/sh', '-c', 'echo start >> starts; head -c 150000 /dev/zero; echo END; read line']
+        })
+    );
+    await ready;
+    await disconnect(ws);
+    const request = { op: 'processes', path: '', id };
+    const history = await send(control, { ...request, action: 'output' });
+    if (!history || typeof history !== 'object' || !('output' in history) || typeof history.output !== 'string')
+        throw new Error('Missing history');
+    expect(history.output.length).toBe(128 * 1024);
+    expect(history.output).toEndWith('END\r\n');
+    expect(await send(control, { ...request, action: 'restart' })).toMatchObject({
+        processes: [{ id, attached: false }]
+    });
+    const next = await connect('terminal');
+    const restarted = readUntil(next, 'END');
+    next.send(JSON.stringify({ token, workspace: 'project', session: id, resume: true }));
+    await restarted;
+    expect(readFileSync(join(dir, 'project/starts'), 'utf8')).toBe('start\nstart\n');
+    await disconnect(next);
+    expect(await send(control, { ...request, action: 'stop' })).toMatchObject({
+        processes: [{ exit: expect.any(Number) }]
+    });
+});
+
+test('process management is unavailable when terminal access is disabled', async () => {
+    await start('persistent', '0');
+    await expect(send(await open(), { op: 'processes', path: '' })).rejects.toThrow('closed');
+});
+
+test('explicit termination ends a shell and detached shells do not block managed shutdown', async () => {
+    await start('managed');
+    const control = await open();
+    const launch = async () => {
+        const ws = await connect('terminal');
+        const ready = readUntil(ws, 'READY');
+        ws.send(
+            JSON.stringify({
+                token,
+                workspace: 'project',
+                session: crypto.randomUUID(),
+                command: ['/bin/sh', '-c', 'echo READY; read line']
+            })
+        );
+        await ready;
+        return ws;
+    };
+    await disconnect(await launch(), 4001);
+    await disconnect(await launch());
+    expect(await send(control, { op: 'processes', path: '' })).toMatchObject({
+        processes: [{ exit: expect.any(Number) }, { attached: false }]
+    });
+    await disconnect(control);
+    expect(await server.exited).toBe(0);
+});
 
 test('two clients share updates, reject stale saves and reopen after an idle interval', async () => {
     await start('persistent', '0');

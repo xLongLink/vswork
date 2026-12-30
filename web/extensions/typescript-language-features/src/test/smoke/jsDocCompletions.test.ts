@@ -11,12 +11,9 @@ import {
     assertEditorContents,
     Config,
     createTestEditor,
-    CURSOR,
     enumerateConfig,
     insertModesValues,
-    joinLines,
-    updateConfig,
-    VsCodeConfiguration
+    joinLines
 } from '../testUtils';
 
 const testDocumentUri = vscode.Uri.parse('untitled:test.ts');
@@ -24,23 +21,13 @@ const testDocumentUri = vscode.Uri.parse('untitled:test.ts');
 suite('JSDoc Completions', () => {
     const _disposables: vscode.Disposable[] = [];
 
-    const configDefaults = Object.freeze<VsCodeConfiguration>({ [Config.snippetSuggestions]: 'inline' });
-
-    let oldConfig: { [key: string]: unknown } = {};
-
     setup(async () => {
         // the tests assume that typescript features are registered
         await vscode.extensions.getExtension('vscode.typescript-language-features')!.activate();
-
-        // Save off config and apply defaults
-        oldConfig = await updateConfig(testDocumentUri, configDefaults);
     });
 
     teardown(async () => {
         disposeAll(_disposables);
-
-        // Restore config
-        await updateConfig(testDocumentUri, oldConfig);
 
         return vscode.commands.executeCommand('workbench.action.closeAllEditors');
     });
@@ -53,7 +40,7 @@ suite('JSDoc Completions', () => {
 
             assertEditorContents(
                 editor,
-                joinLines(`/**`, ` * `, ` * @param x ${CURSOR}`, ` * @param y `, ` */`, `function abcdef(x, y) { }`),
+                joinLines(`/**`, ` * `, ` * @param x`, ` * @param y`, ` */`, `function abcdef(x, y) { }`),
                 `Config: ${config}`
             );
         });

@@ -9,12 +9,13 @@
 		],
 		"types": [
 			"node",
+			"mocha",
 			"trusted-types"
 		],
 		"skipLibCheck": true
 	},
 	"include": [
 		"src/**/*",
-		"../../workbench/src/api/vscode-dts/vscode.d.ts"
+		"../../src/vs/workbench/api/vscode-dts/vscode.d.ts"
 	]
 }

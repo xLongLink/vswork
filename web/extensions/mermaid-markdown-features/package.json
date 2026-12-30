@@ -218,20 +218,20 @@
     "markdown.markdownItPlugins": true
   },
   "scripts": {
-    "compile": "bun run --cwd .. build mermaid-markdown-features && bun run build-webview",
-    "watch": "bun run build-webview && bun run --cwd .. dev mermaid-markdown-features",
+    "compile": "bun run --cwd ../.. extensions compile mermaid-markdown-features && bun run build-webview",
+    "watch": "bun run build-webview && bun run --cwd ../.. extensions watch mermaid-markdown-features",
     "vscode:prepublish": "bun run build-ext && bun run build-webview",
-    "build-ext": "bun run --cwd .. build mermaid-markdown-features",
+    "build-ext": "bun run --cwd ../.. extensions compile mermaid-markdown-features",
     "build-webview": "bun ./esbuild.webview.mts",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "bun ./esbuild.browser.mts",
     "typecheck-web": "bun check --no-script -p tsconfig.browser.json --incremental",
     "watch-web": "bun run --parallel watch-bundle-web watch-typecheck-web",
     "watch-bundle-web": "bun ./esbuild.browser.mts --watch",
-    "watch-typecheck-web": "bun ../../../build/watch.ts tsconfig.browser.json"
+    "watch-typecheck-web": "bun ../build/watch.mts tsconfig.browser.json"
   },
   "devDependencies": {
-    "@types/markdown-it": "^14.1.0",
+    "@types/markdown-it": "14.1.2",
     "@types/node": "24.x",
     "@types/vscode-notebook-renderer": "^1.72.0",
     "@vscode/codicons": "^0.0.36",

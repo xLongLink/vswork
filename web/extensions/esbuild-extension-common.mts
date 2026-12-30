@@ -21,7 +21,7 @@ function resolveBaseOptions(config: ExtensionRunConfig): Omit<BuildConfig, 'entr
         target: config.platform,
         minify: true,
         sourcemap: 'linked',
-        external: ['vscode', '@vscode/internal-github'],
+        external: ['vscode'],
         format: config.format ?? 'cjs',
         banner: config.format === 'esm' ? undefined : `'use strict';`,
         plugins: [

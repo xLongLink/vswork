@@ -48,7 +48,7 @@ const wrapInlineElementExpected = `
 	</ul>
 `;
 
-const wrapSnippetExpected = `
+const wrapAnchorExpected = `
 	<ul class="nav main">
 		<a href="">
 			<li class="item1">img</li>
@@ -128,8 +128,8 @@ suite('Tests for Wrap with Abbreviations', () => {
         );
     });
 
-    test('Wrap with snippet using multi cursor', () => {
-        return testWrapWithAbbreviation(multiCursors, 'a', wrapSnippetExpected, htmlContentsForBlockWrapTests);
+    test('Wrap with anchor using multi cursor', () => {
+        return testWrapWithAbbreviation(multiCursors, 'a', wrapAnchorExpected, htmlContentsForBlockWrapTests);
     });
 
     test('Wrap with multi line abbreviation using multi cursor', () => {
@@ -159,11 +159,11 @@ suite('Tests for Wrap with Abbreviations', () => {
         );
     });
 
-    test('Wrap with snippet using multi cursor selection', () => {
+    test('Wrap with anchor using multi cursor selection', () => {
         return testWrapWithAbbreviation(
             multiCursorsWithSelection,
             'a',
-            wrapSnippetExpected,
+            wrapAnchorExpected,
             htmlContentsForBlockWrapTests
         );
     });
@@ -195,11 +195,11 @@ suite('Tests for Wrap with Abbreviations', () => {
         );
     });
 
-    test('Wrap with snippet using multi cursor full line selection', () => {
+    test('Wrap with anchor using multi cursor full line selection', () => {
         return testWrapWithAbbreviation(
             multiCursorsWithFullLineSelection,
             'a',
-            wrapSnippetExpected,
+            wrapAnchorExpected,
             htmlContentsForBlockWrapTests
         );
     });

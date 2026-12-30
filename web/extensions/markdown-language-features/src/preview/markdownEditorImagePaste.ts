@@ -120,8 +120,7 @@ export class MarkdownEditorImagePaste implements vscode.Disposable {
             );
             const oldLength = this.document.getText().length;
             const oldEnd = this.document.offsetAt(range.end);
-            // Workspace edits resolve snippet defaults without starting a snippet session in a custom editor.
-            edit.additionalEdits.set(this.document.uri, [vscode.SnippetTextEdit.replace(range, edit.snippet)]);
+            edit.additionalEdits.set(this.document.uri, [vscode.TextEdit.replace(range, edit.text)]);
             if (!(await this.#apply(edit.additionalEdits))) {
                 throw new Error(vscode.l10n.t('The workspace rejected the media paste.'));
             }

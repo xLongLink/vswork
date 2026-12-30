@@ -1,5 +1,5 @@
 {
-	"$schema": "../../workbench/node_modules/@vscode/component-explorer-cli/dist/component-explorer-config.schema.json",
+	"$schema": "../../node_modules/@vscode/component-explorer-cli/dist/component-explorer-config.schema.json",
 	"screenshotDir": ".screenshots",
 	"sessions": [
 		{
@@ -12,7 +12,7 @@
 	"server": {
 		"type": "http",
 		"cmd": "bun server.mts --mermaid",
-		"cwd": "../../workbench/tests/componentExplorer",
+		"cwd": "../../tests/workbench/componentExplorer",
 		"wait": {
 			"stdout": "http://localhost:(?<port>\\d+)/"
 		},

@@ -51,13 +51,13 @@
     "sinon": "^12.0.1"
   },
   "scripts": {
-    "vscode:prepublish": "bun run --cwd .. build typescript-language-features",
+    "vscode:prepublish": "bun run --cwd ../.. extensions compile typescript-language-features",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "bun ./esbuild.browser.mts",
     "typecheck-web": "bun check --no-script -p tsconfig.browser.json --incremental",
     "watch-web": "bun run --parallel watch-bundle-web watch-typecheck-web",
     "watch-bundle-web": "bun ./esbuild.browser.mts --watch",
-    "watch-typecheck-web": "bun ../../../build/watch.ts tsconfig.browser.json"
+    "watch-typecheck-web": "bun ../build/watch.mts tsconfig.browser.json"
   },
   "activationEvents": [
     "onLanguage:javascript",
@@ -1865,30 +1865,6 @@
             "markdownDeprecationMessage": "%configuration.suggest.names.unifiedDeprecationMessage%",
             "scope": "resource"
           },
-          "js/ts.suggest.completeFunctionCalls": {
-            "type": "boolean",
-            "default": false,
-            "description": "%configuration.suggest.completeFunctionCalls%",
-            "scope": "language-overridable",
-            "keywords": [
-              "JavaScript",
-              "TypeScript"
-            ]
-          },
-          "javascript.suggest.completeFunctionCalls": {
-            "type": "boolean",
-            "default": false,
-            "description": "%configuration.suggest.completeFunctionCalls%",
-            "markdownDeprecationMessage": "%configuration.suggest.completeFunctionCalls.unifiedDeprecationMessage%",
-            "scope": "resource"
-          },
-          "typescript.suggest.completeFunctionCalls": {
-            "type": "boolean",
-            "default": false,
-            "description": "%configuration.suggest.completeFunctionCalls%",
-            "markdownDeprecationMessage": "%configuration.suggest.completeFunctionCalls.unifiedDeprecationMessage%",
-            "scope": "resource"
-          },
           "js/ts.suggest.paths": {
             "type": "boolean",
             "default": true,
@@ -2007,46 +1983,6 @@
             "default": true,
             "description": "%configuration.suggest.includeCompletionsForImportStatements%",
             "markdownDeprecationMessage": "%configuration.suggest.includeCompletionsForImportStatements.unifiedDeprecationMessage%",
-            "scope": "resource"
-          },
-          "js/ts.suggest.classMemberSnippets.enabled": {
-            "type": "boolean",
-            "default": true,
-            "description": "%configuration.suggest.classMemberSnippets.enabled%",
-            "scope": "language-overridable",
-            "keywords": [
-              "JavaScript",
-              "TypeScript"
-            ]
-          },
-          "javascript.suggest.classMemberSnippets.enabled": {
-            "type": "boolean",
-            "default": true,
-            "description": "%configuration.suggest.classMemberSnippets.enabled%",
-            "markdownDeprecationMessage": "%configuration.suggest.classMemberSnippets.enabled.unifiedDeprecationMessage%",
-            "scope": "resource"
-          },
-          "typescript.suggest.classMemberSnippets.enabled": {
-            "type": "boolean",
-            "default": true,
-            "description": "%configuration.suggest.classMemberSnippets.enabled%",
-            "markdownDeprecationMessage": "%configuration.suggest.classMemberSnippets.enabled.unifiedDeprecationMessage%",
-            "scope": "resource"
-          },
-          "js/ts.suggest.objectLiteralMethodSnippets.enabled": {
-            "type": "boolean",
-            "default": true,
-            "description": "%configuration.suggest.objectLiteralMethodSnippets.enabled%",
-            "scope": "language-overridable",
-            "keywords": [
-              "TypeScript"
-            ]
-          },
-          "typescript.suggest.objectLiteralMethodSnippets.enabled": {
-            "type": "boolean",
-            "default": true,
-            "description": "%configuration.suggest.objectLiteralMethodSnippets.enabled%",
-            "markdownDeprecationMessage": "%configuration.suggest.objectLiteralMethodSnippets.enabled.unifiedDeprecationMessage%",
             "scope": "resource"
           }
         }

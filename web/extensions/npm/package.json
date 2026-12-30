@@ -17,14 +17,14 @@
     "terminalQuickFixProvider"
   ],
   "scripts": {
-    "compile": "bun run --cwd .. build npm",
-    "watch": "bun run --cwd .. dev npm",
+    "compile": "bun run --cwd ../.. extensions compile npm",
+    "watch": "bun run --cwd ../.. extensions watch npm",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "bun ./esbuild.browser.mts",
     "typecheck-web": "bun check --no-script -p tsconfig.browser.json --incremental",
     "watch-web": "bun run --parallel watch-bundle-web watch-typecheck-web",
     "watch-bundle-web": "bun ./esbuild.browser.mts --watch",
-    "watch-typecheck-web": "bun ../../../build/watch.ts tsconfig.browser.json"
+    "watch-typecheck-web": "bun ../build/watch.mts tsconfig.browser.json"
   },
   "dependencies": {
     "find-up": "^5.0.0",

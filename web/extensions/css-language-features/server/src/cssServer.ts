@@ -15,6 +15,7 @@ import {
     TextDocument
 } from 'vscode-css-languageservice';
 import {
+    InsertTextFormat,
     ConfigurationRequest,
     Connection,
     Diagnostic,
@@ -122,7 +123,6 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
         requestService = getRequestService(handledProtocols ?? ['file'], connection, runtime);
 
         const { textDocument } = params.capabilities;
-        const snippetSupport = textDocument?.completion?.completionItem?.snippetSupport ?? false;
         scopedSettingsSupport = params.capabilities.workspace?.configuration ?? false;
         foldingRangeLimit = textDocument?.foldingRange?.rangeLimit ?? Number.MAX_VALUE;
 
@@ -150,9 +150,7 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 
         const capabilities: ServerCapabilities = {
             textDocumentSync: TextDocumentSyncKind.Incremental,
-            completionProvider: snippetSupport
-                ? { resolveProvider: false, triggerCharacters: ['/', '-', ':'] }
-                : undefined,
+            completionProvider: { resolveProvider: false, triggerCharacters: ['/', '-', ':'] },
             hoverProvider: true,
             documentSymbolProvider: true,
             referencesProvider: true,
@@ -241,13 +239,17 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
                     const [settings] = await Promise.all([getDocumentSettings(document), dataProvidersReady]);
                     const styleSheet = stylesheets.get(document);
                     const documentContext = getDocumentContext(document.uri, workspaceFolders);
-                    return getLanguageService(document).doComplete2(
+                    const result = await getLanguageService(document).doComplete2(
                         document,
                         textDocumentPosition.position,
                         styleSheet,
                         documentContext,
                         settings?.completion
                     );
+                    result.items = result.items.filter(
+                        (item) => !item.insertTextFormat || item.insertTextFormat === InsertTextFormat.PlainText
+                    );
+                    return result;
                 }
                 return null;
             },

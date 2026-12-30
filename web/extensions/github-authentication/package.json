@@ -91,9 +91,9 @@
   "main": "./out/extension.js",
   "browser": "./dist/browser/extension.js",
   "scripts": {
-    "compile": "bun run --cwd .. build github-authentication",
+    "compile": "bun run --cwd ../.. extensions compile github-authentication",
     "compile-web": "bun esbuild.browser.mts",
-    "watch": "bun run --cwd .. dev github-authentication",
+    "watch": "bun run --cwd ../.. extensions watch github-authentication",
     "watch-web": "bun esbuild.browser.mts --watch",
     "vscode:prepublish": "bun run compile"
   },

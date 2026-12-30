@@ -14,7 +14,7 @@ import {
     watch,
     writeFileSync
 } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 
 import { importSpreadsheet } from './artcraft';
 import { git } from './git';
@@ -23,6 +23,7 @@ import { search } from './search';
 
 const binaryLimit = 16 * 1024 * 1024;
 const textLimit = 1024 * 1024;
+const refreshLimit = 32;
 export function createWorkspace(root: string, notify: (change: FileChange) => void) {
     const watchers = new Map<string, FSWatcher>();
 
@@ -32,13 +33,13 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
         }
         try {
             const watcher = watch(folder, (_, name) => {
-                if (!name || name.startsWith('.vswork-')) {
+                if (watchers.get(folder) !== watcher || !name || name.startsWith('.vswork-')) {
                     return;
                 }
-                const relative = path ? `${path}/${name}` : name;
+                const changed = path ? `${path}/${name}` : name;
                 try {
                     const info = lstatSync(join(folder, name), { throwIfNoEntry: false });
-                    notify({ changed: relative, deleted: !info });
+                    notify({ changed, deleted: !info });
                 } catch {
                     // A watched directory may have been moved or unmounted.
                     remove();
@@ -46,7 +47,7 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
             });
             const remove = () => {
                 watcher.close();
-                watchers.delete(folder);
+                if (watchers.get(folder) === watcher) watchers.delete(folder);
             };
             watcher.on('error', remove);
             watchers.set(folder, watcher);
@@ -86,7 +87,33 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
         return { revision: Bun.SHA256.hash(bytes, 'hex') };
     }
 
+    function list(path: string, target: string) {
+        const entries = readdirSync(target, { withFileTypes: true })
+            .filter((item) => item.isFile() || item.isDirectory());
+        observe(target, path);
+        return entries;
+    }
+
     function execute(request: Operation): Reply | Promise<Reply> {
+        if (request.op === 'refresh') {
+            if (!request.paths.length || request.paths.length > refreshLimit) return { error: 'Invalid refresh size.' };
+            const listings: (string[] | null)[] = [];
+            let size = 0;
+            for (const path of request.paths) {
+                try {
+                    const names = list(path, resolvePath(path)).map((item) => item.name);
+                    size += Buffer.byteLength(JSON.stringify(names));
+                    if (size > binaryLimit) return { error: 'Directory listings too large.', code: 'EFBIG' };
+                    listings.push(names);
+                } catch (error) {
+                    if (!(error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'ENOTDIR'))) {
+                        throw error;
+                    }
+                    listings.push(null);
+                }
+            }
+            return { listings };
+        }
         const { path, op } = request;
         const target = resolvePath(path);
         if (op === 'git' || op === 'status' || op === 'stage' || op === 'unstage') {
@@ -99,12 +126,10 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
             return { error: 'Cannot modify the workspace root.' };
         }
         if (op === 'list') {
-            const entries = readdirSync(target, { withFileTypes: true })
-                .filter((item) => item.isFile() || item.isDirectory())
+            const entries = list(path, target)
                 .map((item) => ({ name: item.name, directory: item.isDirectory() }))
                 .sort((a, b) => Number(b.directory) - Number(a.directory) || a.name.localeCompare(b.name));
-            observe(target, path);
-            return { entries };
+            return path ? { entries } : { entries, refreshLimit };
         }
         if (op === 'mkdir') {
             mkdirSync(target);
@@ -132,8 +157,8 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
             return { directory: stat.isDirectory(), mtime: stat.mtimeMs, ctime: stat.ctimeMs, size: stat.size };
         }
         if (op === 'delete' || op === 'rename') {
-            if (op === 'rename') {
-                const to = resolvePath(request.to);
+            const to = op === 'rename' ? resolvePath(request.to) : undefined;
+            if (to) {
                 if (lstatSync(to, { throwIfNoEntry: false })) {
                     return { error: 'Destination exists.', code: 'EEXIST' };
                 }
@@ -143,11 +168,20 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
             } else {
                 unlinkSync(target);
             }
-            watchers.get(target)?.close();
-            watchers.delete(target);
+            if (stat.isDirectory()) {
+                for (const [folder, watcher] of [...watchers]) {
+                    if (folder !== target && !folder.startsWith(target + sep)) continue;
+                    watcher.close();
+                    watchers.delete(folder);
+                    if (to) {
+                        const moved = join(to, relative(target, folder));
+                        observe(moved, relative(root, moved).split(sep).join('/'));
+                    }
+                }
+            }
             return { ok: true };
         }
-        const binary = op === 'bytes' || op === 'importSpreadsheet';
+        const binary = op === 'revision' || op === 'bytes' || op === 'importSpreadsheet';
         if (!stat.isFile() || stat.size > (binary ? binaryLimit : textLimit)) {
             return { error: 'File exceeds the size limit or is not a regular file.', code: 'EFBIG' };
         }
@@ -156,6 +190,7 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
         if (op === 'importSpreadsheet') {
             return importSpreadsheet(path, bytes, revision, binaryLimit);
         }
+        if (op === 'revision') return { revision };
         if (op === 'bytes') {
             return { data: bytes.toString('base64'), revision };
         }

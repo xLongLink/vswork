@@ -277,17 +277,6 @@ export default class FileConfigurationManager extends Disposable {
                 true,
                 { scope: document, fallbackSection }
             ),
-            includeCompletionsWithSnippetText: true,
-            includeCompletionsWithClassMemberSnippets: readUnifiedConfig<boolean>(
-                'suggest.classMemberSnippets.enabled',
-                true,
-                { scope: document, fallbackSection }
-            ),
-            includeCompletionsWithObjectLiteralMethodSnippets: readUnifiedConfig<boolean>(
-                'suggest.objectLiteralMethodSnippets.enabled',
-                true,
-                { scope: document, fallbackSection }
-            ),
             autoImportFileExcludePatterns: this.getAutoImportFileExcludePatternsPreference(
                 document,
                 fallbackSection,

@@ -17,6 +17,11 @@ export type TerminalInput =
       rows: number;
     };
 export type Operation =
+  | ProcessRequest
+  | {
+      op: "refresh";
+      paths: string[];
+    }
   | GitRequest
   | {
       op: "status" | "stage" | "unstage";
@@ -25,6 +30,7 @@ export type Operation =
   | {
       op: "search";
       path: string;
+      fuzzy?: string;
       pattern?: string;
       regex?: boolean;
       word?: boolean;
@@ -32,7 +38,7 @@ export type Operation =
       ignore?: boolean;
     }
   | {
-      op: "stat" | "bytes" | "mkdir" | "delete" | "importSpreadsheet";
+      op: "stat" | "bytes" | "revision" | "mkdir" | "delete" | "importSpreadsheet";
       path: string;
     }
   | {
@@ -57,6 +63,13 @@ export type Operation =
       revision: string;
     };
 export type Reply =
+  | ProcessResult
+  | {
+      listings: (string[] | null)[];
+    }
+  | {
+      output: string;
+    }
   | GitResult
   | {
       limited: boolean;
@@ -76,6 +89,7 @@ export type Reply =
       ok: true;
     }
   | {
+      refreshLimit?: number;
       entries: Entry[];
     }
   | {
@@ -105,16 +119,27 @@ export interface FileChange {
 export interface Workspace {
   name: string;
   terminal?: boolean;
+  sessions?: boolean;
+  compactReads?: boolean;
+  branchChoices?: boolean;
   gridcraft?: boolean;
   status: "running" | "idle";
 }
 export interface Credentials {
   token: string;
   workspace: string;
+  session?: string;
+  resume?: boolean;
   /**
    * @minItems 1
    */
   command?: [string, ...string[]];
+}
+export interface ProcessRequest {
+  op: "processes";
+  path: "";
+  action?: "stop" | "restart" | "output";
+  id?: string;
 }
 export interface GitRequest {
   op: "git";
@@ -124,6 +149,7 @@ export interface GitRequest {
     | "history"
     | "blame"
     | "branches"
+    | "branchChoices"
     | "create"
     | "switch"
     | "deleteBranch"
@@ -136,7 +162,22 @@ export interface GitRequest {
     | "ours"
     | "theirs";
   path: string;
+  outputOnly?: boolean;
   value?: string;
+}
+export interface ProcessResult {
+  output?: string;
+  processes: WorkspaceProcess[];
+}
+export interface WorkspaceProcess {
+  id: string;
+  name: string;
+  pid: number;
+  attached: boolean;
+  started: number;
+  exit?: number;
+  rssKiB?: number;
+  cpuMs?: number;
 }
 export interface GitResult {
   branch?: string;

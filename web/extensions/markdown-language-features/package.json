@@ -1882,16 +1882,6 @@
               "%configuration.copyIntoWorkspace.never%"
             ]
           },
-          "markdown.editor.filePaste.videoSnippet": {
-            "type": "string",
-            "markdownDescription": "%configuration.markdown.editor.filePaste.videoSnippet%",
-            "default": "<video controls src=\"${src}\" title=\"${title}\"></video>"
-          },
-          "markdown.editor.filePaste.audioSnippet": {
-            "type": "string",
-            "markdownDescription": "%configuration.markdown.editor.filePaste.audioSnippet%",
-            "default": "<audio controls src=\"${src}\" title=\"${title}\"></audio>"
-          },
           "markdown.editor.pasteUrlAsFormattedLink.enabled": {
             "type": "string",
             "scope": "resource",
@@ -2280,8 +2270,8 @@
   "scripts": {
     "compile": "bun run --parallel build-ext build-webview build-notebook build-markdown-editor",
     "watch": "bun run --parallel watch-ext watch-webview watch-notebook watch-markdown-editor",
-    "build-ext": "bun run --cwd .. build markdown-language-features",
-    "watch-ext": "bun run --cwd .. dev markdown-language-features",
+    "build-ext": "bun run --cwd ../.. extensions compile markdown-language-features",
+    "watch-ext": "bun run --cwd ../.. extensions watch markdown-language-features",
     "build-notebook": "bun ./esbuild.notebook.mts",
     "watch-notebook": "bun ./esbuild.notebook.mts --watch",
     "build-webview": "bun ./esbuild.webview.mts",
@@ -2300,7 +2290,7 @@
     "typecheck-web": "bun check --no-script -p tsconfig.browser.json --incremental",
     "watch-web": "bun run --parallel watch-bundle-web watch-typecheck-web",
     "watch-bundle-web": "bun ./esbuild.browser.mts --watch",
-    "watch-typecheck-web": "bun ../../../build/watch.ts tsconfig.browser.json"
+    "watch-typecheck-web": "bun ../build/watch.mts tsconfig.browser.json"
   },
   "dependencies": {
     "@vscode/extension-telemetry": "^0.9.8",
@@ -2321,7 +2311,7 @@
   },
   "devDependencies": {
     "@types/lodash.throttle": "^4.1.9",
-    "@types/markdown-it": "^14.1.2",
+    "@types/markdown-it": "14.1.2",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
     "@types/picomatch": "^2.3.0",

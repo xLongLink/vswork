@@ -129,25 +129,28 @@ class TagClosing extends Disposable {
                 const insertion = response.body;
                 const activeDocument = activeEditor.document;
                 if (document === activeDocument && activeDocument.version === version) {
-                    activeEditor.insertSnippet(
-                        this.getTagSnippet(insertion),
-                        this.getInsertionPositions(activeEditor, position)
-                    );
+                    const selections = activeEditor.selections;
+                    const positions = this.getInsertionPositions(activeEditor, position);
+                    if (
+                        await activeEditor.edit(
+                            (builder) => {
+                                for (const pos of positions) {
+                                    builder.insert(pos, insertion.newText);
+                                }
+                            },
+                            { undoStopBefore: false, undoStopAfter: false }
+                        )
+                    ) {
+                        activeEditor.selections = selections;
+                    }
                 }
             })().catch(console.error);
         }, 100);
     }
 
-    private getTagSnippet(closingTag: Proto.TextInsertion): vscode.SnippetString {
-        const snippet = new vscode.SnippetString();
-        snippet.appendPlaceholder('', 0);
-        snippet.appendText(closingTag.newText);
-        return snippet;
-    }
-
     private getInsertionPositions(editor: vscode.TextEditor, position: vscode.Position) {
         const activeSelectionPositions = editor.selections.map((s) => s.active);
-        return activeSelectionPositions.some((p) => p.isEqual(position)) ? activeSelectionPositions : position;
+        return activeSelectionPositions.some((p) => p.isEqual(position)) ? activeSelectionPositions : [position];
     }
 }
 

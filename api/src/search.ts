@@ -1,5 +1,17 @@
 import type { Hit, Operation, Reply } from './protocol';
 
+// Match the workbench’s case-insensitive UTF-16 subsequence search before the file limit.
+function matchesPath(path: string, pattern: string, length: number) {
+    if (path.length < length) return false;
+    const lower = path.toLowerCase();
+    let index = -1;
+    for (let i = 0; i < pattern.length; i++) {
+        index = lower.indexOf(pattern[i], index + 1);
+        if (index === -1) return false;
+    }
+    return true;
+}
+
 export async function search(folder: string, query: Extract<Operation, { op: 'search' }>): Promise<Reply> {
     const args = ['rg', '--no-config', '--hidden', '--glob', '!.git', '--no-follow'];
     if (query.ignore === false) {
@@ -31,6 +43,8 @@ export async function search(folder: string, query: Extract<Operation, { op: 'se
     let buffer = '';
     let total = 0;
     const decoder = new TextDecoder();
+    const { fuzzy = '' } = query;
+    const pattern = fuzzy.toLowerCase();
     const fileNames = query.pattern === undefined;
     const timeout = setTimeout(() => child.kill(), 10000);
     try {
@@ -40,6 +54,7 @@ export async function search(folder: string, query: Extract<Operation, { op: 'se
             buffer = records.pop()!;
             for (const record of records) {
                 if (fileNames) {
+                    if (fuzzy && !matchesPath(record, pattern, fuzzy.length)) continue;
                     hits.push({ path: record });
                 } else {
                     const value: unknown = JSON.parse(record);

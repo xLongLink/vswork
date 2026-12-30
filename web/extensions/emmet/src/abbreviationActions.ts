@@ -151,7 +151,6 @@ export async function wrapWithAbbreviation(args?: AbbreviationArgs | null): Prom
             : textToReplace.split('\n' + baseIndent).map((x) => x.trimEnd());
 
         // escape $ characters, fixes #52640
-        textToWrapInPreview = textToWrapInPreview.map((e) => e.replace(/(\$\d)/g, '\\$1'));
 
         return {
             previewRange: rangeToReplace,
@@ -195,10 +194,7 @@ export async function wrapWithAbbreviation(args?: AbbreviationArgs | null): Prom
                     // get the current preview range, format the new wrapped text, and then replace
                     // the text in the preview range with that new text
                     const oldPreviewRange = rangesToReplace[i].previewRange;
-                    const newText = expandedText
-                        .replace(/\$\{[\d]*\}/g, '|') // Removing Tabstops
-                        .replace(/\$\{[\d]*:([^}]*)\}/g, '$1') // Replacing Placeholders
-                        .replace(/\\\$/g, '$'); // Remove backslashes before $
+                    const newText = expandedText;
                     builder.replace(oldPreviewRange, newText);
 
                     // calculate the new preview range to use for future previews
@@ -295,7 +291,7 @@ export async function wrapWithAbbreviation(args?: AbbreviationArgs | null): Prom
             await revertPreview();
         }
 
-        return expandAbbreviationInRange(editor, expandAbbrList, false);
+        return expandAbbreviationInRange(editor, expandAbbrList);
     }
 
     let currentValue = '';
@@ -366,8 +362,6 @@ export function expandEmmetAbbreviation(args?: AbbreviationArgs | null): Thenabl
     }
 
     const abbreviationList: ExpandAbbreviationInput[] = [];
-    let firstAbbreviation: string;
-    let allAbbreviationsSame: boolean = true;
     const helper = getEmmetHelper();
 
     const getAbbreviation = (
@@ -497,16 +491,10 @@ export function expandEmmetAbbreviation(args?: AbbreviationArgs | null): Thenabl
             return;
         }
 
-        if (!firstAbbreviation) {
-            firstAbbreviation = abbreviation;
-        } else if (allAbbreviationsSame && firstAbbreviation !== abbreviation) {
-            allAbbreviationsSame = false;
-        }
-
         abbreviationList.push({ syntax: syntaxToUse, abbreviation, rangeToReplace, filter });
     });
 
-    return expandAbbreviationInRange(editor, abbreviationList, allAbbreviationsSame).then((success) => {
+    return expandAbbreviationInRange(editor, abbreviationList).then((success) => {
         return success ? Promise.resolve(undefined) : fallbackTab();
     });
 }
@@ -744,48 +732,26 @@ export function isValidLocationForEmmetAbbreviation(
 /**
  * Expands abbreviations as detailed in expandAbbrList in the editor
  *
- * @returns false if no snippet can be inserted.
  */
 async function expandAbbreviationInRange(
     editor: vscode.TextEditor,
-    expandAbbrList: ExpandAbbreviationInput[],
-    insertSameSnippet: boolean
+    expandAbbrList: ExpandAbbreviationInput[]
 ): Promise<boolean> {
     if (!expandAbbrList || expandAbbrList.length === 0) {
         return false;
     }
 
-    // Snippet to replace at multiple cursors are not the same
-    // `editor.insertSnippet` will have to be called for each instance separately
-    // We will not be able to maintain multiple cursors after snippet insertion
-    let insertedSnippetsCount = 0;
-    if (!insertSameSnippet) {
-        expandAbbrList.sort((a: ExpandAbbreviationInput, b: ExpandAbbreviationInput) => {
-            return b.rangeToReplace.start.compareTo(a.rangeToReplace.start);
-        });
-        for (const expandAbbrInput of expandAbbrList) {
-            const expandedText = expandAbbr(expandAbbrInput);
-            if (expandedText) {
-                await editor.insertSnippet(new vscode.SnippetString(expandedText), expandAbbrInput.rangeToReplace, {
-                    undoStopBefore: false,
-                    undoStopAfter: false
-                });
-                insertedSnippetsCount++;
+    const edits = expandAbbrList.map((input) => ({ range: input.rangeToReplace, text: expandAbbr(input) }));
+    if (!edits.some((edit) => edit.text)) {
+        return false;
+    }
+    return editor.edit((builder) => {
+        for (const edit of edits) {
+            if (edit.text) {
+                builder.replace(edit.range, edit.text);
             }
         }
-        return insertedSnippetsCount > 0;
-    }
-
-    // Snippet to replace at all cursors are the same
-    // We can pass all ranges to `editor.insertSnippet` in a single call so that
-    // all cursors are maintained after snippet insertion
-    const anyExpandAbbrInput = expandAbbrList[0];
-    const expandedText = expandAbbr(anyExpandAbbrInput);
-    const allRanges = expandAbbrList.map((value) => value.rangeToReplace);
-    if (expandedText) {
-        return editor.insertSnippet(new vscode.SnippetString(expandedText), allRanges);
-    }
-    return false;
+    });
 }
 
 /**
@@ -794,10 +760,8 @@ async function expandAbbreviationInRange(
 function expandAbbr(input: ExpandAbbreviationInput): string | undefined {
     const helper = getEmmetHelper();
     const expandOptions = helper.getExpandOptions(input.syntax, getEmmetConfiguration(input.syntax), input.filter);
-
+    expandOptions.options = { ...expandOptions.options, 'output.field': (_index: number, value: string) => value };
     if (input.textToWrap) {
-        // escape ${ sections, fixes #122231
-        input.textToWrap = input.textToWrap.map((e) => e.replace(/\$\{/g, '\\${'));
         if (input.filter && input.filter.includes('t')) {
             input.textToWrap = input.textToWrap.map((line) => {
                 return line.replace(trimRegex, '').trim();

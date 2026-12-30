@@ -15,5 +15,8 @@
     "json-schema-to-typescript": "16.0.0"
   },
   "version": "1.151.1",
-  "packageManager": "bun@1.5.0"
+  "packageManager": "bun@1.5.0",
+  "dependencies": {
+    "ajv": "^8"
+  }
 }

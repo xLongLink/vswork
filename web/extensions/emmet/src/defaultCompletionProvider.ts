@@ -268,15 +268,14 @@ export class DefaultCompletionItemProvider implements vscode.CompletionItemProvi
                     newItem.documentation =
                         typeof item.documentation === 'string' ? item.documentation : item.documentation?.value;
                     newItem.detail = item.detail;
-                    newItem.insertText = new vscode.SnippetString(item.textEdit.newText);
+                    const options = helper.getExpandOptions(syntax, config, extractAbbreviationResults.filter);
+                    options.options = { ...options.options, 'output.field': (_index: number, value: string) => value };
+                    newItem.insertText = helper.expandAbbreviation(item.label.split('|')[0], options);
                     newItem.range = toRange('range' in item.textEdit ? item.textEdit.range : item.textEdit.replace);
 
                     newItem.filterText = item.filterText;
                     newItem.sortText = item.sortText;
 
-                    if (emmetConfig.showSuggestionsAsSnippets === true) {
-                        newItem.kind = vscode.CompletionItemKind.Snippet;
-                    }
                     newItems.push(newItem);
                 });
             }

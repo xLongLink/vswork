@@ -7,7 +7,7 @@ import * as vscode from 'vscode';
 import { Utils } from 'vscode-uri';
 
 import { Command } from '../commandManager';
-import { createUriListSnippet, linkEditKind } from '../languageFeatures/copyFiles/shared';
+import { createUriListText, linkEditKind } from '../languageFeatures/copyFiles/shared';
 import { coalesce } from '../util/arrays';
 import { getParentDocumentUri } from '../util/document';
 import { mediaFileExtensions } from '../util/mimes';
@@ -88,28 +88,27 @@ function createInsertLinkEdit(
     selectedFiles: readonly vscode.Uri[],
     insertAsMedia: boolean
 ) {
-    const snippetEdits = coalesce(
-        activeEditor.selections.map((selection, i): vscode.SnippetTextEdit | undefined => {
+    const edits = coalesce(
+        activeEditor.selections.map((selection): vscode.TextEdit | undefined => {
             const selectionText = activeEditor.document.getText(selection);
-            const snippet = createUriListSnippet(
+            const link = createUriListText(
                 activeEditor.document.uri,
                 selectedFiles.map((uri) => ({ uri })),
                 {
                     linkKindHint: insertAsMedia ? 'media' : linkEditKind,
                     placeholderText: selectionText,
-                    placeholderStartIndex: (i + 1) * selectedFiles.length,
                     separator: insertAsMedia ? '\n' : ' '
                 }
             );
 
-            return snippet ? new vscode.SnippetTextEdit(selection, snippet.snippet) : undefined;
+            return link ? new vscode.TextEdit(selection, link.text) : undefined;
         })
     );
-    if (!snippetEdits.length) {
+    if (!edits.length) {
         return;
     }
 
     const edit = new vscode.WorkspaceEdit();
-    edit.set(activeEditor.document.uri, snippetEdits);
+    edit.set(activeEditor.document.uri, edits);
     return edit;
 }

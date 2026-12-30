@@ -23,28 +23,28 @@ it('renders isolated progress widgets with live checkbox/source updates, localiz
     for (const [name, relPath, kind, id, scheme] of [
         [
             'dark',
-            '../../../workbench/src/services/themes/media/theme-defaults/themes/dark_modern.json',
+            '../../../src/vs/workbench/services/themes/media/theme-defaults/themes/dark_modern.json',
             'vscode-dark',
             'Dark Modern',
             'dark'
         ],
         [
             'light',
-            '../../../workbench/src/services/themes/media/theme-defaults/themes/light_modern.json',
+            '../../../src/vs/workbench/services/themes/media/theme-defaults/themes/light_modern.json',
             'vscode-light',
             'Light Modern',
             'light'
         ],
         [
             'dark2026',
-            '../../../workbench/src/services/themes/media/theme-defaults/themes/2026-dark.json',
+            '../../../src/vs/workbench/services/themes/media/theme-defaults/themes/2026-dark.json',
             'vscode-dark',
             'Dark 2026',
             'dark'
         ],
         [
             'abyss',
-            '../../../workbench/src/services/themes/media/theme-abyss/themes/abyss-color-theme.json',
+            '../../../src/vs/workbench/services/themes/media/theme-abyss/themes/abyss-color-theme.json',
             'vscode-dark',
             'Abyss',
             'dark'
