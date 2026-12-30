@@ -10,9 +10,6 @@ import { copyFile } from '@vswork/core/build/transpile.ts';
 import { type RawSourceMap, SourceMapConsumer } from 'source-map';
 
 import { rewriteSourceMappingURL } from './source-map-url.ts';
-import type { BuildTarget } from './targets.ts';
-
-export type { BuildTarget };
 
 const uiResources = [
     'vs/workbench/contrib/snippets/browser/media/*.code-snippets',
@@ -23,7 +20,6 @@ const uiResources = [
 
     'vs/workbench/browser/media/code-icon.svg',
     'vs/workbench/browser/parts/editor/media/letterpress*.svg',
-    'vs/workbench/services/extensions/worker/webWorkerExtensionHostIframe.html',
     'vs/workbench/contrib/webview/browser/pre/*.html',
     'vs/workbench/contrib/webview/browser/pre/*.js',
     'vs/platform/accessibilitySignal/browser/media/*.mp3',
@@ -32,72 +28,9 @@ const uiResources = [
 
 const editorResources = [...uiResources, 'vs/workbench/contrib/welcomeGettingStarted/common/media/**/*.{svg,png}'];
 
-const terminalResources = [
-    'vs/workbench/contrib/externalTerminal/**/*.scpt',
-    'vs/workbench/contrib/terminal/common/scripts/psreadline/*.psd1',
-    'vs/workbench/contrib/terminal/common/scripts/psreadline/*.psm1',
-    'vs/workbench/contrib/terminal/common/scripts/psreadline/*.dll',
-    'vs/workbench/contrib/terminal/common/scripts/psreadline/*.ps1xml',
-    'vs/workbench/contrib/terminal/common/scripts/psreadline/net6plus/*.dll',
-    'vs/workbench/contrib/terminal/common/scripts/psreadline/netstd/*.dll'
-];
-
-const desktopResourcePatterns = [
-    ...editorResources,
-    ...terminalResources,
-    'vs/code/electron-browser/workbench/workbench.html',
-    'vs/base/node/*.sh',
-    'vs/workbench/contrib/terminal/common/scripts/*.{sh,ps1,psm1,fish,zsh}',
-    'vs/workbench/browser/parts/editor/media/*.png'
-];
-
-// Resources for server target (minimal - no UI)
-const serverResourcePatterns = [
-    ...terminalResources,
-    'vs/base/node/cpuUsage.sh',
-    'vs/base/node/ps.sh',
-
-    // Terminal shell integration
-    'vs/workbench/contrib/terminal/common/scripts/shellIntegration.ps1',
-    'vs/workbench/contrib/terminal/common/scripts/CodeTabExpansion.psm1',
-    'vs/workbench/contrib/terminal/common/scripts/GitTabExpansion.psm1',
-    'vs/workbench/contrib/terminal/common/scripts/shellIntegration-bash.sh',
-    'vs/workbench/contrib/terminal/common/scripts/shellIntegration-env.zsh',
-    'vs/workbench/contrib/terminal/common/scripts/shellIntegration-profile.zsh',
-    'vs/workbench/contrib/terminal/common/scripts/shellIntegration-rc.zsh',
-    'vs/workbench/contrib/terminal/common/scripts/shellIntegration-login.zsh',
-    'vs/workbench/contrib/terminal/common/scripts/shellIntegration.fish'
-];
-
-// Resources for standalone web target (browser-only, no server)
-const webResourcePatterns = [
-    ...editorResources,
-    'vs/code/browser/workbench/workbench.html',
-    'vs/code/browser/workbench/callback.html'
-];
-
-function getResourcePatternsForTarget(target: BuildTarget): string[] {
-    switch (target) {
-        case 'desktop':
-            return desktopResourcePatterns;
-        case 'server':
-            return serverResourcePatterns;
-        case 'server-web':
-            return [...serverResourcePatterns, ...webResourcePatterns];
-        case 'web':
-            return webResourcePatterns;
-        default:
-            throw new Error(`Unknown target: ${String(target)}`);
-    }
-}
-
-export function getResourcePaths(srcDir: string, target: BuildTarget): string[] {
+export function getResourcePaths(srcDir: string): string[] {
     return fs
-        .globSync(getResourcePatternsForTarget(target), {
-            cwd: srcDir,
-            exclude: ['**/test/**', '**/*-dev.html'],
-            withFileTypes: true
-        })
+        .globSync(editorResources, { cwd: srcDir, exclude: ['**/test/**', '**/*-dev.html'], withFileTypes: true })
         .filter((file) => file.isFile())
         .map((file) => path.relative(srcDir, path.join(file.parentPath, file.name)).replaceAll('\\', '/'))
         .sort();
@@ -110,12 +43,11 @@ export function getResourcePaths(srcDir: string, target: BuildTarget): string[] 
 export async function copyResources(
     srcDir: string,
     outDir: string,
-    target: BuildTarget,
     minify: boolean,
     sourceMapBaseUrl?: string
 ): Promise<void> {
-    console.log(`[resources] Copying to ${outDir} for target '${target}'...`);
-    const files = getResourcePaths(srcDir, target);
+    console.log(`[resources] Copying to ${outDir}...`);
+    const files = getResourcePaths(srcDir);
     for (const file of files) {
         try {
             const srcPath = path.resolve(srcDir, file);

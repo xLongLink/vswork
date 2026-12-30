@@ -10,7 +10,7 @@ import path from 'path';
 import { BuildFile } from './buildFiles.ts';
 import { through } from './streams.ts';
 
-const root = fs.realpathSync(path.resolve(import.meta.dirname, '../../..'));
+const root = fs.realpathSync(path.resolve(import.meta.dirname, '../..'));
 
 export interface IProductionDependency {
     readonly folder: string;

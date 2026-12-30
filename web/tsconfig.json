@@ -3,10 +3,11 @@
     "strict": true,
     "skipLibCheck": true,
     "module": "Preserve",
+    "allowImportingTsExtensions": true,
     "target": "ESNext",
     "lib": ["DOM", "ESNext", "DOM.Iterable"],
     "types": ["bun"],
     "noEmit": true
   },
-  "include": ["src", "tests", "launcher", "dev.ts", "build.ts"]
+  "include": ["src", "tests/*.ts", "dev.ts", "build.ts", "workbench/build/source-map-vlq.d.ts"]
 }

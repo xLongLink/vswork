@@ -120,7 +120,7 @@ const rootDir = path.resolve(import.meta.dirname, '..', '..', '..');
 const out = path.join(rootDir, '.build', outdir);
 
 function findTestModules() {
-    const excludeGlob = '**/{node,electron-browser,electron-main,electron-utility}/**/*.test.js';
+    const excludeGlob = '**/node/**/*.test.js';
     const defaultGlob = '**/*.test.js';
     const pattern = args.runGlob || defaultGlob;
     const files = args.run?.map((file) => resolveRunFile(file, out)) ?? discoverTestFiles(out, runList, pattern);

@@ -9,7 +9,7 @@ import path from 'node:path';
 import { parseArgs } from 'node:util';
 
 import { getGitCommitDate } from './date.ts';
-import { clientOutput, componentPath, moduleRoots, runtimePath, workspaceDependencies } from './layout.ts';
+import { clientOutput, moduleRoots, runtimePath, workspaceDependencies } from './layout.ts';
 import {
     applyIncrementalClientChanges,
     clientFiles,
@@ -80,7 +80,7 @@ export async function buildComponents(
         }
         return path.join(repoRoot, dist);
     }
-    const relative = (file: string) => path.relative(repoRoot, file).split(path.sep).slice(1).join('/');
+    const relative = (file: string) => path.relative(repoRoot, file).split(path.sep).join('/');
     const files = [...sources, ...resources];
     const reused = new Set<string>();
     const rebuild = new Set(names);
@@ -93,8 +93,8 @@ export async function buildComponents(
                     'components.ts',
                     'layout.ts',
                     'transpile.ts',
-                    '../../../build/config/tsconfig.json',
-                    '../../../build/config/tsconfig.base.json'
+                    '../../build/config/tsconfig.json',
+                    '../../build/config/tsconfig.base.json'
                 ].map((file) => path.resolve(import.meta.dirname, file))
             );
         const cache = path.join(repoRoot, '.build/components');
@@ -111,7 +111,7 @@ export async function buildComponents(
             const stamp = {
                 file: path.join(cache, `${name}.sha`),
                 input: recipe + hash,
-                outputs: path.join(repoRoot, componentPath(name), 'dist')
+                outputs: path.join(repoRoot, name, 'dist')
             };
             if (components.length < moduleRoots.size && isCurrent(stamp)) {
                 rebuild.delete(name);
@@ -135,9 +135,7 @@ export async function buildComponents(
     const pending = (files: string[]) => (reused.size ? files.filter((file) => !reused.has(file)) : files);
     const pendingSources = pending(sources);
     await Promise.all(
-        [...rebuild].map((name) =>
-            rm(path.join(repoRoot, componentPath(name), 'dist'), { recursive: true, force: true })
-        )
+        [...rebuild].map((name) => rm(path.join(repoRoot, name, 'dist'), { recursive: true, force: true }))
     );
     // Localization needs the linked TypeScript before Bun strips types and decorators.
     if (!compile) {
@@ -162,8 +160,8 @@ export async function buildComponents(
     }
 }
 
-export async function assembleBundle(target: string, repoRoot = path.resolve(import.meta.dirname, '../../..')) {
-    const components: Record<string, string[]> = { 'server-web': ['server', 'web'], monaco: ['editor'] };
+export async function assembleBundle(target: string, repoRoot = path.resolve(import.meta.dirname, '../..')) {
+    const components: Record<string, string[]> = { web: ['workbench'], monaco: ['editor'] };
     if (!moduleRoots.has(target) && !Object.hasOwn(components, target))
         throw new Error(`Invalid build target: ${target}`);
     const tmp = path.join(repoRoot, '.build/tmp');
@@ -188,7 +186,7 @@ export async function transpileClient(outDir: string, excludeTests = false) {
     await mkdir(outDir, { recursive: true });
     await writeFile(path.join(outDir, 'date'), getGitCommitDate());
     await buildComponents([...moduleRoots.keys()], { outDir, tests: !excludeTests });
-    console.log(`[client] web, api → ${outDir} in ${Date.now() - start}ms`);
+    console.log(`[client] web → ${outDir} in ${Date.now() - start}ms`);
 }
 
 async function watch() {

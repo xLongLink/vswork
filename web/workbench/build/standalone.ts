@@ -5,72 +5,12 @@
 
 import * as path from 'path';
 
-import { build, type BuildConfig, write } from 'bun';
+import { build, type BuildConfig } from 'bun';
 import type { RawSourceMap } from 'source-map';
 
-import type { BuildTarget } from './resources.ts';
-import { rewriteSourceMappingURL } from './source-map-url.ts';
-import { desktopWorkbenchEntryPoint, fileHeader } from './startup.ts';
-
-/**
- * These run in special contexts (Electron preload) and must not be bundled.
- */
-const desktopStandaloneFiles = [
-    'vs/base/parts/sandbox/electron-browser/preload.ts',
-    'vs/base/parts/sandbox/electron-browser/preload-aux.ts',
-    'vs/platform/browserView/electron-browser/preload-browserView.ts'
-];
-
-export async function compileStandaloneFiles(
-    srcDir: string,
-    outDir: string,
-    target: BuildTarget,
-    minify: boolean,
-    sourceMapBaseUrl?: string
-): Promise<void> {
-    if (target !== 'desktop') {
-        return;
-    }
-
-    console.log(`[standalone] Compiling ${desktopStandaloneFiles.length} standalone files...`);
-
-    await buildNodeScripts(
-        {
-            entrypoints: desktopStandaloneFiles.map((file) => path.resolve(srcDir, file)),
-            root: srcDir,
-            outdir: outDir,
-            external: ['*'],
-            format: 'cjs',
-            sourcemap: 'linked',
-            minify
-        },
-        sourceMapBaseUrl
-    );
-
-    console.log(`[standalone] Done`);
-}
-
-export function compileEarlyBootstraps(
-    entrypoints: string[],
-    outdir: string,
-    minify: boolean,
-    sourceMaps: boolean,
-    sourceMapBaseUrl?: string
-): Promise<void> {
-    return buildNodeScripts(
-        {
-            entrypoints,
-            outdir,
-            packages: 'external',
-            // mainImpl must load after the compile cache is enabled.
-            external: ['*/mainImpl.js'],
-            format: 'esm',
-            sourcemap: sourceMaps ? 'linked' : 'none',
-            minify
-        },
-        sourceMapBaseUrl
-    );
-}
+export const fileHeader = `/*!--------------------------------------------------------
+ * Copyright (C) Microsoft Corporation. All rights reserved.
+ *--------------------------------------------------------*/`;
 
 export async function compileWorkbench(
     entry: string,
@@ -88,7 +28,7 @@ export async function compileWorkbench(
             builder.onResolve({ filter: /\.(png|svg|ttf|sh)$/ }, (args) => {
                 const source =
                     args.path === './codicon.ttf' && path.basename(args.importer) === 'codicon.css'
-                        ? path.resolve(import.meta.dirname, '../../../node_modules/@vscode/codicons/dist/codicon.ttf')
+                        ? path.resolve(import.meta.dirname, '../../node_modules/@vscode/codicons/dist/codicon.ttf')
                         : path.resolve(path.dirname(args.importer), args.path);
                 const name = path.basename(source);
                 if (assets.has(name) && assets.get(name) !== source) {
@@ -103,8 +43,7 @@ export async function compileWorkbench(
         root,
         minify,
         entrypoints: [path.join(root, `${entry}.ts`)],
-        // The Bun printer escapes Unicode, keeping the desktop startup script one-byte.
-        target: minify && entry === desktopWorkbenchEntryPoint ? 'bun' : 'browser',
+        target: 'browser',
         plugins: [...plugins, assetPlugin],
         cssTarget: 'esnext'
     });
@@ -166,26 +105,4 @@ export async function compileLocalizedScripts(
             return { path: destination, text, contents: Buffer.from(text) };
         })
     );
-}
-
-async function buildNodeScripts(options: BuildConfig & { outdir: string }, sourceMapBaseUrl?: string): Promise<void> {
-    const { outputs } = await build({ ...options, target: 'node', banner: fileHeader });
-    if (sourceMapBaseUrl && options.sourcemap === 'linked') {
-        // Bun's publicPath also changes the debug ID. Keep it stable across CDN mirrors.
-        const baseUrl = sourceMapBaseUrl.replace(/\/$/, '');
-        await Promise.all(
-            outputs
-                .filter((output) => output.path.endsWith('.js'))
-                .map(async (output) =>
-                    write(
-                        output.path,
-                        rewriteSourceMappingURL(
-                            await output.text(),
-                            path.relative(options.outdir, output.path),
-                            baseUrl
-                        )
-                    )
-                )
-        );
-    }
 }

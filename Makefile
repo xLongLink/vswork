@@ -1,24 +1,34 @@
 # SPDX-License-Identifier: MIT
 
-.PHONY: web desktop install check test build
+.PHONY: web api install install-web install-api check test build clean
 
-PORT ?= 8080-8090
+WORKSPACE ?= $(CURDIR)
 
-web:
-	bun run --cwd api/server dev --host localhost --port "$(PORT)" --launch
+web: install-web
+	bun run --cwd web dev
 
-desktop:
-	bun run --cwd web/desktop dev $(ARGS)
+api: install-api
+	bun api/src/server.ts "$(WORKSPACE)"
 
-install:
-	bun run setup
+install: install-web install-api
 
-check:
-	bun run check
-	bun run lint
+install-web:
+	bun install --cwd web --frozen-lockfile
 
-test: build
-	bun run test:electron $(ARGS)
+install-api:
+	bun install --cwd api --frozen-lockfile
 
-build:
-	bun run build
+check: install
+	bun run --cwd api check
+	bun run --cwd web check
+
+test: install
+	bun run --cwd api test
+	bun run --cwd web test
+
+build: install
+	bun run --cwd api build
+	bun run --cwd web build
+
+clean:
+	rm -rf api/dist web/dist web/.build

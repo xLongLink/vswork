@@ -1,5 +1,5 @@
 {
-	"extends": "../../build/config/tsconfig.json",
+	"extends": "../build/config/tsconfig.json",
 	"compilerOptions": { "noEmit": true },
 	"include": [
 		"src/**/*.ts",

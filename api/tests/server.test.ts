@@ -259,40 +259,6 @@ test('rejects traversal, symbolic links, binary and oversized files', async () =
     }
 });
 
-test('desktop launches reuse a workspace and the supervisor ends with its owner', async () => {
-    dir = mkdtempSync(join(import.meta.dir, 'fixture-'));
-    const project = join(dir, 'project');
-    const other = join(dir, 'other');
-    mkdirSync(project);
-    mkdirSync(other);
-    const child = Bun.spawn([process.execPath, join(import.meta.dir, '../src/server.ts')], {
-        env: { PORT: '0', LIFECYCLE: 'managed', VSWORK_DESKTOP: '1', VSWORK_TOKEN: token },
-        stdin: 'pipe',
-        stdout: 'pipe'
-    });
-    server = child;
-    const reader = child.stdout.getReader();
-    async function register(path: string) {
-        await child.stdin.write(JSON.stringify(path) + '\n');
-        await child.stdin.flush();
-        const result: unknown = JSON.parse(new TextDecoder().decode((await reader.read()).value));
-        if (!result || typeof result !== 'object' || !('origin' in result) || typeof result.origin !== 'string') {
-            throw new Error('No API address');
-        }
-        return { ...result, origin: result.origin };
-    }
-    const first = await register(project);
-    url = first.origin + '/';
-    expect(await register(project)).toEqual(first);
-    expect(await register(other)).toMatchObject({ workspace: 'other', origin: first.origin });
-    expect(await state()).toEqual([
-        { name: 'project', status: 'stopped' },
-        { name: 'other', status: 'stopped' }
-    ]);
-    await child.stdin.end();
-    expect(await child.exited).toBe(0);
-});
-
 test('managed API cancels shutdown on reconnect and exits after the final disconnect', async () => {
     await start('managed');
     (await open()).close();

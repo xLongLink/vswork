@@ -1,18 +1,8 @@
 name: Set up Bun
-description: Install the pinned Bun version and optionally install workspace dependencies
-inputs:
-  install:
-    description: Install workspace dependencies from the frozen lockfile
-    default: 'false'
+description: Install the pinned Bun version
 runs:
   using: composite
   steps:
     - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
       with:
-        bun-version-file: package.json
-    - if: inputs.install == 'true'
-      shell: bash
-      run: bun install --frozen-lockfile
-      env:
-        PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
-        GITHUB_TOKEN: ${{ github.token }}
+        bun-version-file: web/package.json

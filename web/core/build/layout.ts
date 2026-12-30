@@ -14,22 +14,12 @@ export const moduleRoots = new Map([
     ['core', 'vs/base'],
     ['platform', 'vs/platform'],
     ['editor', 'vs/editor'],
-    ['workbench', 'vs/workbench'],
-    ['desktop', 'vs/code'],
-    ['web', 'vs/code/browser'],
-    ['server', 'vs/server']
+    ['workbench', 'vs/workbench']
 ]);
-
-export function componentPath(name: string) {
-    return name === 'server' ? 'api/server' : `web/${name}`;
-}
 
 export function currentComponent() {
     const component = basename(process.cwd());
-    if (
-        !moduleRoots.has(component) ||
-        process.cwd() !== resolve(import.meta.dirname, '../../..', componentPath(component))
-    ) {
+    if (!moduleRoots.has(component) || process.cwd() !== resolve(import.meta.dirname, '../..', component)) {
         throw new Error(`Unknown component: ${component}`);
     }
     return component;
@@ -43,7 +33,7 @@ interface WorkspaceManifest {
 }
 
 export function workspaceManifest(root: string, name: string) {
-    return JSON.parse(readFileSync(join(root, componentPath(name), 'package.json'), 'utf8')) as WorkspaceManifest;
+    return JSON.parse(readFileSync(join(root, name, 'package.json'), 'utf8')) as WorkspaceManifest;
 }
 
 export function workspaceDependencies(root: string, components: readonly string[], tests = false) {
@@ -91,7 +81,7 @@ export function runtimePath(source: string): string {
     }
     if (tree === 'tests') {
         // Runners and fixture URLs use test/ immediately before the environment.
-        const layer = /(?:^|\/)(?:browser|common|node|electron-[^/]+|worker)\//.exec(file);
+        const layer = /(?:^|\/)(?:browser|common|node|worker)\//.exec(file);
         const offset = layer && layer.index > 0 ? layer.index + 1 : 0;
         return `${root}/${file.slice(0, offset)}test/${file.slice(offset)}`;
     }
@@ -111,7 +101,7 @@ export function linkModules(source: string, code: string): string {
         /(\bfrom\s*|\bimport\s*(?:\(\s*)?|\bmodule\s+)(['"])(@vswork\/[^'"\n]+|\.[^'"\n]+)\2/g,
         (whole, prefix, quote, id: string) => {
             const target = id.startsWith('.') ? posix.join(posix.dirname(source), id) : workspacePath(id);
-            const linked = target.startsWith('extensions/') ? `../../web/${target}` : runtimePath(target);
+            const linked = target.startsWith('extensions/') ? `../../${target}` : runtimePath(target);
             if (target === linked || posix.join(base, id) === linked) {
                 return whole;
             }

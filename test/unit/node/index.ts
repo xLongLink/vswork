@@ -70,7 +70,7 @@ const checkLoader =
     process.env[CHECK_LOADER_ENV] === undefined ? !args.run && !args.runGlob : process.env[CHECK_LOADER_ENV] === '1';
 
 const excludeGlobs = [
-    '**/{browser,electron-browser,electron-main,electron-utility}/**/*.test.js',
+    '**/browser/**/*.test.js',
     '**/vs/platform/environment/test/node/nativeModules.test.js', // native modules are compiled against Electron and this test would fail with node.js
     '**/vs/base/parts/storage/test/node/storage.test.js', // same as above, due to direct dependency to sqlite native module
     '**/vs/workbench/contrib/testing/test/**' // flaky (https://github.com/microsoft/vscode/issues/137853)
