@@ -71,7 +71,9 @@ function operation(value: unknown): value is Operation {
         case 'unstage':
             return terminals;
         case 'search':
-            return !value.pattern || value.pattern.length < 8192;
+            return value.fuzzy === undefined
+                ? !value.pattern || value.pattern.length < 8192
+                : value.pattern === undefined && value.fuzzy.length < 8192;
         default:
             return true;
     }
@@ -81,7 +83,7 @@ const server = Bun.serve<Client['data']>({
     hostname: '127.0.0.1',
     port: Number(Bun.env.PORT ?? 8787),
     fetch(req, server) {
-        const path = new URL(req.url).pathname;
+        const { pathname: path, searchParams } = new URL(req.url);
         const from = req.headers.get('origin');
         if (from && from !== origin) {
             return new Response(null, { status: 403 });
@@ -107,6 +109,7 @@ const server = Bun.serve<Client['data']>({
         if (path === '/v1/workspace' || path === '/v1/workspaces') {
             const info: Workspace = {
                 name,
+                ...(searchParams.has('compactReads') && { compactReads: true }),
                 status: clients.size ? 'running' : 'idle',
                 ...(terminals && { terminal: true, sessions: true }),
                 ...(gridcraft && { gridcraft: true })

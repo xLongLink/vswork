@@ -1,5 +1,5 @@
 import { Connection, WorkspaceError } from './connection';
-import type { GitRequest, Operation, Reply } from './protocol';
+import type { Operation, Reply } from './protocol';
 
 export interface Resource {
     authority: string;
@@ -65,7 +65,8 @@ async function listFolders(socket: Transport, paths: string[]): Promise<(string[
 export function workspaceFiles(
     engine: Pick<Engine, 'files' | 'Emitter' | 'Event'>,
     root: Resource,
-    session: () => Transport
+    session: () => Transport,
+    compactReads = false
 ) {
     const { files } = engine;
     const changes = new engine.Emitter<Change[]>();
@@ -108,44 +109,44 @@ export function workspaceFiles(
         }
     }
 
+    async function find(
+        uri: Resource,
+        content: { pattern: string; isRegExp?: boolean; isWordMatch?: boolean; isCaseSensitive?: boolean } | undefined,
+        ignore: boolean,
+        filePattern?: string
+    ) {
+        const fuzzy = compactReads && filePattern && filePattern.length < 8192 ? filePattern : undefined;
+        const reply = await request({
+            op: 'search',
+            path: relative(uri),
+            fuzzy,
+            pattern: content?.pattern,
+            regex: content?.isRegExp,
+            sensitive: content?.isCaseSensitive,
+            word: content?.isWordMatch,
+            ignore
+        });
+        if (!('hits' in reply)) {
+            throw new Error('Missing search results.');
+        }
+        return { ...reply, filtered: !!fuzzy };
+    }
+
+    async function importSpreadsheet(uri: Resource) {
+        const path = relative(uri);
+        const reply = await request({ op: 'importSpreadsheet', path });
+        if (!('data' in reply) || !reply.data) {
+            throw new Error('Missing converted spreadsheet.');
+        }
+        return Uint8Array.fromBase64(reply.data);
+    }
+
     const provider = {
         capabilities: files.capabilities,
         onDidChangeCapabilities: engine.Event.None,
         onDidChangeFile: changes.event,
         watch() {
             return { dispose() {} };
-        },
-        async git(action: 'status' | 'stage' | 'unstage' | GitRequest['action'], uri = root, value?: string) {
-            const path = relative(uri);
-            const reply = await session().send(
-                action === 'status' || action === 'stage' || action === 'unstage'
-                    ? { op: action, path }
-                    : { op: 'git', action, path, value }
-            );
-            if (!('changes' in reply)) {
-                throw new Error('Missing repository status.');
-            }
-            return reply;
-        },
-        async find(
-            uri: Resource,
-            content:
-                { pattern: string; isRegExp?: boolean; isWordMatch?: boolean; isCaseSensitive?: boolean } | undefined,
-            ignore: boolean
-        ) {
-            const reply = await request({
-                op: 'search',
-                path: relative(uri),
-                pattern: content?.pattern,
-                regex: content?.isRegExp,
-                sensitive: content?.isCaseSensitive,
-                word: content?.isWordMatch,
-                ignore
-            });
-            if (!('hits' in reply)) {
-                throw new Error('Missing search results.');
-            }
-            return reply;
         },
         async stat(uri: Resource) {
             const path = relative(uri);
@@ -168,14 +169,6 @@ export function workspaceFiles(
                 return [entry.name, entry.directory ? files.directory : files.file];
             });
         },
-        async importSpreadsheet(this: void, uri: Resource) {
-            const path = relative(uri);
-            const reply = await request({ op: 'importSpreadsheet', path });
-            if (!('data' in reply) || !reply.data || reply.revision !== revisions.get(path)) {
-                throw new Error('Spreadsheet changed during import. Reopen the file.');
-            }
-            return Uint8Array.fromBase64(reply.data);
-        },
         async readFile(uri: Resource) {
             const path = relative(uri);
             const reply = await request({ op: 'bytes', path });
@@ -191,7 +184,7 @@ export function workspaceFiles(
             let revision = options.overwrite ? revisions.get(path) : undefined;
             if (!revision && options.overwrite) {
                 try {
-                    const reply = await session().send({ op: 'bytes', path });
+                    const reply = await session().send({ op: compactReads ? 'revision' : 'bytes', path });
                     if ('revision' in reply) {
                         revision = reply.revision;
                     }
@@ -299,5 +292,5 @@ export function workspaceFiles(
             if (pending.length) changes.fire(pending);
         };
     }
-    return { provider, onChange, refresh };
+    return { provider, relative, find, importSpreadsheet, onChange, refresh };
 }

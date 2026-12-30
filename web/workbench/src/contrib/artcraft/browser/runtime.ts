@@ -29,26 +29,20 @@ type Module = { default(options: { module_or_path: WebAssembly.Module }): Promis
 let idleMaterial: (Module & DocumentModule) | undefined;
 let materialExpiry: number | undefined;
 const starting = new Map<AppId, Promise<void>>();
-const compiled = new Map<AppId, Promise<WebAssembly.Module>>();
+const compiled = new Map<AppId, WeakRef<WebAssembly.Module>>();
 export function asset(path: string) {
     return FileAccess.asBrowserUri(`vs/artcraft/${path}`).toString(true);
 }
-function compile(app: AppId) {
-    let binary = compiled.get(app);
-    if (!binary) {
-        binary = fetch(asset(`${app}/${app}_bg.wasm`))
-            .then(async (response) => {
-                if (!response.ok) {
-                    throw new Error(`Cannot load ${app}: ${response.status}`);
-                }
-                return WebAssembly.compile(await response.arrayBuffer());
-            })
-            .catch((error) => {
-                compiled.delete(app);
-                throw error;
-            });
-        compiled.set(app, binary);
-    }
+async function compile(app: AppId) {
+    const cached = compiled.get(app)?.deref();
+    if (cached) return cached;
+    const response = await fetch(asset(`${app}/${app}_bg.wasm`));
+    if (!response.ok) throw new Error(`Cannot load ${app}: ${response.status}`);
+    const binary =
+        response.headers.get('Content-Type') === 'application/wasm'
+            ? await WebAssembly.compileStreaming(response)
+            : await WebAssembly.compile(await response.arrayBuffer());
+    compiled.set(app, new WeakRef(binary));
     return binary;
 }
 

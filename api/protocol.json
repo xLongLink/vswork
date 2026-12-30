@@ -29,7 +29,7 @@
       "required": ["name", "status"],
       "properties": {
         "name": { "type": "string", "pattern": "^[^\\\\/\\u0000]+$" }, "terminal": { "type": "boolean" },
-        "sessions": { "type": "boolean" },
+        "sessions": { "type": "boolean" }, "compactReads": { "type": "boolean" },
         "gridcraft": { "type": "boolean" },
         "status": { "enum": ["running", "idle"] }
       }
@@ -68,6 +68,7 @@
             "op": { "const": "git" },
             "action": { "enum": ["diff","staged","history","blame","branches","create","switch","deleteBranch","commit","discard","fetch","pull","push","merge","ours","theirs"] },
             "path": { "type": "string" },
+            "outputOnly": { "type": "boolean" },
             "value": { "type": "string", "maxLength": 16384 }
           }
         },
@@ -81,6 +82,7 @@
           "type": "object", "additionalProperties": false, "required": ["op", "path"],
           "properties": {
             "op": { "const": "search" }, "path": { "type": "string" },
+            "fuzzy": { "type": "string" },
             "pattern": { "type": "string" }, "regex": { "type": "boolean" },
             "word": { "type": "boolean" }, "sensitive": { "type": "boolean" },
             "ignore": { "type": "boolean" }
@@ -90,7 +92,7 @@
           "type": "object", "additionalProperties": false,
           "required": ["op", "path"],
           "properties": {
-            "op": { "enum": ["stat", "bytes", "mkdir", "delete", "importSpreadsheet"] },
+            "op": { "enum": ["stat", "bytes", "revision", "mkdir", "delete", "importSpreadsheet"] },
             "path": { "type": "string" }
           }
         },
@@ -150,6 +152,10 @@
               "items": { "type": ["array","null"], "items": { "type": "string" } }
             }
           }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["output"],
+          "properties": { "output": { "type": "string" } }
         },
         {
           "title": "GitResult", "type": "object", "additionalProperties": false, "required": ["changes"],

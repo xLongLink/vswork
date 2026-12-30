@@ -115,6 +115,8 @@ export async function git(root: string, request: Request): Promise<Reply> {
                 await run('push', '--set-upstream', 'origin', 'HEAD');
                 break;
         }
+        if (request.op === 'git' && request.outputOnly && output !== undefined && action !== 'branches')
+            return { output };
         const items = (
             await run('status', '--porcelain=v1', '--branch', '--no-renames', '--untracked-files=all', '-z')
         ).split('\0');

@@ -152,9 +152,7 @@ class CraftInput extends EditorInput {
     }
 
     private async load(restore: boolean) {
-        const file = await this.files.readFile(this.resource);
         const backup = restore && (await this.backups.resolve({ resource: this.resource, typeId: this.editorId }));
-        let data = backup ? await streamToBuffer(backup.value) : file.value;
         const convert = this.environment.options?.importSpreadsheet;
         const importing =
             !backup &&
@@ -162,8 +160,14 @@ class CraftInput extends EditorInput {
             this.app === 'gridcraft' &&
             !writable(this.app, this.getName()) &&
             convert;
+        let data: VSBuffer;
+        let version: typeof this.version;
         if (importing) {
             data = VSBuffer.wrap(await importing(this.resource));
+        } else {
+            const file = await this.files.readFile(this.resource);
+            version = { etag: file.etag, mtime: file.mtime };
+            data = backup ? await streamToBuffer(backup.value) : file.value;
         }
         const name = backup || importing ? this.suggestedName() : this.getName();
         if (
@@ -226,7 +230,7 @@ class CraftInput extends EditorInput {
             release(this.runtime);
         }
         this.runtime = runtime;
-        this.version = { etag: file.etag, mtime: file.mtime };
+        this.version = version;
         this.mark(!!backup);
         canvas.addEventListener(api.open ? 'openwork:dirty' : this.app + ':dirty', (event) => {
             if (runtime === this.runtime && (event as CustomEvent<{ dirty: boolean }>).detail.dirty) {

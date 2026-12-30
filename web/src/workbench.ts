@@ -1,5 +1,6 @@
 import { Connection } from './connection';
 import { type Engine, type Resource, workspaceFiles } from './files';
+import { workspaceGit } from './git';
 import type { Workspace } from './protocol';
 import { workspaceTerminals } from './terminal';
 
@@ -66,12 +67,18 @@ export async function open(session: Session) {
     let active: Connection | undefined;
     const authority = new URL(origin).host;
     const folderUri = engine.URI.from({ scheme: 'vswork', authority, path: '/' + name });
-    const { provider, onChange, refresh } = workspaceFiles(engine, folderUri, () => {
+    function connection() {
         if (!active) {
             throw new Error('Workspace disconnected.');
         }
         return active;
-    });
+    }
+    const { provider, relative, find, importSpreadsheet, onChange, refresh } = workspaceFiles(
+        engine,
+        folderUri,
+        connection,
+        workspace.compactReads
+    );
 
     let connecting: Promise<void> | undefined;
     let lastRetry = 0;
@@ -150,7 +157,9 @@ export async function open(session: Session) {
             ? { ...configurationDefaults, 'terminal.integrated.hideOnStartup': 'whenEmpty' }
             : configurationDefaults,
         workspaceFileSystem: provider,
-        importSpreadsheet: workspace.gridcraft ? provider.importSpreadsheet : undefined,
+        workspaceGit: workspace.terminal ? workspaceGit(connection, relative, workspace.compactReads) : undefined,
+        workspaceSearch: find,
+        importSpreadsheet: workspace.gridcraft ? importSpreadsheet : undefined,
         workspaceTerminal: terminals?.create,
         workspaceProcesses: terminals?.manager,
         commands: [
