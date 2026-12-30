@@ -37,25 +37,12 @@ export interface StatusPipeArgs {
     type: 'status';
 }
 
-export interface ExtensionManagementPipeArgs {
-    type: 'extensionManagement';
-    list?: { showVersions?: boolean; category?: string };
-    install?: string[];
-    uninstall?: string[];
-    force?: boolean;
-}
-
 export interface ClipboardPipeArgs {
     type: 'clipboard';
     content: string;
 }
 
-export type PipeCommand =
-    | OpenCommandPipeArgs
-    | StatusPipeArgs
-    | OpenExternalCommandPipeArgs
-    | ExtensionManagementPipeArgs
-    | ClipboardPipeArgs;
+export type PipeCommand = OpenCommandPipeArgs | StatusPipeArgs | OpenExternalCommandPipeArgs | ClipboardPipeArgs;
 
 export interface ICommandsExecuter {
     executeCommand<T>(id: string, ...args: unknown[]): Promise<T>;
@@ -124,9 +111,6 @@ export class CLIServerBase {
                             break;
                         case 'status':
                             returnObj = await this.getStatus();
-                            break;
-                        case 'extensionManagement':
-                            returnObj = await this.manageExtensions(data);
                             break;
                         case 'clipboard':
                             returnObj = await this.clipboard(data);
@@ -208,18 +192,6 @@ export class CLIServerBase {
             }
             await this._commands.executeCommand('_remoteCLI.openExternal', uriString); // always send the string, workaround for #112577
         }
-    }
-
-    private async manageExtensions(data: ExtensionManagementPipeArgs): Promise<string | undefined> {
-        const toExtOrVSIX = (inputs: string[] | undefined) =>
-            inputs?.map((input) => (/\.vsix$/i.test(input) ? URI.parse(input) : input));
-        const commandArgs = {
-            list: data.list,
-            install: toExtOrVSIX(data.install),
-            uninstall: toExtOrVSIX(data.uninstall),
-            force: data.force
-        };
-        return await this._commands.executeCommand<string | undefined>('_remoteCLI.manageExtensions', commandArgs);
     }
 
     private async getStatus(): Promise<string | undefined> {

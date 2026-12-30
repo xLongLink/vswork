@@ -488,19 +488,15 @@ export function createXlfFilesForCoreBundle(): ThroughStream {
     });
 }
 
-function createL10nBundleForExtension(
-    extensionFolderName: string,
-    prefixWithBuildFolder: boolean
-): NodeJS.ReadWriteStream {
-    const prefix = prefixWithBuildFolder ? '.build/' : 'src/';
+function createL10nBundleForExtension(extensionFolderName: string): NodeJS.ReadWriteStream {
     const messages = Object.create(null) as l10nJsonFormat;
     const files = readFiles([
         // For source code of extensions
-        `${prefix}extensions/${extensionFolderName}/{src,client,server}/**/*.{ts,tsx}`,
+        `src/extensions/${extensionFolderName}/{src,client,server}/**/*.{ts,tsx}`,
         // // For any dependencies pulled in (think vscode-css-languageservice or @vscode/emmet-helper)
-        `${prefix}extensions/${extensionFolderName}/**/node_modules/{@vscode,vscode-*}/**/*.{js,jsx}`,
+        `src/extensions/${extensionFolderName}/**/node_modules/{@vscode,vscode-*}/**/*.{js,jsx}`,
         // // For any dependencies pulled in that bundle @vscode/l10n. They needed to export the bundle
-        `${prefix}extensions/${extensionFolderName}/**/bundle.l10n.json`
+        `src/extensions/${extensionFolderName}/**/bundle.l10n.json`
     ]);
     return mapStream(files, async (file: File) => {
         const extension = path.extname(file.relative);
@@ -550,12 +546,6 @@ function createL10nBundleForExtension(
     );
 }
 
-export const EXTERNAL_EXTENSIONS = [
-    'ms-vscode.js-debug',
-    'ms-vscode.js-debug-companion',
-    'ms-vscode.vscode-js-profile-table'
-];
-
 export function createXlfFilesForExtensions(): ThroughStream {
     let pending = 0;
     let finish: (() => void) | undefined;
@@ -590,7 +580,7 @@ export function createXlfFilesForExtensions(): ThroughStream {
                     ],
                     { allowEmpty: true }
                 ),
-                createL10nBundleForExtension(extensionFolderName, EXTERNAL_EXTENSIONS.includes(extensionId))
+                createL10nBundleForExtension(extensionFolderName)
             ).pipe(
                 through(
                     function (file: File) {
@@ -754,12 +744,9 @@ export function prepareI18nPackFiles(resultingTranslationPaths: TranslationPath[
     const errors: unknown[] = [];
     return through(
         function (this: ThroughStream, xlf: File) {
-            let project = path.basename(path.dirname(path.dirname(xlf.relative)));
+            const project = path.basename(path.dirname(path.dirname(xlf.relative)));
             // strip `-new` since vscode-extensions-loc uses the `-new` suffix to indicate that it's from the new loc pipeline
             const resource = path.basename(path.basename(xlf.relative, '.xlf'), '-new');
-            if (EXTERNAL_EXTENSIONS.find((e) => e === resource)) {
-                project = extensionsProject;
-            }
             // vscode-setup has its own import path via prepareIslFiles
             if (project === setupProject) {
                 return;

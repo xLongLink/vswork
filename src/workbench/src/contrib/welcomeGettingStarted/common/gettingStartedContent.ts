@@ -314,38 +314,6 @@ export const walkthroughs: GettingStartedWalkthroughContent = [
                     }
                 },
                 {
-                    id: 'extensionsWebWeb',
-                    title: localize('gettingStarted.extensions.title', 'Code with extensions'),
-                    description: localize(
-                        'gettingStarted.extensionsWeb.description.interpolated',
-                        "Extensions are VS Code's power-ups. A growing number are becoming available in the web.\n{0}",
-                        Button(
-                            localize('browsePopularWeb', 'Browse Popular Web Extensions'),
-                            'command:workbench.extensions.action.showPopularExtensions'
-                        )
-                    ),
-                    when: `workspacePlatform == 'webworker'`,
-                    media: {
-                        type: 'svg',
-                        altText: 'VS Code extension marketplace with featured language extensions',
-                        path: 'extensions-web.svg'
-                    }
-                },
-                {
-                    id: 'findLanguageExtensionsWeb',
-                    title: localize('gettingStarted.findLanguageExts.title', 'Rich support for all your languages'),
-                    description: localize(
-                        'gettingStarted.findLanguageExts.description.interpolated',
-                        'Code smarter with syntax highlighting, inline suggestions, linting and debugging. While many languages are built-in, many more can be added as extensions.\n{0}',
-                        Button(
-                            localize('browseLangExts', 'Browse Language Extensions'),
-                            'command:workbench.extensions.action.showLanguageExtensions'
-                        )
-                    ),
-                    when: `workspacePlatform != 'webworker'`,
-                    media: { type: 'svg', altText: 'Language extensions', path: 'languages.svg' }
-                },
-                {
                     id: 'settingsSyncWeb',
                     title: localize('gettingStarted.settingsSync.title', 'Sync settings across devices'),
                     description: localize(
@@ -440,7 +408,7 @@ export const walkthroughs: GettingStartedWalkthroughContent = [
                     ),
                     description: localize(
                         'gettingStarted.accessibilityHelp.description.interpolated',
-                        'The accessibility help dialog provides information about what to expect from a feature and the commands/keybindings to operate them.\n With focus in an editor, terminal, notebook, comment, or debug console, the relevant dialog can be opened with the Open Accessibility Help command.\n{0}',
+                        'The accessibility help dialog provides information about what to expect from a feature and the commands/keybindings to operate them.\n With focus in an editor, terminal, notebook, or comment, the relevant dialog can be opened with the Open Accessibility Help command.\n{0}',
                         Button(
                             localize('openAccessibilityHelp', 'Open Accessibility Help'),
                             'command:editor.action.accessibilityHelp'
@@ -456,7 +424,7 @@ export const walkthroughs: GettingStartedWalkthroughContent = [
                     ),
                     description: localize(
                         'gettingStarted.accessibleView.description.interpolated',
-                        'The accessible view is available for the terminal, hovers, notifications, comments, notebook output, inline completions, and debug console output.\n With focus in any of those features, it can be opened with the Open Accessible View command.\n{0}',
+                        'The accessible view is available for the terminal, hovers, notifications, comments, notebook output, and inline completions.\n With focus in any of those features, it can be opened with the Open Accessible View command.\n{0}',
                         Button(
                             localize('openAccessibleView', 'Open Accessible View'),
                             'command:editor.action.accessibleView'
@@ -650,24 +618,6 @@ export const walkthroughs: GettingStartedWalkthroughContent = [
                     media: { type: 'svg', altText: 'VS Code Settings', path: 'settings.svg' }
                 },
                 {
-                    id: 'extensions',
-                    title: localize('gettingStarted.extensions.title', 'Code with extensions'),
-                    description: localize(
-                        'gettingStarted.extensions.description.interpolated',
-                        "Extensions are VS Code's power-ups. They range from handy productivity hacks, expanding out-of-the-box features, to adding completely new capabilities.\n{0}",
-                        Button(
-                            localize('browsePopular', 'Browse Popular Extensions'),
-                            'command:workbench.extensions.action.showPopularExtensions'
-                        )
-                    ),
-                    when: `workspacePlatform != 'webworker'`,
-                    media: {
-                        type: 'svg',
-                        altText: 'VS Code extension marketplace with featured language extensions',
-                        path: 'extensions.svg'
-                    }
-                },
-                {
                     id: 'terminal',
                     title: localize('gettingStarted.terminal.title', 'Built-in terminal'),
                     description: localize(
@@ -684,20 +634,6 @@ export const walkthroughs: GettingStartedWalkthroughContent = [
                         altText: 'Integrated terminal running a few npm commands',
                         path: 'terminal.svg'
                     }
-                },
-                {
-                    id: 'debugging',
-                    title: localize('gettingStarted.debug.title', 'Watch your code in action'),
-                    description: localize(
-                        'gettingStarted.debug.description.interpolated',
-                        'Accelerate your edit, build, test, and debug loop by setting up a launch configuration.\n{0}',
-                        Button(
-                            localize('runProject', 'Run your Project'),
-                            'command:workbench.action.debug.selectandstart'
-                        )
-                    ),
-                    when: `workspacePlatform != 'webworker' && workspaceFolderCount != 0`,
-                    media: { type: 'svg', altText: 'Run and debug view.', path: 'debug.svg' }
                 },
                 {
                     id: 'scmClone',
@@ -782,7 +718,7 @@ export const walkthroughs: GettingStartedWalkthroughContent = [
                     title: localize('gettingStarted.workspaceTrust.title', 'Safely browse and edit code'),
                     description: localize(
                         'gettingStarted.workspaceTrust.description.interpolated',
-                        '{0} lets you decide whether your project folders should **allow or restrict** automatic code execution __(required for extensions, debugging, etc)__.\nOpening a file/folder will prompt to grant trust. You can always {1} later.',
+                        '{0} lets you decide whether your project folders should **allow or restrict** automatic code execution __(required for extensions and tasks)__.\nOpening a file/folder will prompt to grant trust. You can always {1} later.',
                         Button(
                             localize('workspaceTrust', 'Workspace Trust'),
                             'https://code.visualstudio.com/docs/editor/workspace-trust'

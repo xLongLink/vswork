@@ -48,12 +48,6 @@ import type * as vscode from 'vscode';
 
 import { DEFAULT_EDITOR_ASSOCIATION, SaveReason } from '../../common/editor.js';
 import { IViewBadge } from '../../common/views.js';
-import { DebugTreeItemCollapsibleState, IDebugVisualizationTreeItem } from '../../contrib/debug/common/debug.js';
-import {
-    McpServerDefinition as McpServerDefinitionType,
-    McpServerLaunch,
-    McpServerTransportType
-} from '../../contrib/mcp/common/mcpTypes.js';
 import * as notebooks from '../../contrib/notebook/common/notebookCommon.js';
 import { CellEditType } from '../../contrib/notebook/common/notebookCommon.js';
 import { ICellRange } from '../../contrib/notebook/common/notebookRange.js';
@@ -76,10 +70,6 @@ import {
     TestResultItem,
     TestRunProfileBitset
 } from '../../contrib/testing/common/testTypes.js';
-import {
-    AiSettingsSearchResult,
-    AiSettingsSearchResultKind
-} from '../../services/aiSettingsSearch/common/aiSettingsSearch.js';
 import { EditorGroupColumn } from '../../services/editor/common/editorGroupColumn.js';
 import { ACTIVE_GROUP, SIDE_GROUP } from '../../services/editor/common/editorService.js';
 import { Dto } from '../../services/extensions/common/proxyIdentifier.js';
@@ -2120,7 +2110,6 @@ export const TestRunProfile = {
 export const TestRunProfileKind = (() => {
     const profileGroupToBitset: { [K in vscode.TestRunProfileKind]: TestRunProfileBitset } = {
         [types.TestRunProfileKind.Coverage]: TestRunProfileBitset.Coverage,
-        [types.TestRunProfileKind.Debug]: TestRunProfileBitset.Debug,
         [types.TestRunProfileKind.Run]: TestRunProfileBitset.Run
     };
 
@@ -2655,20 +2644,6 @@ export const InlineCompletionHintStyle = {
     }
 };
 
-export const DebugTreeItem = {
-    from(this: void, item: vscode.DebugTreeItem, id: number): IDebugVisualizationTreeItem {
-        return {
-            id,
-            label: item.label,
-            description: item.description,
-            canEdit: item.canEdit,
-            collapsibleState: (item.collapsibleState ||
-                DebugTreeItemCollapsibleState.None) as DebugTreeItemCollapsibleState,
-            contextValue: item.contextValue
-        };
-    }
-};
-
 export const IconPath = (() => {
     function fromThemeIcon(iconPath: vscode.ThemeIcon): languages.IconPath {
         return iconPath;
@@ -2725,86 +2700,6 @@ export const IconPath = (() => {
         }
     }
     return { fromThemeIcon, from, to };
-})();
-
-export const AiSettingsSearch = (() => {
-    function fromSettingsSearchResult(result: vscode.SettingsSearchResult): AiSettingsSearchResult {
-        return { query: result.query, kind: fromSettingsSearchResultKind(result.kind), settings: result.settings };
-    }
-
-    function fromSettingsSearchResultKind(kind: types.SettingsSearchResultKind): AiSettingsSearchResultKind {
-        switch (kind) {
-            case types.SettingsSearchResultKind.EMBEDDED:
-                return AiSettingsSearchResultKind.EMBEDDED;
-            case types.SettingsSearchResultKind.LLM_RANKED:
-                return AiSettingsSearchResultKind.LLM_RANKED;
-            case types.SettingsSearchResultKind.CANCELED:
-                return AiSettingsSearchResultKind.CANCELED;
-            default:
-                throw new Error('Unknown AiSettingsSearchResultKind');
-        }
-    }
-    return { fromSettingsSearchResult };
-})();
-
-export const McpServerDefinition = (() => {
-    function isHttpConfig(candidate: vscode.McpServerDefinition): candidate is vscode.McpHttpServerDefinition {
-        return !!(candidate as vscode.McpHttpServerDefinition).uri;
-    }
-
-    function from(item: vscode.McpServerDefinition): McpServerLaunch.Serialized {
-        return McpServerLaunch.toSerialized(
-            isHttpConfig(item)
-                ? {
-                      type: McpServerTransportType.HTTP,
-                      uri: item.uri,
-                      headers: Object.entries(item.headers),
-                      authentication: (item as vscode.McpHttpServerDefinition2).authentication
-                          ? {
-                                providerId: (item as vscode.McpHttpServerDefinition2).authentication!.providerId,
-                                scopes: (item as vscode.McpHttpServerDefinition2).authentication!.scopes
-                            }
-                          : undefined
-                  }
-                : {
-                      type: McpServerTransportType.Stdio,
-                      cwd: item.cwd?.fsPath,
-                      args: item.args,
-                      command: item.command,
-                      env: item.env,
-                      envFile: undefined,
-                      sandbox: undefined
-                  }
-        );
-    }
-
-    /** Converts from the IPC DTO to the API type. */
-    function to(dto: McpServerDefinitionType.Serialized): vscode.McpServerDefinition {
-        const launch = McpServerLaunch.fromSerialized(dto.launch);
-        if (launch.type === McpServerTransportType.HTTP) {
-            return new types.McpHttpServerDefinition(
-                dto.label,
-                launch.uri,
-                Object.fromEntries(launch.headers),
-                dto.cacheNonce === '$$NONE' ? undefined : dto.cacheNonce
-            );
-        } else {
-            const result = new types.McpStdioServerDefinition(
-                dto.label,
-                launch.command,
-                [...launch.args],
-                Object.fromEntries(
-                    Object.entries(launch.env).map(([key, value]) => [key, value === null ? null : String(value)])
-                ),
-                dto.cacheNonce === '$$NONE' ? undefined : dto.cacheNonce
-            );
-            if (launch.cwd) {
-                result.cwd = URI.file(launch.cwd);
-            }
-            return result;
-        }
-    }
-    return { from, to };
 })();
 
 export const SourceControlInputBoxValidationType = {

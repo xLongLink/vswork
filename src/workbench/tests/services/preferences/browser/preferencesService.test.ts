@@ -6,8 +6,6 @@
 import assert from 'assert';
 
 import { asPromise } from '@vswork/core/common/async.js';
-import { extUri } from '@vswork/core/common/resources.js';
-import { upcastPartial } from '@vswork/core/tests/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 import { TestCommandService } from '@vswork/editor/tests/browser/editorTestServices.js';
 import { ICommandService } from '@vswork/platform/commands/common/commands.js';
@@ -16,7 +14,6 @@ import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
 import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptors.js';
 import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { TestConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
-import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IURLService } from '@vswork/platform/url/common/url.js';
 import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 
@@ -28,7 +25,6 @@ import {
 } from '../../../../src/common/editor.js';
 import { EditorInput } from '../../../../src/common/editor/editorInput.js';
 import { SideBySideEditorInput } from '../../../../src/common/editor/sideBySideEditorInput.js';
-import { AgentsWorkspaceContextService } from '../../../../src/services/configuration/browser/agents/agentsWorkspaceContextService.js';
 import { IJSONEditingService } from '../../../../src/services/configuration/common/jsonEditing.js';
 import { IEditorGroupsService, IModalEditorPart } from '../../../../src/services/editor/common/editorGroupsService.js';
 import { IEditorService, MODAL_GROUP, PreferredGroup } from '../../../../src/services/editor/common/editorService.js';
@@ -138,14 +134,6 @@ suite('PreferencesService', () => {
                 pinned: true
             }
         );
-    });
-
-    test('has no workspace settings for a workspace without a workspace file or folders, like the Agents mode workspace', () => {
-        // An editor window in Agents mode gives the Agents workspace its empty workspace identifier
-        const agentsWorkspace = disposables.add(
-            new AgentsWorkspaceContextService({ id: 'agents-mode' }, upcastPartial<IUriIdentityService>({ extUri }))
-        );
-        assert.strictEqual(createTestObject(undefined, undefined, agentsWorkspace).workspaceSettingsResource, null);
     });
 
     test('opens the split settings JSON editor as an untyped editor resolved by its registration', async () => {

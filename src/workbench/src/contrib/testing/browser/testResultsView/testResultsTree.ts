@@ -1009,32 +1009,6 @@ class TreeActionsProvider {
                         )
                     );
                 }
-
-                primary.push(
-                    new Action(
-                        'testing.outputPeek.debug',
-                        localize('testing.debugLastRun', 'Debug Last Run'),
-                        ThemeIcon.asClassName(icons.testingDebugIcon),
-                        undefined,
-                        () => this.commandService.executeCommand(TestCommandId.DebugLastRun, element.results.id)
-                    )
-                );
-
-                if (hasFailedTests) {
-                    primary.push(
-                        new Action(
-                            'testing.outputPeek.debugFailed',
-                            localize('testing.debugFailedFromLastRun', 'Debug Failed Tests'),
-                            ThemeIcon.asClassName(icons.testingDebugIcon),
-                            undefined,
-                            () =>
-                                this.commandService.executeCommand(
-                                    TestCommandId.DebugFailedFromLastRun,
-                                    element.results.id
-                                )
-                        )
-                    );
-                }
             }
         }
 
@@ -1073,34 +1047,6 @@ class TreeActionsProvider {
                         () => this.commandService.executeCommand(TestCommandId.ReRunFailedFromLastRun, element.value.id)
                     )
                 );
-            }
-
-            if (capabilities & TestRunProfileBitset.Debug) {
-                primary.push(
-                    new Action(
-                        'testing.outputPeek.debugLastRun',
-                        localize('testing.debugTest', 'Debug Test'),
-                        ThemeIcon.asClassName(icons.testingDebugIcon),
-                        undefined,
-                        () => this.commandService.executeCommand('testing.debugLastRun', element.value.id)
-                    )
-                );
-
-                if (hasFailedTests) {
-                    primary.push(
-                        new Action(
-                            'testing.outputPeek.debugFailedResult',
-                            localize('testing.debugFailedFromLastRun', 'Debug Failed Tests'),
-                            ThemeIcon.asClassName(icons.testingDebugIcon),
-                            undefined,
-                            () =>
-                                this.commandService.executeCommand(
-                                    TestCommandId.DebugFailedFromLastRun,
-                                    element.value.id
-                                )
-                        )
-                    );
-                }
             }
         }
 
@@ -1154,19 +1100,6 @@ class TreeActionsProvider {
                         ThemeIcon.asClassName(icons.testingRunIcon),
                         undefined,
                         () => this.commandService.executeCommand('vscode.runTestsById', TestRunProfileBitset.Run, extId)
-                    )
-                );
-            }
-
-            if (capabilities & TestRunProfileBitset.Debug) {
-                primary.push(
-                    new Action(
-                        'testing.outputPeek.debugTest',
-                        localize('debug test', 'Debug Test'),
-                        ThemeIcon.asClassName(icons.testingDebugIcon),
-                        undefined,
-                        () =>
-                            this.commandService.executeCommand('vscode.runTestsById', TestRunProfileBitset.Debug, extId)
                     )
                 );
             }

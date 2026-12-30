@@ -992,10 +992,7 @@ class ProfileResourceTreeDataSource implements IAsyncDataSource<
             return true;
         }
         if ((<IProfileResourceTypeElement>element.element).resourceType) {
-            if (
-                (<IProfileResourceTypeElement>element.element).resourceType !== ProfileResourceType.Extensions &&
-                (<IProfileResourceTypeElement>element.element).resourceType !== ProfileResourceType.Snippets
-            ) {
+            if ((<IProfileResourceTypeElement>element.element).resourceType !== ProfileResourceType.Snippets) {
                 return false;
             }
             if (element.root instanceof NewProfileElement) {
@@ -1080,8 +1077,6 @@ class AbstractProfileResourceTreeRenderer extends Disposable {
                 return localize('tasks', 'Tasks');
             case ProfileResourceType.Mcp:
                 return localize('mcp', 'MCP Servers');
-            case ProfileResourceType.Extensions:
-                return localize('extensions', 'Extensions');
         }
         return '';
     }
@@ -1843,7 +1838,7 @@ class ContentsProfileRenderer extends ProfilePropertyRenderer {
                 profilesContentTree.setInput(profileElement.root)?.catch(onUnexpectedError);
                 elementDisposables.add(
                     profileElement.root.onDidChange((e) => {
-                        if (e.copyFrom || e.copyFlags || e.flags || e.extensions || e.snippets || e.preview) {
+                        if (e.copyFrom || e.copyFlags || e.flags || e.snippets || e.preview) {
                             profilesContentTree.updateChildren(element.root)?.catch(onUnexpectedError);
                         }
                         if (e.copyFromInfo) {

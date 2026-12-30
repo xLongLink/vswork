@@ -160,8 +160,7 @@ suite('StorageMainService', function () {
                         disposables.add(uriIdentityService),
                         environmentService,
                         fileService,
-                        new NullLogService(),
-                        productService
+                        new NullLogService()
                     )
                 ),
                 lifecycleMainService,

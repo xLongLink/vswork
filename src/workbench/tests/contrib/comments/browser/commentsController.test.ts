@@ -20,19 +20,13 @@ import { Selection } from '@vswork/editor/common/core/selection.js';
 import { CommentThread } from '@vswork/editor/common/languages.js';
 import { ITestCodeEditor, withAsyncTestCodeEditor } from '@vswork/editor/tests/browser/testCodeEditor.js';
 import { IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
-import {
-    IConfigurationChangeEvent,
-    IConfigurationService
-} from '@vswork/platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IContextMenuMenuDelegate, IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
-import {
-    TestConfigurationService,
-    TestExperimentConfigurationService
-} from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
+import { TestExperimentConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
 import { MockContextKeyService } from '@vswork/platform/tests/keybinding/common/mockKeybindingService.js';
 import { TestExperimentTriggerTelemetryService } from '@vswork/platform/tests/telemetry/common/experimentTriggerTestUtils.js';
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
@@ -52,10 +46,7 @@ import {
 import { ReviewFloatingWidget } from '../../../../src/contrib/comments/browser/commentThreadFloatingWidget.js';
 import { ReviewZoneWidget } from '../../../../src/contrib/comments/browser/commentThreadZoneWidget.js';
 import { ICommentThreadChangedEvent } from '../../../../src/contrib/comments/common/commentModel.js';
-import {
-    AGENTS_WINDOW_EDITOR_COMMENTS_SETTING,
-    COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING
-} from '../../../../src/contrib/comments/common/commentsConfiguration.js';
+import { COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING } from '../../../../src/contrib/comments/common/commentsConfiguration.js';
 import { IEditorService } from '../../../../src/services/editor/common/editorService.js';
 import { IViewsService } from '../../../../src/services/views/common/viewsService.js';
 
@@ -149,11 +140,7 @@ suite('CommentController', () => {
             [
                 IConfigurationService,
                 new TestExperimentConfigurationService(
-                    {
-                        'diffEditor.renderSideBySide': true,
-                        [AGENTS_WINDOW_EDITOR_COMMENTS_SETTING]: true,
-                        ...options?.assignedSettings
-                    },
+                    { 'diffEditor.renderSideBySide': true, ...options?.assignedSettings },
                     options?.userSettings
                 )
             ],
@@ -534,92 +521,6 @@ suite('CommentController', () => {
                 })
             },
             { inline: trigger, floating: trigger, onlyCommentingRanges: [], chosenByUser: [], agentsWindow: [] }
-        );
-    });
-
-    test('shows comments in the Agents window only while its setting is enabled', async () => {
-        const configurationService = new TestConfigurationService({ [AGENTS_WINDOW_EDITOR_COMMENTS_SETTING]: false });
-        const contextKeyService = new MockContextKeyService();
-        IsSessionsWindowContext.bindTo(contextKeyService).set(true);
-        const commentService = new (class extends mock<ICommentService>() {
-            override readonly isCommentingEnabled = true;
-            override readonly onDidDeleteDataProvider = Event.None;
-            override readonly onDidSetDataProvider = Event.None;
-            override readonly onDidUpdateCommentingRanges = Event.None;
-            override readonly onDidSetResourceCommentInfos = Event.None;
-            override readonly onDidChangeCommentingEnabled = Event.None;
-            override readonly onDidUpdateCommentThreads = Event.None;
-            override readonly onDidChangeCurrentCommentThread = Event.None;
-            override getDocumentComments(resource: URI): Promise<ICommentInfo[]> {
-                return Promise.resolve([
-                    {
-                        uniqueOwner: 'test',
-                        threads: [],
-                        commentingRanges: { resource, ranges: [new Range(1, 1, 2, 1)], fileComments: false }
-                    }
-                ]);
-            }
-            override resourceHasCommentingRanges(): boolean {
-                return false;
-            }
-            override registerContinueOnCommentProvider(): IDisposable {
-                return Disposable.None;
-            }
-        })();
-        const services = new ServiceCollection(
-            [ICommentService, commentService],
-            [IConfigurationService, configurationService],
-            [IContextKeyService, contextKeyService],
-            [IContextMenuService, new (class extends mock<IContextMenuService>() {})()],
-            [IMenuService, new (class extends mock<IMenuService>() {})()],
-            [IQuickInputService, new (class extends mock<IQuickInputService>() {})()],
-            [IViewsService, new (class extends mock<IViewsService>() {})()],
-            [IEditorService, new (class extends mock<IEditorService>() {})()],
-            [IUriIdentityService, new (class extends mock<IUriIdentityService>() {})()]
-        );
-
-        await withAsyncTestCodeEditor(
-            ['line 1', 'line 2', 'line 3'],
-            { serviceCollection: services },
-            async (editor, _viewModel, instantiationService) => {
-                const getState = () => ({
-                    hasCommentingRanges: editor
-                        .getModel()
-                        .getAllDecorations()
-                        .some((decoration) => decoration.options.description === 'commenting-range-decorator'),
-                    reservesSpace:
-                        editor.getRawOptions().extraEditorClassName?.split(' ').includes('inline-comment') ?? false
-                });
-                const setEnabled = async (enabled: boolean) => {
-                    void configurationService.setUserConfiguration(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING, enabled);
-                    configurationService.onDidChangeConfigurationEmitter.fire(
-                        upcastPartial<IConfigurationChangeEvent>({
-                            affectsConfiguration: (key) => key === AGENTS_WINDOW_EDITOR_COMMENTS_SETTING
-                        })
-                    );
-                    await timeout(0);
-                };
-
-                const controller = instantiationService.createInstance(CommentController, editor);
-                try {
-                    await timeout(0);
-                    const initiallyDisabled = getState();
-                    await setEnabled(true);
-                    const enabled = getState();
-                    await setEnabled(false);
-
-                    assert.deepStrictEqual(
-                        { initiallyDisabled, enabled, disabled: getState() },
-                        {
-                            initiallyDisabled: { hasCommentingRanges: false, reservesSpace: false },
-                            enabled: { hasCommentingRanges: true, reservesSpace: true },
-                            disabled: { hasCommentingRanges: false, reservesSpace: false }
-                        }
-                    );
-                } finally {
-                    controller.dispose();
-                }
-            }
         );
     });
 });

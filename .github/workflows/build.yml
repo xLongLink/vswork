@@ -100,9 +100,6 @@ jobs:
   platform:
     uses: ./.github/workflows/platform.yml
 
-  agents:
-    uses: ./.github/workflows/agents.yml
-
   editor:
     uses: ./.github/workflows/editor.yml
 
@@ -126,7 +123,7 @@ jobs:
 
   checks:
     name: VSWork PR tests
-    needs: [validate, quality, electron, distributions, core, platform, agents, artcraft, editor, workbench, desktop, server, web, extensions, cli]
+    needs: [validate, quality, electron, distributions, core, platform, artcraft, editor, workbench, desktop, server, web, extensions, cli]
     if: always()
     runs-on: ubuntu-24.04
     steps:

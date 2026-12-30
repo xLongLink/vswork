@@ -434,21 +434,6 @@ export const MainEditorAreaVisibleContext = new RawContextKey<boolean>(
     true,
     localize('mainEditorAreaVisible', 'Whether the editor area in the main window is visible')
 );
-export const ChatPartEnabledContext = new RawContextKey<boolean>(
-    'chatPartEnabled',
-    false,
-    localize('chatPartEnabled', 'Whether a feature enables the chat area of the window, shown or not')
-);
-export const ChatPartVisibleContext = new RawContextKey<boolean>(
-    'chatPartVisible',
-    false,
-    localize('chatPartVisible', 'Whether the chat area is visible')
-);
-export const EditorAreaHiddenByChatContext = new RawContextKey<boolean>(
-    'editorAreaHiddenByChat',
-    false,
-    localize('editorAreaHiddenByChat', 'Whether the editor area is hidden so that the chat area takes its space')
-);
 export const EditorTabsVisibleContext = new RawContextKey<boolean>(
     'editorTabsVisible',
     true,
@@ -457,14 +442,13 @@ export const EditorTabsVisibleContext = new RawContextKey<boolean>(
 
 /**
  * Where the last key of a chord that repeats, such as the arrow of Focus Left Editor Group's, alone repeats it (see
- * `IKeybindingRule.repeat`): not in a plain text field or the terminal, nor while a chat question carousel has focus or
+ * `IKeybindingRule.repeat`): not in a plain text field or the terminal, nor while
  * suggestions, inline suggestions or parameter hints show, which take the arrows themselves. Their keys are named here, as
  * this layer cannot import them.
  */
 export const ChordRepeatContext = ContextKeyExpr.and(
     ContextKeyExpr.or(InputFocusedContext.negate(), EditorContextKeys.textInputFocus),
     ContextKeyExpr.not('terminalFocus'),
-    ContextKeyExpr.not('inChatQuestionCarousel'),
     ContextKeyExpr.not('suggestWidgetVisible'),
     ContextKeyExpr.not('inlineSuggestionVisible'),
     ContextKeyExpr.not('parameterHintsVisible')

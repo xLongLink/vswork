@@ -35,20 +35,6 @@ import { EditSuggestionId } from '@vswork/editor/common/textModelEditSource.js';
 import { ISerializedModelContentChangedEvent } from '@vswork/editor/common/textModelEvents.js';
 import { IAccessibilityInformation } from '@vswork/platform/accessibility/common/accessibility.js';
 import { ILocalizedString } from '@vswork/platform/action/common/action.js';
-import {
-    ArtifactActionDescriptor,
-    ArtifactAutomationConfiguration,
-    ArtifactAutomationOption,
-    ArtifactAutomationRequest,
-    ArtifactCodeResult,
-    ArtifactContributionView,
-    ArtifactDetails,
-    ArtifactMainPresentation,
-    ArtifactPreparation,
-    ArtifactPrompt,
-    ArtifactReconciliation,
-    ArtifactRun
-} from '@vswork/platform/artifactIntegrations/common/artifactIntegration.js';
 import { CDPEvent, CDPRequest, CDPResponse } from '@vswork/platform/browserView/common/cdp/types.js';
 import {
     ConfigurationTarget,
@@ -84,7 +70,6 @@ import { User } from '@vswork/platform/github/common/core/users.js';
 import { ResourceLabelFormatter } from '@vswork/platform/label/common/label.js';
 import { ILoggerOptions, ILoggerResource, LogLevel } from '@vswork/platform/log/common/log.js';
 import { IMarkerData } from '@vswork/platform/markers/common/markers.js';
-import { McpServerPolicyValues } from '@vswork/platform/mcp/common/allowedMcpServers.js';
 import { NotificationTelemetryId } from '@vswork/platform/notification/common/notificationTelemetry.js';
 import { IProgressOptions, IProgressStep } from '@vswork/platform/progress/common/progress.js';
 import * as quickInput from '@vswork/platform/quickinput/common/quickInput.js';
@@ -129,24 +114,6 @@ import { SaveReason } from '../../common/editor.js';
 import { IRevealOptions, ITreeItem, IViewBadge } from '../../common/views.js';
 import { CallHierarchyItem } from '../../contrib/callHierarchy/common/callHierarchy.js';
 import { ICustomEditorOutlineSymbol } from '../../contrib/customEditor/common/customEditor.js';
-import {
-    DebugConfigurationProviderTriggerKind,
-    IAdapterDescriptor,
-    IConfig,
-    IDebugSessionReplMode,
-    IDebugTestRunReference,
-    IDebugVisualization,
-    IDebugVisualizationContext,
-    IDebugVisualizationTreeItem,
-    MainThreadDebugVisualization
-} from '../../contrib/debug/common/debug.js';
-import {
-    McpCollectionDefinition,
-    McpConnectionState,
-    McpServerDefinition,
-    McpServerEnvironmentVariableExpansion,
-    McpServerLaunch
-} from '../../contrib/mcp/common/mcpTypes.js';
 import * as notebookCommon from '../../contrib/notebook/common/notebookCommon.js';
 import { CellExecutionUpdateType } from '../../contrib/notebook/common/notebookExecutionService.js';
 import {
@@ -191,14 +158,6 @@ import {
 } from '../../contrib/timeline/common/timeline.js';
 import { TypeHierarchyItem } from '../../contrib/typeHierarchy/common/typeHierarchy.js';
 import {
-    RelatedInformationResult,
-    RelatedInformationType
-} from '../../services/aiRelatedInformation/common/aiRelatedInformation.js';
-import {
-    AiSettingsSearchProviderOptions,
-    AiSettingsSearchResult
-} from '../../services/aiSettingsSearch/common/aiSettingsSearch.js';
-import {
     AuthenticationSession,
     AuthenticationSessionAccount,
     AuthenticationSessionsChangeEvent,
@@ -225,13 +184,12 @@ import {
     IRPCProtocol,
     SerializableObjectWithBuffers
 } from '../../services/extensions/common/proxyIdentifier.js';
-import { IInlineCompletionsUnificationState } from '../../services/inlineCompletions/common/inlineCompletionsUnification.js';
 import { ILanguageStatus } from '../../services/languageStatus/common/languageStatusService.js';
 import { OutputChannelUpdateMode } from '../../services/output/common/output.js';
 import { CandidatePort } from '../../services/remote/common/tunnelModel.js';
 import { IFileQueryBuilderOptions, ITextQueryBuilderOptions } from '../../services/search/common/queryBuilder.js';
 import * as search from '../../services/search/common/search.js';
-import { AISearchKeyword, TextSearchCompleteMessage } from '../../services/search/common/searchExtTypes.js';
+import { TextSearchCompleteMessage } from '../../services/search/common/searchExtTypes.js';
 import { ISaveProfileResult } from '../../services/userDataProfile/common/userDataProfile.js';
 import { IExtHostDocumentSaveDelegate } from './extHostDocumentData.js';
 import { TerminalShellExecutionCommandLineConfidence } from './extHostTypes.js';
@@ -1939,21 +1897,6 @@ export interface ExtHostBrowsersShape {
     $onCDPSessionClosed(sessionId: string): void;
 }
 
-export interface MainThreadEmbeddingsShape extends IDisposable {
-    $registerEmbeddingProvider(handle: number, identifier: string): void;
-    $unregisterEmbeddingProvider(handle: number): void;
-    $computeEmbeddings(
-        embeddingsModel: string,
-        input: string[],
-        token: CancellationToken
-    ): Promise<{ values: number[] }[]>;
-}
-
-export interface ExtHostEmbeddingsShape {
-    $provideEmbeddings(handle: number, input: string[], token: CancellationToken): Promise<{ values: number[] }[]>;
-    $acceptEmbeddingModels(models: string[]): void;
-}
-
 export interface MainThreadUrlsShape extends IDisposable {
     $registerUriHandler(handle: number, extensionId: ExtensionIdentifier, extensionDisplayName: string): Promise<void>;
     $unregisterUriHandler(handle: number): Promise<void>;
@@ -2119,12 +2062,10 @@ export interface MainThreadLabelServiceShape extends IDisposable {
 
 export interface MainThreadSearchShape extends IDisposable {
     $registerFileSearchProvider(handle: number, scheme: string): void;
-    $registerAITextSearchProvider(handle: number, scheme: string): void;
     $registerTextSearchProvider(handle: number, scheme: string): void;
     $unregisterProvider(handle: number): void;
     $handleFileMatch(handle: number, session: number, data: UriComponents[]): void;
     $handleTextMatch(handle: number, session: number, data: search.IRawFileMatch2[]): void;
-    $handleKeywordResult(handle: number, session: number, data: AISearchKeyword): void;
     $handleTelemetry(eventName: string, data: unknown): void;
 }
 
@@ -2346,25 +2287,6 @@ export interface MainThreadQuickDiffShape extends IDisposable {
     $disposeSourceControlDiffInformation(handle: number): Promise<void>;
 }
 
-export interface IAgentEditorCommentDto {
-    id: string;
-    range: IRange;
-    body: string;
-    author?: string;
-}
-
-export interface MainThreadAgentEditorCommentsShape extends IDisposable {
-    $createAgentEditorComments(handle: number, uri: UriComponents): Promise<void>;
-    $addComment(handle: number, range: IRange, body: string): Promise<void>;
-    $deleteComment(handle: number, id: string): Promise<void>;
-    $disposeAgentEditorComments(handle: number): Promise<void>;
-}
-
-export interface ExtHostAgentEditorCommentsShape {
-    $acceptAgentEditorComments(handle: number, comments: IAgentEditorCommentDto[], acceptsComments: boolean): void;
-    $revealAgentEditorComment(handle: number, id: string): void;
-}
-
 export interface IDocumentDiffLineChangeDto {
     originalRange: IRange;
     modifiedRange: IRange;
@@ -2392,72 +2314,6 @@ export interface MainThreadDocumentDiffShape extends IDisposable {
         maxComputationTimeMs: number,
         computeMoves: boolean
     ): Promise<IDocumentDiffResultDto | null>;
-}
-
-export type DebugSessionUUID = string;
-
-export interface IDebugConfiguration {
-    type: string;
-    name: string;
-    request: string;
-    [key: string]: unknown;
-}
-
-export interface IStartDebuggingOptions {
-    parentSessionID?: DebugSessionUUID;
-    lifecycleManagedByParent?: boolean;
-    repl?: IDebugSessionReplMode;
-    noDebug?: boolean;
-    compact?: boolean;
-    suppressDebugToolbar?: boolean;
-    suppressDebugStatusbar?: boolean;
-    suppressDebugView?: boolean;
-    suppressSaveBeforeStart?: boolean;
-    testRun?: IDebugTestRunReference;
-}
-
-export interface MainThreadDebugServiceShape extends IDisposable {
-    $registerDebugTypes(debugTypes: string[]): void;
-    $sessionCached(sessionID: string): void;
-    $acceptDAMessage(handle: number, message: DebugProtocol.ProtocolMessage): void;
-    $acceptDAError(handle: number, name: string, message: string, stack: string | undefined): void;
-    $acceptDAExit(handle: number, code: number | undefined, signal: string | undefined): void;
-    $registerDebugConfigurationProvider(
-        type: string,
-        triggerKind: DebugConfigurationProviderTriggerKind,
-        hasProvideMethod: boolean,
-        hasResolveMethod: boolean,
-        hasResolve2Method: boolean,
-        handle: number
-    ): Promise<void>;
-    $registerDebugAdapterDescriptorFactory(type: string, handle: number): Promise<void>;
-    $unregisterDebugConfigurationProvider(handle: number): void;
-    $unregisterDebugAdapterDescriptorFactory(handle: number): void;
-    $startDebugging(
-        folder: UriComponents | undefined,
-        nameOrConfig: string | IDebugConfiguration,
-        options: IStartDebuggingOptions
-    ): Promise<boolean>;
-    $stopDebugging(sessionId: DebugSessionUUID | undefined): Promise<void>;
-    $setDebugSessionName(id: DebugSessionUUID, name: string): void;
-    $customDebugAdapterRequest(id: DebugSessionUUID, command: string, args: unknown): Promise<unknown>;
-    $getDebugProtocolBreakpoint(
-        id: DebugSessionUUID,
-        breakpoinId: string
-    ): Promise<DebugProtocol.Breakpoint | undefined>;
-    $appendDebugConsole(value: string): void;
-    $registerBreakpoints(
-        breakpoints: Array<ISourceMultiBreakpointDto | IFunctionBreakpointDto | IDataBreakpointDto>
-    ): Promise<void>;
-    $unregisterBreakpoints(
-        breakpointIds: string[],
-        functionBreakpointIds: string[],
-        dataBreakpointIds: string[]
-    ): Promise<void>;
-    $registerDebugVisualizer(extensionId: string, id: string): void;
-    $unregisterDebugVisualizer(extensionId: string, id: string): void;
-    $registerDebugVisualizerTree(treeId: string, canEdit: boolean): void;
-    $unregisterDebugVisualizerTree(treeId: string): void;
 }
 
 export interface IOpenUriOptions {
@@ -2509,164 +2365,6 @@ export interface MainThreadTimelineShape extends IDisposable {
      */
     $emitTimelineChangeEvent(source: string, uris: UriComponents[] | undefined): void;
     $emitWorkspaceTimelineChangeEvent(source: string): void;
-}
-
-export interface ChatArtifactIntegrationStateDto {
-    readonly revision: number;
-    readonly view: ArtifactContributionView;
-}
-
-export interface ChatArtifactActionDto extends ArtifactActionDescriptor {
-    readonly canReconcile: boolean;
-    readonly executionScope?: 'resource' | 'resourceAndWorkspace';
-}
-
-export type ChatArtifactResourceMatchDto =
-    | {
-          readonly kind: 'matched';
-          readonly resource: UriComponents;
-          readonly key: string;
-          readonly credentialScope: string;
-      }
-    | { readonly kind: 'authenticationRequired'; readonly reason: string; readonly main: ArtifactMainPresentation };
-
-export interface ChatArtifactActionContextDto {
-    readonly runId: string;
-    readonly source: 'manual' | 'automation';
-    /** Who started the run: a person, an agent through its tools, or an automation rule. */
-    readonly initiator: 'user' | 'agent' | 'automation';
-    readonly optionId?: string;
-    readonly input?: string;
-}
-
-export type ChatArtifactAutomationRequestDto = Omit<ArtifactAutomationRequest, 'input'> & { readonly input?: string };
-
-export type ChatArtifactRunDto = Pick<
-    ArtifactRun,
-    | 'id'
-    | 'actionId'
-    | 'source'
-    | 'state'
-    | 'reason'
-    | 'createdAt'
-    | 'updatedAt'
-    | 'optionId'
-    | 'generation'
-    | 'occurrenceKey'
-    | 'dispatched'
-    | 'indeterminate'
->;
-
-export interface ChatArtifactAutomationSnapshotDto {
-    readonly revision: number;
-    readonly configuration: Omit<ArtifactAutomationConfiguration, 'enabledAt' | 'grants' | 'disabledBy'> & {
-        readonly enabledAt: Readonly<Record<string, number>>;
-    };
-    readonly state: { readonly revision: number; readonly value?: string };
-    readonly runs: readonly ChatArtifactRunDto[];
-}
-
-export type ChatArtifactActionResultDto =
-    | Omit<Extract<ArtifactCodeResult, { readonly kind: 'completed' }>, 'result'>
-    | Extract<ArtifactCodeResult, { readonly kind: 'skipped' }>;
-
-export interface ChatArtifactIntegrationProviderMetadataDto {
-    readonly label: string;
-    readonly description?: string;
-    readonly groupLabel?: string;
-    readonly automationOptions: readonly ArtifactAutomationOption[];
-    readonly canSignIn: boolean;
-}
-
-export interface RemoteAgentHostDto {
-    readonly extensionId: string;
-    readonly extensionDisplayName: string;
-    readonly name: string;
-    readonly address: string;
-    readonly connectionToken?: string;
-}
-
-export interface MainThreadRemoteAgentHostsShape extends IDisposable {
-    $registerRemoteAgentHost(handle: number, host: RemoteAgentHostDto): void;
-    $unregisterRemoteAgentHost(handle: number): void;
-}
-
-export interface MainThreadChatArtifactIntegrationsShape extends IDisposable {
-    $registerProvider(handle: number, id: string, metadata: ChatArtifactIntegrationProviderMetadataDto): void;
-    $unregisterProvider(handle: number): void;
-    $onDidChangeProvider(handle: number): void;
-    $onDidChangeIntegration(handle: number, state: ChatArtifactIntegrationStateDto): void;
-    $onDidChangeDetails(handle: number, details: ArtifactDetails): void;
-    $runAutomation(handle: number, request: ChatArtifactAutomationRequestDto): Promise<ChatArtifactRunDto>;
-    $writeAutomationState(
-        handle: number,
-        expectedRevision: number,
-        value: string
-    ): Promise<ChatArtifactAutomationSnapshotDto>;
-    $reconcileAutomationRun(handle: number, runId: string): Promise<void>;
-    $disableAutomation(handle: number, optionId: string, expectedRevision: number, reason: string): Promise<void>;
-}
-
-export interface ExtHostChatArtifactIntegrationsShape {
-    $match(
-        handle: number,
-        resource: UriComponents,
-        token: CancellationToken
-    ): Promise<ChatArtifactResourceMatchDto | undefined>;
-    $signIn(handle: number, resource: UriComponents, token: CancellationToken): Promise<void>;
-    $createIntegration(
-        providerHandle: number,
-        handle: number,
-        resource: UriComponents,
-        token: CancellationToken
-    ): Promise<{
-        readonly state: ChatArtifactIntegrationStateDto;
-        readonly actions: readonly ChatArtifactActionDto[];
-        readonly initialDetails: Readonly<
-            Record<string, { readonly details: ArtifactDetails; readonly canLoadMore: boolean }>
-        >;
-    }>;
-    $disposeIntegration(handle: number): void;
-    $acquireDetails(
-        resourceHandle: number,
-        detailsHandle: number,
-        detailsId: string
-    ): Promise<{ readonly details: ArtifactDetails; readonly canLoadMore: boolean }>;
-    $loadMoreDetails(detailsHandle: number, token: CancellationToken): Promise<void>;
-    $runItemAction(detailsHandle: number, itemId: string, actionId: string, token: CancellationToken): Promise<void>;
-    $disposeDetails(detailsHandle: number): void;
-    $prepareAction(
-        handle: number,
-        actionId: string,
-        context: ChatArtifactActionContextDto,
-        token: CancellationToken
-    ): Promise<{ readonly kind: 'ready' } | { readonly kind: 'skip'; readonly reason: string }>;
-    $runAction(
-        handle: number,
-        actionId: string,
-        context: ChatArtifactActionContextDto,
-        token: CancellationToken
-    ): Promise<ChatArtifactActionResultDto | undefined>;
-    $providePrompt(
-        handle: number,
-        actionId: string,
-        context: ChatArtifactActionContextDto,
-        token: CancellationToken
-    ): Promise<ArtifactPreparation<ArtifactPrompt>>;
-    $reconcileAction(
-        handle: number,
-        actionId: string,
-        runId: string,
-        token: CancellationToken
-    ): Promise<ArtifactReconciliation>;
-    $activateAutomation(
-        resourceHandle: number,
-        handle: number,
-        snapshot: ChatArtifactAutomationSnapshotDto,
-        token: CancellationToken
-    ): Promise<void>;
-    $onDidChangeAutomation(handle: number, snapshot: ChatArtifactAutomationSnapshotDto): void;
-    $disposeAutomation(handle: number): void;
 }
 
 export interface HoverWithId extends languages.Hover {
@@ -2978,61 +2676,16 @@ export interface ExtHostAuthenticationShape {
     ): Promise<void>;
 }
 
-export interface ExtHostAiRelatedInformationShape {
-    $provideAiRelatedInformation(
-        handle: number,
-        query: string,
-        token: CancellationToken
-    ): Promise<RelatedInformationResult[]>;
-}
-
-export interface MainThreadAiRelatedInformationShape {
-    $getAiRelatedInformation(query: string, types: RelatedInformationType[]): Promise<RelatedInformationResult[]>;
-    $registerAiRelatedInformationProvider(handle: number, type: RelatedInformationType): void;
-    $unregisterAiRelatedInformationProvider(handle: number): void;
-}
-
-export interface ExtHostAiSettingsSearchShape {
-    $startSearch(
-        handle: number,
-        query: string,
-        option: AiSettingsSearchProviderOptions,
-        token: CancellationToken
-    ): Promise<void>;
-}
-
-export interface MainThreadAiSettingsSearchShape {
-    $registerAiSettingsSearchProvider(handle: number): void;
-    $unregisterAiSettingsSearchProvider(handle: number): void;
-    $handleSearchResult(handle: number, result: AiSettingsSearchResult): void;
-}
-
-export interface ExtHostAiEmbeddingVectorShape {
-    $provideAiEmbeddingVector(handle: number, strings: string[], token: CancellationToken): Promise<number[][]>;
-}
-
-export interface MainThreadAiEmbeddingVectorShape {
-    $registerAiEmbeddingVectorProvider(model: string, handle: number): void;
-    $unregisterAiEmbeddingVectorProvider(handle: number): void;
-}
-
 export interface ExtHostSecretStateShape {
     $onDidChangePassword(e: { extensionId: string; key: string }): Promise<void>;
 }
 
 export interface ExtHostSearchShape {
     $enableExtensionHostSearch(): void;
-    $getAIName(handle: number): Promise<string | undefined>;
     $provideFileSearchResults(
         handle: number,
         session: number,
         query: search.IRawQuery,
-        token: CancellationToken
-    ): Promise<search.ISearchCompleteStats>;
-    $provideAITextSearchResults(
-        handle: number,
-        session: number,
-        query: search.IRawAITextQuery,
         token: CancellationToken
     ): Promise<search.ISearchCompleteStats>;
     $provideTextSearchResults(
@@ -3599,7 +3252,6 @@ export interface ExtHostLanguageFeaturesShape {
     ): void;
     $handleInlineCompletionRejection(handle: number, pid: number, idx: number): void;
     $freeInlineCompletionsList(handle: number, pid: number, reason: languages.InlineCompletionsDisposeReason): void;
-    $acceptInlineCompletionsUnificationState(state: IInlineCompletionsUnificationState): void;
     $handleInlineCompletionSetCurrentModelId(handle: number, modelId: string): void;
     $handleInlineCompletionSetProviderOption(handle: number, optionId: string, valueId: string): void;
     $provideSignatureHelp(
@@ -3945,18 +3597,6 @@ export interface ExtHostSCMShape {
         historyItemId: string,
         token: CancellationToken
     ): Promise<SCMHistoryItemDto | undefined>;
-    $resolveHistoryItemChatContext(
-        sourceControlHandle: number,
-        historyItemId: string,
-        token: CancellationToken
-    ): Promise<string | undefined>;
-    $resolveHistoryItemChangeRangeChatContext(
-        sourceControlHandle: number,
-        historyItemId: string,
-        historyItemParentId: string,
-        path: string,
-        token: CancellationToken
-    ): Promise<string | undefined>;
     $resolveHistoryItemRefsCommonAncestor(
         sourceControlHandle: number,
         historyItemRefs: string[],
@@ -4012,136 +3652,6 @@ export interface ExtHostTaskShape {
     ): Promise<{ process?: string; variables: { [key: string]: string } }>;
     $jsonTasksSupported(): Promise<boolean>;
     $findExecutable(command: string, cwd?: string, paths?: string[]): Promise<string | undefined>;
-}
-
-export interface IBreakpointDto {
-    type: string;
-    id?: string;
-    enabled: boolean;
-    condition?: string;
-    hitCondition?: string;
-    logMessage?: string;
-    mode?: string;
-}
-
-export interface IFunctionBreakpointDto extends IBreakpointDto {
-    type: 'function';
-    functionName: string;
-    mode?: string;
-}
-
-export interface IDataBreakpointDto extends IBreakpointDto {
-    type: 'data';
-    dataId: string;
-    canPersist: boolean;
-    label: string;
-    accessTypes?: DebugProtocol.DataBreakpointAccessType[];
-    accessType: DebugProtocol.DataBreakpointAccessType;
-    mode?: string;
-}
-
-export interface ISourceBreakpointDto extends IBreakpointDto {
-    type: 'source';
-    uri: UriComponents;
-    line: number;
-    character: number;
-}
-
-export interface IBreakpointsDeltaDto {
-    added?: Array<ISourceBreakpointDto | IFunctionBreakpointDto | IDataBreakpointDto>;
-    removed?: string[];
-    changed?: Array<ISourceBreakpointDto | IFunctionBreakpointDto | IDataBreakpointDto>;
-}
-
-export interface ISourceMultiBreakpointDto {
-    type: 'sourceMulti';
-    uri: UriComponents;
-    lines: {
-        id: string;
-        enabled: boolean;
-        condition?: string;
-        hitCondition?: string;
-        logMessage?: string;
-        line: number;
-        character: number;
-        mode?: string;
-    }[];
-}
-
-export interface IDebugSessionFullDto {
-    id: DebugSessionUUID;
-    type: string;
-    name: string;
-    parent: DebugSessionUUID | undefined;
-    folderUri: UriComponents | undefined;
-    configuration: IConfig;
-}
-
-export type IDebugSessionDto = IDebugSessionFullDto | DebugSessionUUID;
-
-export interface IThreadFocusDto {
-    kind: 'thread';
-    sessionId: string;
-    threadId: number;
-}
-
-export interface IStackFrameFocusDto {
-    kind: 'stackFrame';
-    sessionId: string;
-    threadId: number;
-    frameId: number;
-}
-
-export interface ExtHostDebugServiceShape {
-    $substituteVariables(folder: UriComponents | undefined, config: IConfig): Promise<IConfig>;
-    $runInTerminal(args: DebugProtocol.RunInTerminalRequestArguments, sessionId: string): Promise<number | undefined>;
-    $startDASession(handle: number, session: IDebugSessionDto): Promise<void>;
-    $stopDASession(handle: number): Promise<void>;
-    $sendDAMessage(handle: number, message: DebugProtocol.ProtocolMessage): void;
-    $resolveDebugConfiguration(
-        handle: number,
-        folder: UriComponents | undefined,
-        debugConfiguration: IConfig,
-        token: CancellationToken
-    ): Promise<IConfig | null | undefined>;
-    $resolveDebugConfigurationWithSubstitutedVariables(
-        handle: number,
-        folder: UriComponents | undefined,
-        debugConfiguration: IConfig,
-        token: CancellationToken
-    ): Promise<IConfig | null | undefined>;
-    $provideDebugConfigurations(
-        handle: number,
-        folder: UriComponents | undefined,
-        token: CancellationToken
-    ): Promise<IConfig[]>;
-    $provideDebugAdapter(handle: number, session: IDebugSessionDto): Promise<Dto<IAdapterDescriptor>>;
-    $acceptDebugSessionStarted(session: IDebugSessionDto): void | Promise<void>;
-    $acceptDebugSessionTerminated(session: IDebugSessionDto): void | Promise<void>;
-    $acceptDebugSessionActiveChanged(session: IDebugSessionDto | undefined): void | Promise<void>;
-    $acceptDebugSessionCustomEvent(session: IDebugSessionDto, event: unknown): void | Promise<void>;
-    $acceptBreakpointsDelta(delta: IBreakpointsDeltaDto): void;
-    $acceptDebugSessionNameChanged(session: IDebugSessionDto, name: string): void | Promise<void>;
-    $acceptStackFrameFocus(focus: IThreadFocusDto | IStackFrameFocusDto | undefined): void | Promise<void>;
-    $provideDebugVisualizers(
-        extensionId: string,
-        id: string,
-        context: IDebugVisualizationContext,
-        token: CancellationToken
-    ): Promise<IDebugVisualization.Serialized[]>;
-    $resolveDebugVisualizer(id: number, token: CancellationToken): Promise<MainThreadDebugVisualization>;
-    $executeDebugVisualizerCommand(id: number): Promise<void>;
-    $disposeDebugVisualizers(ids: number[]): void;
-    $getVisualizerTreeItem(
-        treeId: string,
-        element: IDebugVisualizationContext
-    ): Promise<IDebugVisualizationTreeItem.Serialized | undefined>;
-    $getVisualizerTreeItemChildren(treeId: string, element: number): Promise<IDebugVisualizationTreeItem.Serialized[]>;
-    $editVisualizerTreeItem(
-        element: number,
-        value: string
-    ): Promise<IDebugVisualizationTreeItem.Serialized | undefined>;
-    $disposeVisualizedTree(element: number): void;
 }
 
 export interface DecorationRequest {
@@ -4688,94 +4198,6 @@ export interface ExtHostTestingShape {
     $disposeTestFollowups(id: number[]): void;
 }
 
-export interface IStartMcpOptions {
-    launch: McpServerLaunch.Serialized;
-    defaultCwd?: UriComponents;
-    errorOnUserInteraction?: boolean;
-}
-
-export interface ExtHostMcpShape {
-    $substituteVariables(
-        workspaceFolder: UriComponents | undefined,
-        value: McpServerLaunch.Serialized
-    ): Promise<McpServerLaunch.Serialized>;
-    $expandEnvironmentVariables(
-        launch: McpServerLaunch.Serialized,
-        expansion: McpServerEnvironmentVariableExpansion
-    ): Promise<McpServerLaunch.Serialized>;
-    /** Expands matcher strings on the executing host; the client must still enforce allow/deny rules using the returned values. */
-    $resolveMcpPolicyVariables(values: readonly string[]): Promise<McpServerPolicyValues>;
-    $resolveMcpLaunch(collectionId: string, label: string): Promise<McpServerLaunch.Serialized | undefined>;
-    $startMcp(id: number, opts: IStartMcpOptions): void;
-    $stopMcp(id: number): void;
-    $sendMessage(id: number, message: string): void;
-    $waitForInitialCollectionProviders(): Promise<void>;
-    $onDidChangeMcpServerDefinitions(servers: McpServerDefinition.Serialized[]): void;
-}
-
-export interface IMcpAuthenticationDetails {
-    authorizationServer: UriComponents;
-    authorizationServerMetadata: IAuthorizationServerMetadata;
-    resourceMetadata: IAuthorizationProtectedResourceMetadata | undefined;
-    scopes: string[] | undefined;
-    clientId?: string;
-    /**
-     * When true, the MCP server has opted into enterprise-managed authentication
-     * (OAuth Identity Assertion Authorization Grant). The main thread is expected
-     * to route token acquisition through the XAA authentication provider for the
-     * configured issuer rather than the per-resource dynamic auth provider.
-     */
-    enterpriseManaged?: boolean;
-}
-
-export interface IMcpAuthenticationOptions {
-    errorOnUserInteraction?: boolean;
-    forceNewRegistration?: boolean;
-    clientId?: string;
-}
-
-export const enum IAuthResourceMetadataSource {
-    Header = 'header',
-    WellKnown = 'wellKnown',
-    None = 'none'
-}
-
-export const enum IAuthServerMetadataSource {
-    ResourceMetadata = 'resourceMetadata',
-    WellKnown = 'wellKnown',
-    Default = 'default'
-}
-
-export interface IAuthMetadataSource {
-    resourceMetadataSource: IAuthResourceMetadataSource;
-    serverMetadataSource: IAuthServerMetadataSource;
-}
-
-export interface MainThreadMcpShape {
-    /** Checks an MCP request destination against current policy, returning the denial reason if blocked. */
-    $checkMcpServerAllowed(id: number, url: string): Promise<string | undefined>;
-    $onDidChangeState(id: number, state: McpConnectionState): void;
-    $onDidPublishLog(id: number, level: LogLevel, log: string): void;
-    $onDidReceiveMessage(id: number, message: string): void;
-    $upsertMcpCollection(
-        collection: McpCollectionDefinition.FromExtHost,
-        servers: McpServerDefinition.Serialized[]
-    ): void;
-    $deleteMcpCollection(collectionId: string): void;
-    $getTokenFromServerMetadata(
-        id: number,
-        authDetails: IMcpAuthenticationDetails,
-        options?: IMcpAuthenticationOptions
-    ): Promise<string | undefined>;
-    $getTokenForProviderId(
-        id: number,
-        providerId: string,
-        scopes: string[],
-        options?: IMcpAuthenticationOptions
-    ): Promise<string | undefined>;
-    $logMcpAuthSetup(data: IAuthMetadataSource): void;
-}
-
 export interface MainThreadDataChannelsShape extends IDisposable {
     $createLinkPresentationWatcher(
         handle: number,
@@ -4986,14 +4408,12 @@ export interface ExtHostGitExtensionShape {
 export const MainContext = {
     MainThreadAuthentication: createProxyIdentifier<MainThreadAuthenticationShape>('MainThreadAuthentication'),
     MainThreadBulkEdits: createProxyIdentifier<MainThreadBulkEditsShape>('MainThreadBulkEdits'),
-    MainThreadEmbeddings: createProxyIdentifier<MainThreadEmbeddingsShape>('MainThreadEmbeddings'),
     MainThreadGitExtension: createProxyIdentifier<MainThreadGitExtensionShape>('MainThreadGitExtension'),
     MainThreadClipboard: createProxyIdentifier<MainThreadClipboardShape>('MainThreadClipboard'),
     MainThreadCommands: createProxyIdentifier<MainThreadCommandsShape>('MainThreadCommands'),
     MainThreadComments: createProxyIdentifier<MainThreadCommentsShape>('MainThreadComments'),
     MainThreadConfiguration: createProxyIdentifier<MainThreadConfigurationShape>('MainThreadConfiguration'),
     MainThreadConsole: createProxyIdentifier<MainThreadConsoleShape>('MainThreadConsole'),
-    MainThreadDebugService: createProxyIdentifier<MainThreadDebugServiceShape>('MainThreadDebugService'),
     MainThreadDecorations: createProxyIdentifier<MainThreadDecorationsShape>('MainThreadDecorations'),
     MainThreadDiagnostics: createProxyIdentifier<MainThreadDiagnosticsShape>('MainThreadDiagnostics'),
     MainThreadDialogs: createProxyIdentifier<MainThreadDiaglogsShape>('MainThreadDiaglogs'),
@@ -5014,9 +4434,6 @@ export const MainContext = {
     MainThreadOutputService: createProxyIdentifier<MainThreadOutputServiceShape>('MainThreadOutputService'),
     MainThreadProgress: createProxyIdentifier<MainThreadProgressShape>('MainThreadProgress'),
     MainThreadQuickDiff: createProxyIdentifier<MainThreadQuickDiffShape>('MainThreadQuickDiff'),
-    MainThreadAgentEditorComments: createProxyIdentifier<MainThreadAgentEditorCommentsShape>(
-        'MainThreadAgentEditorComments'
-    ),
     MainThreadDocumentDiff: createProxyIdentifier<MainThreadDocumentDiffShape>('MainThreadDocumentDiff'),
     MainThreadQuickOpen: createProxyIdentifier<MainThreadQuickOpenShape>('MainThreadQuickOpen'),
     MainThreadStatusBar: createProxyIdentifier<MainThreadStatusBarShape>('MainThreadStatusBar'),
@@ -5066,27 +4483,16 @@ export const MainContext = {
     MainThreadBrowserTunnelProxy:
         createProxyIdentifier<MainThreadBrowserTunnelProxyShape>('MainThreadBrowserTunnelProxy'),
     MainThreadTimeline: createProxyIdentifier<MainThreadTimelineShape>('MainThreadTimeline'),
-    MainThreadChatArtifactIntegrations: createProxyIdentifier<MainThreadChatArtifactIntegrationsShape>(
-        'MainThreadChatArtifactIntegrations'
-    ),
     MainThreadTesting: createProxyIdentifier<MainThreadTestingShape>('MainThreadTesting'),
     MainThreadLocalization: createProxyIdentifier<MainThreadLocalizationShape>('MainThreadLocalizationShape'),
-    MainThreadMcp: createProxyIdentifier<MainThreadMcpShape>('MainThreadMcpShape'),
-    MainThreadAiRelatedInformation: createProxyIdentifier<MainThreadAiRelatedInformationShape>(
-        'MainThreadAiRelatedInformation'
-    ),
-    MainThreadAiEmbeddingVector: createProxyIdentifier<MainThreadAiEmbeddingVectorShape>('MainThreadAiEmbeddingVector'),
-    MainThreadAiSettingsSearch: createProxyIdentifier<MainThreadAiSettingsSearchShape>('MainThreadAiSettingsSearch'),
     MainThreadDataChannels: createProxyIdentifier<MainThreadDataChannelsShape>('MainThreadDataChannels'),
-    MainThreadBrowsers: createProxyIdentifier<MainThreadBrowsersShape>('MainThreadBrowsers'),
-    MainThreadRemoteAgentHosts: createProxyIdentifier<MainThreadRemoteAgentHostsShape>('MainThreadRemoteAgentHosts')
+    MainThreadBrowsers: createProxyIdentifier<MainThreadBrowsersShape>('MainThreadBrowsers')
 };
 
 export const ExtHostContext = {
     ExtHostCommands: createProxyIdentifier<ExtHostCommandsShape>('ExtHostCommands'),
     ExtHostConfiguration: createProxyIdentifier<ExtHostConfigurationShape>('ExtHostConfiguration'),
     ExtHostDiagnostics: createProxyIdentifier<ExtHostDiagnosticsShape>('ExtHostDiagnostics'),
-    ExtHostDebugService: createProxyIdentifier<ExtHostDebugServiceShape>('ExtHostDebugService'),
     ExtHostDecorations: createProxyIdentifier<ExtHostDecorationsShape>('ExtHostDecorations'),
     ExtHostDocumentsAndEditors: createProxyIdentifier<ExtHostDocumentsAndEditorsShape>('ExtHostDocumentsAndEditors'),
     ExtHostDocuments: createProxyIdentifier<ExtHostDocumentsShape>('ExtHostDocuments'),
@@ -5107,7 +4513,6 @@ export const ExtHostContext = {
     ExtHostLanguageFeatures: createProxyIdentifier<ExtHostLanguageFeaturesShape>('ExtHostLanguageFeatures'),
     ExtHostQuickOpen: createProxyIdentifier<ExtHostQuickOpenShape>('ExtHostQuickOpen'),
     ExtHostQuickDiff: createProxyIdentifier<ExtHostQuickDiffShape>('ExtHostQuickDiff'),
-    ExtHostAgentEditorComments: createProxyIdentifier<ExtHostAgentEditorCommentsShape>('ExtHostAgentEditorComments'),
     ExtHostStatusBar: createProxyIdentifier<ExtHostStatusBarShape>('ExtHostStatusBar'),
     ExtHostShare: createProxyIdentifier<ExtHostShareShape>('ExtHostShare'),
     ExtHostExtensionService: createProxyIdentifier<ExtHostExtensionServiceShape>('ExtHostExtensionService'),
@@ -5149,24 +4554,16 @@ export const ExtHostContext = {
     ),
     ExtHostInteractive: createProxyIdentifier<ExtHostInteractiveShape>('ExtHostInteractive'),
     ExtHostSpeech: createProxyIdentifier<ExtHostSpeechShape>('ExtHostSpeech'),
-    ExtHostEmbeddings: createProxyIdentifier<ExtHostEmbeddingsShape>('ExtHostEmbeddings'),
-    ExtHostAiRelatedInformation: createProxyIdentifier<ExtHostAiRelatedInformationShape>('ExtHostAiRelatedInformation'),
-    ExtHostAiEmbeddingVector: createProxyIdentifier<ExtHostAiEmbeddingVectorShape>('ExtHostAiEmbeddingVector'),
-    ExtHostAiSettingsSearch: createProxyIdentifier<ExtHostAiSettingsSearchShape>('ExtHostAiSettingsSearch'),
     ExtHostTheming: createProxyIdentifier<ExtHostThemingShape>('ExtHostTheming'),
     ExtHostTunnelService: createProxyIdentifier<ExtHostTunnelServiceShape>('ExtHostTunnelService'),
     ExtHostManagedSockets: createProxyIdentifier<ExtHostManagedSocketsShape>('ExtHostManagedSockets'),
     ExtHostBrowserTunnelProxy: createProxyIdentifier<ExtHostBrowserTunnelProxyShape>('ExtHostBrowserTunnelProxy'),
     ExtHostAuthentication: createProxyIdentifier<ExtHostAuthenticationShape>('ExtHostAuthentication'),
     ExtHostTimeline: createProxyIdentifier<ExtHostTimelineShape>('ExtHostTimeline'),
-    ExtHostChatArtifactIntegrations: createProxyIdentifier<ExtHostChatArtifactIntegrationsShape>(
-        'ExtHostChatArtifactIntegrations'
-    ),
     ExtHostTesting: createProxyIdentifier<ExtHostTestingShape>('ExtHostTesting'),
     ExtHostTelemetry: createProxyIdentifier<ExtHostTelemetryShape>('ExtHostTelemetry'),
     ExtHostMeteredConnection: createProxyIdentifier<ExtHostMeteredConnectionShape>('ExtHostMeteredConnection'),
     ExtHostLocalization: createProxyIdentifier<ExtHostLocalizationShape>('ExtHostLocalization'),
-    ExtHostMcp: createProxyIdentifier<ExtHostMcpShape>('ExtHostMcp'),
     ExtHostDataChannels: createProxyIdentifier<ExtHostDataChannelsShape>('ExtHostDataChannels'),
     ExtHostGitExtension: createProxyIdentifier<ExtHostGitExtensionShape>('ExtHostGitExtension'),
     ExtHostBrowsers: createProxyIdentifier<ExtHostBrowsersShape>('ExtHostBrowsers')

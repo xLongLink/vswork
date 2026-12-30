@@ -30,7 +30,6 @@ import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.j
 
 import { IWorkbenchContribution } from '../../../common/contributions.js';
 import { DEFAULT_ACCOUNT_SIGN_IN_COMMAND } from '../../accounts/browser/defaultAccount.js';
-import { IChatEntitlementService } from '../../chat/common/chatEntitlementService.js';
 import {
     AccountPolicyGateState,
     AccountPolicyGateUnsatisfiedReason,
@@ -109,8 +108,6 @@ export class AccountPolicyGateContribution extends Disposable implements IWorkbe
         @IAccountPolicyGateService
         private readonly gateService: IAccountPolicyGateService,
         @IContextKeyService contextKeyService: IContextKeyService,
-        @IChatEntitlementService
-        private readonly chatEntitlementService: IChatEntitlementService,
         @IDefaultAccountService
         private readonly defaultAccountService: IDefaultAccountService,
         @ILogService private readonly logService: ILogService,
@@ -333,7 +330,6 @@ export class AccountPolicyGateContribution extends Disposable implements IWorkbe
             this.isGateRestricted(this.lastInfo) ||
             this.defaultAccountService.managedSettingsCompatibilityError !== null;
         this.contextKey.set(blocked);
-        this.chatEntitlementService.setForceHidden(blocked);
     }
 
     private updateManagedSettingsCompatibilityState(): void {

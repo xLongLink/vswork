@@ -13,7 +13,6 @@
 	"include": [
 		"src/**/*",
 		"../../workbench/src/api/vscode-dts/vscode.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.agentEditorComments.d.ts",
 		"../../workbench/src/api/vscode-dts/vscode.proposed.customEditorDiffs.d.ts",
 		"../../workbench/src/api/vscode-dts/vscode.proposed.customTextEditorNavigation.d.ts",
 		"../../workbench/src/api/vscode-dts/vscode.proposed.documentDiff.d.ts",

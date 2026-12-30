@@ -48,6 +48,6 @@ export const terminalStickyScrollConfiguration: IStringDictionary<IConfiguration
         ),
         type: 'array',
         items: { type: 'string' },
-        default: ['clear', 'cls', 'clear-host', 'agent', 'agy', 'copilot', 'claude', 'codex', 'gemini']
+        default: ['clear', 'cls', 'clear-host']
     }
 };

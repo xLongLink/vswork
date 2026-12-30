@@ -81,7 +81,6 @@ import {
     IStatusbarService,
     StatusbarAlignment
 } from '../../../services/statusbar/browser/statusbar.js';
-import { IDebugService } from '../../debug/common/debug.js';
 import { IExternalUriOpenerService } from '../../externalUriOpener/common/externalUriOpenerService.js';
 import { ITerminalService } from '../../terminal/browser/terminal.js';
 import { portsViewIcon } from './remoteIcons.js';
@@ -353,7 +352,6 @@ export class AutomaticPortForwarding extends Disposable implements IWorkbenchCon
         @IContextKeyService private readonly contextKeyService: IContextKeyService,
         @IWorkbenchConfigurationService
         private readonly configurationService: IWorkbenchConfigurationService,
-        @IDebugService private readonly debugService: IDebugService,
         @IRemoteAgentService remoteAgentService: IRemoteAgentService,
         @ITunnelService private readonly tunnelService: ITunnelService,
         @IHostService private readonly hostService: IHostService,
@@ -519,7 +517,6 @@ export class AutomaticPortForwarding extends Disposable implements IWorkbenchCon
                     this.externalOpenerService,
                     this.remoteExplorerService,
                     this.configurationService,
-                    this.debugService,
                     this.tunnelService,
                     this.hostService,
                     this.logService,
@@ -575,7 +572,6 @@ export class AutomaticPortForwarding extends Disposable implements IWorkbenchCon
                     this.externalOpenerService,
                     this.remoteExplorerService,
                     this.configurationService,
-                    this.debugService,
                     this.tunnelService,
                     this.hostService,
                     this.logService,
@@ -880,7 +876,6 @@ class OutputAutomaticPortForwarding extends Disposable {
         readonly externalOpenerService: IExternalUriOpenerService,
         private readonly remoteExplorerService: IRemoteExplorerService,
         private readonly configurationService: IConfigurationService,
-        private readonly debugService: IDebugService,
         readonly tunnelService: ITunnelService,
         readonly hostService: IHostService,
         readonly logService: ILogService,
@@ -931,7 +926,7 @@ class OutputAutomaticPortForwarding extends Disposable {
             return;
         }
         this.portsFeatures?.dispose();
-        this.urlFinder = this._register(new UrlFinder(this.terminalService, this.debugService));
+        this.urlFinder = this._register(new UrlFinder(this.terminalService));
         this._register(
             this.urlFinder.onDidMatchLocalUrl(async (localUrl) => {
                 if (

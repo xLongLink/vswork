@@ -3,10 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import {
-    canonicalizeSSHRemoteAuthority,
-    getAlternateSSHRemoteAuthority
-} from '@vswork/agents/common/remoteAgentHostAuthority.js';
 import { asPromise, raceTimeout, Sequencer } from '@vswork/core/common/async.js';
 import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { onUnexpectedError, toError } from '@vswork/core/common/errors.js';
@@ -30,6 +26,10 @@ import {
     ResolverResult
 } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
 import { getRemoteAuthority } from '@vswork/platform/remote/common/remoteHosts.js';
+import {
+    canonicalizeSSHRemoteAuthority,
+    getAlternateSSHRemoteAuthority
+} from '@vswork/platform/remote/common/sshAuthority.js';
 import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { IPath } from '@vswork/platform/window/common/window.js';

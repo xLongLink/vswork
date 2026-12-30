@@ -17,12 +17,7 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/comm
 import { runWithFakedTimers } from '@vswork/core/tests/common/virtualScheduling/index.js';
 import { isIMenuItem, MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
 
-import {
-    AuxiliaryBarMaximizedContext,
-    AuxiliaryBarMaximizeHiddenContext,
-    ChatPartEnabledContext,
-    ChatPartVisibleContext
-} from '../../../src/common/contextkeys.js';
+import { AuxiliaryBarMaximizedContext, AuxiliaryBarMaximizeHiddenContext } from '../../../src/common/contextkeys.js';
 import { createTestAuxiliaryBarPart, testAuxiliaryBarGlobalActionsMenu } from './auxiliaryBarTestUtils.js';
 import '../../../src/browser/parts/auxiliarybar/auxiliaryBarActions.js';
 import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
@@ -323,19 +318,15 @@ suite('Auxiliary Bar - Maximize action', () => {
     interface IState {
         readonly claim: boolean;
         readonly maximized: boolean;
-        readonly chatPartEnabled: boolean;
-        readonly chatPartVisible: boolean;
     }
 
-    const normal: IState = { claim: false, maximized: false, chatPartEnabled: false, chatPartVisible: false };
+    const normal: IState = { claim: false, maximized: false };
 
     /** Whether the title menu offers the toggle, and whether the maximize and toggle commands are enabled. */
     function availability(state: IState) {
         const contextKeyService = store.add(new ContextKeyService(new TestConfigurationService()));
         AuxiliaryBarMaximizeHiddenContext.bindTo(contextKeyService).set(state.claim);
         AuxiliaryBarMaximizedContext.bindTo(contextKeyService).set(state.maximized);
-        ChatPartEnabledContext.bindTo(contextKeyService).set(state.chatPartEnabled);
-        ChatPartVisibleContext.bindTo(contextKeyService).set(state.chatPartVisible);
         const item = MenuRegistry.getMenuItems(MenuId.AuxiliaryBarTitle)
             .filter(isIMenuItem)
             .find((i) => i.command.id === 'workbench.action.toggleMaximizedAuxiliaryBar');
@@ -348,31 +339,13 @@ suite('Auxiliary Bar - Maximize action', () => {
         };
     }
 
-    test('is offered normally, and when the chat part is only registered but not shown', () => {
-        assert.deepStrictEqual(
-            { normal: availability(normal), registeredButHidden: availability({ ...normal, chatPartEnabled: true }) },
-            {
-                normal: { menu: true, maximize: true, toggle: true },
-                registeredButHidden: { menu: true, maximize: true, toggle: true }
-            }
-        );
-    });
-
-    test('is not offered while the chat part is shown or the view container does not offer to maximize, except to restore while maximized', () => {
+    test('is not offered while the view container does not offer to maximize, except to restore while maximized', () => {
         assert.deepStrictEqual(
             {
-                chatPartVisible: availability({ ...normal, chatPartEnabled: true, chatPartVisible: true }),
                 claim: availability({ ...normal, claim: true }),
-                restoreWhileMaximized: availability({
-                    ...normal,
-                    claim: true,
-                    chatPartEnabled: true,
-                    chatPartVisible: true,
-                    maximized: true
-                })
+                restoreWhileMaximized: availability({ ...normal, claim: true, maximized: true })
             },
             {
-                chatPartVisible: { menu: false, maximize: false, toggle: false },
                 claim: { menu: false, maximize: false, toggle: false },
                 restoreWhileMaximized: { menu: true, maximize: false, toggle: true }
             }

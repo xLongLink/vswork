@@ -100,19 +100,8 @@ export class MenuId {
     private static readonly _instances = new Map<string, MenuId>();
 
     static readonly CommandPalette = new MenuId('CommandPalette');
-    static readonly DebugBreakpointsContext = new MenuId('DebugBreakpointsContext');
-    static readonly DebugCallStackContext = new MenuId('DebugCallStackContext');
-    static readonly DebugConsoleContext = new MenuId('DebugConsoleContext');
-    static readonly DebugVariablesContext = new MenuId('DebugVariablesContext');
     static readonly NotebookVariablesContext = new MenuId('NotebookVariablesContext');
-    static readonly DebugHoverContext = new MenuId('DebugHoverContext');
-    static readonly DebugWatchContext = new MenuId('DebugWatchContext');
-    static readonly DebugToolBar = new MenuId('DebugToolBar');
-    static readonly DebugToolBarStop = new MenuId('DebugToolBarStop');
-    static readonly DebugDisassemblyContext = new MenuId('DebugDisassemblyContext');
-    static readonly DebugCallStackToolbar = new MenuId('DebugCallStackToolbar');
-    static readonly DebugCreateConfiguration = new MenuId('DebugCreateConfiguration');
-    static readonly DebugScopesContext = new MenuId('DebugScopesContext');
+    static readonly TestCallStackToolbar = new MenuId('TestCallStackToolbar');
     static readonly EditorContext = new MenuId('EditorContext');
     static readonly SimpleEditorContext = new MenuId('SimpleEditorContext');
     static readonly EditorContent = new MenuId('EditorContent');
@@ -151,7 +140,6 @@ export class MenuId {
     static readonly LayoutControlMenu = new MenuId('LayoutControlMenu');
     static readonly MenubarMainMenu = new MenuId('MenubarMainMenu');
     static readonly MenubarAppearanceMenu = new MenuId('MenubarAppearanceMenu');
-    static readonly MenubarDebugMenu = new MenuId('MenubarDebugMenu');
     static readonly MenubarEditMenu = new MenuId('MenubarEditMenu');
     static readonly MenubarCopy = new MenuId('MenubarCopy');
     static readonly MenubarFileMenu = new MenuId('MenubarFileMenu');
@@ -291,64 +279,6 @@ export class MenuId {
     static readonly MergeInputResultToolbar = new MenuId('MergeToolbarResultToolbar');
     static readonly InlineSuggestionToolbar = new MenuId('InlineSuggestionToolbar');
     static readonly InlineEditToolbar = new MenuId('InlineEditToolbar');
-    static readonly ChatContext = new MenuId('ChatContext');
-    static readonly ChatCodeBlock = new MenuId('ChatCodeblock');
-    static readonly ChatCompareBlock = new MenuId('ChatCompareBlock');
-    static readonly ChatMessageTitle = new MenuId('ChatMessageTitle');
-    static readonly ChatWelcomeContext = new MenuId('ChatWelcomeContext');
-    static readonly ChatMessageFooter = new MenuId('ChatMessageFooter');
-    /** The Share menu in {@link ChatMessageFooter}, such as Copy. A single action shows as its own button. */
-    static readonly ChatMessageFooterShare = new MenuId('ChatMessageFooterShare');
-    static readonly ChatSubagentContent = new MenuId('ChatSubagentContent');
-    static readonly ChatExecute = new MenuId('ChatExecute');
-    static readonly ChatExecuteQueue = new MenuId('ChatExecuteQueue');
-    static readonly ChatExecuteSecondary = new MenuId('ChatExecuteSecondary');
-    static readonly ChatInput = new MenuId('ChatInput');
-    static readonly ChatScheduledExecute = new MenuId('ChatScheduledExecute');
-    static readonly ChatInputSecondary = new MenuId('ChatInputSecondary');
-    static readonly ChatInputStatus = new MenuId('ChatInputStatus');
-    static readonly ChatInputSide = new MenuId('ChatInputSide');
-    static readonly AutomationsDialogInput = new MenuId('AutomationsDialogInput');
-    static readonly ChatModePicker = new MenuId('ChatModePicker');
-    static readonly ChatEditingWidgetToolbar = new MenuId('ChatEditingWidgetToolbar');
-    static readonly ChatEditingSessionChangesToolbar = new MenuId('ChatEditingSessionChangesToolbar');
-    static readonly ChatEditingSessionTitleToolbar = new MenuId('ChatEditingSessionTitleToolbar');
-    static readonly ChatEditingSessionChangesVersionsSubmenu = new MenuId('ChatEditingSessionChangesVersionsSubmenu');
-    static readonly ChatEditingSessionChangesFileHeaderToolbar = new MenuId(
-        'ChatEditingSessionChangesFileHeaderToolbar'
-    );
-    static readonly ChatEditingSessionChangesFileHeaderRightToolbar = new MenuId(
-        'ChatEditingSessionChangesFileHeaderRightToolbar'
-    );
-    static readonly ChatEditingEditorContent = new MenuId('ChatEditingEditorContent');
-    static readonly ChatEditingEditorHunk = new MenuId('ChatEditingEditorHunk');
-    static readonly ChatEditingDeletedNotebookCell = new MenuId('ChatEditingDeletedNotebookCell');
-    static readonly ChatInputAttachmentToolbar = new MenuId('ChatInputAttachmentToolbar');
-    static readonly ChatEditingWidgetModifiedFilesToolbar = new MenuId('ChatEditingWidgetModifiedFilesToolbar');
-    static readonly ChatInputResourceAttachmentContext = new MenuId('ChatInputResourceAttachmentContext');
-    static readonly ChatImageContext = new MenuId('ChatImageContext');
-    static readonly ChatInputSymbolAttachmentContext = new MenuId('ChatInputSymbolAttachmentContext');
-    static readonly ChatInlineResourceAnchorContext = new MenuId('ChatInlineResourceAnchorContext');
-    static readonly ChatInlineSymbolAnchorContext = new MenuId('ChatInlineSymbolAnchorContext');
-    static readonly ChatMessageCheckpoint: MenuId = new MenuId('ChatMessageCheckpoint');
-    static readonly ChatMessageRestoreCheckpoint: MenuId = new MenuId('ChatMessageRestoreCheckpoint');
-    static readonly ChatNewMenu = new MenuId('ChatNewMenu');
-    static readonly ChatEditingCodeBlockContext = new MenuId('ChatEditingCodeBlockContext');
-    static readonly ChatTitleBarMenu = new MenuId('ChatTitleBarMenu');
-    static readonly ChatViewMode = new MenuId('ChatViewMode');
-    static readonly ChatViewShowChatIn = new MenuId('ChatViewShowChatIn');
-    static readonly ChatAttachmentsContext = new MenuId('ChatAttachmentsContext');
-    static readonly ChatTipContext = new MenuId('ChatTipContext');
-    static readonly ChatTipToolbar = new MenuId('ChatTipToolbar');
-    static readonly ChatToolOutputResourceToolbar = new MenuId('ChatToolOutputResourceToolbar');
-    static readonly ChatTextEditorMenu = new MenuId('ChatTextEditorMenu');
-    static readonly ChatToolOutputResourceContext = new MenuId('ChatToolOutputResourceContext');
-    static readonly ChatMultiDiffContext = new MenuId('ChatMultiDiffContext');
-    static readonly ChatConfirmationMenu = new MenuId('ChatConfirmationMenu');
-    static readonly ChatEditorInlineMenu = new MenuId('ChatEditorInlineGutter');
-    static readonly ChatEditorInlineExecute = new MenuId('ChatEditorInputExecute');
-    static readonly ChatEditorInlineInputSide = new MenuId('ChatEditorInputSide');
-    static readonly InlineChatEditorAffordance = new MenuId('InlineChatEditorAffordance');
 
     static readonly AccessibleView = new MenuId('AccessibleView');
     static readonly MultiDiffEditorContent = new MenuId('MultiDiffEditorContent');
@@ -357,27 +287,7 @@ export class MenuId {
     static readonly DiffEditorSelectionToolbar = new MenuId('DiffEditorSelectionToolbar');
     static readonly BrowserNavigationToolbar = new MenuId('BrowserNavigationToolbar');
     static readonly BrowserActionsToolbar = new MenuId('BrowserActionsToolbar');
-    static readonly BrowserChatActionsMenu = new MenuId('BrowserChatActionsMenu');
     static readonly BrowserEmulationToolbar = new MenuId('BrowserEmulationToolbar');
-    static readonly AgentSessionsViewerFilterSubMenu = new MenuId('AgentSessionsViewerFilterSubMenu');
-    static readonly AgentSessionsExternalFilterSubMenu = new MenuId('AgentSessionsExternalFilterSubMenu');
-    static readonly AgentSessionsContext = new MenuId('AgentSessionsContext');
-    static readonly AgentSessionSectionContext = new MenuId('AgentSessionSectionContext');
-    static readonly AgentSessionsCreateSubMenu = new MenuId('AgentSessionsCreateSubMenu');
-    static readonly AgentSessionsToolbar = new MenuId('AgentSessionsToolbar');
-    static readonly AgentSessionItemToolbar = new MenuId('AgentSessionItemToolbar');
-    static readonly AgentSessionSectionToolbar = new MenuId('AgentSessionSectionToolbar');
-    static readonly SessionItemContextMenu = new MenuId('SessionItemContextMenu');
-    static readonly SessionHeaderContext = new MenuId('SessionsSessionHeaderContext');
-    static readonly AgentsTitleBarControlMenu = new MenuId('AgentsTitleBarControlMenu');
-    /** Buttons that extensions contribute to the title bar of the Agents window, left of its built-in buttons. */
-    static readonly AgentsTitleBar = new MenuId('AgentsTitleBar');
-    static readonly AgentsChangesToolbar = new MenuId('AgentsChangesToolbar');
-    static readonly AgentsChangesPrimaryActionSubMenu = new MenuId('AgentsChangesPrimaryActionSubMenu');
-    static readonly AgentsChangeInlineToolbar = new MenuId('AgentsChangeInlineToolbar');
-    static readonly ChatViewSessionTitleNavigationToolbar = new MenuId('ChatViewSessionTitleNavigationToolbar');
-    static readonly ChatViewSessionTitleToolbar = new MenuId('ChatViewSessionTitleToolbar');
-    static readonly ChatContextUsageActions = new MenuId('ChatContextUsageActions');
     static readonly MarkerHoverStatusBar = new MenuId('MarkerHoverParticipant.StatusBar');
 
     /**

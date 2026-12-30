@@ -14,7 +14,7 @@ import { IImageCarouselCollection } from './imageCarouselTypes.js';
  * {@link IOpenImageCarouselSingleImageArgs}. Each workbench registers its own
  * presentation: the desktop opens an editor, the phone a full-screen viewer.
  */
-export const OPEN_IMAGE_CAROUSEL_COMMAND_ID = 'workbench.action.chat.openImageInCarousel';
+export const OPEN_IMAGE_CAROUSEL_COMMAND_ID = 'workbench.action.openImageInCarousel';
 
 export interface IOpenImageCarouselCollectionArgs {
     readonly collection: IImageCarouselCollection;

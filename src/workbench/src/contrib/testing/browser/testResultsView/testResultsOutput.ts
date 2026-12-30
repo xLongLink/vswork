@@ -47,7 +47,6 @@ import { EditorModel } from '../../../../common/editor/editorModel.js';
 import { PANEL_BACKGROUND } from '../../../../common/theme.js';
 import { IViewDescriptorService, ViewContainerLocation } from '../../../../common/views.js';
 import { IWorkbenchEnvironmentService } from '../../../../services/environment/common/environmentService.js';
-import { CALL_STACK_WIDGET_HEADER_HEIGHT } from '../../../debug/browser/callStackWidget.js';
 import { DetachedProcessInfo } from '../../../terminal/browser/detachedTerminal.js';
 import { IDetachedTerminalInstance, ITerminalService } from '../../../terminal/browser/terminal.js';
 import { getTerminalSideBarBackground } from '../../../terminal/browser/terminalInstance.js';
@@ -63,6 +62,7 @@ import {
     TestResultItemChangeReason
 } from '../../common/testResult.js';
 import { getMarkId, ITestMessage, TestMessageType } from '../../common/testTypes.js';
+import { CALL_STACK_WIDGET_HEADER_HEIGHT } from '../callStackWidget.js';
 import { colorizeTestMessageInEditor } from '../testMessageColorizer.js';
 import { InspectSubject, MessageSubject, TaskSubject, TestOutputSubject } from './testResultsSubject.js';
 

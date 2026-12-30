@@ -52,7 +52,7 @@ import { Memento } from '../../../common/memento.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { experimentsEnabled } from '../../telemetry/common/workbenchTelemetryUtils.js';
 import { AssignmentContextFilter } from './assignmentContextFilter.js';
-import { CopilotAssignmentFilterProvider, GitHubCoreAssignmentsFilterProvider } from './assignmentFilters.js';
+import { GitHubCoreAssignmentsFilterProvider } from './assignmentFilters.js';
 
 export interface IAssignmentFilter {
     /**
@@ -709,10 +709,6 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
             this.environmentService.isSessionsWindow ? WindowKind.Agents : WindowKind.Editor
         );
 
-        const extensionsFilterProvider = this.instantiationService.createInstance(CopilotAssignmentFilterProvider);
-        this.tasSetupDisposables.add(extensionsFilterProvider);
-        this.tasSetupDisposables.add(extensionsFilterProvider.onDidChangeFilters(() => this.refetchAssignments(true)));
-
         // Both endpoints remain active; the assignments API uses its own userParam names.
         const assignmentsEndpoint = this.getAssignmentsEndpoint();
         const signedOut = !this.defaultAccountService.currentDefaultAccount;
@@ -737,8 +733,7 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
         );
         const assignmentsFilterProviders: IExperimentationFilterProvider[] = [
             coreAssignmentsFilterProvider,
-            githubAssignmentsFilterProvider,
-            { getFilters: () => extensionsFilterProvider.getAssignmentsFilters() }
+            githubAssignmentsFilterProvider
         ];
 
         const tasConfig = this.productService.tasConfig!;
@@ -756,7 +751,7 @@ export class WorkbenchAssignmentService extends Disposable implements IAssignmen
         // module loading time from the measurement.
         const fetchStopWatch = StopWatch.create();
         const tasClient = new tasClientModule.ExperimentationService({
-            filterProviders: [filterProvider, extensionsFilterProvider],
+            filterProviders: [filterProvider],
             telemetry,
             storageKey: ASSIGNMENT_STORAGE_KEY,
             keyValueStorage,

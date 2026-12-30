@@ -17,10 +17,8 @@ import {
 } from '@vswork/core/common/errors.js';
 import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { Schemas } from '@vswork/core/common/network.js';
-import { isAbsolute, join } from '@vswork/core/common/path.js';
 import { isLinux, isMacintosh, isWindows } from '@vswork/core/common/platform.js';
 import { LINUX_SYSTEM_POLICY_FILE_PATH } from '@vswork/core/common/policy.js';
-import { cwd } from '@vswork/core/common/process.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
 import { addUNCHostToAllowlist, getUNCHost } from '@vswork/core/node/unc.js';
@@ -31,28 +29,6 @@ import { DownloadService } from '@vswork/platform/download/common/downloadServic
 import { NativeParsedArgs } from '@vswork/platform/environment/common/argv.js';
 import { INativeEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import { NativeEnvironmentService } from '@vswork/platform/environment/node/environmentService.js';
-import { AllowedExtensionsService } from '@vswork/platform/extensionManagement/common/allowedExtensionsService.js';
-import { IExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifest.js';
-import { ExtensionGalleryManifestService } from '@vswork/platform/extensionManagement/common/extensionGalleryManifestService.js';
-import { ExtensionGalleryServiceWithNoStorageService } from '@vswork/platform/extensionManagement/common/extensionGalleryService.js';
-import {
-    IAllowedExtensionsService,
-    IExtensionGalleryService,
-    InstallOptions
-} from '@vswork/platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionManagementCLI } from '@vswork/platform/extensionManagement/common/extensionManagementCLI.js';
-import { IExtensionsProfileScannerService } from '@vswork/platform/extensionManagement/common/extensionsProfileScannerService.js';
-import { IExtensionsScannerService } from '@vswork/platform/extensionManagement/common/extensionsScannerService.js';
-import {
-    ExtensionManagementService,
-    INativeServerExtensionManagementService
-} from '@vswork/platform/extensionManagement/node/extensionManagementService.js';
-import {
-    ExtensionSignatureVerificationService,
-    IExtensionSignatureVerificationService
-} from '@vswork/platform/extensionManagement/node/extensionSignatureVerificationService.js';
-import { ExtensionsProfileScannerService } from '@vswork/platform/extensionManagement/node/extensionsProfileScannerService.js';
-import { ExtensionsScannerService } from '@vswork/platform/extensionManagement/node/extensionsScannerService.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
 import { FileService } from '@vswork/platform/files/common/fileService.js';
 import { DiskFileSystemProvider } from '@vswork/platform/files/node/diskFileSystemProvider.js';
@@ -60,8 +36,6 @@ import { SyncDescriptor } from '@vswork/platform/instantiation/common/descriptor
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { InstantiationService } from '@vswork/platform/instantiation/common/instantiationService.js';
 import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
-import { ILanguagePackService } from '@vswork/platform/languagePacks/common/languagePacks.js';
-import { NativeLanguagePackService } from '@vswork/platform/languagePacks/node/languagePacks.js';
 import {
     ConsoleLogger,
     getLogLevel,
@@ -72,21 +46,6 @@ import {
 } from '@vswork/platform/log/common/log.js';
 import { LogService } from '@vswork/platform/log/common/logService.js';
 import { LoggerService } from '@vswork/platform/log/node/loggerService.js';
-import { AllowedMcpServersService } from '@vswork/platform/mcp/common/allowedMcpServersService.js';
-import { IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
-import { McpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifestService.js';
-import { McpGalleryService } from '@vswork/platform/mcp/common/mcpGalleryService.js';
-import {
-    IAllowedMcpServersService,
-    IMcpGalleryService,
-    IMcpManagementService
-} from '@vswork/platform/mcp/common/mcpManagement.js';
-import { McpManagementCli } from '@vswork/platform/mcp/common/mcpManagementCli.js';
-import {
-    IMcpResourceScannerService,
-    McpResourceScannerService
-} from '@vswork/platform/mcp/common/mcpResourceScannerService.js';
-import { McpManagementService } from '@vswork/platform/mcp/node/mcpManagementService.js';
 import { FilePolicyService } from '@vswork/platform/policy/common/filePolicyService.js';
 import { IPolicyService, NullPolicyService } from '@vswork/platform/policy/common/policy.js';
 import { NativePolicyService } from '@vswork/platform/policy/node/nativePolicyService.js';
@@ -112,7 +71,7 @@ import { resolveDevDeviceId, resolveMachineId, resolveSqmId } from '@vswork/plat
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
 import { FileUserDataProvider } from '@vswork/platform/userData/common/fileUserDataProvider.js';
-import { IUserDataProfile, IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { UserDataProfilesReadonlyService } from '@vswork/platform/userDataProfile/node/userDataProfile.js';
 
 class CliMain extends Disposable {
@@ -133,9 +92,7 @@ class CliMain extends Disposable {
 
         return instantiationService.invokeFunction(async (accessor) => {
             const logService = accessor.get(ILogService);
-            const fileService = accessor.get(IFileService);
             const environmentService = accessor.get(INativeEnvironmentService);
-            const userDataProfilesService = accessor.get(IUserDataProfilesService);
 
             // Log info
             logService.info('CLI main', this.argv);
@@ -148,7 +105,7 @@ class CliMain extends Disposable {
             setDefaultResultOrder('ipv4first');
 
             // Run based on argv
-            await this.doRun(environmentService, fileService, userDataProfilesService, instantiationService);
+            await this.doRun(environmentService);
 
             // Flush the remaining data in AI adapter (with 1s timeout)
             await Promise.allSettled(appenders.map((a) => raceTimeout(a.flush(), 1000)));
@@ -287,37 +244,6 @@ class CliMain extends Disposable {
         // Download Service
         services.set(IDownloadService, new SyncDescriptor(DownloadService, undefined, true));
 
-        // Extensions
-        services.set(
-            IExtensionsProfileScannerService,
-            new SyncDescriptor(ExtensionsProfileScannerService, undefined, true)
-        );
-        services.set(IExtensionsScannerService, new SyncDescriptor(ExtensionsScannerService, undefined, true));
-        services.set(
-            IExtensionSignatureVerificationService,
-            new SyncDescriptor(ExtensionSignatureVerificationService, undefined, true)
-        );
-        services.set(IAllowedExtensionsService, new SyncDescriptor(AllowedExtensionsService, undefined, true));
-        services.set(
-            INativeServerExtensionManagementService,
-            new SyncDescriptor(ExtensionManagementService, undefined, true)
-        );
-        services.set(IExtensionGalleryManifestService, new SyncDescriptor(ExtensionGalleryManifestService));
-        services.set(
-            IExtensionGalleryService,
-            new SyncDescriptor(ExtensionGalleryServiceWithNoStorageService, undefined, true)
-        );
-
-        // Localizations
-        services.set(ILanguagePackService, new SyncDescriptor(NativeLanguagePackService, undefined, false));
-
-        // MCP
-        services.set(IAllowedMcpServersService, new SyncDescriptor(AllowedMcpServersService, undefined, true));
-        services.set(IMcpResourceScannerService, new SyncDescriptor(McpResourceScannerService, undefined, true));
-        services.set(IMcpGalleryManifestService, new SyncDescriptor(McpGalleryManifestService, undefined, true));
-        services.set(IMcpGalleryService, new SyncDescriptor(McpGalleryService, undefined, true));
-        services.set(IMcpManagementService, new SyncDescriptor(McpManagementService, undefined, true));
-
         // Telemetry
         const appenders: ITelemetryAppender[] = [];
         const isInternal = isInternalTelemetry(productService, configurationService);
@@ -392,85 +318,10 @@ class CliMain extends Disposable {
         process.on('unhandledRejection', (reason: unknown) => onUnexpectedError(reason));
     }
 
-    private async doRun(
-        environmentService: INativeEnvironmentService,
-        fileService: IFileService,
-        userDataProfilesService: IUserDataProfilesService,
-        instantiationService: IInstantiationService
-    ): Promise<void> {
-        let profile: IUserDataProfile | undefined = undefined;
-        if (environmentService.args.profile) {
-            profile = userDataProfilesService.profiles.find((p) => p.name === environmentService.args.profile);
-            if (!profile) {
-                throw new Error(`Profile '${environmentService.args.profile}' not found.`);
-            }
-        }
-        const profileLocation = (profile ?? userDataProfilesService.defaultProfile).extensionsResource;
-
-        // List Extensions
-        if (this.argv['list-extensions']) {
-            return instantiationService
-                .createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false))
-                .listExtensions(!!this.argv['show-versions'], this.argv.category, profileLocation);
-        }
-
-        // Install Extension
-        else if (this.argv['install-extension'] || this.argv['install-builtin-extension']) {
-            const installOptions: InstallOptions = {
-                isMachineScoped: !!this.argv['do-not-sync'],
-                installPreReleaseVersion: !!this.argv['pre-release'],
-                donotIncludePackAndDependencies: !!this.argv['do-not-include-pack-dependencies'],
-                profileLocation
-            };
-            return instantiationService
-                .createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false))
-                .installExtensions(
-                    this.asExtensionIdOrVSIX(this.argv['install-extension'] || []),
-                    this.asExtensionIdOrVSIX(this.argv['install-builtin-extension'] || []),
-                    installOptions,
-                    !!this.argv.force
-                );
-        }
-
-        // Uninstall Extension
-        else if (this.argv['uninstall-extension']) {
-            return instantiationService
-                .createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false))
-                .uninstallExtensions(
-                    this.asExtensionIdOrVSIX(this.argv['uninstall-extension']),
-                    !!this.argv.force,
-                    profileLocation
-                );
-        } else if (this.argv['update-extensions']) {
-            return instantiationService
-                .createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false))
-                .updateExtensions(profileLocation);
-        }
-
-        // Locate Extension
-        else if (this.argv['locate-extension']) {
-            return instantiationService
-                .createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false))
-                .locateExtension(this.argv['locate-extension']);
-        }
-
-        // Install MCP server
-        else if (this.argv['add-mcp']) {
-            return instantiationService
-                .createInstance(McpManagementCli, new ConsoleLogger(LogLevel.Info, false))
-                .addMcpDefinitions(this.argv['add-mcp']);
-        }
-
-        // Telemetry
-        else if (this.argv.telemetry) {
+    private async doRun(environmentService: INativeEnvironmentService): Promise<void> {
+        if (this.argv.telemetry) {
             console.log(await buildTelemetryMessage(environmentService.appRoot, environmentService.extensionsPath));
         }
-    }
-
-    private asExtensionIdOrVSIX(inputs: string[]): (string | URI)[] {
-        return inputs.map((input) =>
-            /\.vsix$/i.test(input) ? URI.file(isAbsolute(input) ? input : join(cwd(), input)) : input
-        );
     }
 }
 

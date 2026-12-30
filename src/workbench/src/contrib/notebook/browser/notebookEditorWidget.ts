@@ -84,10 +84,10 @@ import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 
 import { FloatingEditorClickMenu } from '../../../browser/codeeditor.js';
 import { Part, PartOverlayCorners } from '../../../browser/part.js';
+import { runIconForeground } from '../../../common/runColor.js';
 import { EDITOR_PANE_BACKGROUND, PANEL_BORDER, SIDE_BAR_BACKGROUND } from '../../../common/theme.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IWorkbenchLayoutService, Parts } from '../../../services/layout/browser/layoutService.js';
-import { debugIconStartForeground } from '../../debug/browser/debugColors.js';
 import { PreventDefaultContextMenuItemsContextKeyName } from '../../webview/browser/webview.contribution.js';
 import { IWebviewElement } from '../../webview/browser/webview.js';
 import { NotebookTextModel } from '../common/model/notebookTextModel.js';
@@ -3840,7 +3840,7 @@ export const focusedEditorBorderColor = registerColor(
 
 export const cellStatusIconSuccess = registerColor(
     'notebookStatusSuccessIcon.foreground',
-    debugIconStartForeground,
+    runIconForeground,
     nls.localize(
         'notebookStatusSuccessIcon.foreground',
         'The error icon color of notebook cells in the cell status bar.'
@@ -3849,7 +3849,7 @@ export const cellStatusIconSuccess = registerColor(
 
 export const runningCellRulerDecorationColor = registerColor(
     'notebookEditorOverviewRuler.runningCellForeground',
-    debugIconStartForeground,
+    runIconForeground,
     nls.localize(
         'notebookEditorOverviewRuler.runningCellForeground',
         'The color of the running cell decoration in the notebook editor overview ruler.'

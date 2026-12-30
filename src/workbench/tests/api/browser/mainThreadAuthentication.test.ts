@@ -147,7 +147,6 @@ suite('MainThreadAuthentication', () => {
                     dynamicStorage,
                     undefined!,
                     undefined!,
-                    undefined!,
                     undefined!
                 )
             );

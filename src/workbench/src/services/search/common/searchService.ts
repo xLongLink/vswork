@@ -151,7 +151,7 @@ export class SearchService extends Disposable implements ISearchService {
 
     async getAIName(): Promise<string | undefined> {
         const provider = this.getSearchProvider(QueryType.aiText).get(Schemas.file);
-        return await provider?.getAIName();
+        return await provider?.getAIName?.();
     }
 
     textSearchSplitSyncAsync(

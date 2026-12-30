@@ -30,8 +30,7 @@ use crate::{
 	async_pipe::{get_socket_name, listen_socket_rw_stream, AsyncRWAccepter},
 	auth::Auth,
 	constants::{
-		APPLICATION_NAME, CONTROL_PORT, IS_A_TTY, TUNNEL_CLI_LOCK_NAME,
-		TUNNEL_SERVICE_LOCK_NAME,
+		APPLICATION_NAME, CONTROL_PORT, IS_A_TTY, TUNNEL_CLI_LOCK_NAME, TUNNEL_SERVICE_LOCK_NAME,
 	},
 	log,
 	state::LauncherPaths,
@@ -607,10 +606,7 @@ async fn serve_with_csa(
 		match acquire_singleton(&paths.tunnel_lockfile()).await {
 			Ok(SingletonConnection::Client(stream)) => {
 				debug!(log, "starting as client to singleton");
-				if gateway_args.name.is_some()
-					|| !gateway_args.server_args.install_extension.is_empty()
-					|| gateway_args.tunnel.tunnel_id.is_some()
-				{
+				if gateway_args.name.is_some() || gateway_args.tunnel.tunnel_id.is_some() {
 					warning!(
 						log,
 						"Command-line options will not be applied until the existing tunnel exits."

@@ -43,19 +43,15 @@ import './services/host/electron-browser/nativeHostService.js';
 import '@vswork/platform/meteredConnection/electron-browser/meteredConnectionService.js';
 import './services/request/electron-browser/requestService.js';
 import './services/github/electron-browser/githubService.js';
-import '@vswork/platform/customizationMarketplace/electron-browser/customizationMarketplaceService.js';
 import './services/clipboard/electron-browser/clipboardService.js';
 import './services/contextmenu/electron-browser/contextmenuService.js';
 import './services/workspaces/electron-browser/workspaceEditingService.js';
-import './services/agentsMode/browser/browserAgentsModeService.js';
 import './services/configurationResolver/electron-browser/configurationResolverService.js';
 import './services/accessibility/electron-browser/accessibilityService.js';
 import './services/keybinding/electron-browser/nativeKeyboardLayout.js';
 import './services/path/electron-browser/pathService.js';
 import './services/themes/electron-browser/nativeHostColorSchemeService.js';
 import './services/extensionManagement/electron-browser/extensionManagementService.js';
-import './services/mcp/electron-browser/mcpGalleryManifestService.js';
-import './services/mcp/electron-browser/mcpWorkbenchManagementService.js';
 import './services/encryption/electron-browser/encryptionService.js';
 import './services/imageResize/electron-browser/imageResizeService.js';
 import './services/localTranscription/electron-browser/localTranscriptionService.js';
@@ -94,8 +90,6 @@ import './services/auxiliaryWindow/electron-browser/auxiliaryWindowService.js';
 import '@vswork/platform/extensionManagement/electron-browser/extensionsProfileScannerService.js';
 import '@vswork/platform/sandbox/electron-browser/sandboxHelperService.js';
 import '@vswork/platform/webContentExtractor/electron-browser/webContentExtractorService.js';
-import '@vswork/agents/browser/agentHostEnablementService.js';
-import './services/browserView/electron-browser/playwrightWorkbenchService.js';
 import './services/process/electron-browser/processService.js';
 import './services/power/electron-browser/powerService.js';
 
@@ -120,7 +114,7 @@ import './contrib/logs/electron-browser/logs.contribution.js';
 import './contrib/telemetry/electron-browser/telemetry.contribution.js';
 
 // Localizations
-import './contrib/localization/electron-browser/localization.contribution.js';
+import './contrib/localization/browser/localization.contribution.js';
 
 // Explorer
 import './contrib/files/electron-browser/fileActions.contribution.js';
@@ -131,10 +125,6 @@ import './contrib/codeEditor/electron-browser/codeEditor.contribution.js';
 // Debug
 import './contrib/debug/electron-browser/extensionHostDebugService.js';
 
-// Extensions Management
-import './contrib/extensions/electron-browser/extensions.contribution.js';
-import './contrib/extensions/electron-browser/devtoolsExtensionHost.contribution.js';
-
 // Issues
 import './contrib/issue/electron-browser/issue.contribution.js';
 
@@ -142,7 +132,6 @@ import './contrib/issue/electron-browser/issue.contribution.js';
 import './contrib/screenshotTool/electron-browser/screenshotTool.contribution.js';
 
 // Surveys
-import './contrib/surveys/browser/survey.contribution.js';
 
 // Process Explorer
 import './contrib/processExplorer/electron-browser/processExplorer.contribution.js';

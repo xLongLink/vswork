@@ -98,11 +98,7 @@ export class MainThreadTesting extends Disposable implements MainThreadTestingSh
                 (_last, e) => e
             )(() => {
                 const obj: Record</* controller id */ string, /* profile id */ number[]> = {};
-                for (const group of [
-                    TestRunProfileBitset.Run,
-                    TestRunProfileBitset.Debug,
-                    TestRunProfileBitset.Coverage
-                ]) {
+                for (const group of [TestRunProfileBitset.Run, TestRunProfileBitset.Coverage]) {
                     for (const profile of this.testProfiles.getGroupDefaultProfiles(group)) {
                         obj[profile.controllerId] ??= [];
                         obj[profile.controllerId].push(profile.profileId);

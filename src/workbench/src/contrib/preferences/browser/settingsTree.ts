@@ -91,7 +91,6 @@ import {
     SettingValueType
 } from '../../../services/preferences/common/preferences.js';
 import { getInvalidTypeError } from '../../../services/preferences/common/preferencesValidation.js';
-import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
 import {
     compareTwoNullableNumbers,
     LANGUAGE_SETTING_TAG,
@@ -971,8 +970,6 @@ export abstract class AbstractSettingRenderer
         @IConfigurationService
         protected readonly _configService: IConfigurationService,
         @IExtensionService protected readonly _extensionsService: IExtensionService,
-        @IExtensionsWorkbenchService
-        protected readonly _extensionsWorkbenchService: IExtensionsWorkbenchService,
         @IProductService protected readonly _productService: IProductService,
         @ITelemetryService protected readonly _telemetryService: ITelemetryService,
         @IHoverService protected readonly _hoverService: IHoverService,

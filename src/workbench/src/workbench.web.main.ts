@@ -39,14 +39,12 @@ import './services/extensionManagement/browser/extensionsProfileScannerService.j
 import './services/extensions/browser/extensionsScannerService.js';
 import './services/extensionManagement/browser/webExtensionsScannerService.js';
 import './services/extensionManagement/common/extensionManagementServerService.js';
-import './services/mcp/browser/mcpWorkbenchManagementService.js';
 import './services/extensionManagement/browser/extensionGalleryManifestService.js';
 import './services/telemetry/browser/telemetryService.js';
 import './services/url/browser/urlService.js';
 import './services/update/browser/updateService.js';
 import './services/workspaces/browser/workspacesService.js';
 import './services/workspaces/browser/workspaceEditingService.js';
-import './services/agentsMode/browser/browserAgentsModeService.js';
 import './services/dialogs/browser/fileDialogService.js';
 import './services/host/browser/browserHostService.js';
 import '@vswork/platform/meteredConnection/browser/meteredConnectionService.js';
@@ -81,7 +79,6 @@ import { ExtensionTipsService } from '@vswork/platform/extensionManagement/commo
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { WebLanguagePacksService } from '@vswork/platform/languagePacks/browser/languagePacks.js';
 import { ILanguagePackService } from '@vswork/platform/languagePacks/common/languagePacks.js';
-import { IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
 import { ICustomEndpointTelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { NullEndpointTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { UserDataAutoSyncService } from '@vswork/platform/userDataSync/common/userDataAutoSyncService.js';
@@ -114,10 +111,8 @@ import {
 import { BrowserTitleService } from './browser/parts/titlebar/titlebarPart.js';
 import { IWorkbenchExtensionManagementService } from './services/extensionManagement/common/extensionManagement.js';
 import { ExtensionManagementService } from './services/extensionManagement/common/extensionManagementService.js';
-import { WorkbenchMcpGalleryManifestService } from './services/mcp/browser/mcpGalleryManifestService.js';
 import { ITimerService, TimerService } from './services/timer/browser/timerService.js';
 import { ITitleService } from './services/title/browser/titleService.js';
-import '@vswork/agents/browser/agentHostEnablementService.js';
 
 registerSingleton(IWorkbenchExtensionManagementService, ExtensionManagementService, InstantiationType.Delayed);
 registerSingleton(IAccessibilityService, AccessibilityService, InstantiationType.Delayed);
@@ -141,7 +136,6 @@ registerSingleton(IDiagnosticsService, NullDiagnosticsService, InstantiationType
 registerSingleton(ILanguagePackService, WebLanguagePacksService, InstantiationType.Delayed);
 registerSingleton(IWebContentExtractorService, NullWebContentExtractorService, InstantiationType.Delayed);
 registerSingleton(ISharedWebContentExtractorService, NullSharedWebContentExtractorService, InstantiationType.Delayed);
-registerSingleton(IMcpGalleryManifestService, WorkbenchMcpGalleryManifestService, InstantiationType.Delayed);
 
 //#endregion
 
@@ -168,9 +162,6 @@ import './contrib/welcomeBanner/browser/welcomeBanner.contribution.js';
 // Webview
 import './contrib/webview/browser/webview.web.contribution.js';
 
-// Extensions Management
-import './contrib/extensions/browser/extensions.web.contribution.js';
-
 // Terminal
 import './contrib/terminal/browser/terminal.web.contribution.js';
 import './contrib/externalTerminal/browser/externalTerminal.contribution.js';
@@ -186,7 +177,6 @@ import './contrib/tags/browser/workspaceTagsService.js';
 import './contrib/issue/browser/issue.contribution.js';
 
 // Surveys
-import './contrib/surveys/browser/survey.contribution.js';
 
 // Splash
 import './contrib/splash/browser/splash.contribution.js';

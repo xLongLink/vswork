@@ -64,7 +64,6 @@ import {
 import { registerIcon, widgetClose } from '@vswork/platform/theme/common/iconRegistry.js';
 import { registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
 
-import { filterIcon } from '../../../../extensions/browser/extensionsIcons.js';
 import { NotebookFindScopeType, NotebookSetting } from '../../../common/notebookCommon.js';
 import { ICellRange } from '../../../common/notebookRange.js';
 import {
@@ -206,7 +205,7 @@ export class NotebookFindInputFilterButton extends Disposable {
         this._toggleStyles = options.toggleStyles;
 
         this._filtersAction = this._register(
-            new Action('notebookFindFilterAction', tooltip, 'notebook-filters ' + ThemeIcon.asClassName(filterIcon))
+            new Action('notebookFindFilterAction', tooltip, 'notebook-filters ' + ThemeIcon.asClassName(Codicon.filter))
         );
         this._filtersAction.checked = false;
         this._filterButtonContainer = dom.$('.find-filter-button');

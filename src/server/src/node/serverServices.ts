@@ -5,7 +5,7 @@
 
 import { hostname, release } from 'os';
 
-import { handleAsync, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { handleAsync } from '@vswork/core/common/errors.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { Schemas } from '@vswork/core/common/network.js';
@@ -37,7 +37,6 @@ import {
     IAllowedExtensionsService,
     IExtensionGalleryService
 } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionManagementCLI } from '@vswork/platform/extensionManagement/common/extensionManagementCLI.js';
 import { ExtensionManagementChannel } from '@vswork/platform/extensionManagement/common/extensionManagementIpc.js';
 import { IExtensionsProfileScannerService } from '@vswork/platform/extensionManagement/common/extensionsProfileScannerService.js';
 import { IExtensionsScannerService } from '@vswork/platform/extensionManagement/common/extensionsScannerService.js';
@@ -72,27 +71,6 @@ import {
 import { LoggerChannel } from '@vswork/platform/log/common/logIpc.js';
 import { LogService } from '@vswork/platform/log/common/logService.js';
 import { LoggerService } from '@vswork/platform/log/node/loggerService.js';
-import { AllowedMcpServersService } from '@vswork/platform/mcp/common/allowedMcpServersService.js';
-import { IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
-import { McpGalleryManifestIPCService } from '@vswork/platform/mcp/common/mcpGalleryManifestServiceIpc.js';
-import { McpGalleryService } from '@vswork/platform/mcp/common/mcpGalleryService.js';
-import {
-    IAllowedMcpServersService,
-    IMcpGalleryService,
-    IMcpManagementService
-} from '@vswork/platform/mcp/common/mcpManagement.js';
-import { McpManagementChannel } from '@vswork/platform/mcp/common/mcpManagementIpc.js';
-import {
-    IMcpResourceScannerService,
-    McpResourceScannerService
-} from '@vswork/platform/mcp/common/mcpResourceScannerService.js';
-import {
-    INativeMcpDiscoveryHelperService,
-    NativeMcpDiscoveryHelperChannelName
-} from '@vswork/platform/mcp/common/nativeMcpDiscoveryHelper.js';
-import { McpManagementService } from '@vswork/platform/mcp/node/mcpManagementService.js';
-import { NativeMcpDiscoveryHelperChannel } from '@vswork/platform/mcp/node/nativeMcpDiscoveryHelperChannel.js';
-import { NativeMcpDiscoveryHelperService } from '@vswork/platform/mcp/node/nativeMcpDiscoveryHelperService.js';
 import { NullPolicyService } from '@vswork/platform/policy/common/policy.js';
 import product from '@vswork/platform/product/common/product.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
@@ -313,7 +291,6 @@ export async function setupServerServices(
         IExtensionGalleryManifestService,
         new ExtensionGalleryManifestIPCService(socketServer, logService, productService)
     );
-    services.set(IMcpGalleryManifestService, new McpGalleryManifestIPCService(socketServer));
     services.set(IExtensionGalleryService, new SyncDescriptor(ExtensionGalleryServiceWithNoStorageService));
 
     const downloadChannel = socketServer.getChannel('download', router);
@@ -330,7 +307,6 @@ export async function setupServerServices(
     services.set(IExtensionSignatureVerificationService, new SyncDescriptor(ExtensionSignatureVerificationService));
     services.set(IAllowedExtensionsService, new SyncDescriptor(AllowedExtensionsService));
     services.set(INativeServerExtensionManagementService, new SyncDescriptor(ExtensionManagementService));
-    services.set(INativeMcpDiscoveryHelperService, new SyncDescriptor(NativeMcpDiscoveryHelperService));
 
     const instantiationService: IInstantiationService = new InstantiationService(services);
     services.set(ILanguagePackService, instantiationService.createInstance(NativeLanguagePackService));
@@ -356,17 +332,9 @@ export async function setupServerServices(
     );
     services.set(IServerLifetimeService, serverLifetimeService);
 
-    services.set(IAllowedMcpServersService, new SyncDescriptor(AllowedMcpServersService));
-    services.set(IMcpResourceScannerService, new SyncDescriptor(McpResourceScannerService));
-    services.set(IMcpGalleryService, new SyncDescriptor(McpGalleryService));
-    services.set(IMcpManagementService, new SyncDescriptor(McpManagementService));
-
     instantiationService.invokeFunction((accessor) => {
-        const mcpManagementService = accessor.get(IMcpManagementService);
         const extensionManagementService = accessor.get(INativeServerExtensionManagementService);
         const extensionsScannerService = accessor.get(IExtensionsScannerService);
-        const extensionGalleryService = accessor.get(IExtensionGalleryService);
-        const languagePackService = accessor.get(ILanguagePackService);
         const remoteExtensionEnvironmentChannel = new RemoteAgentEnvironmentChannel(
             connectionToken,
             environmentService,
@@ -393,30 +361,10 @@ export async function setupServerServices(
             )
         );
 
-        const remoteExtensionsScanner = new RemoteExtensionsScannerService(
-            instantiationService.createInstance(
-                ExtensionManagementCLI,
-                productService.extensionsForceVersionByQuality ?? [],
-                logService
-            ),
-            environmentService,
-            userDataProfilesService,
-            extensionsScannerService,
-            logService,
-            extensionGalleryService,
-            languagePackService,
-            extensionManagementService
-        );
+        const remoteExtensionsScanner = new RemoteExtensionsScannerService(extensionsScannerService, logService);
         socketServer.registerChannel(
             RemoteExtensionsScannerChannelName,
             new RemoteExtensionsScannerChannel(remoteExtensionsScanner, (ctx: RemoteAgentConnectionContext) =>
-                getUriTransformer(ctx.remoteAuthority)
-            )
-        );
-
-        socketServer.registerChannel(
-            NativeMcpDiscoveryHelperChannelName,
-            instantiationService.createInstance(NativeMcpDiscoveryHelperChannel, (ctx: RemoteAgentConnectionContext) =>
                 getUriTransformer(ctx.remoteAuthority)
             )
         );
@@ -433,19 +381,6 @@ export async function setupServerServices(
             (ctx: RemoteAgentConnectionContext) => getUriTransformer(ctx.remoteAuthority)
         );
         socketServer.registerChannel('extensions', channel);
-
-        socketServer.registerChannel(
-            'mcpManagement',
-            new McpManagementChannel(mcpManagementService, (ctx: RemoteAgentConnectionContext) =>
-                getUriTransformer(ctx.remoteAuthority)
-            )
-        );
-
-        // clean up extensions folder
-        remoteExtensionsScanner
-            .whenExtensionsReady()
-            .then(() => extensionManagementService.cleanUp())
-            .catch(onUnexpectedError);
 
         disposables.add(new ErrorTelemetry(accessor.get(ITelemetryService)));
 

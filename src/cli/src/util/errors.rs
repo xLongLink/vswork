@@ -210,15 +210,6 @@ impl std::fmt::Display for TunnelHostFailed {
 }
 
 #[derive(Debug)]
-pub struct ExtensionInstallFailed(pub String);
-
-impl std::fmt::Display for ExtensionInstallFailed {
-	fn fmt(&self, f: &mut std::fmt::Formatter) -> std::fmt::Result {
-		write!(f, "Extension install failed: {}", self.0)
-	}
-}
-
-#[derive(Debug)]
 pub struct MismatchedLaunchModeError();
 
 impl std::fmt::Display for MismatchedLaunchModeError {
@@ -555,7 +546,6 @@ makeAnyError!(
 	TunnelCreationFailed,
 	TunnelHostFailed,
 	InvalidTunnelName,
-	ExtensionInstallFailed,
 	MismatchedLaunchModeError,
 	NoAttachedServerError,
 	RefreshTokenNotAvailableError,

@@ -36,7 +36,6 @@ import * as sinon from 'sinon';
 
 import { Memento } from '../../../../src/common/memento.js';
 import { WorkbenchAssignmentService } from '../../../../src/services/assignment/common/assignmentService.js';
-import { IChatEntitlementService } from '../../../../src/services/chat/common/chatEntitlementService.js';
 import { IWorkbenchEnvironmentService } from '../../../../src/services/environment/common/environmentService.js';
 import { IExtensionService } from '../../../../src/services/extensions/common/extensions.js';
 
@@ -164,14 +163,6 @@ suite('WorkbenchAssignmentService polling', () => {
                 }
             })()
         );
-        const entitlementChanged = store.add(new Emitter<void>());
-        const chatEntitlementService = new (class extends mock<IChatEntitlementService>() {
-            override readonly onDidChangeEntitlement = entitlementChanged.event;
-            override sku = 'pro';
-            override isInternal = false;
-            override copilotTrackingId = 'stale-chat-user';
-        })();
-        instantiationService.stub(IChatEntitlementService, chatEntitlementService);
 
         let value: string | undefined = 'initial';
         const requestedFilters: Record<string, string>[] = [];
@@ -239,13 +230,10 @@ suite('WorkbenchAssignmentService polling', () => {
                     tokenChanged.fire(defaultAccountService.copilotTokenInfo);
                 } else {
                     if (kind === 'sku') {
-                        chatEntitlementService.sku = updated ? 'business' : 'pro';
-                        entitlements.access_type_sku = chatEntitlementService.sku;
+                        entitlements.access_type_sku = updated ? 'business' : 'pro';
                     } else {
-                        chatEntitlementService.isInternal = updated;
                         entitlements.is_staff = updated;
                     }
-                    entitlementChanged.fire();
                     accountChanged.fire(defaultAccountService.currentDefaultAccount);
                 }
             },

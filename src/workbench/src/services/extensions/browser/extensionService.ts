@@ -10,7 +10,11 @@ import { Schemas } from '@vswork/core/common/network.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { ExtensionKind } from '@vswork/platform/environment/common/environment.js';
-import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
+import {
+    ExtensionIdentifier,
+    IBuiltinExtensionsScannerService,
+    IExtensionDescription
+} from '@vswork/platform/extensions/common/extensions.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
@@ -30,16 +34,10 @@ import { IWorkspaceContextService } from '@vswork/platform/workspace/common/work
 import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
-import {
-    IWebExtensionsScannerService,
-    IWorkbenchExtensionEnablementService,
-    IWorkbenchExtensionManagementService
-} from '../../extensionManagement/common/extensionManagement.js';
+import { IWorkbenchExtensionEnablementService } from '../../extensionManagement/common/extensionManagement.js';
 import { ILifecycleService, LifecyclePhase } from '../../lifecycle/common/lifecycle.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
 import { IRemoteExplorerService } from '../../remote/common/remoteExplorerService.js';
-import { IUserDataInitializationService } from '../../userData/browser/userDataInit.js';
-import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
 import {
     AbstractExtensionService,
     checkEnabledAndProposedAPI,
@@ -73,7 +71,6 @@ import {
     toExtensionDescription
 } from '../common/extensions.js';
 import { ExtensionsProposedApi } from '../common/extensionsProposedApi.js';
-import { dedupExtensions } from '../common/extensionsUtil.js';
 import {
     IRemoteExtensionHostDataProvider,
     IRemoteExtensionHostInitData,
@@ -97,14 +94,12 @@ export class ExtensionService extends AbstractExtensionService implements IExten
         extensionEnablementService: IWorkbenchExtensionEnablementService,
         @IFileService fileService: IFileService,
         @IProductService productService: IProductService,
-        @IWorkbenchExtensionManagementService
-        extensionManagementService: IWorkbenchExtensionManagementService,
         @IWorkspaceContextService contextService: IWorkspaceContextService,
         @IConfigurationService configurationService: IConfigurationService,
         @IExtensionManifestPropertiesService
         extensionManifestPropertiesService: IExtensionManifestPropertiesService,
-        @IWebExtensionsScannerService
-        private readonly _webExtensionsScannerService: IWebExtensionsScannerService,
+        @IBuiltinExtensionsScannerService
+        private readonly _webExtensionsScannerService: IBuiltinExtensionsScannerService,
         @ILogService logService: ILogService,
         @IRemoteAgentService remoteAgentService: IRemoteAgentService,
         @IRemoteExtensionsScannerService
@@ -112,10 +107,6 @@ export class ExtensionService extends AbstractExtensionService implements IExten
         @ILifecycleService lifecycleService: ILifecycleService,
         @IRemoteAuthorityResolverService
         remoteAuthorityResolverService: IRemoteAuthorityResolverService,
-        @IUserDataInitializationService
-        private readonly _userDataInitializationService: IUserDataInitializationService,
-        @IUserDataProfileService
-        private readonly _userDataProfileService: IUserDataProfileService,
         @IWorkspaceTrustManagementService
         private readonly _workspaceTrustManagementService: IWorkspaceTrustManagementService,
         @IRemoteExplorerService
@@ -146,7 +137,6 @@ export class ExtensionService extends AbstractExtensionService implements IExten
             extensionEnablementService,
             fileService,
             productService,
-            extensionManagementService,
             contextService,
             configurationService,
             extensionManifestPropertiesService,
@@ -175,41 +165,11 @@ export class ExtensionService extends AbstractExtensionService implements IExten
         this._register(this._fileService.registerProvider(Schemas.https, provider));
     }
 
-    protected override async _initialize(): Promise<void> {
-        await this._userDataInitializationService.initializeInstalledExtensions(this._instantiationService);
-        await super._initialize();
-    }
-
     private _scanWebExtensionsPromise: Promise<IExtensionDescription[]> | undefined;
-    private async _scanWebExtensions(): Promise<IExtensionDescription[]> {
-        if (!this._scanWebExtensionsPromise) {
-            this._scanWebExtensionsPromise = (async () => {
-                const system: IExtensionDescription[] = [];
-                const user: IExtensionDescription[] = [];
-                const development: IExtensionDescription[] = [];
-                try {
-                    await Promise.all([
-                        this._webExtensionsScannerService
-                            .scanSystemExtensions()
-                            .then((extensions) => system.push(...extensions.map((e) => toExtensionDescription(e)))),
-                        this._webExtensionsScannerService
-                            .scanUserExtensions(this._userDataProfileService.currentProfile.extensionsResource, {
-                                skipInvalidExtensions: true
-                            })
-                            .then((extensions) => user.push(...extensions.map((e) => toExtensionDescription(e)))),
-                        this._webExtensionsScannerService
-                            .scanExtensionsUnderDevelopment()
-                            .then((extensions) =>
-                                development.push(...extensions.map((e) => toExtensionDescription(e, true)))
-                            )
-                    ]);
-                } catch (error) {
-                    this._logService.error(error as Error);
-                }
-                return dedupExtensions(system, user, [], development, this._logService);
-            })();
-        }
-        return this._scanWebExtensionsPromise;
+    private _scanWebExtensions(): Promise<IExtensionDescription[]> {
+        return (this._scanWebExtensionsPromise ??= this._webExtensionsScannerService
+            .scanBuiltinExtensions()
+            .then((extensions) => extensions.map((extension) => toExtensionDescription(extension))));
     }
 
     private _scanRemoteExtensionsPromise: Promise<IExtensionDescription[]> | undefined;

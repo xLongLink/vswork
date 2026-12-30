@@ -48,7 +48,6 @@ import {
 import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
 import { IFileDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
-import { getExtensionDependencies } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { ILabelService } from '@vswork/platform/label/common/label.js';
@@ -68,28 +67,19 @@ import {
 import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
-import { isVirtualResource, isVirtualWorkspace } from '@vswork/platform/workspace/common/virtualWorkspace.js';
+import { isVirtualResource } from '@vswork/platform/workspace/common/virtualWorkspace.js';
 import { IWorkspaceContextService, WorkbenchState } from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 
 import { EditorPane } from '../../../browser/parts/editor/editorPane.js';
 import { IEditorOpenContext } from '../../../common/editor.js';
+import { runIconForeground } from '../../../common/runColor.js';
 import {
     APPLICATION_SCOPES,
     IWorkbenchConfigurationService
 } from '../../../services/configuration/common/configuration.js';
 import { IEditorGroup } from '../../../services/editor/common/editorGroupsService.js';
-import {
-    EnablementState,
-    IWorkbenchExtensionEnablementService
-} from '../../../services/extensionManagement/common/extensionManagement.js';
-import { IExtensionManifestPropertiesService } from '../../../services/extensions/common/extensionManifestPropertiesService.js';
 import { WorkspaceTrustEditorInput } from '../../../services/workspaces/browser/workspaceTrustEditorInput.js';
-import { debugIconStartForeground } from '../../debug/browser/debugColors.js';
-import {
-    IExtensionsWorkbenchService,
-    LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID
-} from '../../extensions/common/extensions.js';
 
 export const shieldIcon = registerIcon(
     'workspace-trust-banner',
@@ -869,18 +859,12 @@ export class WorkspaceTrustEditor extends EditorPane {
         @IStorageService storageService: IStorageService,
         @IWorkspaceContextService
         private readonly workspaceService: IWorkspaceContextService,
-        @IExtensionsWorkbenchService
-        private readonly extensionWorkbenchService: IExtensionsWorkbenchService,
-        @IExtensionManifestPropertiesService
-        private readonly extensionManifestPropertiesService: IExtensionManifestPropertiesService,
         @IInstantiationService
         private readonly instantiationService: IInstantiationService,
         @IWorkspaceTrustManagementService
         private readonly workspaceTrustManagementService: IWorkspaceTrustManagementService,
         @IWorkbenchConfigurationService
         private readonly configurationService: IWorkbenchConfigurationService,
-        @IWorkbenchExtensionEnablementService
-        private readonly extensionEnablementService: IWorkbenchExtensionEnablementService,
         @IProductService private readonly productService: IProductService,
         @IKeybindingService private readonly keybindingService: IKeybindingService
     ) {
@@ -916,7 +900,7 @@ export class WorkspaceTrustEditor extends EditorPane {
             '--workspace-trust-unselected-color',
             asCssVariable(buttonSecondaryBackground)
         );
-        this.rootElement.style.setProperty('--workspace-trust-check-color', asCssVariable(debugIconStartForeground));
+        this.rootElement.style.setProperty('--workspace-trust-check-color', asCssVariable(runIconForeground));
         this.rootElement.style.setProperty('--workspace-trust-x-color', asCssVariable(editorErrorForeground));
 
         // Navigate page with keyboard
@@ -983,7 +967,6 @@ export class WorkspaceTrustEditor extends EditorPane {
     }
 
     private registerListeners(): void {
-        this._register(this.extensionWorkbenchService.onChange(() => this.render()));
         this._register(this.configurationService.onDidChangeRestrictedSettings(() => this.render()));
         this._register(this.workspaceTrustManagementService.onDidChangeTrust(() => this.render()));
         this._register(this.workspaceTrustManagementService.onDidChangeTrustedFolders(() => this.render()));
@@ -1184,9 +1167,7 @@ export class WorkspaceTrustEditor extends EditorPane {
             }).length;
 
             // Features List
-            this.renderAffectedFeatures(settingsRequiringTrustedWorkspaceCount, this.getExtensionCount())?.catch(
-                onUnexpectedError
-            );
+            this.renderAffectedFeatures(settingsRequiringTrustedWorkspaceCount)?.catch(onUnexpectedError);
 
             // Configuration Tree
             this.workspaceTrustedUrisTable.updateTable();
@@ -1198,58 +1179,6 @@ export class WorkspaceTrustEditor extends EditorPane {
             }
             this.rendering = false;
         });
-    }
-
-    private getExtensionCount(): number {
-        const set = new Set<string>();
-
-        const inVirtualWorkspace = isVirtualWorkspace(this.workspaceService.getWorkspace());
-        const localExtensions = this.extensionWorkbenchService.local
-            .filter((ext) => ext.local)
-            .map((ext) => ext.local!);
-
-        for (const extension of localExtensions) {
-            const enablementState = this.extensionEnablementService.getEnablementState(extension);
-            if (
-                enablementState !== EnablementState.EnabledGlobally &&
-                enablementState !== EnablementState.EnabledWorkspace &&
-                enablementState !== EnablementState.DisabledByTrustRequirement &&
-                enablementState !== EnablementState.DisabledByExtensionDependency
-            ) {
-                continue;
-            }
-
-            if (
-                inVirtualWorkspace &&
-                this.extensionManifestPropertiesService.getExtensionVirtualWorkspaceSupportType(extension.manifest) ===
-                    false
-            ) {
-                continue;
-            }
-
-            if (
-                this.extensionManifestPropertiesService.getExtensionUntrustedWorkspaceSupportType(
-                    extension.manifest
-                ) !== true
-            ) {
-                set.add(extension.identifier.id);
-                continue;
-            }
-
-            const dependencies = getExtensionDependencies(localExtensions, extension);
-            if (
-                dependencies.some(
-                    (ext) =>
-                        this.extensionManifestPropertiesService.getExtensionUntrustedWorkspaceSupportType(
-                            ext.manifest
-                        ) === false
-                )
-            ) {
-                set.add(extension.identifier.id);
-            }
-        }
-
-        return set.size;
     }
 
     private createHeaderElement(parent: HTMLElement): void {
@@ -1286,7 +1215,7 @@ export class WorkspaceTrustEditor extends EditorPane {
         );
     }
 
-    private renderAffectedFeatures(numSettings: number, numExtensions: number): Promise<void> {
+    private renderAffectedFeatures(numSettings: number): Promise<void> {
         return asPromise(() => {
             clearNode(this.trustedContainer);
             clearNode(this.untrustedContainer);
@@ -1297,16 +1226,10 @@ export class WorkspaceTrustEditor extends EditorPane {
             this.renderLimitationsHeaderElement(this.trustedContainer, trustedTitle, trustedSubTitle);
             const trustedContainerItems =
                 this.workspaceService.getWorkbenchState() === WorkbenchState.EMPTY
-                    ? [
-                          localize('trustedTasks', 'Tasks are allowed to run'),
-                          localize('trustedDebugging', 'Debugging is enabled'),
-                          localize('trustedExtensions', 'All enabled extensions are activated')
-                      ]
+                    ? [localize('trustedTasks', 'Tasks are allowed to run')]
                     : [
                           localize('trustedTasks', 'Tasks are allowed to run'),
-                          localize('trustedDebugging', 'Debugging is enabled'),
-                          localize('trustedSettings', 'All workspace settings are applied'),
-                          localize('trustedExtensions', 'All enabled extensions are activated')
+                          localize('trustedSettings', 'All workspace settings are applied')
                       ];
             this.renderLimitationsListElement(
                 this.trustedContainer,
@@ -1320,26 +1243,9 @@ export class WorkspaceTrustEditor extends EditorPane {
             this.renderLimitationsHeaderElement(this.untrustedContainer, untrustedTitle, untrustedSubTitle);
             const untrustedContainerItems =
                 this.workspaceService.getWorkbenchState() === WorkbenchState.EMPTY
-                    ? [
-                          localize('untrustedTasks', 'Tasks are not allowed to run'),
-                          localize('untrustedDebugging', 'Debugging is disabled'),
-                          fixBadLocalizedLinks(
-                              localize(
-                                  {
-                                      key: 'untrustedExtensions',
-                                      comment: [
-                                          'Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)'
-                                      ]
-                                  },
-                                  '[{0} extensions]({1}) are disabled or have limited functionality',
-                                  numExtensions,
-                                  `command:${LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID}`
-                              )
-                          )
-                      ]
+                    ? [localize('untrustedTasks', 'Tasks are not allowed to run')]
                     : [
                           localize('untrustedTasks', 'Tasks are not allowed to run'),
-                          localize('untrustedDebugging', 'Debugging is disabled'),
                           fixBadLocalizedLinks(
                               numSettings
                                   ? localize(
@@ -1357,19 +1263,6 @@ export class WorkspaceTrustEditor extends EditorPane {
                                         'no untrustedSettings',
                                         'Workspace settings requiring trust are not applied'
                                     )
-                          ),
-                          fixBadLocalizedLinks(
-                              localize(
-                                  {
-                                      key: 'untrustedExtensions',
-                                      comment: [
-                                          'Please ensure the markdown link syntax is not broken up with whitespace [text block](link block)'
-                                      ]
-                                  },
-                                  '[{0} extensions]({1}) are disabled or have limited functionality',
-                                  numExtensions,
-                                  `command:${LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID}`
-                              )
                           )
                       ];
             this.renderLimitationsListElement(

@@ -14,7 +14,6 @@ import { nodeModuleGlobs } from '@vswork/core/build/nodeModules.ts';
 import { runTypeScript } from '@vswork/core/build/typescript.ts';
 import * as jsoncParser from 'jsonc-parser';
 
-import { builtInExtensions, ensureBuiltInExtension, webBuiltInExtensions } from './builtInExtensions.mts';
 import { bundleExtensions, getBuildRootsForExtension } from './extensionMedia.mts';
 import { isJsonObject } from './json.mts';
 import { listExtensionFiles } from './vsce.mts';
@@ -25,12 +24,7 @@ const root = path.resolve(import.meta.dirname, '../../..');
 const minifyResource = createGlobFilter(['**/*.json', '**/*.code-snippets'], false);
 const executable = createGlobFilter(['**/*.sh'], false);
 
-function copyExtensionFile(
-    source: string,
-    output: string,
-    relative: string,
-    kind: 'bundled' | 'marketplace' | 'plain' | 'dependency'
-) {
+function copyExtensionFile(source: string, output: string, relative: string, kind: 'bundled' | 'plain' | 'dependency') {
     const destination = path.join(output, relative);
     fs.mkdirSync(path.dirname(destination), { recursive: true });
     if (kind !== 'dependency' && minifyResource(relative)) {
@@ -185,18 +179,8 @@ const excludedExtensions = [
     'vscode-api-tests',
     'vscode-colorize-tests',
     'vscode-colorize-perf-tests',
-    'vscode-test-resolver',
-    'ms-vscode.node-debug',
-    'ms-vscode.node-debug2'
+    'vscode-test-resolver'
 ];
-
-const marketplaceWebExtensionsExclude = new Set([
-    'ms-vscode.node-debug',
-    'ms-vscode.node-debug2',
-    'ms-vscode.js-debug-companion',
-    'ms-vscode.js-debug',
-    'ms-vscode.vscode-js-profile-table'
-]);
 
 function readManifest(file: string) {
     const manifest: unknown = require(file);
@@ -224,7 +208,7 @@ export function isWebExtension(manifest: Record<string, unknown>): boolean {
         }
     }
     if (isJsonObject(manifest.contributes)) {
-        for (const id of ['debuggers', 'terminal', 'typescriptServerPlugins']) {
+        for (const id of ['terminal', 'typescriptServerPlugins']) {
             if (Object.hasOwn(manifest.contributes, id)) {
                 return false;
             }
@@ -234,7 +218,6 @@ export function isWebExtension(manifest: Record<string, unknown>): boolean {
 }
 
 export async function packageNonNativeExtensions() {
-    await packageMarketplaceExtensions(false);
     await packageLocalExtensions(false, 'non-native');
 }
 
@@ -247,7 +230,7 @@ export async function packageLocalExtensions(forWeb: boolean, group: 'native' | 
         if (group !== 'all' && nativeExtensions.includes(name) !== (group === 'native')) {
             continue;
         }
-        if (excludedExtensions.includes(name) || builtInExtensions.some((extension) => extension.name === name)) {
+        if (excludedExtensions.includes(name)) {
             continue;
         }
         if (!forWeb || isWebExtension(readManifest(path.join(root, manifest)))) {
@@ -347,24 +330,47 @@ export function copySharedDependency(folder: string, destination: string, output
     }
 }
 
-export async function packageMarketplaceExtensions(forWeb: boolean) {
-    const extensions = forWeb
-        ? [...builtInExtensions.filter((e) => !marketplaceWebExtensionsExclude.has(e.name)), ...webBuiltInExtensions]
-        : builtInExtensions;
-    await Promise.all(
-        extensions.map(async (extension) => {
-            const folder = await ensureBuiltInExtension(extension);
-            if (!folder) {
-                return;
+/**
+ * Scan for built-in extensions in the given directory.
+ * Returns an array of extension entries for the builtinExtensionsScannerService.
+ */
+export function scanBuiltinExtensions(extensionsRoot: string) {
+    const extensionsPath = path.resolve(root, extensionsRoot);
+
+    if (!fs.existsSync(extensionsPath)) {
+        return [];
+    }
+
+    const scannedExtensions = [];
+    for (const extensionFolder of fs.readdirSync(extensionsPath).sort()) {
+        const packageJSONPath = path.join(extensionsPath, extensionFolder, 'package.json');
+        if (!fs.existsSync(packageJSONPath)) {
+            continue;
+        }
+        try {
+            const packageJSON: unknown = JSON.parse(fs.readFileSync(packageJSONPath, 'utf8'));
+            if (!isJsonObject(packageJSON) || !isWebExtension(packageJSON)) {
+                continue;
             }
-            const output = path.join(root, forWeb ? '.build/web/extensions' : '.build/extensions', extension.name);
-            for (const file of fs.readdirSync(folder, { recursive: true, withFileTypes: true })) {
-                if (file.isFile()) {
-                    const source = path.join(file.parentPath, file.name);
-                    const relative = path.relative(folder, source).split(path.sep).join('/');
-                    copyExtensionFile(source, output, relative, 'marketplace');
-                }
-            }
-        })
-    );
+            const children = fs.readdirSync(path.join(extensionsPath, extensionFolder)).sort();
+            const packageNLSPath = children.find((child) => child === 'package.nls.json');
+            const packageNLS: unknown = packageNLSPath
+                ? JSON.parse(fs.readFileSync(path.join(extensionsPath, extensionFolder, packageNLSPath), 'utf8'))
+                : undefined;
+            const readme = children.find((child) => /^readme(\.txt|\.md|)$/i.test(child));
+            const changelog = children.find((child) => /^changelog(\.txt|\.md|)$/i.test(child));
+
+            scannedExtensions.push({
+                extensionPath: extensionFolder,
+                packageJSON,
+                packageNLS,
+                readmePath: readme ? path.join(extensionFolder, readme) : undefined,
+                changelogPath: changelog ? path.join(extensionFolder, changelog) : undefined
+            });
+        } catch {
+            // Skip invalid extensions
+        }
+    }
+
+    return scannedExtensions;
 }

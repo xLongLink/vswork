@@ -29,7 +29,7 @@ import {
     IViewsRegistry,
     ViewContainerLocation
 } from '../../../common/views.js';
-import { SemanticSearchBehavior, VIEW_ID, VIEWLET_ID, ViewMode } from '../../../services/search/common/search.js';
+import { VIEW_ID, VIEWLET_ID, ViewMode } from '../../../services/search/common/search.js';
 import * as Constants from '../common/constants.js';
 import { getWorkspaceSymbols, IWorkspaceSymbol, searchConfigurationNode } from '../common/search.js';
 import { searchViewIcon } from './searchIcons.js';
@@ -297,39 +297,6 @@ configurationRegistry.registerConfiguration({
                 "When enabled, the legacy `findFiles` extension API honors the user's `#search.useIgnoreFiles#` setting instead of always ignoring `.gitignore`. Extensions that explicitly pass `null` as the `exclude` argument still get unfiltered results. Telemetry is emitted regardless of this setting to help decide future defaults."
             ),
             tags: ['experimental']
-        },
-        'search.searchView.semanticSearchBehavior': {
-            type: 'string',
-            description: nls.localize(
-                'search.searchView.semanticSearchBehavior',
-                'Controls the behavior of the semantic search results displayed in the Search view.'
-            ),
-            enum: [SemanticSearchBehavior.Manual, SemanticSearchBehavior.RunOnEmpty, SemanticSearchBehavior.Auto],
-            default: SemanticSearchBehavior.Manual,
-            enumDescriptions: [
-                nls.localize(
-                    'search.searchView.semanticSearchBehavior.manual',
-                    'Only request semantic search results manually.'
-                ),
-                nls.localize(
-                    'search.searchView.semanticSearchBehavior.runOnEmpty',
-                    'Request semantic results automatically only when text search results are empty.'
-                ),
-                nls.localize(
-                    'search.searchView.semanticSearchBehavior.auto',
-                    'Request semantic results automatically with every search.'
-                )
-            ],
-            tags: ['preview']
-        },
-        'search.searchView.keywordSuggestions': {
-            type: 'boolean',
-            description: nls.localize(
-                'search.searchView.keywordSuggestions',
-                'Enable keyword suggestions in the Search view.'
-            ),
-            default: false,
-            tags: ['preview']
         }
     }
 });

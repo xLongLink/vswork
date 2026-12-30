@@ -108,7 +108,6 @@ export const AccessibilityVerbositySettingId = {
     ReplEditor: 'accessibility.verbosity.replEditor',
     Comments: 'accessibility.verbosity.comments',
     DiffEditorActive: 'accessibility.verbosity.diffEditorActive',
-    Debug: 'accessibility.verbosity.debug',
     Walkthrough: 'accessibility.verbosity.walkthrough',
     ChatLevelUp: 'accessibility.verbosity.chatLevelUp',
     ReleaseNotes: 'accessibility.verbosity.releaseNotes',
@@ -311,13 +310,6 @@ const configuration: IConfigurationNode = {
             ),
             ...baseVerbosityProperty
         },
-        [AccessibilityVerbositySettingId.Debug]: {
-            description: localize(
-                'verbosity.debug',
-                'Provide information about how to access the debug console accessibility help dialog when the debug console or run and debug viewlet is focused. Note that a reload of the window is required for this to take effect.'
-            ),
-            ...baseVerbosityProperty
-        },
         [AccessibilityVerbositySettingId.Walkthrough]: {
             description: localize(
                 'verbosity.walkthrough',
@@ -474,29 +466,6 @@ const configuration: IConfigurationNode = {
                 }
             },
             tags: ['accessibility']
-        },
-        'accessibility.signals.lineHasBreakpoint': {
-            ...signalFeatureBase,
-            description: localize(
-                'accessibility.signals.lineHasBreakpoint',
-                'Plays a signal - sound (audio cue) and/or announcement (alert) - when the active line has a breakpoint.'
-            ),
-            properties: {
-                sound: {
-                    description: localize(
-                        'accessibility.signals.lineHasBreakpoint.sound',
-                        'Plays a sound when the active line has a breakpoint.'
-                    ),
-                    ...soundFeatureBase
-                },
-                announcement: {
-                    description: localize(
-                        'accessibility.signals.lineHasBreakpoint.announcement',
-                        'Announces when the active line has a breakpoint.'
-                    ),
-                    ...announcementFeatureBase
-                }
-            }
         },
         'accessibility.signals.lineHasInlineSuggestion': {
             ...defaultNoAnnouncement,
@@ -655,29 +624,6 @@ const configuration: IConfigurationNode = {
                     ),
                     ...announcementFeatureBase,
                     default: 'on'
-                }
-            }
-        },
-        'accessibility.signals.onDebugBreak': {
-            ...signalFeatureBase,
-            description: localize(
-                'accessibility.signals.onDebugBreak',
-                'Plays a signal - sound (audio cue) and/or announcement (alert) - when the debugger stopped on a breakpoint.'
-            ),
-            properties: {
-                sound: {
-                    description: localize(
-                        'accessibility.signals.onDebugBreak.sound',
-                        'Plays a sound when the debugger stopped on a breakpoint.'
-                    ),
-                    ...soundFeatureBase
-                },
-                announcement: {
-                    description: localize(
-                        'accessibility.signals.onDebugBreak.announcement',
-                        'Announces when the debugger stopped on a breakpoint.'
-                    ),
-                    ...announcementFeatureBase
                 }
             }
         },
@@ -1111,7 +1057,7 @@ const configuration: IConfigurationNode = {
             ...signalFeatureBase,
             description: localize(
                 'accessibility.signals.clear',
-                'Plays a signal - sound (audio cue) and/or announcement (alert) - when a feature is cleared (for example, the terminal, Debug Console, or Output channel).'
+                'Plays a signal - sound (audio cue) and/or announcement (alert) - when a feature is cleared (for example, the terminal or Output channel).'
             ),
             properties: {
                 sound: {
@@ -1281,14 +1227,6 @@ const configuration: IConfigurationNode = {
                 'Controls whether links should be underlined in the workbench.'
             ),
             default: false
-        },
-        'accessibility.debugWatchVariableAnnouncements': {
-            type: 'boolean',
-            description: localize(
-                'accessibility.debugWatchVariableAnnouncements',
-                'Controls whether variable changes should be announced in the debug watch view.'
-            ),
-            default: true
         },
         'accessibility.replEditor.readLastExecutionOutput': {
             type: 'boolean',

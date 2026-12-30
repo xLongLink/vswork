@@ -66,7 +66,6 @@ pub struct ServeParams {
 	pub socket_id: u16,
 	pub commit_id: Option<String>,
 	pub quality: Quality,
-	pub extensions: Vec<String>,
 	/// Optional preferred connection token.
 	#[serde(default)]
 	pub connection_token: Option<String>,

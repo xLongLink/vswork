@@ -61,7 +61,6 @@ import {
 } from '../../../services/textfile/common/textfiles.js';
 import { IWorkbenchThemeService } from '../../../services/themes/common/workbenchThemeService.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
-import { AutoRestartConfigurationKey, AutoUpdateConfigurationKey } from '../../extensions/common/extensions.js';
 import { TerminalContribSettingId } from '../../terminal/terminalContribExports.js';
 
 type TelemetryData = {
@@ -585,26 +584,6 @@ export class ConfigurationTelemetryContribution extends Disposable implements IW
                 >('window.density.layout', { settingValue: this.getValueToReport(key, target), source });
                 return;
 
-            case AutoUpdateConfigurationKey:
-                this.telemetryService.publicLog2<
-                    UpdatedSettingEvent,
-                    {
-                        owner: 'sandy081';
-                        comment: 'This is used to know if extensions are getting auto updated or not';
-                        settingValue: {
-                            classification: 'SystemMetaData';
-                            purpose: 'FeatureInsight';
-                            comment: 'value of the setting';
-                        };
-                        source: {
-                            classification: 'SystemMetaData';
-                            purpose: 'FeatureInsight';
-                            comment: 'source of the setting';
-                        };
-                    }
-                >('extensions.autoUpdate', { settingValue: this.getValueToReport(key, target), source });
-                return;
-
             case 'editor.stickyScroll.enabled':
                 this.telemetryService.publicLog2<
                     UpdatedSettingEvent,
@@ -759,25 +738,6 @@ export class ConfigurationTelemetryContribution extends Disposable implements IW
                 return;
             }
 
-            case AutoRestartConfigurationKey:
-                this.telemetryService.publicLog2<
-                    UpdatedSettingEvent,
-                    {
-                        owner: 'sandy081';
-                        comment: 'This is used to know if extensions are getting auto restarted or not';
-                        settingValue: {
-                            classification: 'SystemMetaData';
-                            purpose: 'FeatureInsight';
-                            comment: 'value of the setting';
-                        };
-                        source: {
-                            classification: 'SystemMetaData';
-                            purpose: 'FeatureInsight';
-                            comment: 'source of the setting';
-                        };
-                    }
-                >('extensions.autoRestart', { settingValue: this.getValueToReport(key, target), source });
-                return;
             case TerminalContribSettingId.SuggestEnabled:
                 this.telemetryService.publicLog2<
                     UpdatedSettingEvent,
@@ -796,25 +756,6 @@ export class ConfigurationTelemetryContribution extends Disposable implements IW
                         };
                     }
                 >('terminal.integrated.suggest.enabled', { settingValue: this.getValueToReport(key, target), source });
-                return;
-            case TerminalContribSettingId.AgentSandboxEnabled:
-                this.telemetryService.publicLog2<
-                    UpdatedSettingEvent,
-                    {
-                        owner: 'isidorn';
-                        comment: 'This is used to know if agent sandbox is enabled or not';
-                        settingValue: {
-                            classification: 'SystemMetaData';
-                            purpose: 'FeatureInsight';
-                            comment: 'value of the setting';
-                        };
-                        source: {
-                            classification: 'SystemMetaData';
-                            purpose: 'FeatureInsight';
-                            comment: 'source of the setting';
-                        };
-                    }
-                >('chat.agent.sandbox', { settingValue: this.getValueToReport(key, target), source });
                 return;
             case 'sessions.list.nestedStatus.enabled':
                 this.telemetryService.publicLog2<

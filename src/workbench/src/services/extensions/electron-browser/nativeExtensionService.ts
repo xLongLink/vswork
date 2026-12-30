@@ -6,7 +6,6 @@
 import { runWhenWindowIdle } from '@vswork/core/browser/dom.js';
 import { mainWindow } from '@vswork/core/browser/window.js';
 import { AsyncIterableEmitter, AsyncIterableProducer } from '@vswork/core/common/async.js';
-import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Schemas } from '@vswork/core/common/network.js';
 import * as performance from '@vswork/core/common/performance.js';
@@ -19,19 +18,13 @@ import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { ExtensionKind } from '@vswork/platform/environment/common/environment.js';
-import { IExtensionGalleryService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { ExtensionIdentifier, IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { INativeHostService } from '@vswork/platform/native/common/native.js';
-import {
-    INotificationService,
-    IPromptChoice,
-    NotificationPriority,
-    Severity
-} from '@vswork/platform/notification/common/notification.js';
+import { INotificationService, IPromptChoice, Severity } from '@vswork/platform/notification/common/notification.js';
 import {
     NotificationActionTelemetryId,
     NotificationTelemetryId
@@ -49,18 +42,14 @@ import {
     ResolverResult
 } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
 import { IRemoteExtensionsScannerService } from '@vswork/platform/remote/common/remoteExtensionsScanner.js';
-import { getRemoteName, isLoopbackHost, parseAuthorityWithPort } from '@vswork/platform/remote/common/remoteHosts.js';
+import { isLoopbackHost, parseAuthorityWithPort } from '@vswork/platform/remote/common/remoteHosts.js';
 import { updateProxyConfigurationsScope } from '@vswork/platform/request/common/request.js';
 import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import { IWorkspaceTrustManagementService } from '@vswork/platform/workspace/common/workspaceTrust.js';
 
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
-import {
-    EnablementState,
-    IWorkbenchExtensionEnablementService,
-    IWorkbenchExtensionManagementService
-} from '../../extensionManagement/common/extensionManagement.js';
+import { IWorkbenchExtensionEnablementService } from '../../extensionManagement/common/extensionManagement.js';
 import { IHostService } from '../../host/browser/host.js';
 import { ILifecycleService, LifecyclePhase } from '../../lifecycle/common/lifecycle.js';
 import { IRemoteAgentService } from '../../remote/common/remoteAgentService.js';
@@ -74,7 +63,6 @@ import {
     AbstractExtensionService,
     checkEnabledAndProposedAPI,
     ExtensionHostCrashTracker,
-    extensionIsEnabled,
     IExtensionHostFactory,
     isResolverExtension,
     LocalExtensions,
@@ -108,7 +96,6 @@ import {
     ExtensionHostStartup,
     IExtensionHost,
     IExtensionService,
-    toExtension,
     webWorkerExtHostConfig,
     WebWorkerExtHostConfigValue
 } from '../common/extensions.js';
@@ -139,8 +126,6 @@ export class NativeExtensionService extends AbstractExtensionService implements 
         extensionEnablementService: IWorkbenchExtensionEnablementService,
         @IFileService fileService: IFileService,
         @IProductService productService: IProductService,
-        @IWorkbenchExtensionManagementService
-        extensionManagementService: IWorkbenchExtensionManagementService,
         @IWorkspaceContextService contextService: IWorkspaceContextService,
         @IConfigurationService configurationService: IConfigurationService,
         @IExtensionManifestPropertiesService
@@ -153,11 +138,8 @@ export class NativeExtensionService extends AbstractExtensionService implements 
         @IRemoteAuthorityResolverService
         remoteAuthorityResolverService: IRemoteAuthorityResolverService,
         @INativeHostService private readonly _nativeHostService: INativeHostService,
-        @IHostService private readonly _hostService: IHostService,
         @IRemoteExplorerService
         private readonly _remoteExplorerService: IRemoteExplorerService,
-        @IExtensionGalleryService
-        private readonly _extensionGalleryService: IExtensionGalleryService,
         @IWorkspaceTrustManagementService
         private readonly _workspaceTrustManagementService: IWorkspaceTrustManagementService,
         @IDialogService dialogService: IDialogService
@@ -188,7 +170,6 @@ export class NativeExtensionService extends AbstractExtensionService implements 
             extensionEnablementService,
             fileService,
             productService,
-            extensionManagementService,
             contextService,
             configurationService,
             extensionManifestPropertiesService,
@@ -535,13 +516,6 @@ export class NativeExtensionService extends AbstractExtensionService implements 
             try {
                 resolverResult = await this._resolveAuthorityInitial(remoteAuthority);
             } catch (err) {
-                if (RemoteAuthorityResolverError.isNoResolverFound(err)) {
-                    err.isHandled = await this._handleNoResolverFound(remoteAuthority);
-                } else {
-                    if (RemoteAuthorityResolverError.isHandled(err)) {
-                        console.log(`Error handled: Not showing a notification for the error`);
-                    }
-                }
                 this._remoteAuthorityResolverService._setResolvedAuthorityError(remoteAuthority, err as Error);
 
                 // Proceed with the local extension host
@@ -638,80 +612,6 @@ export class NativeExtensionService extends AbstractExtensionService implements 
             // Expected development extension termination: When the extension host goes down we also shutdown the window
             this._nativeHostService.closeWindow()?.catch(onUnexpectedError);
         }
-    }
-
-    private async _handleNoResolverFound(remoteAuthority: string): Promise<boolean> {
-        const remoteName = getRemoteName(remoteAuthority);
-        const recommendation = this._productService.remoteExtensionTips?.[remoteName];
-        if (!recommendation) {
-            return false;
-        }
-
-        const resolverExtensionId = recommendation.extensionId;
-        const allExtensions = await this._scanAllLocalExtensions();
-        const extension = allExtensions.filter((e) => e.identifier.value === resolverExtensionId)[0];
-        if (extension) {
-            if (!extensionIsEnabled(this._logService, this._extensionEnablementService, extension, false)) {
-                const message = nls.localize(
-                    'enableResolver',
-                    "Extension '{0}' is required to open the remote window.\nOK to enable?",
-                    recommendation.friendlyName
-                );
-                this._notificationService.prompt(
-                    Severity.Info,
-                    message,
-                    [
-                        {
-                            label: nls.localize('enable', 'Enable and Reload'),
-                            run: async () => {
-                                await this._extensionEnablementService.setEnablement(
-                                    [toExtension(extension)],
-                                    EnablementState.EnabledGlobally
-                                );
-                                await this._hostService.reload();
-                            }
-                        }
-                    ],
-                    { sticky: true, priority: NotificationPriority.URGENT }
-                );
-            }
-        } else {
-            // Install the Extension and reload the window to handle.
-            const message = nls.localize(
-                'installResolver',
-                "Extension '{0}' is required to open the remote window.\nDo you want to install the extension?",
-                recommendation.friendlyName
-            );
-            this._notificationService.prompt(
-                Severity.Info,
-                message,
-                [
-                    {
-                        label: nls.localize('install', 'Install and Reload'),
-                        run: async () => {
-                            const [galleryExtension] = await this._extensionGalleryService.getExtensions(
-                                [{ id: resolverExtensionId }],
-                                CancellationToken.None
-                            );
-                            if (galleryExtension) {
-                                await this._extensionManagementService.installFromGallery(galleryExtension);
-                                await this._hostService.reload();
-                            } else {
-                                this._notificationService.error(
-                                    nls.localize(
-                                        'resolverExtensionNotFound',
-                                        '`{0}` not found on marketplace',
-                                        resolverExtensionId
-                                    )
-                                );
-                            }
-                        }
-                    }
-                ],
-                { sticky: true, priority: NotificationPriority.URGENT }
-            );
-        }
-        return true;
     }
 }
 

@@ -49,7 +49,6 @@
 		"native-keymap": "^3.5.0",
 		"node-pty": "^1.2.0-beta.19",
 		"open": "^10.1.2",
-		"playwright-core": "1.61.0-alpha-2026-06-04",
 		"socket.io-client": "^4.8.4",
 		"tar": "^7.5.24",
 		"tas-client": "0.4.6",

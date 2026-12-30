@@ -91,7 +91,6 @@ suite('LayoutService - getFloatingOuterEdgeOwners', () => {
         sideBarPosition = Position.LEFT;
         panelPosition = Position.BOTTOM;
         visibleParts = new Set<Parts>();
-        chatPartPosition: Position.LEFT | Position.RIGHT | undefined;
 
         override isFloatingPanelsEnabled(): boolean {
             return this.floatingPanelsEnabled;
@@ -101,9 +100,6 @@ suite('LayoutService - getFloatingOuterEdgeOwners', () => {
         }
         override getSideBarPosition(): Position {
             return this.sideBarPosition;
-        }
-        override getChatPartPosition(): Position.LEFT | Position.RIGHT {
-            return this.chatPartPosition ?? super.getChatPartPosition();
         }
         override getPanelPosition(): Position {
             return this.panelPosition;
@@ -225,23 +221,6 @@ suite('LayoutService - getFloatingOuterEdgeOwners', () => {
                     Parts.PANEL_PART,
                     Parts.AUXILIARYBAR_PART
                 ]);
-            }),
-
-            // A chat part sits beside the editor on its side (the side bar's by default), inside a vertical panel on that side.
-            chatPartOnAuxiliaryBarSide: owners((s) => {
-                s.chatPartPosition = Position.RIGHT;
-                s.visibleParts = new Set([Parts.SIDEBAR_PART, Parts.EDITOR_PART, Parts.CHAT_PART]);
-            }),
-            chatPartOnly: owners((s) => {
-                s.visibleParts = new Set([Parts.CHAT_PART, Parts.EDITOR_PART]);
-            }),
-            chatPartOnlySideBarRight: owners((s) => {
-                s.sideBarPosition = Position.RIGHT;
-                s.visibleParts = new Set([Parts.CHAT_PART, Parts.EDITOR_PART]);
-            }),
-            chatPartInsideVerticalPanel: owners((s) => {
-                s.panelPosition = Position.LEFT;
-                s.visibleParts = new Set([Parts.PANEL_PART, Parts.CHAT_PART, Parts.EDITOR_PART]);
             })
         };
 
@@ -257,11 +236,7 @@ suite('LayoutService - getFloatingOuterEdgeOwners', () => {
             editorOnly: { left: Parts.EDITOR_PART, right: Parts.EDITOR_PART },
             verticalPanelFull: { left: Parts.ACTIVITYBAR_PART, right: Parts.AUXILIARYBAR_PART },
             maximizedVerticalPanel: { left: Parts.PANEL_PART, right: Parts.PANEL_PART },
-            horizontalPanelVisible: { left: Parts.SIDEBAR_PART, right: Parts.AUXILIARYBAR_PART },
-            chatPartOnAuxiliaryBarSide: { left: Parts.SIDEBAR_PART, right: Parts.CHAT_PART },
-            chatPartOnly: { left: Parts.CHAT_PART, right: Parts.EDITOR_PART },
-            chatPartOnlySideBarRight: { left: Parts.EDITOR_PART, right: Parts.CHAT_PART },
-            chatPartInsideVerticalPanel: { left: Parts.PANEL_PART, right: Parts.EDITOR_PART }
+            horizontalPanelVisible: { left: Parts.SIDEBAR_PART, right: Parts.AUXILIARYBAR_PART }
         });
     });
 });
@@ -554,7 +529,6 @@ class VerticalMarginLayoutService extends TestLayoutService {
     panelPosition = Position.BOTTOM;
     panelAlignment: PanelAlignment = 'center';
     visibleParts = new Set<Parts>([Parts.TITLEBAR_PART, Parts.STATUSBAR_PART, Parts.EDITOR_PART]);
-    editorHiddenByChat = false;
 
     override isFloatingPanelsEnabled(): boolean {
         return this.floatingPanelsEnabled;
@@ -570,9 +544,6 @@ class VerticalMarginLayoutService extends TestLayoutService {
     }
     override isVisible(part: Parts): boolean {
         return this.visibleParts.has(part);
-    }
-    override isEditorHiddenByChat(): boolean {
-        return this.editorHiddenByChat;
     }
 }
 
@@ -628,32 +599,6 @@ suite('LayoutService - getFloatingPaneCompositeVerticalMargins', () => {
             maximizedAtTopEdge: { top: outer, bottom: margin },
             maximizedUnderBanner: { top: inner, bottom: margin }
         });
-    });
-
-    test('a panel beside the chat part filling the editor area keeps the gap to it', () => {
-        const besideChat = (panelPosition: Position, chatVisible: boolean) =>
-            margins(Parts.PANEL_PART, (s) => {
-                s.panelPosition = panelPosition;
-                s.visibleParts.add(Parts.PANEL_PART);
-                s.visibleParts.delete(Parts.EDITOR_PART);
-                s.editorHiddenByChat = true;
-                if (chatVisible) {
-                    s.visibleParts.add(Parts.CHAT_PART);
-                }
-            });
-
-        assert.deepStrictEqual(
-            {
-                bottomPanel: besideChat(Position.BOTTOM, true),
-                topPanel: besideChat(Position.TOP, true),
-                bottomPanelWithoutChat: besideChat(Position.BOTTOM, false)
-            },
-            {
-                bottomPanel: { top: margin, bottom: outer },
-                topPanel: { top: inner, bottom: inner },
-                bottomPanelWithoutChat: { top: inner, bottom: outer }
-            }
-        );
     });
 
     test('margins across panel positions', () => {

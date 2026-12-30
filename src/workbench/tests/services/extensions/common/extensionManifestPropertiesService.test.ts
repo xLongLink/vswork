@@ -318,10 +318,9 @@ suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
                     getExtensionManifest({ contributes: { viewsContainers: {} } }),
                     true
                 ),
-                testObject.canExecuteOnSessionsWindow(getExtensionManifest({ contributes: { debuggers: [] } }), true),
                 testObject.canExecuteOnSessionsWindow(getExtensionManifest({ contributes: { walkthroughs: [] } }), true)
             ],
-            [true, true, false, false, false, false]
+            [true, true, false, false, false]
         );
     });
 
@@ -477,7 +476,6 @@ suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
             extension('skills', { chatSkills: [{}] }),
             extension('languageFeaturesOnly', { grammars: [{}], 'markdown.markdownItPlugins': true }),
             extension('toolsWithViews', { languageModelTools: [{}], views: { explorer: [{}] } }),
-            extension('promptsWithDebugger', { chatPromptFiles: [{}], debuggers: [{}] }),
             extension('toolsWithStatusBarItem', { languageModelTools: [{}], statusBarItems: { item: {} } }),
             extension('commandsOnly', { commands: [{}] }),
             extension('noTools', { languageModelTools: [] }),
@@ -505,7 +503,6 @@ suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
                     skills: true,
                     languageFeaturesOnly: false,
                     toolsWithViews: false,
-                    promptsWithDebugger: false,
                     toolsWithStatusBarItem: false,
                     commandsOnly: false,
                     noTools: false,
@@ -631,18 +628,13 @@ suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
         assert.deepStrictEqual(
             {
                 none: features({ languageModelTools: [{}], commands: [{}] }),
-                empty: features({ views: {}, debuggers: [] }),
+                empty: features({ views: {}, walkthroughs: [] }),
                 views: features({
                     viewsWelcome: [{}],
                     viewsContainers: { activitybar: [{}] },
                     views: { explorer: [{}] }
                 }),
-                all: features({
-                    walkthroughs: [{}],
-                    statusBarItems: { item: {} },
-                    breakpoints: [{}],
-                    views: { explorer: [{}] }
-                })
+                all: features({ walkthroughs: [{}], statusBarItems: { item: {} }, views: { explorer: [{}] } })
             },
             {
                 none: [],
@@ -650,7 +642,6 @@ suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
                 views: [SessionsWindowMissingFeature.Views],
                 all: [
                     SessionsWindowMissingFeature.Views,
-                    SessionsWindowMissingFeature.Debugging,
                     SessionsWindowMissingFeature.StatusBar,
                     SessionsWindowMissingFeature.Walkthroughs
                 ]

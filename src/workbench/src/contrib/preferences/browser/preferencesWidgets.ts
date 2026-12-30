@@ -256,7 +256,6 @@ export class SettingsTargetsWidget extends Widget {
     private options: ISettingsTargetsWidgetOptions;
 
     private _settingsTarget: SettingsTarget | null = null;
-    private isAgentsMode = false;
 
     private readonly _onDidTargetChange = this._register(new Emitter<SettingsTarget>());
     readonly onDidTargetChange: Event<SettingsTarget> = this._onDidTargetChange.event;
@@ -439,7 +438,7 @@ export class SettingsTargetsWidget extends Widget {
         this.update()?.catch(onUnexpectedError);
         if (
             this.settingsTarget === ConfigurationTarget.WORKSPACE &&
-            (this.contextService.getWorkbenchState() === WorkbenchState.WORKSPACE || this.isAgentsMode)
+            this.contextService.getWorkbenchState() === WorkbenchState.WORKSPACE
         ) {
             this.updateTarget(ConfigurationTarget.USER_LOCAL)?.catch(onUnexpectedError);
         }
@@ -448,15 +447,6 @@ export class SettingsTargetsWidget extends Widget {
     /**
      * Disables the workspace target while Agents mode is active, moving a workspace target to the user target.
      */
-    setAgentsMode(isActive: boolean): void {
-        if (this.isAgentsMode !== isActive) {
-            this.isAgentsMode = isActive;
-            this.update()?.catch(onUnexpectedError);
-            if (isActive && this.settingsTarget === ConfigurationTarget.WORKSPACE) {
-                this.updateTarget(ConfigurationTarget.USER_LOCAL)?.catch(onUnexpectedError);
-            }
-        }
-    }
 
     private onLayoutSettingsChanged(): void {
         // The Layout tab hides once no named layout is active: the focus that it has goes to the User tab
@@ -493,7 +483,7 @@ export class SettingsTargetsWidget extends Widget {
     }
 
     private hasWorkspaceSettings(): boolean {
-        return this.contextService.getWorkbenchState() !== WorkbenchState.EMPTY && !this.isAgentsMode;
+        return this.contextService.getWorkbenchState() !== WorkbenchState.EMPTY;
     }
 
     private update(): Promise<void> {

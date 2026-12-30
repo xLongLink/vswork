@@ -171,8 +171,7 @@ flakySuite('WorkspacesManagementMainService', () => {
                 new UriIdentityService(fileService),
                 environmentMainService,
                 fileService,
-                logService,
-                productService
+                logService
             ),
             new TestBackupMainService(),
             new TestDialogMainService()

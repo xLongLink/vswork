@@ -5,7 +5,7 @@
 
 import { asPromise } from '@vswork/core/common/async.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
-import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
+import { KeyCode } from '@vswork/core/common/keyCodes.js';
 import * as nls from '@vswork/core/nls.js';
 import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { ICommandHandler } from '@vswork/platform/commands/common/commands.js';
@@ -295,37 +295,6 @@ registerAction2(
             if (searchView) {
                 await searchView.setTreeView(false);
             }
-        }
-    }
-);
-
-registerAction2(
-    class SearchWithAIAction extends Action2 {
-        constructor() {
-            super({
-                id: Constants.SearchCommandIds.SearchWithAIActionId,
-                title: nls.localize2('SearchWithAIAction.label', 'Search with AI'),
-                category,
-                f1: true,
-                precondition: Constants.SearchContext.hasAIResultProvider,
-                keybinding: {
-                    weight: KeybindingWeight.WorkbenchContrib,
-                    when: ContextKeyExpr.and(
-                        Constants.SearchContext.hasAIResultProvider,
-                        Constants.SearchContext.SearchViewFocusedKey
-                    ),
-                    primary: KeyMod.CtrlCmd | KeyCode.KeyI
-                }
-            });
-        }
-
-        run(accessor: ServicesAccessor, ..._args: unknown[]) {
-            return asPromise(() => {
-                const searchView = getSearchView(accessor.get(IViewsService));
-                if (searchView) {
-                    searchView.requestAIResults()?.catch(onUnexpectedError);
-                }
-            });
         }
     }
 );

@@ -51,15 +51,12 @@ import {
 } from '@vswork/platform/browserView/common/browserView.js';
 import { matchesBrowserViewSandboxSession } from '@vswork/platform/browserView/common/browserViewGroup.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
-import { getCopilotRootPaths } from '@vswork/platform/environment/common/copilotHome.js';
 import { FileSystemProviderCapabilities, IFileService } from '@vswork/platform/files/common/files.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
 import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
-import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
-import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { contrastBorder, descriptionForeground, focusBorder } from '@vswork/platform/theme/common/colors/baseColors.js';
 import {
     editorWidgetBackground,
@@ -98,7 +95,6 @@ import {
     USE_MODAL_EDITOR_SETTING,
     UseModalEditorMode
 } from '../../../services/editor/common/editorService.js';
-import { ICopilotHomeService } from '../../../services/environment/common/copilotHomeService.js';
 import { INativeWorkbenchEnvironmentService } from '../../../services/environment/electron-browser/environmentService.js';
 import { IUnattendedRestartService } from '../../../services/lifecycle/common/unattendedRestart.js';
 import { BrowserEditorInput, IBrowserEditorInputData } from '../common/browserEditorInput.js';
@@ -106,7 +102,6 @@ import {
     BrowserRemoteProxyEnabledSettingId,
     BrowserViewEventEmitters,
     BrowserViewModel,
-    BrowserViewSharingState,
     createBrowserViewEventEmitters,
     getLocalFileBrowserViewSession,
     IBrowserViewContextualFilter,
@@ -194,8 +189,6 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
      * itself is not tracked in memory: it is rediscovered dynamically via
      * {@link _findDedicatedGroup} so that it survives window reloads.
      */
-    readonly isSharingAvailable = false;
-    readonly onDidChangeSharingAvailable = Event.None;
 
     private _dedicatedWindowGroupPromise: Promise<IEditorGroup> | undefined;
 
@@ -221,13 +214,9 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
         @ILogService private readonly logService: ILogService,
         @INativeWorkbenchEnvironmentService
         private readonly environmentService: INativeWorkbenchEnvironmentService,
-        @ICopilotHomeService
-        private readonly copilotHomeService: ICopilotHomeService,
         @IThemeService private readonly themeService: IThemeService,
         @IAccessibilityService
         private readonly accessibilityService: IAccessibilityService,
-        @INotificationService
-        private readonly notificationService: INotificationService,
         @ILabelService private readonly labelService: ILabelService,
         @IFileService private readonly fileService: IFileService,
         @IUnattendedRestartService
@@ -274,22 +263,6 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
         );
         this._register(
             this.configurationService.onDidChangeConfiguration((e) => {
-                if (
-                    e.affectsConfiguration(AgentNetworkDomainSettingId.NetworkFilter) &&
-                    this.configurationService.getValue<boolean>(AgentNetworkDomainSettingId.NetworkFilter) &&
-                    [...this._known.values()].some(
-                        (input) =>
-                            input.model?.sharingState === BrowserViewSharingState.Shared &&
-                            !input.model.isDirectlyShareable
-                    )
-                ) {
-                    this.notificationService.info(
-                        localize(
-                            'browser.networkFilteringEnabled',
-                            'Agent access to browser tabs was revoked because network filtering was enabled.'
-                        )
-                    );
-                }
                 if (
                     e.affectsConfiguration(BrowserMaxHistoryEntriesSettingId) ||
                     e.affectsConfiguration(BrowserUserAgentSettingId) ||
@@ -1257,11 +1230,7 @@ export class BrowserViewWorkbenchService extends Disposable implements IBrowserV
 
     /** The candidate trusted roots on any file system. Local ones go to the window configuration as paths; remote ones are matched to the network of their scheme and authority. */
     private _getTrustedFileRoots(): URI[] {
-        // Trust Copilot roots so agents can create HTML files and open them in the browser.
-        const roots = getCopilotRootPaths(
-            this.environmentService.userHome.fsPath,
-            this.copilotHomeService.home.fsPath
-        ).map((path) => URI.file(path));
+        const roots: URI[] = [];
         if (this.workspaceTrustManagementService.isWorkspaceTrusted()) {
             for (const folder of this.workspaceContextService.getWorkspace().folders) {
                 roots.push(folder.uri);

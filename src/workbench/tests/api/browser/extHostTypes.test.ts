@@ -884,28 +884,4 @@ suite('ExtHostTypes', function () {
         assert.throws(() => types.FileDecoration.validate({ badge: 'புன்சிரிப்போடு' }));
         assert.throws(() => types.FileDecoration.validate({ badge: 'ããã' }));
     });
-
-    test('language model text parts preserve the intended audience during serialization', () => {
-        const audience = [types.LanguageModelPartAudience.User];
-        const part = new types.LanguageModelTextPart('Hello', audience);
-        assert.deepStrictEqual(part.toJSON().audience, audience);
-    });
-
-    test('runtime stable, type-def changed', function () {
-        // see https://github.com/microsoft/vscode/issues/231938
-        const m = new types.LanguageModelChatMessage(types.LanguageModelChatMessageRole.User, []);
-        assert.deepStrictEqual(m.content, []);
-        m.content = 'Hello';
-        assert.deepStrictEqual(m.content, [new types.LanguageModelTextPart('Hello')]);
-    });
-
-    test('LanguageModelError.RateLimited keeps retryAfter across serialization', function () {
-        const error = types.LanguageModelError.tryDeserialize(
-            types.serializeLanguageModelError(types.LanguageModelError.RateLimited('Too many requests', 1500))
-        );
-        assert.deepStrictEqual(
-            { name: error?.name, code: error?.code, retryAfter: error?.retryAfter },
-            { name: 'LanguageModelError', code: 'RateLimited', retryAfter: 1500 }
-        );
-    });
 });

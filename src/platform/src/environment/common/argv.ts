@@ -57,9 +57,6 @@ export interface NativeParsedArgs {
     'extensions-download-dir'?: string;
     'builtin-extensions-dir'?: string;
     'shared-data-dir'?: string;
-    'agent-plugins-dir'?: string;
-    'agents-user-data-dir'?: string;
-    'agents-extensions-dir'?: string;
     extensionDevelopmentPath?: string[]; // undefined or array of 1 or more local paths or URIs
     extensionTestsPath?: string; // either a local path or a URI
     'hidden-window'?: boolean; // only honored together with `extensionTestsPath`
@@ -75,16 +72,6 @@ export interface NativeParsedArgs {
     'inspect-brk-sharedprocess'?: string;
     'disable-extensions'?: boolean;
     'disable-extension'?: string[]; // undefined or array of 1 or more
-    'list-extensions'?: boolean;
-    'show-versions'?: boolean;
-    category?: string;
-    'install-extension'?: string[]; // undefined or array of 1 or more
-    'pre-release'?: boolean;
-    'install-builtin-extension'?: string[]; // undefined or array of 1 or more
-    'uninstall-extension'?: string[]; // undefined or array of 1 or more
-    'update-extensions'?: boolean;
-    'do-not-include-pack-dependencies'?: boolean;
-    'locate-extension'?: string[]; // undefined or array of 1 or more
     'enable-proposed-api'?: string[]; // undefined or array of 1 or more
     'open-url'?: boolean;
     'skip-release-notes'?: boolean;
@@ -95,9 +82,7 @@ export interface NativeParsedArgs {
     'export-policy-data'?: string;
     'export-default-keybindings'?: string;
     'install-source'?: string;
-    'add-mcp'?: string[];
     'disable-updates'?: boolean;
-    'share-secrets-with-agents-app'?: boolean;
     transient?: boolean;
     'use-inmemory-secretstorage'?: boolean;
     'password-store'?: string;
@@ -112,7 +97,6 @@ export interface NativeParsedArgs {
     'skip-sessions-welcome'?: boolean;
     remote?: string;
     force?: boolean;
-    'do-not-sync'?: boolean;
     'preserve-env'?: boolean;
     'force-user-env'?: boolean;
     'force-disable-user-env'?: boolean;

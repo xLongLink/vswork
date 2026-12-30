@@ -10,30 +10,16 @@ import { Language, LANGUAGE_DEFAULT } from '@vswork/core/common/platform.js';
 import { localize } from '@vswork/core/nls.js';
 import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
-import { IExtensionManagementService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { ILanguagePackItem, ILanguagePackService } from '@vswork/platform/languagePacks/common/languagePacks.js';
 import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
-import { IProgressService, ProgressLocation } from '@vswork/platform/progress/common/progress.js';
 
-import { IViewPaneContainer, ViewContainerLocation } from '../../../common/views.js';
 import { IJSONEditingService } from '../../configuration/common/jsonEditing.js';
 import { IEditorService } from '../../editor/common/editorService.js';
 import { IHostService } from '../../host/browser/host.js';
-import { IPaneCompositePartService } from '../../panecomposite/browser/panecomposite.js';
 import { ITextFileService } from '../../textfile/common/textfiles.js';
 import { IActiveLanguagePackService, ILocaleService } from '../common/locale.js';
-
-// duplicate of IExtensionsViewPaneContainer in contrib
-interface IExtensionsViewPaneContainer extends IViewPaneContainer {
-    readonly searchValue: string | undefined;
-    search(text: string): void;
-    refresh(): Promise<void>;
-}
-
-// duplicate of VIEWLET_ID in contrib/extensions
-const EXTENSIONS_VIEWLET_ID = 'workbench.view.extensions';
 
 class NativeLocaleService implements ILocaleService {
     _serviceBrand: undefined;
@@ -47,11 +33,6 @@ class NativeLocaleService implements ILocaleService {
         private readonly notificationService: INotificationService,
         @ILanguagePackService
         private readonly languagePackService: ILanguagePackService,
-        @IPaneCompositePartService
-        private readonly paneCompositePartService: IPaneCompositePartService,
-        @IExtensionManagementService
-        private readonly extensionManagementService: IExtensionManagementService,
-        @IProgressService private readonly progressService: IProgressService,
         @ITextFileService private readonly textFileService: ITextFileService,
         @IEditorService private readonly editorService: IEditorService,
         @IDialogService private readonly dialogService: IDialogService,
@@ -107,34 +88,11 @@ class NativeLocaleService implements ILocaleService {
         }
         const installedLanguages = await this.languagePackService.getInstalledLanguages();
         try {
-            // Only Desktop has the concept of installing language packs so we only do this for Desktop
-            // and only if the language pack is not installed
-            if (!installedLanguages.some((installedLanguage) => installedLanguage.id === languagePackItem.id)) {
-                // Only actually install a language pack from Microsoft
-                if (languagePackItem.galleryExtension?.publisher.toLowerCase() !== 'ms-ceintl') {
-                    // Show the view so the user can see the language pack that they should install
-                    // as of now, there are no 3rd party language packs available on the Marketplace.
-                    const viewlet = await this.paneCompositePartService.openPaneComposite(
-                        EXTENSIONS_VIEWLET_ID,
-                        ViewContainerLocation.Sidebar
-                    );
-                    (viewlet?.getViewPaneContainer() as IExtensionsViewPaneContainer).search(
-                        `@id:${languagePackItem.extensionId}`
-                    );
-                    return;
-                }
-
-                await this.progressService.withProgress(
-                    {
-                        location: ProgressLocation.Notification,
-                        title: localize('installing', 'Installing {0} language support...', languagePackItem.label)
-                    },
-                    (_progress) =>
-                        this.extensionManagementService.installFromGallery(languagePackItem.galleryExtension!, {
-                            // Setting this to false is how you get the extension to be synced with Settings Sync (if enabled).
-                            isMachineScoped: false
-                        })
+            if (locale && !installedLanguages.some((language) => language.id === locale)) {
+                this.notificationService.warn(
+                    localize('unavailableLocale', 'Language support for {0} is unavailable.', languagePackItem.label)
                 );
+                return;
             }
 
             if (!skipDialog && !(await this.showRestartDialog(languagePackItem.label))) {

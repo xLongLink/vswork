@@ -15,8 +15,7 @@ import { NativeParsedArgs } from '../common/argv.js';
 const helpCategories = {
     o: localize('optionsUpperCase', 'Options'),
     e: localize('extensionsManagement', 'Extensions Management'),
-    t: localize('troubleshooting', 'Troubleshooting'),
-    m: localize('mcp', 'Model Context Protocol')
+    t: localize('troubleshooting', 'Troubleshooting')
 };
 
 export interface Option<OptionType> {
@@ -184,57 +183,6 @@ export const OPTIONS: OptionDescriptions<Required<NativeParsedArgs>> = {
     'extensions-download-dir': { type: 'string' },
     'builtin-extensions-dir': { type: 'string' },
     'shared-data-dir': { type: 'string' },
-    'list-extensions': {
-        type: 'boolean',
-        cat: 'e',
-        description: localize('listExtensions', 'List the installed extensions.')
-    },
-    'agent-plugins-dir': { type: 'string' },
-    'agents-user-data-dir': { type: 'string' },
-    'agents-extensions-dir': { type: 'string' },
-    'show-versions': {
-        type: 'boolean',
-        cat: 'e',
-        description: localize('showVersions', 'Show versions of installed extensions, when using --list-extensions.')
-    },
-    category: {
-        type: 'string',
-        allowEmptyValue: true,
-        cat: 'e',
-        description: localize(
-            'category',
-            'Filters installed extensions by provided category, when using --list-extensions.'
-        ),
-        args: 'category'
-    },
-    'install-extension': {
-        type: 'string[]',
-        cat: 'e',
-        args: 'ext-id | path',
-        description: localize(
-            'installExtension',
-            "Installs or updates an extension. The argument is either an extension id or a path to a VSIX. The identifier of an extension is '${publisher}.${name}'. Use '--force' argument to update to latest version. To install a specific version provide '@${version}'. For example: 'vscode.csharp@1.2.3'."
-        )
-    },
-    'pre-release': {
-        type: 'boolean',
-        cat: 'e',
-        description: localize(
-            'install prerelease',
-            'Installs the pre-release version of the extension, when using --install-extension'
-        )
-    },
-    'uninstall-extension': {
-        type: 'string[]',
-        cat: 'e',
-        args: 'ext-id',
-        description: localize('uninstallExtension', 'Uninstalls an extension.')
-    },
-    'update-extensions': {
-        type: 'boolean',
-        cat: 'e',
-        description: localize('updateExtensions', 'Update the installed extensions.')
-    },
     'enable-proposed-api': {
         type: 'string[]',
         allowEmptyValue: true,
@@ -243,16 +191,6 @@ export const OPTIONS: OptionDescriptions<Required<NativeParsedArgs>> = {
         description: localize(
             'experimentalApis',
             'Enables proposed API features for extensions. Can receive one or more extension IDs to enable individually.'
-        )
-    },
-
-    'add-mcp': {
-        type: 'string[]',
-        cat: 'm',
-        args: 'json',
-        description: localize(
-            'addMcp',
-            'Adds a Model Context Protocol server definition to the user profile. Accepts JSON input in the form \'{"name":"server-name","command":...}\''
         )
     },
 
@@ -370,7 +308,6 @@ export const OPTIONS: OptionDescriptions<Required<NativeParsedArgs>> = {
     'folder-uri': { type: 'string[]', cat: 'o', args: 'uri' },
     'file-uri': { type: 'string[]', cat: 'o', args: 'uri' },
 
-    'locate-extension': { type: 'string[]' },
     extensionDevelopmentPath: { type: 'string[]' },
     extensionDevelopmentKind: { type: 'string[]' },
     extensionTestsPath: { type: 'string' },
@@ -394,7 +331,6 @@ export const OPTIONS: OptionDescriptions<Required<NativeParsedArgs>> = {
     'disable-telemetry': { type: 'boolean' },
     'telemetry-level': { type: 'string' },
     'disable-updates': { type: 'boolean' },
-    'share-secrets-with-agents-app': { type: 'boolean' },
     transient: {
         type: 'boolean',
         cat: 't',
@@ -413,10 +349,7 @@ export const OPTIONS: OptionDescriptions<Required<NativeParsedArgs>> = {
     'open-url': { type: 'boolean' },
     'file-write': { type: 'boolean' },
     'file-chmod': { type: 'boolean' },
-    'install-builtin-extension': { type: 'string[]' },
     force: { type: 'boolean' },
-    'do-not-sync': { type: 'boolean' },
-    'do-not-include-pack-dependencies': { type: 'boolean' },
     trace: { type: 'boolean' },
     'trace-memory-infra': { type: 'boolean' },
     'trace-category-filter': { type: 'string' },

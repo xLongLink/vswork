@@ -162,27 +162,7 @@ export const serverOptions: OptionDescriptions<Required<ServerParsedArgs>> = {
     'extensions-dir': OPTIONS['extensions-dir'],
     'extensions-download-dir': OPTIONS['extensions-download-dir'],
     'builtin-extensions-dir': OPTIONS['builtin-extensions-dir'],
-    'install-extension': OPTIONS['install-extension'],
-    'install-builtin-extension': OPTIONS['install-builtin-extension'],
-    'update-extensions': OPTIONS['update-extensions'],
-    'uninstall-extension': OPTIONS['uninstall-extension'],
-    'list-extensions': OPTIONS['list-extensions'],
-    'locate-extension': OPTIONS['locate-extension'],
-
-    'show-versions': OPTIONS['show-versions'],
-    category: OPTIONS.category,
-    force: OPTIONS.force,
-    'do-not-sync': OPTIONS['do-not-sync'],
-    'do-not-include-pack-dependencies': OPTIONS['do-not-include-pack-dependencies'],
-    'pre-release': OPTIONS['pre-release'],
-    'start-server': {
-        type: 'boolean',
-        cat: 'e',
-        description: nls.localize(
-            'start-server',
-            "Start the server when installing or uninstalling extensions. To be used in combination with 'install-extension', 'install-builtin-extension' and 'uninstall-extension'."
-        )
-    },
+    'start-server': { type: 'boolean' },
 
     /* ----- remote development options ----- */
 
@@ -310,19 +290,6 @@ export interface ServerParsedArgs {
     'extensions-dir'?: string;
     'extensions-download-dir'?: string;
     'builtin-extensions-dir'?: string;
-    'install-extension'?: string[];
-    'install-builtin-extension'?: string[];
-    'update-extensions'?: boolean;
-    'uninstall-extension'?: string[];
-    'list-extensions'?: boolean;
-    'locate-extension'?: string[];
-    'show-versions'?: boolean;
-    category?: string;
-    force?: boolean; // used by install-extension
-    'do-not-sync'?: boolean; // used by install-extension
-    'pre-release'?: boolean; // used by install-extension
-    'do-not-include-pack-dependencies'?: boolean; // used by install-extension
-
     'start-server'?: boolean;
 
     /* ----- remote development options ----- */

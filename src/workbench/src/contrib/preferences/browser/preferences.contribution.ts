@@ -67,7 +67,6 @@ import {
 } from '../../../services/userDataProfile/common/userDataProfile.js';
 import { ExplorerFolderContext, ExplorerRootContext } from '../../files/common/files.js';
 import {
-    CONTEXT_AI_SETTING_RESULTS_AVAILABLE,
     CONTEXT_HAS_WORKSPACE_SETTINGS,
     CONTEXT_KEYBINDING_FOCUS,
     CONTEXT_KEYBINDINGS_EDITOR,
@@ -103,8 +102,7 @@ import {
     OPEN_USER_SETTINGS_UI_TITLE,
     REQUIRE_TRUSTED_WORKSPACE_SETTING_TAG,
     SETTINGS_EDITOR_COMMAND_CLEAR_SEARCH_RESULTS,
-    SETTINGS_EDITOR_COMMAND_SHOW_CONTEXT_MENU,
-    SETTINGS_EDITOR_COMMAND_TOGGLE_AI_SEARCH
+    SETTINGS_EDITOR_COMMAND_SHOW_CONTEXT_MENU
 } from '../common/preferences.js';
 import { PreferencesContribution } from '../common/preferencesContribution.js';
 import { KeybindingsEditor } from './keybindingsEditor.js';
@@ -625,32 +623,6 @@ class PreferencesActionsContribution extends Disposable implements IWorkbenchCon
                                 .get(IPreferencesService)
                                 .openSettings({ jsonEditor: false, query: '@tag:usesOnlineServices' })
                                 ?.catch(onUnexpectedError);
-                        }
-                    }
-                }
-            )
-        );
-        this._register(
-            registerAction2(
-                class extends Action2 {
-                    constructor() {
-                        super({
-                            id: SETTINGS_EDITOR_COMMAND_TOGGLE_AI_SEARCH,
-                            precondition: CONTEXT_SETTINGS_EDITOR,
-                            keybinding: {
-                                primary: KeyMod.CtrlCmd | KeyCode.KeyI,
-                                weight: KeybindingWeight.EditorContrib,
-                                when: CONTEXT_AI_SETTING_RESULTS_AVAILABLE
-                            },
-                            category,
-                            f1: true,
-                            title: nls.localize2('settings.toggleAiSearch', 'Toggle AI Settings Search')
-                        });
-                    }
-                    run(accessor: ServicesAccessor) {
-                        const editorPane = accessor.get(IEditorService).activeEditorPane;
-                        if (editorPane instanceof SettingsEditor2) {
-                            editorPane.toggleAiSearch();
                         }
                     }
                 }

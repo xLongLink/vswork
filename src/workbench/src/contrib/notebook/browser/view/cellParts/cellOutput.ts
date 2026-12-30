@@ -23,7 +23,6 @@ import { IInstantiationService } from '@vswork/platform/instantiation/common/ins
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
 
-import { IExtensionsWorkbenchService } from '../../../../extensions/common/extensions.js';
 import { NotebookTextModel } from '../../../common/model/notebookTextModel.js';
 import {
     CellUri,
@@ -46,7 +45,7 @@ import {
     ICellViewModel,
     IInsetRenderOutput,
     INotebookEditorDelegate,
-    JUPYTER_EXTENSION_ID,
+    renderMissingOutput,
     RenderOutputType
 } from '../../notebookBrowser.js';
 import { mimetypeIcon } from '../../notebookIcons.js';
@@ -98,8 +97,6 @@ class CellOutputElement extends Disposable {
         @IQuickInputService private readonly quickInputService: IQuickInputService,
         @IContextKeyService parentContextKeyService: IContextKeyService,
         @IMenuService private readonly menuService: IMenuService,
-        @IExtensionsWorkbenchService
-        private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
         @IInstantiationService
         private readonly instantiationService: IInstantiationService
     ) {
@@ -292,7 +289,7 @@ class CellOutputElement extends Disposable {
                   source: this.output,
                   mimeType: selectedPresentation.mimeType
               }
-            : this._renderMissingRenderer(this.output, selectedPresentation.mimeType);
+            : renderMissingOutput(this.output, selectedPresentation.mimeType);
 
         this.output.pickedMimeType = selectedPresentation;
 
@@ -307,58 +304,6 @@ class CellOutputElement extends Disposable {
         innerContainer.classList.add('background');
 
         return { initRenderIsSynchronous: false };
-    }
-
-    private _renderMissingRenderer(
-        viewModel: ICellOutputViewModel,
-        preferredMimeType: string | undefined
-    ): IInsetRenderOutput {
-        if (!viewModel.model.outputs.length) {
-            return this._renderMessage(viewModel, nls.localize('empty', 'Cell has no output'));
-        }
-
-        if (!preferredMimeType) {
-            const mimeTypes = viewModel.model.outputs.map((op) => op.mime);
-            const mimeTypesMessage = mimeTypes.join(', ');
-            return this._renderMessage(
-                viewModel,
-                nls.localize(
-                    'noRenderer.2',
-                    'No renderer could be found for output. It has the following mimetypes: {0}',
-                    mimeTypesMessage
-                )
-            );
-        }
-
-        return this._renderSearchForMimetype(viewModel, preferredMimeType);
-    }
-
-    private _renderSearchForMimetype(viewModel: ICellOutputViewModel, mimeType: string): IInsetRenderOutput {
-        const query = `@tag:notebookRenderer ${mimeType}`;
-
-        const p = DOM.$(
-            'p',
-            undefined,
-            `No renderer could be found for mimetype "${mimeType}", but one might be available on the Marketplace.`
-        );
-        const a = DOM.$(
-            'a',
-            {
-                href: `command:workbench.extensions.search?%22${query}%22`,
-                class: 'monaco-button monaco-text-button',
-                tabindex: 0,
-                role: 'button',
-                style: 'padding: 8px; text-decoration: none; color: rgb(255, 255, 255); background-color: rgb(14, 99, 156); max-width: 200px;'
-            },
-            `Search Marketplace`
-        );
-
-        return { type: RenderOutputType.Html, source: viewModel, htmlContent: p.outerHTML + a.outerHTML };
-    }
-
-    private _renderMessage(viewModel: ICellOutputViewModel, message: string): IInsetRenderOutput {
-        const el = DOM.$('p', undefined, message);
-        return { type: RenderOutputType.Html, source: viewModel, htmlContent: el.outerHTML };
     }
 
     private shouldEnableCopy(mimeTypes: readonly IOrderedMimeType[]) {
@@ -488,14 +433,6 @@ class CellOutputElement extends Disposable {
             }
         });
 
-        if (unsupportedItems.some((m) => JUPYTER_RENDERER_MIMETYPES.includes(m.id!))) {
-            unsupportedItems.push({
-                label: nls.localize('installJupyterPrompt', 'Install additional renderers from the marketplace'),
-                id: 'installRenderers',
-                index: mimeTypes.length
-            });
-        }
-
         const disposables = new DisposableStore();
         const picker = disposables.add(this.quickInputService.createQuickPick({ useSeparators: true }));
         picker.items = [...items, { type: 'separator' }, ...unsupportedItems];
@@ -524,11 +461,6 @@ class CellOutputElement extends Disposable {
             return;
         }
 
-        if (pick.id === 'installRenderers') {
-            this._showJupyterExtension()?.catch(onUnexpectedError);
-            return;
-        }
-
         // user chooses another mimetype
         const nextElement = outputItemDiv.nextElementSibling;
         this.toolbarDisposables.clear();
@@ -551,10 +483,6 @@ class CellOutputElement extends Disposable {
         this.render(nextElement as HTMLElement);
         this._validateFinalOutputHeight(false);
         this._relayoutCell();
-    }
-
-    private async _showJupyterExtension() {
-        await this.extensionsWorkbenchService.openSearch(`@id:${JUPYTER_EXTENSION_ID}`);
     }
 
     private _generateRendererInfo(renderId: string): string {
@@ -1039,24 +967,3 @@ export class CellOutputContainer extends CellContentPart {
         super.dispose();
     }
 }
-
-const JUPYTER_RENDERER_MIMETYPES = [
-    'application/geo+json',
-    'application/vdom.v1+json',
-    'application/vnd.dataresource+json',
-    'application/vnd.plotly.v1+json',
-    'application/vnd.vega.v2+json',
-    'application/vnd.vega.v3+json',
-    'application/vnd.vega.v4+json',
-    'application/vnd.vega.v5+json',
-    'application/vnd.vegalite.v1+json',
-    'application/vnd.vegalite.v2+json',
-    'application/vnd.vegalite.v3+json',
-    'application/vnd.vegalite.v4+json',
-    'application/x-nteract-model-debug+json',
-    'image/svg+xml',
-    'text/latex',
-    'text/vnd.plotly.v1+html',
-    'application/vnd.jupyter.widget-view+json',
-    'application/vnd.code.notebook.error'
-];
