@@ -198,6 +198,7 @@ import './contrib/telemetry/browser/telemetry.contribution.js';
 
 // Preferences
 import './contrib/preferences/browser/preferences.contribution.js';
+import './contrib/preferences/browser/configurationEditing.js';
 import './contrib/preferences/browser/keybindingsEditorContribution.js';
 import './contrib/preferences/browser/preferencesSearch.js';
 
@@ -250,12 +251,14 @@ import './contrib/search/browser/searchView.js';
 
 // Search Editor
 import './contrib/searchEditor/browser/searchEditor.contribution.js';
+import './contrib/searchEditor/browser/searchResultFeatures.js';
 
 // Sash
 import './contrib/sash/browser/sash.contribution.js';
 
 // Git
 import './contrib/git/browser/git.contributions.js';
+import './contrib/git/browser/remoteSource.js';
 import './contrib/github/browser/githubLinkPresentation.contribution.js';
 
 // SCM
@@ -271,6 +274,7 @@ import './contrib/processExplorer/browser/processExplorer.contribution.js';
 
 // Merge Editor
 import './contrib/mergeEditor/browser/mergeEditor.contribution.js';
+import './contrib/mergeEditor/browser/mergeMarkers/conflictActions.js';
 
 // Multi Diff Editor
 import './contrib/multiDiffEditor/browser/multiDiffEditor.contribution.js';

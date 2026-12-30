@@ -1,6 +1,0 @@
-src/**
-build/**
-esbuild*.mts
-tsconfig*.json
-**/*.tsbuildinfo
-

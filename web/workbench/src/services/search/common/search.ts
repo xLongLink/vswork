@@ -37,10 +37,8 @@ export const SEARCH_RESULT_LANGUAGE_ID = 'search-result';
 export const SEARCH_EXCLUDE_CONFIG = 'search.exclude';
 export const DEFAULT_MAX_SEARCH_RESULTS = 20000;
 
-// Warning: this pattern is used in the search editor to detect offsets. If you
-// change this, also change the search-result built-in extension
-const SEARCH_ELIDED_PREFIX = '⟪ ';
-const SEARCH_ELIDED_SUFFIX = ' characters skipped ⟫';
+export const SEARCH_ELIDED_PREFIX = '⟪ ';
+export const SEARCH_ELIDED_SUFFIX = ' characters skipped ⟫';
 const SEARCH_ELIDED_MIN_LEN = (SEARCH_ELIDED_PREFIX.length + SEARCH_ELIDED_SUFFIX.length + 5) * 2;
 
 export const ISearchService = createDecorator<ISearchService>('searchService');

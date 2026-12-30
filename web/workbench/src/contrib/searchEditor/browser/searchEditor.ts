@@ -6,11 +6,11 @@
 import * as DOM from '@vswork/core/browser/dom.js';
 import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
 import { alert } from '@vswork/core/browser/ui/aria/aria.js';
-import { Delayer } from '@vswork/core/common/async.js';
+import { Delayer, RunOnceScheduler } from '@vswork/core/common/async.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { handleAsync, onUnexpectedError } from '@vswork/core/common/errors.js';
 import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
-import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import './media/searchEditor.css';
@@ -953,6 +953,20 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
         }
 
         this.searchResultEditor.setModel(resultsModel);
+        const prefixes = this.searchResultEditor.createDecorationsCollection();
+        const decorate = this.inputDisposables.add(new RunOnceScheduler(() => {
+            const matches = resultsModel.findMatches('^\\s+\\d+(: |  )', false, true, true, null, true, 20000);
+            prefixes.set(matches.map(({ range, matches }) => ({
+                range,
+                options: {
+                    description: 'search-result-prefix',
+                    inlineClassName: matches?.[1] === ': ' ? 'search-match-prefix' : 'search-context-prefix'
+                }
+            })));
+        }, 100));
+        this.inputDisposables.add(toDisposable(() => prefixes.clear()));
+        this.inputDisposables.add(resultsModel.onDidChangeContent(() => decorate.schedule()));
+        decorate.schedule();
         this.pauseSearching = true;
 
         this.toggleRunAgainMessage(
