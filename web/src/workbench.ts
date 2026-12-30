@@ -1,0 +1,166 @@
+import { Connection } from './connection';
+import { type Engine, type Resource, workspaceFiles } from './files';
+import type { Workspace } from './protocol';
+import { workspaceTerminal } from './terminal';
+
+export type Project =
+    | { name: string; handle: FileSystemDirectoryHandle | File[] }
+    | { origin: string; secret: string; workspace: Workspace };
+export interface Session {
+    project: Project;
+    projects(): void;
+    close(): void;
+    connected(value: boolean): void;
+}
+
+export const configurationDefaults = {
+    'window.autoDetectColorScheme': true,
+    'workbench.startupEditor': 'none',
+    'terminal.integrated.enablePersistentSessions': false
+};
+export async function loadEngine(): Promise<Engine> {
+    const out = new URL('./out/', location.href).href;
+    Object.assign(globalThis, { _VSCODE_FILE_ROOT: out });
+    await import(out + 'nls.messages.js');
+    const mod: unknown = await import(out + 'vs/workbench/workbench.web.main.internal.js');
+    if (
+        !mod ||
+        typeof mod !== 'object' ||
+        !('files' in mod) ||
+        !('create' in mod) ||
+        typeof mod.create !== 'function'
+    ) {
+        throw new Error('Rebuild the VSWork browser runtime for API support.');
+    }
+    const style = document.createElement('link');
+    style.rel = 'stylesheet';
+    style.href = out + 'vs/workbench/workbench.web.main.internal.css';
+    await new Promise<void>((resolve, reject) => {
+        style.onload = () => resolve();
+        style.onerror = () => reject(new Error('Could not load the workbench stylesheet.'));
+        document.head.append(style);
+    });
+    return mod as Engine;
+}
+
+export async function open(session: Session) {
+    const engine = await loadEngine();
+    const { project } = session;
+    if ('handle' in project) {
+        const { handle } = project;
+        const uri = engine.URI.from({
+            scheme: Array.isArray(handle) ? 'snapshot' : 'file',
+            authority: '',
+            path: '/' + project.name
+        });
+        start(engine, uri, session, { localFolder: handle });
+        return;
+    }
+    const { origin, secret, workspace } = project;
+    const { name } = workspace;
+    const credentials = { token: secret, workspace: name };
+    let active: Connection | undefined;
+    const authority = new URL(origin).host;
+    const folderUri = engine.URI.from({ scheme: 'vswork', authority, path: '/' + name });
+    const { provider, onChange } = workspaceFiles(engine, folderUri, () => {
+        if (!active) {
+            throw new Error('Workspace disconnected.');
+        }
+        return active;
+    });
+
+    let connecting: Promise<void> | undefined;
+    let lastRetry = 0;
+    function reconnect() {
+        if (active) {
+            return Promise.resolve();
+        }
+        connecting ??= connect().finally(() => {
+            connecting = undefined;
+        });
+        return connecting;
+    }
+
+    async function connect() {
+        const socket = new Connection(origin, (event) => {
+            if (active === socket) {
+                active = undefined;
+                session.connected(false);
+                const message = `Workspace disconnected (${event.code}). ${event.reason}`;
+                if (event.code === 1006 && Date.now() - lastRetry > 15000) {
+                    lastRetry = Date.now();
+                    void reconnect().catch(() => offerReconnect(message));
+                } else {
+                    void offerReconnect(message);
+                }
+            }
+        });
+        try {
+            const initial = await socket.send(credentials);
+            if (!('entries' in initial)) {
+                throw new Error('Invalid workspace response.');
+            }
+            socket.onChange = onChange;
+            active = socket;
+            session.connected(true);
+        } catch (error) {
+            socket.close();
+            throw error;
+        }
+    }
+
+    async function offerReconnect(message: string) {
+        const choice = await engine.window.showInformationMessage(message, 'Reconnect');
+        if (choice) {
+            try {
+                await reconnect();
+            } catch {
+                void offerReconnect('Unable to reconnect.');
+            }
+        }
+    }
+
+    await reconnect();
+    start(engine, folderUri, session, {
+        workspaceFileSystem: provider,
+        importSpreadsheet: workspace.gridcraft ? provider.importSpreadsheet : undefined,
+        workspaceTerminal: workspace.terminal ? workspaceTerminal.bind(null, engine, origin, credentials) : undefined,
+        commands: [
+            ...(workspace.terminal
+                ? [
+                      {
+                          id: 'vswork.gitStatus',
+                          label: 'VSWork: Git Status',
+                          handler: () =>
+                              engine.window.createTerminal({
+                                  name: 'Git',
+                                  pty: workspaceTerminal(engine, origin, credentials, {
+                                      executable: 'git',
+                                      args: ['status']
+                                  })
+                              })
+                      }
+                  ]
+                : []),
+            { id: 'vswork.disconnect', label: 'VSWork: Disconnect', handler: session.close },
+            { id: 'vswork.reconnect', label: 'VSWork: Reconnect', handler: () => (active ? undefined : reconnect()) },
+            {
+                id: 'vswork.connect',
+                label: 'VSWork: Connect in New Window',
+                handler: () => window.open('./', '_blank', 'noopener')
+            }
+        ]
+    });
+}
+
+function start(engine: Engine, folderUri: Resource, session: Session, options: object) {
+    document.querySelector('#project-styles')?.remove();
+    document.body.replaceChildren();
+    engine.create(document.body, {
+        workspaceProvider: { workspace: { folderUri }, trusted: false, open: () => Promise.resolve(false) },
+        configurationDefaults,
+        showProjects: session.projects,
+        commands: [{ id: 'vswork.closeProject', label: 'VSWork: Close Project', handler: session.close }],
+        ...options
+    });
+}

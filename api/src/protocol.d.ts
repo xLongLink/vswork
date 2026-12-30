@@ -89,7 +89,7 @@ export type Reply =
     };
 
 /**
- * GET /v1/workspaces returns Workspace[]. Open /v1/workspace, send credentials first, then one request per reply.
+ * GET /v1/workspace returns the single Workspace. The credentials must match its name. Open /v1/workspace, send credentials first, then one request per reply.
  */
 export interface WorkspaceProtocol {
   change: FileChange;
@@ -107,7 +107,7 @@ export interface Workspace {
   name: string;
   terminal?: boolean;
   gridcraft?: boolean;
-  status: "running" | "idle" | "stopped";
+  status: "running" | "idle";
 }
 export interface Credentials {
   token: string;

@@ -62,6 +62,15 @@ make web
 
 Open http://127.0.0.1:5173. From Projects, choose **Open Folder** for a browser-local project on supported browsers, or **Connect to Server** to use http://127.0.0.1:8787 with the token printed by the API. `WORKSPACE` defaults to the current directory. Only serve trusted folders. The first browser build downloads the checksum-verified ArtCraft archive.
 
+Each API serves exactly one workspace. For example, run these in separate terminals:
+
+```sh
+make api WORKSPACE=/srv/team-a/project PORT=8787 LIFECYCLE=persistent
+make api WORKSPACE=/srv/team-b/project PORT=8788 LIFECYCLE=persistent
+```
+
+Connect to the first address, then use **Switch Project** in the title bar to connect to the second. Projects distinguishes servers by origin, even when folder names match. Switching keeps edits and terminals alive while the page stays open.
+
 Linux enables terminals, Git and process tasks by default. Anyone with the API token can run commands as your user, including outside the workspace. Use `make api VSWORK_TERMINAL=0` to disable these features.
 
 `make api` shuts down after 30 seconds without a connected workspace. Use `make api LIFECYCLE=persistent` to keep it available during the first web build or for remote use. Running the server directly defaults to persistent mode.

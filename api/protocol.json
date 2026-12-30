@@ -1,6 +1,6 @@
 {
   "title": "WorkspaceProtocol",
-  "description": "GET /v1/workspaces returns Workspace[]. Open /v1/workspace, send credentials first, then one request per reply.",
+  "description": "GET /v1/workspace returns the single Workspace. The credentials must match its name. Open /v1/workspace, send credentials first, then one request per reply.",
   "type": "object",
   "additionalProperties": false,
   "required": ["workspace", "credentials", "request", "reply", "change", "terminal"],
@@ -30,7 +30,7 @@
       "properties": {
         "name": { "type": "string" }, "terminal": { "type": "boolean" },
         "gridcraft": { "type": "boolean" },
-        "status": { "enum": ["running", "idle", "stopped"] }
+        "status": { "enum": ["running", "idle"] }
       }
     },
     "credentials": {

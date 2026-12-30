@@ -1,20 +1,25 @@
 import { realpathSync, statSync } from 'node:fs';
-import { basename, extname, join } from 'node:path';
+import { basename } from 'node:path';
 
 import type { ServerWebSocket } from 'bun';
 
-import type { FileChange, Operation, Reply, Workspace } from './protocol';
+import type { Operation, Workspace } from './protocol';
+import { createWorkspace } from './workspace';
 
-type Client = ServerWebSocket<{
-    project?: Project;
-    pending?: number;
-    deadline?: Timer;
-    terminal: boolean;
-    shell?: Bun.Subprocess;
-}>;
+type Client = ServerWebSocket<{ pending?: boolean; deadline?: Timer; terminal: boolean; shell?: Bun.Subprocess }>;
 const terminals = (Bun.env.VSWORK_TERMINAL ?? '1') === '1' && process.platform === 'linux';
-const gridcraft = Bun.env.VSWORK_GRIDCRAFT && realpathSync(Bun.env.VSWORK_GRIDCRAFT);
-const projects = new Map<string, Project>();
+const gridcraft = Bun.env.VSWORK_GRIDCRAFT;
+if (gridcraft) Bun.env.VSWORK_GRIDCRAFT = realpathSync(gridcraft);
+if (process.argv.length !== 3) throw new Error('Pass exactly one workspace directory.');
+const root = realpathSync(process.argv[2]);
+const name = basename(root);
+if (!name || !statSync(root).isDirectory()) throw new Error('Invalid workspace directory.');
+const clients = new Set<Client>();
+const workspace = createWorkspace(root, (change) => {
+    for (const client of clients) {
+        if (!client.data.terminal) client.send(JSON.stringify(change));
+    }
+});
 const lifecycle = Bun.env.LIFECYCLE ?? 'persistent';
 if (lifecycle !== 'managed' && lifecycle !== 'persistent') {
     throw new Error('LIFECYCLE must be managed or persistent.');
@@ -24,92 +29,37 @@ const idle = Number(Bun.env.IDLE_MS ?? (managed ? 30_000 : 1_800_000));
 const token = Bun.env.VSWORK_TOKEN || crypto.randomUUID();
 const origin = new URL(Bun.env.WEB_ORIGIN ?? 'http://127.0.0.1:5173').origin;
 let shutdown: Timer | undefined;
-let sequence = 0;
+if (!Number.isSafeInteger(idle) || idle < 1 || idle > 2147483647) throw new Error('Invalid IDLE_MS.');
 
 function scheduleShutdown() {
-    if (managed && ![...projects.values()].some((p) => p.clients.size)) {
-        clearTimeout(shutdown);
-        shutdown = setTimeout(stop, idle);
-    }
+    if (managed && !clients.size) shutdown = setTimeout(stop, idle);
 }
 
-class Project {
-    clients = new Set<Client>();
-    worker?: ReturnType<typeof this.start>;
-    timeout?: Timer;
+async function send(client: Client, request: Operation) {
+    client.data.pending = true;
+    const reply = await workspace.handle(request);
+    client.data.pending = false;
+    if (clients.has(client)) client.send(JSON.stringify(reply));
+}
 
-    constructor(readonly root: string) {}
-
-    start() {
-        const entry = join(import.meta.dir, `workspace${extname(import.meta.path)}`);
-        const child = Bun.spawn([process.execPath, entry, this.root], {
-            env: { PATH: Bun.env.PATH, TMPDIR: Bun.env.TMPDIR, VSWORK_GRIDCRAFT: gridcraft },
-            ipc: (message: { id: number; reply: Reply } | FileChange) => {
-                for (const client of this.clients) {
-                    if (client.data.terminal) {
-                        continue;
-                    }
-                    if ('changed' in message) {
-                        client.send(JSON.stringify(message));
-                    } else if (client.data.pending === message.id) {
-                        client.data.pending = undefined;
-                        client.send(JSON.stringify(message.reply));
-                        break;
-                    }
+function attach(client: Client, command?: string[]) {
+    clearTimeout(shutdown);
+    clients.add(client);
+    if (client.data.terminal) {
+        const { HOME, USER, PATH, LANG, SHELL } = Bun.env;
+        const shell = Bun.spawn(command ?? [SHELL || '/bin/sh', '-i'], {
+            cwd: root,
+            env: { HOME, USER, PATH, LANG, SHELL, TERM: 'xterm-256color' },
+            terminal: {
+                data: (_, chunk) => {
+                    client.send(chunk);
                 }
             }
         });
-        void child.exited.then(() => {
-            if (this.worker === child) {
-                this.worker = undefined;
-                for (const client of this.clients) {
-                    client.close(1011, 'Workspace exited');
-                }
-            }
-        });
-        return child;
-    }
-
-    attach(client: Client, command?: string[]) {
-        clearTimeout(shutdown);
-        clearTimeout(this.timeout);
-        this.worker ??= this.start();
-        this.clients.add(client);
-        client.data.project = this;
-        if (client.data.terminal) {
-            const { HOME, USER, PATH, LANG, SHELL } = Bun.env;
-            const shell = Bun.spawn(command ?? [SHELL || '/bin/sh', '-i'], {
-                cwd: this.root,
-                env: { HOME, USER, PATH, LANG, SHELL, TERM: 'xterm-256color' },
-                terminal: {
-                    data: (_, chunk) => {
-                        client.send(chunk);
-                    }
-                }
-            });
-            client.data.shell = shell;
-            void shell.exited.then((code) => client.close(1000, String(code)));
-        } else {
-            this.send(client, { op: 'list', path: '' });
-        }
-    }
-
-    send(client: Client, request: Operation) {
-        client.data.pending = ++sequence;
-        this.worker!.send({ id: sequence, request });
-    }
-
-    detach(client: Client) {
-        client.data.shell?.terminal?.close();
-        client.data.shell?.kill();
-        this.clients.delete(client);
-        if (!this.clients.size) {
-            this.timeout = setTimeout(() => {
-                this.worker?.kill();
-                this.worker = undefined;
-            }, idle);
-            scheduleShutdown();
-        }
+        client.data.shell = shell;
+        void shell.exited.then((code) => client.close(1000, String(code)));
+    } else {
+        void send(client, { op: 'list', path: '' });
     }
 }
 
@@ -167,24 +117,6 @@ function operation(value: unknown): value is Operation {
     }
 }
 
-function register(path: string) {
-    const root = realpathSync(path);
-    const name = basename(root);
-    if (projects.get(name)?.root === root) {
-        return name;
-    }
-    if (!name || projects.has(name) || !statSync(root).isDirectory()) {
-        throw new Error('Provide directories with distinct names.');
-    }
-    projects.set(name, new Project(root));
-    return name;
-}
-for (const path of process.argv.slice(2)) {
-    register(path);
-}
-if (!projects.size || !Number.isSafeInteger(idle) || idle < 1 || idle > 2147483647) {
-    throw new Error('Pass at least one workspace directory and a valid IDLE_MS.');
-}
 const server = Bun.serve<Client['data']>({
     hostname: '127.0.0.1',
     port: Number(Bun.env.PORT ?? 8787),
@@ -212,14 +144,14 @@ const server = Bun.serve<Client['data']>({
         if (req.headers.get('authorization') !== `Bearer ${token}`) {
             return new Response(null, { status: 401, headers });
         }
-        if (path === '/v1/workspaces') {
-            const list = Array.from(projects, ([name, project]): Workspace => ({
+        if (path === '/v1/workspace' || path === '/v1/workspaces') {
+            const info: Workspace = {
                 name,
-                status: project.clients.size ? 'running' : project.worker ? 'idle' : 'stopped',
+                status: clients.size ? 'running' : 'idle',
                 ...(terminals && { terminal: true }),
                 ...(gridcraft && { gridcraft: true })
-            }));
-            return Response.json(list, { headers });
+            };
+            return Response.json(path === '/v1/workspaces' ? [info] : info, { headers });
         }
         return new Response(null, { status: 404, headers });
     },
@@ -232,18 +164,15 @@ const server = Bun.serve<Client['data']>({
         message(client, raw) {
             try {
                 const value: unknown = JSON.parse(raw.toString());
-                const project = client.data.project;
-                if (!project) {
-                    const selected =
+                if (!clients.has(client)) {
+                    if (
                         value &&
                         typeof value === 'object' &&
                         'token' in value &&
                         value.token === token &&
                         'workspace' in value &&
-                        typeof value.workspace === 'string'
-                            ? projects.get(value.workspace)
-                            : undefined;
-                    if (selected && value && typeof value === 'object') {
+                        value.workspace === name
+                    ) {
                         let command: string[] | undefined;
                         if ('command' in value) {
                             if (
@@ -258,7 +187,7 @@ const server = Bun.serve<Client['data']>({
                             command = value.command;
                         }
                         clearTimeout(client.data.deadline);
-                        selected.attach(client, command);
+                        attach(client, command);
                         return;
                     }
                 } else if (client.data.terminal) {
@@ -285,28 +214,28 @@ const server = Bun.serve<Client['data']>({
                         }
                     }
                 } else if (!client.data.pending && operation(value)) {
-                    project.send(client, value);
+                    void send(client, value);
                     return;
                 }
             } catch {
                 client.close(1011, 'Workspace request failed');
                 return;
             }
-            client.close(1008, client.data.project ? 'Invalid workspace request' : 'Invalid credentials or workspace');
+            client.close(1008, clients.has(client) ? 'Invalid workspace request' : 'Invalid credentials or workspace');
         },
         close(client) {
             clearTimeout(client.data.deadline);
-            client.data.project?.detach(client);
+            client.data.shell?.terminal?.close();
+            client.data.shell?.kill();
+            if (clients.delete(client) && !clients.size) {
+                workspace.closeWatchers();
+                scheduleShutdown();
+            }
         }
     }
 });
 function stop() {
-    for (const project of projects.values()) {
-        for (const client of project.clients) {
-            client.data.shell?.kill();
-        }
-        project.worker?.kill();
-    }
+    for (const client of clients) client.data.shell?.kill();
     void server.stop(true);
     process.exit();
 }

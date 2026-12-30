@@ -71,7 +71,7 @@ async function open() {
 }
 
 async function state() {
-    const response = await fetch(url + 'v1/workspaces', { headers: { Authorization: `Bearer ${token}` } });
+    const response = await fetch(url + 'v1/workspace', { headers: { Authorization: `Bearer ${token}` } });
     const result: unknown = await response.json();
     return result;
 }
@@ -90,12 +90,23 @@ test('spreadsheet import converts an isolated copy without altering the original
     expect(await send(ws, { op: 'importSpreadsheet', path: 'note.txt' })).toHaveProperty('error');
 });
 
+test('rejects multiple roots instead of exposing another workspace', async () => {
+    await start();
+    const extra = Bun.spawn([process.execPath, join(import.meta.dir, '../src/server.ts'), dir, join(dir, 'project')], {
+        env: { PORT: '0' },
+        stderr: 'pipe',
+        timeout: 2000
+    });
+    expect(await extra.exited).toBe(1);
+    expect(await new Response(extra.stderr).text()).toContain('exactly one workspace');
+});
+
 test('discovery and opening require credentials and an allowed origin', async () => {
     await start('persistent', '0');
-    expect((await fetch(url + 'v1/workspaces')).status).toBe(401);
+    expect((await fetch(url + 'v1/workspace')).status).toBe(401);
     expect(
         (
-            await fetch(url + 'v1/workspaces', {
+            await fetch(url + 'v1/workspace', {
                 headers: { Origin: 'https://untrusted.example', Authorization: `Bearer ${token}` }
             })
         ).status
@@ -103,7 +114,7 @@ test('discovery and opening require credentials and an allowed origin', async ()
     await expect(send(await connect(), { token: 'wrong', workspace: 'project' })).rejects.toThrow('closed');
     await expect(send(await connect(), { token, workspace: 'unknown' })).rejects.toThrow('closed');
     await expect(connect('terminal')).rejects.toBeDefined();
-    expect(await state()).toEqual([{ name: 'project', status: 'stopped' }]);
+    expect(await state()).toEqual({ name: 'project', status: 'idle' });
 });
 
 test('binary file operations preserve bytes and never replace a conflicting destination', async () => {
@@ -190,7 +201,7 @@ test.skipIf(process.platform === 'win32')(
         ws.send(JSON.stringify({ columns: 120, rows: 24 }));
         ws.send(JSON.stringify({ input: 'pwd\r' }));
         await output;
-        expect(await state()).toMatchObject([{ status: 'running', terminal: true }]);
+        expect(await state()).toMatchObject({ status: 'running', terminal: true });
     }
 );
 
@@ -221,7 +232,7 @@ test.skipIf(process.platform === 'win32')(
     }
 );
 
-test('two clients share updates, reject stale saves and reopen after worker expiry', async () => {
+test('two clients share updates, reject stale saves and reopen after an idle interval', async () => {
     await start('persistent', '0');
     const first = await open();
     const second = await open();
@@ -237,13 +248,13 @@ test('two clients share updates, reject stale saves and reopen after worker expi
     expect(readFileSync(join(dir, 'project/note.txt'), 'utf8')).toBe('new text');
     first.close();
     await Bun.sleep(400);
-    expect(await state()).toEqual([{ name: 'project', status: 'running' }]);
+    expect(await state()).toEqual({ name: 'project', status: 'running' });
     expect(await send(second, read)).toMatchObject({ text: 'new text' });
     second.close();
     await Bun.sleep(40);
-    expect(await state()).toEqual([{ name: 'project', status: 'idle' }]);
+    expect(await state()).toEqual({ name: 'project', status: 'idle' });
     await Bun.sleep(400);
-    expect(await state()).toEqual([{ name: 'project', status: 'stopped' }]);
+    expect(await state()).toEqual({ name: 'project', status: 'idle' });
     expect(await send(await open(), read)).toMatchObject({ text: 'new text' });
 });
 

@@ -29,7 +29,7 @@ vswork/                # Repository root
 ├── api/               # Workspace API and versioned protocol
 │   ├── cli/           # Rust command-line client and remote tunnels
 │   ├── server/        # Legacy remote server and server CLI
-│   └── src/           # Supervisor and workspace workers
+│   └── src/           # Single-workspace API
 ├── web/               # Browser application
 │   ├── launcher/      # Thin Electron wrapper
 │   ├── artcraft/      # Browser bindings and editor builds

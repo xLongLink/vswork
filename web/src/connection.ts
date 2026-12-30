@@ -18,30 +18,37 @@ function records(value: unknown): value is Record<string, unknown>[] {
     return Array.isArray(value) && value.every((item: unknown) => !!item && typeof item === 'object');
 }
 
-export async function discover(address: string, token: string): Promise<Workspace[]> {
-    const response = await fetch(`${address}/v1/workspaces`, {
+export async function discover(address: string, token: string): Promise<Workspace> {
+    const response = await fetch(`${address}/v1/workspace`, {
         headers: { Authorization: `Bearer ${token}` },
         signal: AbortSignal.timeout(8000),
         redirect: 'error'
     });
     if (!response.ok) {
-        throw new Error(response.status === 401 ? 'Check your access token.' : 'Cannot load workspaces.');
+        throw new Error(response.status === 401 ? 'Check your access token.' : 'Cannot load workspace.');
     }
     const data: unknown = await response.json();
     if (
-        !records(data) ||
-        !data.every(
-            (item): item is Record<string, unknown> & Workspace =>
-                typeof item?.name === 'string' &&
-                (item.terminal === undefined || typeof item.terminal === 'boolean') &&
-                (item.gridcraft === undefined || typeof item.gridcraft === 'boolean') &&
-                typeof item.status === 'string' &&
-                ['stopped', 'idle', 'running'].includes(item.status)
-        )
+        !data ||
+        typeof data !== 'object' ||
+        Array.isArray(data) ||
+        !('name' in data) ||
+        typeof data.name !== 'string' ||
+        !data.name ||
+        /[\\/\0]/.test(data.name) ||
+        !('status' in data) ||
+        (data.status !== 'running' && data.status !== 'idle') ||
+        ('terminal' in data && typeof data.terminal !== 'boolean') ||
+        ('gridcraft' in data && typeof data.gridcraft !== 'boolean')
     ) {
-        throw new Error('Invalid workspace list.');
+        throw new Error('Invalid workspace response.');
     }
-    return data;
+    return {
+        name: data.name,
+        status: data.status,
+        terminal: 'terminal' in data && data.terminal === true,
+        gridcraft: 'gridcraft' in data && data.gridcraft === true
+    };
 }
 
 function isReply(value: unknown): value is Reply {

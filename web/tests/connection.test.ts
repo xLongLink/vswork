@@ -66,7 +66,7 @@ test('rejects malformed discovery and file replies, then recovers on the same co
     const url = server.url.origin;
     const socket = new Connection(url, () => {});
     try {
-        await expect(discover(url, 'test')).rejects.toThrow('Invalid workspace list');
+        await expect(discover(url, 'test')).rejects.toThrow('Invalid workspace response');
         await expect(socket.send({ op: 'read', path: 'test' })).rejects.toThrow('Unexpected server response');
         expect(await socket.send({ op: 'list', path: '' })).toEqual({ entries: [] });
     } finally {
