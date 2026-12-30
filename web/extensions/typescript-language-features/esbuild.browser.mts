@@ -10,52 +10,13 @@ import { run } from '../esbuild-extension-common.mts';
 const srcDir = path.join(import.meta.dirname, 'src');
 const outDir = path.join(import.meta.dirname, 'dist', 'browser');
 
-const languages = ['zh-tw', 'cs', 'de', 'es', 'fr', 'it', 'ja', 'ko', 'pl', 'pt-br', 'ru', 'tr', 'zh-cn'];
-
-/**
- * Copy TypeScript lib files (.d.ts, typesMap.json, and language packs) to the output directory.
- */
 async function copyTypescriptLibFiles(outDir: string): Promise<void> {
-    try {
-        const typescriptLibDir = path.join(import.meta.dirname, '..', 'node_modules', 'typescript', 'lib');
-        const destDir = path.join(outDir, 'typescript');
-
-        await fs.promises.mkdir(destDir, { recursive: true });
-
-        // Copy .d.ts files
-        const libFiles = await fs.promises.readdir(typescriptLibDir);
-        for (const file of libFiles) {
-            if (file.endsWith('.d.ts')) {
-                await fs.promises.copyFile(path.join(typescriptLibDir, file), path.join(destDir, file));
-            }
-        }
-
-        // Copy typesMap.json
-        await fs.promises.copyFile(path.join(typescriptLibDir, 'typesMap.json'), path.join(destDir, 'typesMap.json'));
-
-        // Copy language packs
-        for (const lang of languages) {
-            const langSrcDir = path.join(typescriptLibDir, lang);
-            const langDestDir = path.join(destDir, lang);
-            try {
-                await fs.promises.mkdir(langDestDir, { recursive: true });
-                const langFiles = await fs.promises.readdir(langSrcDir);
-                for (const file of langFiles) {
-                    const srcPath = path.join(langSrcDir, file);
-                    const destPath = path.join(langDestDir, file);
-                    const stat = await fs.promises.stat(srcPath);
-                    if (stat.isFile()) {
-                        await fs.promises.copyFile(srcPath, destPath);
-                    }
-                }
-            } catch {
-                // Skip if language directory doesn't exist
-            }
-        }
-    } catch (error) {
-        console.error('Error copying TypeScript lib files:', error);
-        throw error;
-    }
+    const lib = path.dirname(require.resolve('typescript'));
+    await fs.promises.cp(lib, path.join(outDir, 'typescript'), {
+        recursive: true,
+        filter: file => file === lib || path.dirname(file) !== lib || file.endsWith('.d.ts') ||
+            path.basename(file) === 'typesMap.json' || fs.existsSync(path.join(file, 'diagnosticMessages.generated.json'))
+    });
 }
 
 await Promise.all([

@@ -185,7 +185,7 @@ test('package watching includes exported assets but excludes nested dependencies
     await mkdir(join(directory, 'styles'));
     const entry = join(srcDir, 'entry.js');
     await writeFile(entry, 'export const value = 1;');
-    const runner = new URL('../../esbuild-common.mts', import.meta.url).href;
+    const runner = new URL('../../../build/extensions/bundle.mts', import.meta.url).href;
     const child = spawn(
         process.execPath,
         [

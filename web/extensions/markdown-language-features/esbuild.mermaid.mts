@@ -2,15 +2,13 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-/// <reference types="../../../build/node_modules/@types/bun" />
 import path from 'node:path';
 
-import { resolvePackageDirectory } from '../esbuild-common.mts';
-import { buildWebview, bundleScripts } from '../esbuild-webview-common.mts';
+import { buildWebview, bundleScripts } from '../../build/extensions/webview.mts';
 
 const root = import.meta.dirname;
 const src = path.join(root, 'mermaid-src');
-const icons = path.join(resolvePackageDirectory(root, '@vscode/codicons'), 'dist', 'codicon.css');
+const icons = path.join(path.dirname(require.resolve('@vscode/codicons/package.json')), 'dist', 'codicon.css');
 const loader = { '.ttf': 'dataurl', '.woff': 'dataurl', '.woff2': 'dataurl' } as const;
 
 // Notebook renderers can only load chunks from the folder of their entry module.

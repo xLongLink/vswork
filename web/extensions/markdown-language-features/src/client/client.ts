@@ -42,8 +42,15 @@ export class MdLanguageClient implements IDisposable {
         return this.#client.sendRequest(proto.resolveLinkTarget, { linkText, uri: uri.toString() });
     }
 
-    getEditForFileRenames(files: ReadonlyArray<{ oldUri: string; newUri: string }>, token: vscode.CancellationToken) {
-        return this.#client.sendRequest(proto.getEditForFileRenames, files, token);
+    async getEditForFileRenames(files: lsp.FileRename[], token: vscode.CancellationToken) {
+        const result = await this.#client.sendRequest(proto.getEditForFileRenames, files, token);
+        if (!result?.edit.documentChanges?.length) {
+            return undefined;
+        }
+        return {
+            edit: await this.#client.protocol2CodeConverter.asWorkspaceEdit(result.edit, token),
+            resourcesBeingRenamed: result.participatingRenames.map(file => vscode.Uri.parse(file.newUri))
+        };
     }
 
     getReferencesToFileInWorkspace(resource: vscode.Uri, token: vscode.CancellationToken) {

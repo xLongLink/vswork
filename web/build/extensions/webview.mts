@@ -7,7 +7,7 @@ import path from 'node:path';
 
 import type { BuildConfig } from 'bun';
 
-import { runBundle, type RunConfig } from './esbuild-common.mts';
+import { runBundle, type RunConfig } from './bundle.mts';
 
 type WebviewOptions = Pick<
     BuildConfig,

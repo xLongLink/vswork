@@ -5,14 +5,12 @@
 
 import * as picomatch from 'picomatch';
 import * as vscode from 'vscode';
-import { TextDocumentEdit } from 'vscode-languageclient';
 import { Utils } from 'vscode-uri';
 
 import { MdLanguageClient } from '../client/client';
 import { Delayer } from '../util/async';
 import { noopToken } from '../util/cancellation';
 import { Disposable } from '../util/dispose';
-import { convertRange } from './fileReferences';
 
 const settingNames = Object.freeze({
     enabled: 'updateLinksOnFileMove.enabled',
@@ -183,27 +181,10 @@ class UpdateLinksOnFileRenameHandler extends Disposable {
         renames: readonly RenameAction[],
         token: vscode.CancellationToken
     ): Promise<{ edit: vscode.WorkspaceEdit; resourcesBeingRenamed: vscode.Uri[] } | undefined> {
-        const result = await this.#client.getEditForFileRenames(
+        return this.#client.getEditForFileRenames(
             renames.map((rename) => ({ oldUri: rename.oldUri.toString(), newUri: rename.newUri.toString() })),
             token
         );
-        if (!result?.edit.documentChanges?.length) {
-            return undefined;
-        }
-
-        const workspaceEdit = new vscode.WorkspaceEdit();
-
-        for (const change of result.edit.documentChanges as TextDocumentEdit[]) {
-            const uri = vscode.Uri.parse(change.textDocument.uri);
-            for (const edit of change.edits) {
-                workspaceEdit.replace(uri, convertRange(edit.range), edit.newText);
-            }
-        }
-
-        return {
-            edit: workspaceEdit,
-            resourcesBeingRenamed: result.participatingRenames.map((x) => vscode.Uri.parse(x.newUri))
-        };
     }
 
     #getConfirmMessage(start: string, resourcesToConfirm: readonly vscode.Uri[]): string {

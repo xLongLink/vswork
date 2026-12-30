@@ -9,7 +9,7 @@ import path from 'node:path';
 
 import type { BuildConfig } from 'bun';
 
-import { runBuild, type RunConfig } from './esbuild-common.mts';
+import { runBuild, type RunConfig } from '../build/extensions/bundle.mts';
 
 interface ExtensionRunConfig extends RunConfig {
     readonly platform: 'node' | 'browser';

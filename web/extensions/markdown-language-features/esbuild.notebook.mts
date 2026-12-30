@@ -1,4 +1,3 @@
-/// <reference types="../../../build/node_modules/@types/bun" />
 /// <reference types="node" />
 /*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
@@ -7,12 +6,11 @@
 import fs from 'fs';
 import path from 'path';
 
-import { resolvePackageDirectory } from '../esbuild-common.mts';
-import { buildWebview } from '../esbuild-webview-common.mts';
+import { buildWebview } from '../../build/extensions/webview.mts';
 
 // The Markdown preview shares these assets and renders with the plugin's KaTeX.
-const markdownItKatexDir = fs.realpathSync(resolvePackageDirectory(import.meta.dirname, '@vscode/markdown-it-katex'));
-const katexDir = resolvePackageDirectory(markdownItKatexDir, 'katex');
+const markdownItKatexDir = path.dirname(require.resolve('@vscode/markdown-it-katex'));
+const katexDir = path.dirname(require.resolve('katex/package.json', { paths: [markdownItKatexDir] }));
 
 function postBuild(outDir: string) {
     fs.copyFileSync(path.join(katexDir, 'dist', 'katex.min.css'), path.join(outDir, 'katex.min.css'));
