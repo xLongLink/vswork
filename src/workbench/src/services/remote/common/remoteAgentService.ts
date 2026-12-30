@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IClientTransport } from '@vswork/agents/common/state/sessionTransport.js';
 import { timeout } from '@vswork/core/common/async.js';
 import { Event } from '@vswork/core/common/event.js';
 import { IChannel, IServerChannel } from '@vswork/core/parts/ipc/common/ipc.js';
@@ -64,7 +63,6 @@ export interface IRemoteAgentConnection {
     readonly onDidStateChange: Event<PersistentConnectionEvent>;
 
     end(): Promise<void>;
-    connectAgentHost(): Promise<IClientTransport>;
     dispose(): void;
     getChannel<T extends IChannel>(channelName: string): T;
     withChannel<T extends IChannel, R>(channelName: string, callback: (channel: T) => Promise<R>): Promise<R>;

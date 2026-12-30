@@ -135,7 +135,6 @@ import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/commo
 import { RemoteUserDataProfilesServiceChannel } from '@vswork/platform/userDataProfile/common/userDataProfileIpc.js';
 import { ServerUserDataProfilesService } from '@vswork/platform/userDataProfile/node/userDataProfile.js';
 
-import { AgentHostChannel } from './agentHostChannel.js';
 import { ExtensionHostStatusService, IExtensionHostStatusService } from './extensionHostStatusService.js';
 import { ExtensionsScannerService } from './extensionsScannerService.js';
 import { RemoteAgentEnvironmentChannel } from './remoteAgentEnvironmentImpl.js';
@@ -156,12 +155,6 @@ export async function setupServerServices(
 ) {
     const services = new ServiceCollection();
     const socketServer = new SocketServer<RemoteAgentConnectionContext>();
-    const agentHost = process.env.VSWORK_AGENT_HOST_URL;
-    disposables.add(
-        socketServer.onDidAddConnection(({ channelServer }) => {
-            channelServer.registerChannel('agentHost', new AgentHostChannel(agentHost));
-        })
-    );
 
     const productService: IProductService = { _serviceBrand: undefined, ...product };
     services.set(IProductService, productService);
