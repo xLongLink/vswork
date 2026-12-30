@@ -30,12 +30,6 @@ import { ServiceCollection } from '@vswork/platform/instantiation/common/service
 import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 
-import {
-    AnyStackFrame,
-    CallStackFrame,
-    CallStackWidget,
-    CustomStackFrame
-} from '../../../debug/browser/callStackWidget.js';
 import { getTestingConfiguration, TestingConfigKeys, TestingResultsViewLayout } from '../../common/configuration.js';
 import { TestCommandId } from '../../common/constants.js';
 import { IObservableValue } from '../../common/observableValue.js';
@@ -44,6 +38,7 @@ import { capabilityContextKeys, ITestProfileService } from '../../common/testPro
 import { LiveTestResult } from '../../common/testResult.js';
 import { ITestFollowup, ITestService } from '../../common/testService.js';
 import { ITestMessageStackFrame, TestRunProfileBitset } from '../../common/testTypes.js';
+import { AnyStackFrame, CallStackFrame, CallStackWidget, CustomStackFrame } from '../callStackWidget.js';
 import * as icons from '../icons.js';
 import {
     DiffContentProvider,
@@ -112,8 +107,7 @@ class MessageStackFrame extends CustomStackFrame {
         } else {
             const profiles = this.profileService.getControllerProfiles(this.subject.controllerId);
             contextKeyService = this.contextKeyService.createOverlay([
-                [TestingContextKeys.hasRunnableTests.key, profiles.some((p) => p.group & TestRunProfileBitset.Run)],
-                [TestingContextKeys.hasDebuggableTests.key, profiles.some((p) => p.group & TestRunProfileBitset.Debug)]
+                [TestingContextKeys.hasRunnableTests.key, profiles.some((p) => p.group & TestRunProfileBitset.Run)]
             ]);
         }
 
@@ -135,15 +129,10 @@ class MessageStackFrame extends CustomStackFrame {
     }
 }
 
-function runInLast(accessor: ServicesAccessor, bitset: TestRunProfileBitset, subject: InspectSubject) {
+function runInLast(accessor: ServicesAccessor, subject: InspectSubject) {
     // Let the full command do its thing if we want to run the whole set of tests
     if (subject instanceof TaskSubject) {
-        return accessor
-            .get(ICommandService)
-            .executeCommand(
-                bitset === TestRunProfileBitset.Debug ? TestCommandId.DebugLastRun : TestCommandId.ReRunLastRun,
-                subject.result.id
-            );
+        return accessor.get(ICommandService).executeCommand(TestCommandId.ReRunLastRun, subject.result.id);
     }
 
     const testService = accessor.get(ITestService);
@@ -153,7 +142,7 @@ function runInLast(accessor: ServicesAccessor, bitset: TestRunProfileBitset, sub
         return;
     }
 
-    return testService.runTests({ group: bitset, tests: [currentTest] });
+    return testService.runTests({ group: TestRunProfileBitset.Run, tests: [currentTest] });
 }
 
 registerAction2(
@@ -168,24 +157,7 @@ registerAction2(
         }
 
         override run(accessor: ServicesAccessor, subject: InspectSubject): void {
-            runInLast(accessor, TestRunProfileBitset.Run, subject)?.catch(onUnexpectedError);
-        }
-    }
-);
-
-registerAction2(
-    class extends Action2 {
-        constructor() {
-            super({
-                id: 'testing.callStack.debug',
-                title: localize('testing.callStack.debug', 'Debug Test'),
-                icon: icons.testingDebugIcon,
-                menu: { id: MenuId.TestCallStack, when: TestingContextKeys.hasDebuggableTests, group: 'navigation' }
-            });
-        }
-
-        override run(accessor: ServicesAccessor, subject: InspectSubject): void {
-            runInLast(accessor, TestRunProfileBitset.Debug, subject)?.catch(onUnexpectedError);
+            runInLast(accessor, subject)?.catch(onUnexpectedError);
         }
     }
 );

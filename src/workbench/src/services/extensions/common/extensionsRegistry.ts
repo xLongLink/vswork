@@ -336,46 +336,6 @@ export const schema: IJSONSchema = {
                         body: 'onCommand:${2:commandId}'
                     },
                     {
-                        label: 'onDebug',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onDebug',
-                            'An activation event emitted whenever a user is about to start debugging or about to setup debug configurations.'
-                        ),
-                        body: 'onDebug'
-                    },
-                    {
-                        label: 'onDebugInitialConfigurations',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onDebugInitialConfigurations',
-                            'An activation event emitted whenever a "launch.json" needs to be created (and all provideDebugConfigurations methods need to be called).'
-                        ),
-                        body: 'onDebugInitialConfigurations'
-                    },
-                    {
-                        label: 'onDebugDynamicConfigurations',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onDebugDynamicConfigurations',
-                            'An activation event emitted whenever a list of all debug configurations needs to be created (and all provideDebugConfigurations methods for the "dynamic" scope need to be called).'
-                        ),
-                        body: 'onDebugDynamicConfigurations'
-                    },
-                    {
-                        label: 'onDebugResolve',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onDebugResolve',
-                            'An activation event emitted whenever a debug session with the specific type is about to be launched (and a corresponding resolveDebugConfiguration method needs to be called).'
-                        ),
-                        body: 'onDebugResolve:${6:type}'
-                    },
-                    {
-                        label: 'onDebugAdapterProtocolTracker',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onDebugAdapterProtocolTracker',
-                            'An activation event emitted whenever a debug session with the specific type is about to be launched and a debug protocol tracker might be needed.'
-                        ),
-                        body: 'onDebugAdapterProtocolTracker:${6:type}'
-                    },
-                    {
                         label: 'workspaceContains',
                         description: nls.localize(
                             'vscode.extension.activationEvents.workspaceContains',

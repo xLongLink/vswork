@@ -45,9 +45,7 @@ const desktopResourcePatterns = [
     'vs/code/electron-browser/workbench/workbench.html',
     'vs/base/node/*.sh',
     'vs/workbench/contrib/terminal/common/scripts/*.{sh,ps1,psm1,fish,zsh}',
-    'vs/workbench/contrib/extensions/browser/media/{theme-icon.png,language-icon.svg}',
-    'vs/workbench/browser/parts/editor/media/*.png',
-    'vs/workbench/contrib/debug/browser/media/*.png'
+    'vs/workbench/browser/parts/editor/media/*.png'
 ];
 
 // Resources for server target (minimal - no UI)
@@ -72,8 +70,7 @@ const serverResourcePatterns = [
 const webResourcePatterns = [
     ...editorResources,
     'vs/code/browser/workbench/workbench.html',
-    'vs/code/browser/workbench/callback.html',
-    'vs/workbench/contrib/extensions/browser/media/*.{svg,png}'
+    'vs/code/browser/workbench/callback.html'
 ];
 
 function getResourcePatternsForTarget(target: BuildTarget): string[] {

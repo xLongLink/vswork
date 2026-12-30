@@ -55,40 +55,40 @@ suite('Workbench - TestProfileService', () => {
     };
 
     test('getGroupDefaultProfiles', () => {
-        addProfile({ isDefault: true, group: TestRunProfileBitset.Debug, label: 'a' });
-        addProfile({ isDefault: false, group: TestRunProfileBitset.Debug, label: 'b' });
+        addProfile({ isDefault: true, group: TestRunProfileBitset.Coverage, label: 'a' });
+        addProfile({ isDefault: false, group: TestRunProfileBitset.Coverage, label: 'b' });
         addProfile({ isDefault: true, group: TestRunProfileBitset.Run, label: 'c' });
         addProfile({ isDefault: true, group: TestRunProfileBitset.Run, label: 'd', controllerId: '2' });
         addProfile({ isDefault: false, group: TestRunProfileBitset.Run, label: 'e', controllerId: '2' });
         expectProfiles(t.getGroupDefaultProfiles(TestRunProfileBitset.Run), ['c', 'd']);
-        expectProfiles(t.getGroupDefaultProfiles(TestRunProfileBitset.Debug), ['a']);
+        expectProfiles(t.getGroupDefaultProfiles(TestRunProfileBitset.Coverage), ['a']);
     });
 
     suite('setGroupDefaultProfiles', () => {
         test('applies simple changes', () => {
-            const p1 = addProfile({ isDefault: false, group: TestRunProfileBitset.Debug, label: 'a' });
-            addProfile({ isDefault: false, group: TestRunProfileBitset.Debug, label: 'b' });
+            const p1 = addProfile({ isDefault: false, group: TestRunProfileBitset.Coverage, label: 'a' });
+            addProfile({ isDefault: false, group: TestRunProfileBitset.Coverage, label: 'b' });
             const p3 = addProfile({ isDefault: false, group: TestRunProfileBitset.Run, label: 'c' });
             addProfile({ isDefault: false, group: TestRunProfileBitset.Run, label: 'd' });
 
             t.setGroupDefaultProfiles(TestRunProfileBitset.Run, [p3]);
             assertGroupDefaults(TestRunProfileBitset.Run, [p3]);
-            assertGroupDefaults(TestRunProfileBitset.Debug, [p1]);
+            assertGroupDefaults(TestRunProfileBitset.Coverage, [p1]);
         });
 
         test('syncs labels if same', () => {
-            const p1 = addProfile({ isDefault: false, group: TestRunProfileBitset.Debug, label: 'a' });
-            const p2 = addProfile({ isDefault: false, group: TestRunProfileBitset.Debug, label: 'b' });
+            const p1 = addProfile({ isDefault: false, group: TestRunProfileBitset.Coverage, label: 'a' });
+            const p2 = addProfile({ isDefault: false, group: TestRunProfileBitset.Coverage, label: 'b' });
             const p3 = addProfile({ isDefault: false, group: TestRunProfileBitset.Run, label: 'a' });
             const p4 = addProfile({ isDefault: false, group: TestRunProfileBitset.Run, label: 'b' });
 
             t.setGroupDefaultProfiles(TestRunProfileBitset.Run, [p3]);
             assertGroupDefaults(TestRunProfileBitset.Run, [p3]);
-            assertGroupDefaults(TestRunProfileBitset.Debug, [p1]);
+            assertGroupDefaults(TestRunProfileBitset.Coverage, [p1]);
 
-            t.setGroupDefaultProfiles(TestRunProfileBitset.Debug, [p2]);
+            t.setGroupDefaultProfiles(TestRunProfileBitset.Coverage, [p2]);
             assertGroupDefaults(TestRunProfileBitset.Run, [p4]);
-            assertGroupDefaults(TestRunProfileBitset.Debug, [p2]);
+            assertGroupDefaults(TestRunProfileBitset.Coverage, [p2]);
         });
 
         test('does not mess up sync for multiple controllers', () => {
@@ -96,25 +96,25 @@ suite('Workbench - TestProfileService', () => {
             const p1 = addProfile({
                 isDefault: false,
                 controllerId: 'a',
-                group: TestRunProfileBitset.Debug,
+                group: TestRunProfileBitset.Coverage,
                 label: 'a'
             });
             const p2 = addProfile({
                 isDefault: false,
                 controllerId: 'b',
-                group: TestRunProfileBitset.Debug,
+                group: TestRunProfileBitset.Coverage,
                 label: 'b1'
             });
             const p3 = addProfile({
                 isDefault: false,
                 controllerId: 'b',
-                group: TestRunProfileBitset.Debug,
+                group: TestRunProfileBitset.Coverage,
                 label: 'b2'
             });
             const p4 = addProfile({
                 isDefault: false,
                 controllerId: 'c',
-                group: TestRunProfileBitset.Debug,
+                group: TestRunProfileBitset.Coverage,
                 label: 'c1'
             });
 
@@ -139,24 +139,24 @@ suite('Workbench - TestProfileService', () => {
             });
 
             // same profile on both
-            t.setGroupDefaultProfiles(TestRunProfileBitset.Debug, [p3]);
+            t.setGroupDefaultProfiles(TestRunProfileBitset.Coverage, [p3]);
             assertGroupDefaults(TestRunProfileBitset.Run, [p7]);
-            assertGroupDefaults(TestRunProfileBitset.Debug, [p3]);
+            assertGroupDefaults(TestRunProfileBitset.Coverage, [p3]);
 
             // different profile, other should be unaffected
             t.setGroupDefaultProfiles(TestRunProfileBitset.Run, [p8]);
             assertGroupDefaults(TestRunProfileBitset.Run, [p8]);
-            assertGroupDefaults(TestRunProfileBitset.Debug, [p5]);
+            assertGroupDefaults(TestRunProfileBitset.Coverage, [p5]);
 
             // multiple changes in one go, with unmatched c
-            t.setGroupDefaultProfiles(TestRunProfileBitset.Debug, [p1, p2, p4]);
+            t.setGroupDefaultProfiles(TestRunProfileBitset.Coverage, [p1, p2, p4]);
             assertGroupDefaults(TestRunProfileBitset.Run, [p5, p6, p8]);
-            assertGroupDefaults(TestRunProfileBitset.Debug, [p1, p2, p4]);
+            assertGroupDefaults(TestRunProfileBitset.Coverage, [p1, p2, p4]);
 
             // identity
             t.setGroupDefaultProfiles(TestRunProfileBitset.Run, [p5, p6, p8]);
             assertGroupDefaults(TestRunProfileBitset.Run, [p5, p6, p8]);
-            assertGroupDefaults(TestRunProfileBitset.Debug, [p1, p2, p4]);
+            assertGroupDefaults(TestRunProfileBitset.Coverage, [p1, p2, p4]);
         });
     });
 });

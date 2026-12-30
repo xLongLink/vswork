@@ -505,8 +505,6 @@ export interface IMcpServerStartOpts {
      * - never: don't prompt, fail silently when trying to start an untrusted server
      */
     promptType?: 'only-new' | 'all-untrusted' | 'never';
-    /** True if th servre should be launched with debugging. */
-    debug?: boolean;
     /** Correlate multiple interactions such that any trust prompts are presented in combination. */
     interaction?: McpStartServerInteraction;
     /**
@@ -1206,7 +1204,6 @@ export interface IMcpWorkbenchService {
     ): Promise<IEditableMcpServerConfiguration | undefined>;
     getMcpConfigPath(arg: IWorkbenchLocalMcpServer): IMcpConfigPath | undefined;
     getMcpConfigPath(arg: URI): Promise<IMcpConfigPath | undefined>;
-    openSearch(searchValue: string, preserveFocus?: boolean): Promise<void>;
     open(extension: IWorkbenchMcpServer | string, options?: IMcpServerEditorOptions): Promise<void>;
 }
 

@@ -16,8 +16,6 @@ import { IEditorService } from '../../../services/editor/common/editorService.js
 import { IHostService } from '../../../services/host/browser/host.js';
 import { KeybindingsEditorInput } from '../../../services/preferences/browser/keybindingsEditorInput.js';
 import { SettingsEditor2Input } from '../../../services/preferences/common/preferencesEditorInput.js';
-import { IViewsService } from '../../../services/views/common/viewsService.js';
-import { VIEWLET_ID } from '../../extensions/common/extensions.js';
 
 export class UserDataSyncTrigger extends Disposable implements IWorkbenchContribution {
     static readonly ID = 'workbench.contrib.userDataSyncTrigger';
@@ -26,23 +24,13 @@ export class UserDataSyncTrigger extends Disposable implements IWorkbenchContrib
         @IEditorService editorService: IEditorService,
         @IUserDataProfilesService
         private readonly userDataProfilesService: IUserDataProfilesService,
-        @IViewsService viewsService: IViewsService,
         @IUserDataAutoSyncService userDataAutoSyncService: IUserDataAutoSyncService,
         @IHostService hostService: IHostService
     ) {
         super();
         const event = Event.filter(
-            Event.any<string | undefined>(
-                Event.map(editorService.onDidActiveEditorChange, () =>
-                    this.getUserDataEditorInputSource(editorService.activeEditor)
-                ),
-                Event.map(
-                    Event.filter(
-                        viewsService.onDidChangeViewContainerVisibility,
-                        (e) => e.id === VIEWLET_ID && e.visible
-                    ),
-                    (e) => e.id
-                )
+            Event.map(editorService.onDidActiveEditorChange, () =>
+                this.getUserDataEditorInputSource(editorService.activeEditor)
             ),
             (source) => source !== undefined
         );

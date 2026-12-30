@@ -528,7 +528,6 @@ export class McpServer extends Disposable implements IMcpServer {
 
     private readonly _loggerId: string;
     private readonly _logger: ILogger;
-    private _lastModeDebugged = false;
     private _isQuietStart = false;
     private _isSandboxSuggestionDialogVisible = false;
     private _potentialSandboxBlocks: IMcpPotentialSandboxBlock[] = [];
@@ -618,14 +617,7 @@ export class McpServer extends Disposable implements IMcpServer {
             _loggerService.createLogger(this._loggerId, { hidden: true, name: `MCP: ${definition.label}` })
         );
 
-        const lastModeDebugged = () => this._lastModeDebugged;
-        this._register(
-            this._instantiationService.createInstance(McpDevModeServerAttache, this, {
-                get lastModeDebugged() {
-                    return lastModeDebugged();
-                }
-            })
-        );
+        this._register(this._instantiationService.createInstance(McpDevModeServerAttache, this));
 
         // If the logger is disposed but not deregistered, then the disposed instance
         // is reused and no-ops. todo@sandy081 this seems like a bug.
@@ -857,7 +849,6 @@ export class McpServer extends Disposable implements IMcpServer {
         interaction,
         autoTrustChanges,
         promptType,
-        debug,
         errorOnUserInteraction
     }: IMcpServerStartOpts = {}): Promise<McpConnectionState> {
         interaction?.participants.set(this.definition.id, { s: 'unknown' });
@@ -906,7 +897,6 @@ export class McpServer extends Disposable implements IMcpServer {
                 }
 
                 if (!connection) {
-                    this._lastModeDebugged = !!debug;
                     connection = await this._mcpRegistry.resolveConnection({
                         interaction,
                         autoTrustChanges,
@@ -915,7 +905,6 @@ export class McpServer extends Disposable implements IMcpServer {
                         logger: this._logger,
                         collectionRef: this.collection,
                         definitionRef: this.definition,
-                        debug,
                         errorOnUserInteraction,
                         taskManager: this._taskManager
                     });
@@ -1037,7 +1026,7 @@ export class McpServer extends Disposable implements IMcpServer {
                             const state = cnx?.state.read(reader);
                             if (cnx && state?.state === McpConnectionState.Kind.Error) {
                                 if (!this._isQuietStart) {
-                                    this.showInteractiveError(cnx, state, this._lastModeDebugged);
+                                    this.showInteractiveError(cnx, state);
                                 } else {
                                     reject(new UserInteractionRequiredError('start'));
                                 }
@@ -1053,7 +1042,7 @@ export class McpServer extends Disposable implements IMcpServer {
             });
     }
 
-    private showInteractiveError(cnx: IMcpServerConnection, error: McpConnectionState.Error, debug?: boolean) {
+    private showInteractiveError(cnx: IMcpServerConnection, error: McpConnectionState.Error) {
         if (cnx.definition.sandboxEnabled) {
             if (!this.showSandboxConfigSuggestionFromPotentialBlocks(cnx, this._potentialSandboxBlocks)) {
                 this._notificationService.warn(
@@ -1087,26 +1076,6 @@ export class McpServer extends Disposable implements IMcpServer {
             const options: IPromptChoice[] = [
                 { label: localize('mcp.command.showOutput', 'Show Output'), run: () => this.showOutput() }
             ];
-
-            if (cnx.definition.devMode?.debug?.type === 'debugpy' && debug) {
-                this._notificationService.prompt(
-                    Severity.Error,
-                    localize(
-                        'mcpDebugPyHelp',
-                        'The command "{0}" was not found. You can specify the path to debugpy in the `dev.debug.debugpyPath` option.',
-                        cnx.launchDefinition.command,
-                        cnx.definition.label
-                    ),
-                    [
-                        ...options,
-                        {
-                            label: localize('mcpViewDocs', 'View Docs'),
-                            run: () => this._openerService.open(URI.parse('https://aka.ms/vscode-mcp-install/debugpy'))
-                        }
-                    ]
-                );
-                return;
-            }
 
             if (docsLink) {
                 options.push({

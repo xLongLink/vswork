@@ -56,7 +56,6 @@ export const labelForTestInState = (label: string, state: TestResultState) =>
     );
 
 export const testConfigurationGroupNames: Partial<Record<TestRunProfileBitset, string | undefined>> = {
-    [TestRunProfileBitset.Debug]: localize('testGroup.debug', 'Debug'),
     [TestRunProfileBitset.Run]: localize('testGroup.run', 'Run'),
     [TestRunProfileBitset.Coverage]: localize('testGroup.coverage', 'Coverage')
 };
@@ -82,15 +81,6 @@ export const TestCommandId = {
     CoverageToggleToolbar: 'testing.coverageToggleToolbar',
     CoverageViewChangeSorting: 'testing.coverageViewChangeSorting',
     CoverageViewCollapseAll: 'testing.coverageViewCollapseAll',
-    DebugAction: 'testing.debug',
-    DebugAllAction: 'testing.debugAll',
-    DebugAtCursor: 'testing.debugAtCursor',
-    DebugByUri: 'testing.debug.uri',
-    DebugCurrentFile: 'testing.debugCurrentFile',
-    DebugFailedTests: 'testing.debugFailTests',
-    DebugFailedFromLastRun: 'testing.debugFailedFromLastRun',
-    DebugLastRun: 'testing.debugLastRun',
-    DebugSelectedAction: 'testing.debugSelected',
     FilterAction: 'workbench.actions.treeView.testExplorer.filter',
     GetExplorerSelection: '_testing.getExplorerSelection',
     GetSelectedProfiles: 'testing.getSelectedProfiles',
@@ -115,7 +105,6 @@ export const TestCommandId = {
     RunSelectedAction: 'testing.runSelected',
     RunUsingProfileAction: 'testing.runUsing',
     RunWithCoverageAction: 'testing.coverage',
-    SearchForTestExtension: 'testing.searchForTestExtension',
     SelectDefaultTestProfiles: 'testing.selectDefaultTestProfiles',
     ShowMostRecentOutputAction: 'testing.showMostRecentOutput',
     StartContinousRun: 'testing.startContinuousRun',

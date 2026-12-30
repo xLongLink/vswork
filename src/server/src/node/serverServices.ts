@@ -5,7 +5,7 @@
 
 import { hostname, release } from 'os';
 
-import { handleAsync, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { handleAsync } from '@vswork/core/common/errors.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { Schemas } from '@vswork/core/common/network.js';
@@ -37,7 +37,6 @@ import {
     IAllowedExtensionsService,
     IExtensionGalleryService
 } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionManagementCLI } from '@vswork/platform/extensionManagement/common/extensionManagementCLI.js';
 import { ExtensionManagementChannel } from '@vswork/platform/extensionManagement/common/extensionManagementIpc.js';
 import { IExtensionsProfileScannerService } from '@vswork/platform/extensionManagement/common/extensionsProfileScannerService.js';
 import { IExtensionsScannerService } from '@vswork/platform/extensionManagement/common/extensionsScannerService.js';
@@ -365,8 +364,6 @@ export async function setupServerServices(
         const mcpManagementService = accessor.get(IMcpManagementService);
         const extensionManagementService = accessor.get(INativeServerExtensionManagementService);
         const extensionsScannerService = accessor.get(IExtensionsScannerService);
-        const extensionGalleryService = accessor.get(IExtensionGalleryService);
-        const languagePackService = accessor.get(ILanguagePackService);
         const remoteExtensionEnvironmentChannel = new RemoteAgentEnvironmentChannel(
             connectionToken,
             environmentService,
@@ -393,20 +390,7 @@ export async function setupServerServices(
             )
         );
 
-        const remoteExtensionsScanner = new RemoteExtensionsScannerService(
-            instantiationService.createInstance(
-                ExtensionManagementCLI,
-                productService.extensionsForceVersionByQuality ?? [],
-                logService
-            ),
-            environmentService,
-            userDataProfilesService,
-            extensionsScannerService,
-            logService,
-            extensionGalleryService,
-            languagePackService,
-            extensionManagementService
-        );
+        const remoteExtensionsScanner = new RemoteExtensionsScannerService(extensionsScannerService, logService);
         socketServer.registerChannel(
             RemoteExtensionsScannerChannelName,
             new RemoteExtensionsScannerChannel(remoteExtensionsScanner, (ctx: RemoteAgentConnectionContext) =>
@@ -440,12 +424,6 @@ export async function setupServerServices(
                 getUriTransformer(ctx.remoteAuthority)
             )
         );
-
-        // clean up extensions folder
-        remoteExtensionsScanner
-            .whenExtensionsReady()
-            .then(() => extensionManagementService.cleanUp())
-            .catch(onUnexpectedError);
 
         disposables.add(new ErrorTelemetry(accessor.get(ITelemetryService)));
 

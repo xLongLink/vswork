@@ -6,7 +6,6 @@
 import { getLocation, JSONPath, Location, visit } from 'jsonc-parser';
 import * as vscode from 'vscode';
 
-import { provideInstalledExtensionProposals, readExtensionSetting } from './extensionsProposals';
 import { registerGitHubGistProfileContentHandler } from './importExportProfiles';
 import { SettingsDocument } from './settingsDocumentHelper';
 
@@ -18,7 +17,6 @@ export function activate(context: vscode.ExtensionContext): void {
     context.subscriptions.push(registerSettingsCompletions());
 
     //extensions suggestions
-    context.subscriptions.push(...registerExtensionsCompletions());
 
     // launch.json variable suggestions
     context.subscriptions.push(registerVariableCompletions('**/launch.json'));
@@ -164,68 +162,6 @@ function isCompletingInsidePropertyStringValue(
 
 function isLocationInsideTopLevelProperty(location: Location, values: string[]) {
     return values.includes(location.path[0] as string);
-}
-
-function registerExtensionsCompletions(): vscode.Disposable[] {
-    return [
-        registerExtensionsCompletionsInExtensionsDocument(),
-        registerExtensionsCompletionsInWorkspaceConfigurationDocument()
-    ];
-}
-
-function registerExtensionsCompletionsInExtensionsDocument(): vscode.Disposable {
-    return vscode.languages.registerCompletionItemProvider(
-        { pattern: '**/extensions.json' },
-        {
-            provideCompletionItems(document, position, _token) {
-                const location = getLocation(document.getText(), document.offsetAt(position));
-                if (location.path[0] === 'recommendations') {
-                    const range = getReplaceRange(document, location, position);
-
-                    return provideInstalledExtensionProposals(
-                        readExtensionSetting(document, 'recommendations') || [],
-                        '',
-                        range,
-                        false
-                    );
-                }
-                return [];
-            }
-        }
-    );
-}
-
-function registerExtensionsCompletionsInWorkspaceConfigurationDocument(): vscode.Disposable {
-    return vscode.languages.registerCompletionItemProvider(
-        { pattern: '**/*.code-workspace' },
-        {
-            provideCompletionItems(document, position, _token) {
-                const location = getLocation(document.getText(), document.offsetAt(position));
-                if (location.path[0] === 'extensions' && location.path[1] === 'recommendations') {
-                    const range = getReplaceRange(document, location, position);
-                    return provideInstalledExtensionProposals(
-                        readExtensionSetting(document, 'extensions', 'recommendations') || [],
-                        '',
-                        range,
-                        false
-                    );
-                }
-                return [];
-            }
-        }
-    );
-}
-
-function getReplaceRange(document: vscode.TextDocument, location: Location, position: vscode.Position) {
-    const node = location.previousNode;
-    if (node) {
-        const nodeStart = document.positionAt(node.offset);
-        const nodeEnd = document.positionAt(node.offset + node.length);
-        if (nodeStart.isBeforeOrEqual(position) && nodeEnd.isAfterOrEqual(position)) {
-            return new vscode.Range(nodeStart, nodeEnd);
-        }
-    }
-    return new vscode.Range(position, position);
 }
 
 vscode.languages.registerDocumentSymbolProvider(

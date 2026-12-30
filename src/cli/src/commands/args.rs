@@ -168,11 +168,8 @@ pub enum Commands {
 	/// Run `code tunnel --help` for more usage info.
 	Tunnel(TunnelArgs),
 
-	/// Manage editor extensions.
-	#[clap(name = "ext")]
-	Extension(ExtensionArgs),
-
 	/// Print process usage and diagnostics information.
+	#[clap(long_flag = "status")]
 	Status,
 
 	/// Changes the version of the editor you're using.
@@ -250,114 +247,6 @@ pub struct CommandShellArgs {
 	/// Optional parent process id. If provided, the server will be stopped when the process of the given pid no longer exists
 	#[clap(long, hide = true)]
 	pub parent_process_id: Option<String>,
-}
-
-#[derive(Args, Debug, Clone)]
-pub struct ExtensionArgs {
-	#[clap(subcommand)]
-	pub subcommand: ExtensionSubcommand,
-
-	#[clap(flatten)]
-	pub desktop_code_options: DesktopCodeOptions,
-}
-
-impl ExtensionArgs {
-	pub fn add_code_args(&self, target: &mut Vec<String>) {
-		self.desktop_code_options.add_code_args(target);
-		self.subcommand.add_code_args(target);
-	}
-}
-
-#[derive(Subcommand, Debug, Clone)]
-pub enum ExtensionSubcommand {
-	/// List installed extensions.
-	List(ListExtensionArgs),
-	/// Install an extension.
-	Install(InstallExtensionArgs),
-	/// Uninstall an extension.
-	Uninstall(UninstallExtensionArgs),
-	/// Update the installed extensions.
-	Update,
-}
-
-impl ExtensionSubcommand {
-	pub fn add_code_args(&self, target: &mut Vec<String>) {
-		match self {
-			ExtensionSubcommand::List(args) => {
-				target.push("--list-extensions".to_string());
-				if args.show_versions {
-					target.push("--show-versions".to_string());
-				}
-				if let Some(category) = &args.category {
-					target.push(format!("--category={category}"));
-				}
-			}
-			ExtensionSubcommand::Install(args) => {
-				for id in args.id_or_path.iter() {
-					target.push(format!("--install-extension={id}"));
-				}
-				if args.pre_release {
-					target.push("--pre-release".to_string());
-				}
-				if args.donot_include_pack_and_dependencies {
-					target.push("do-not-include-pack-dependencies".to_string());
-				}
-				if args.force {
-					target.push("--force".to_string());
-				}
-			}
-			ExtensionSubcommand::Uninstall(args) => {
-				for id in args.id.iter() {
-					target.push(format!("--uninstall-extension={id}"));
-				}
-			}
-			ExtensionSubcommand::Update => {
-				target.push("--update-extensions".to_string());
-			}
-		}
-	}
-}
-
-#[derive(Args, Debug, Clone)]
-pub struct ListExtensionArgs {
-	/// Filters installed extensions by provided category, when using --list-extensions.
-	#[clap(long, value_name = "category")]
-	pub category: Option<String>,
-
-	/// Show versions of installed extensions, when using --list-extensions.
-	#[clap(long)]
-	pub show_versions: bool,
-}
-
-#[derive(Args, Debug, Clone)]
-pub struct InstallExtensionArgs {
-	/// Either an extension id or a path to a VSIX. The identifier of an
-	/// extension is '${publisher}.${name}'. Use '--force' argument to update
-	/// to latest version. To install a specific version provide '@${version}'.
-	/// For example: 'vscode.csharp@1.2.3'.
-	#[clap(name = "ext-id | id")]
-	pub id_or_path: Vec<String>,
-
-	/// Installs the pre-release version of the extension
-	#[clap(long)]
-	pub pre_release: bool,
-
-	/// Don't include installing pack and dependencies of the extension
-	#[clap(long)]
-	pub donot_include_pack_and_dependencies: bool,
-
-	/// Update to the latest version of the extension if it's already installed.
-	#[clap(long)]
-	pub force: bool,
-}
-
-#[derive(Args, Debug, Clone)]
-pub struct UninstallExtensionArgs {
-	/// One or more extension identifiers to uninstall. The identifier of an
-	/// extension is '${publisher}.${name}'. Use '--force' argument to update
-	/// to latest version.
-	#[clap(name = "ext-id")]
-	pub id: Vec<String>,
 }
 
 #[derive(Args, Debug, Clone)]
@@ -698,10 +587,6 @@ pub struct TunnelServeArgs {
 
 #[derive(Args, Debug, Clone, Default)]
 pub struct BaseServerArgs {
-	/// Requests that extensions be preloaded and installed on connecting servers.
-	#[clap(long)]
-	pub install_extension: Vec<String>,
-
 	/// Specifies the directory that server data is kept in.
 	#[clap(long)]
 	pub server_data_dir: Option<String>,
@@ -717,9 +602,6 @@ pub struct BaseServerArgs {
 
 impl BaseServerArgs {
 	pub fn apply_to(&self, csa: &mut CodeServerArgs) {
-		csa.install_extensions
-			.extend_from_slice(&self.install_extension);
-
 		if let Some(d) = &self.server_data_dir {
 			csa.server_data_dir = Some(d.clone());
 		}
@@ -865,6 +747,12 @@ mod tests {
 		};
 
 		tunnel_args.serve_args.machine_status
+	}
+
+	#[test]
+	fn status_accepts_legacy_flag() {
+		let cli = IntegratedCli::try_parse_from(["code", "--status"]).unwrap();
+		assert!(matches!(cli.core.subcommand, Some(Commands::Status)));
 	}
 
 	#[test]

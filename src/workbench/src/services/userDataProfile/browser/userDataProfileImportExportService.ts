@@ -48,8 +48,6 @@ import {
     IUserDataProfileContentHandler,
     IUserDataProfileCreateOptions,
     IUserDataProfileImportExportService,
-    IUserDataProfileManagementService,
-    IUserDataProfileService,
     PROFILE_EXTENSION,
     PROFILE_FILTER,
     PROFILE_URL_AUTHORITY,
@@ -57,11 +55,6 @@ import {
     PROFILES_CATEGORY,
     toUserDataProfileUri
 } from '../common/userDataProfile.js';
-import {
-    ExtensionsResource,
-    ExtensionsResourceExportTreeItem,
-    ExtensionsResourceTreeItem
-} from './extensionsResource.js';
 import {
     GlobalStateResource,
     GlobalStateResourceExportTreeItem,
@@ -80,7 +73,6 @@ interface IUserDataProfileTemplate {
     readonly tasks?: string;
     readonly snippets?: string;
     readonly globalState?: string;
-    readonly extensions?: string;
 }
 
 function isUserDataProfileTemplate(thing: unknown): thing is IUserDataProfileTemplate {
@@ -93,8 +85,7 @@ function isUserDataProfileTemplate(thing: unknown): thing is IUserDataProfileTem
         typeof candidate.name === 'string' &&
         (isUndefined(candidate.icon) || typeof candidate.icon === 'string') &&
         (isUndefined(candidate.settings) || typeof candidate.settings === 'string') &&
-        (isUndefined(candidate.globalState) || typeof candidate.globalState === 'string') &&
-        (isUndefined(candidate.extensions) || typeof candidate.extensions === 'string')
+        (isUndefined(candidate.globalState) || typeof candidate.globalState === 'string')
     );
 }
 
@@ -108,10 +99,6 @@ export class UserDataProfileImportExportService extends Disposable implements IU
     constructor(
         @IInstantiationService
         private readonly instantiationService: IInstantiationService,
-        @IUserDataProfileService
-        private readonly userDataProfileService: IUserDataProfileService,
-        @IUserDataProfileManagementService
-        private readonly userDataProfileManagementService: IUserDataProfileManagementService,
         @IUserDataProfilesService
         private readonly userDataProfilesService: IUserDataProfilesService,
         @IExtensionService private readonly extensionService: IExtensionService,
@@ -163,10 +150,11 @@ export class UserDataProfileImportExportService extends Disposable implements IU
                         progress.report({ message: localize('create from profile', 'Create Profile: {0}', message) });
                     creationPromise = createCancelablePromise(async (token) => {
                         const userDataProfilesExportState = disposables.add(
-                            this.instantiationService.createInstance(UserDataProfileExportState, from, {
-                                ...options?.resourceTypeFlags,
-                                extensions: false
-                            })
+                            this.instantiationService.createInstance(
+                                UserDataProfileExportState,
+                                from,
+                                options.resourceTypeFlags
+                            )
                         );
                         const profileTemplate = await userDataProfilesExportState.getProfileTemplate(
                             options.name ?? from.name,
@@ -187,12 +175,6 @@ export class UserDataProfileImportExportService extends Disposable implements IU
                     });
                     try {
                         await creationPromise;
-                        if (profile && (options?.resourceTypeFlags?.extensions ?? true)) {
-                            reportProgress(localize('installing extensions', 'Installing Extensions...'));
-                            await this.instantiationService
-                                .createInstance(ExtensionsResource)
-                                .copy(from, profile, false);
-                        }
                     } catch {
                         if (profile) {
                             await this.userDataProfilesService.removeProfile(profile);
@@ -305,19 +287,6 @@ export class UserDataProfileImportExportService extends Disposable implements IU
                 .createInstance(GlobalStateResource)
                 .apply(profileTemplate.globalState, profile);
         }
-        if (token.isCancellationRequested) {
-            return;
-        }
-        if (
-            profileTemplate.extensions &&
-            (options.resourceTypeFlags?.extensions ?? true) &&
-            !profile.useDefaultFlags?.extensions
-        ) {
-            reportProgress(localize('installing extensions', 'Installing Extensions...'));
-            await this.instantiationService
-                .createInstance(ExtensionsResource)
-                .apply(profileTemplate.extensions, profile, reportProgress, token);
-        }
     }
 
     async exportProfile(profile: IUserDataProfile, exportFlags?: ProfileResourceTypeFlags): Promise<void> {
@@ -329,51 +298,6 @@ export class UserDataProfileImportExportService extends Disposable implements IU
             await this.doExportProfile(userDataProfilesExportState, ProgressLocation.Notification);
         } finally {
             disposables.dispose();
-        }
-    }
-
-    async createTroubleshootProfile(): Promise<void> {
-        const userDataProfilesExportState = this.instantiationService.createInstance(
-            UserDataProfileExportState,
-            this.userDataProfileService.currentProfile,
-            undefined
-        );
-        try {
-            const profileTemplate = await userDataProfilesExportState.getProfileTemplate(
-                localize('troubleshoot issue', 'Troubleshoot Issue'),
-                undefined
-            );
-            await this.progressService.withProgress(
-                { location: ProgressLocation.Notification, delay: 1000, sticky: true },
-                async (progress) => {
-                    const reportProgress = (message: string) =>
-                        progress.report({
-                            message: localize(
-                                'troubleshoot profile progress',
-                                'Setting up Troubleshoot Profile: {0}',
-                                message
-                            )
-                        });
-                    const profile = await this.doCreateProfile(
-                        profileTemplate,
-                        true,
-                        false,
-                        { useDefaultFlags: this.userDataProfileService.currentProfile.useDefaultFlags },
-                        reportProgress
-                    );
-                    if (profile) {
-                        reportProgress(localize('progress extensions', 'Applying Extensions...'));
-                        await this.instantiationService
-                            .createInstance(ExtensionsResource)
-                            .copy(this.userDataProfileService.currentProfile, profile, true);
-
-                        reportProgress(localize('switching profile', 'Switching Profile...'));
-                        await this.userDataProfileManagementService.switchProfile(profile);
-                    }
-                }
-            );
-        } finally {
-            userDataProfilesExportState.dispose();
         }
     }
 
@@ -503,57 +427,7 @@ export class UserDataProfileImportExportService extends Disposable implements IU
             profileTemplate.globalState = undefined;
         }
 
-        if (options?.resourceTypeFlags?.extensions === false) {
-            profileTemplate.extensions = undefined;
-        }
-
         return profileTemplate;
-    }
-
-    private async doCreateProfile(
-        profileTemplate: IUserDataProfileTemplate,
-        temporaryProfile: boolean,
-        extensions: boolean,
-        options: IUserDataProfileOptions | undefined,
-        progress: (message: string) => void
-    ): Promise<IUserDataProfile | undefined> {
-        const profile = await this.getProfileToImport(profileTemplate, temporaryProfile, options);
-        if (!profile) {
-            return undefined;
-        }
-
-        if (profileTemplate.settings && !profile.useDefaultFlags?.settings) {
-            progress(localize('progress settings', 'Applying Settings...'));
-            await this.instantiationService.createInstance(SettingsResource).apply(profileTemplate.settings, profile);
-        }
-        if (profileTemplate.keybindings && !profile.useDefaultFlags?.keybindings) {
-            progress(localize('progress keybindings', 'Applying Keyboard Shortcuts...'));
-            await this.instantiationService
-                .createInstance(KeybindingsResource)
-                .apply(profileTemplate.keybindings, profile);
-        }
-        if (profileTemplate.tasks && !profile.useDefaultFlags?.tasks) {
-            progress(localize('progress tasks', 'Applying Tasks...'));
-            await this.instantiationService.createInstance(TasksResource).apply(profileTemplate.tasks, profile);
-        }
-        if (profileTemplate.snippets && !profile.useDefaultFlags?.snippets) {
-            progress(localize('progress snippets', 'Applying Snippets...'));
-            await this.instantiationService.createInstance(SnippetsResource).apply(profileTemplate.snippets, profile);
-        }
-        if (profileTemplate.globalState && !profile.useDefaultFlags?.globalState) {
-            progress(localize('progress global state', 'Applying State...'));
-            await this.instantiationService
-                .createInstance(GlobalStateResource)
-                .apply(profileTemplate.globalState, profile);
-        }
-        if (profileTemplate.extensions && extensions && !profile.useDefaultFlags?.extensions) {
-            progress(localize('progress extensions', 'Applying Extensions...'));
-            await this.instantiationService
-                .createInstance(ExtensionsResource)
-                .apply(profileTemplate.extensions, profile);
-        }
-
-        return profile;
     }
 
     private async resolveProfileContent(resource: URI): Promise<string | null> {
@@ -789,7 +663,6 @@ abstract class UserDataProfileImportExportState extends Disposable implements IT
         let keybindings: string | undefined;
         let tasks: string | undefined;
         let snippets: string | undefined;
-        let extensions: string | undefined;
         let globalState: string | undefined;
         for (const root of roots) {
             if (!this.isSelected(root)) {
@@ -803,14 +676,12 @@ abstract class UserDataProfileImportExportState extends Disposable implements IT
                 tasks = await root.getContent();
             } else if (root instanceof SnippetsResourceTreeItem) {
                 snippets = await root.getContent();
-            } else if (root instanceof ExtensionsResourceTreeItem) {
-                extensions = await root.getContent();
             } else if (root instanceof GlobalStateResourceTreeItem) {
                 globalState = await root.getContent();
             }
         }
 
-        return { name, icon, settings, keybindings, tasks, snippets, extensions, globalState };
+        return { name, icon, settings, keybindings, tasks, snippets, globalState };
     }
 
     private isSelected(treeItem: IProfileResourceTreeItem): boolean {
@@ -922,16 +793,6 @@ class UserDataProfileExportState extends UserDataProfileImportExportState {
                     )
                 );
                 roots.push(globalStateResourceTreeItem);
-            }
-        }
-
-        if (this.exportFlags?.extensions ?? true) {
-            const extensionsResourceTreeItem = this.instantiationService.createInstance(
-                ExtensionsResourceExportTreeItem,
-                exportPreviewProfle
-            );
-            if (await extensionsResourceTreeItem.hasContent()) {
-                roots.push(extensionsResourceTreeItem);
             }
         }
 

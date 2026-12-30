@@ -13,8 +13,6 @@ export const extensionProjects = [
     'src/extensions/configuration-editing/tsconfig.json',
     'src/extensions/css-language-features/client/tsconfig.json',
     'src/extensions/css-language-features/server/tsconfig.json',
-    'src/extensions/debug-auto-launch/tsconfig.json',
-    'src/extensions/debug-server-ready/tsconfig.json',
     'src/extensions/emmet/tsconfig.json',
     'src/extensions/extension-editing/tsconfig.json',
     'src/extensions/git/tsconfig.json',

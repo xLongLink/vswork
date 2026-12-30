@@ -8,14 +8,18 @@ import * as net from 'net';
 import * as os from 'os';
 import { performance } from 'perf_hooks';
 
-import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { FileAccess } from '@vswork/core/common/network.js';
 import { join } from '@vswork/core/common/path.js';
 import * as perf from '@vswork/core/common/performance.js';
-import { ErrorReporter, parseArgs } from '@vswork/platform/environment/node/argv.js';
+import { isWindows } from '@vswork/core/common/platform.js';
+import {
+    buildHelpMessage,
+    buildVersionMessage,
+    ErrorReporter,
+    parseArgs
+} from '@vswork/platform/environment/node/argv.js';
 import product from '@vswork/platform/product/common/product.js';
 
-import { run as runCli } from './remoteExtensionHostAgentCli.js';
 import { createServer as doCreateServer, IServerAPI } from './remoteExtensionHostAgentServer.js';
 import { serverOptions } from './serverEnvironmentService.js';
 
@@ -78,7 +82,17 @@ args['extensions-dir'] = args['extensions-dir'] || join(REMOTE_DATA_FOLDER, 'ext
  * invoked by server-main.js
  */
 export function spawnCli() {
-    runCli(args, REMOTE_DATA_FOLDER, serverOptions)?.catch(onUnexpectedError);
+    if (args.help) {
+        const executable = product.serverApplicationName + (isWindows ? '.cmd' : '');
+        console.log(
+            buildHelpMessage(product.nameLong, executable, product.version, serverOptions, {
+                noInputFiles: true,
+                noPipe: true
+            })
+        );
+    } else if (args.version) {
+        console.log(buildVersionMessage(product.version, product.commit));
+    }
 }
 
 /**

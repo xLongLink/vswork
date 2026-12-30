@@ -119,7 +119,6 @@ import {
     ILocalExtension,
     InstallExtensionInfo,
     InstallExtensionResult,
-    InstallExtensionSummary,
     InstallOptions,
     Metadata,
     UninstallExtensionInfo,
@@ -3359,9 +3358,6 @@ export class TestRemoteAgentService implements IRemoteAgentService {
 
 export class TestRemoteExtensionsScannerService implements IRemoteExtensionsScannerService {
     declare readonly _serviceBrand: undefined;
-    whenExtensionsReady(): Promise<InstallExtensionSummary> {
-        return Promise.resolve({ failed: [] });
-    }
     scanExtensions(): Promise<IExtensionDescription[]> {
         throw new Error('Method not implemented.');
     }

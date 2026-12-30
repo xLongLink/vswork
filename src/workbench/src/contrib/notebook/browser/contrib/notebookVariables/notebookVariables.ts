@@ -17,7 +17,6 @@ import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { IWorkbenchContribution } from '../../../../../common/contributions.js';
 import { Extensions, IViewDescriptorService, IViewsRegistry } from '../../../../../common/views.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
-import { VIEWLET_ID as debugContainerId } from '../../../../debug/common/debug.js';
 import { NotebookSetting } from '../../../common/notebookCommon.js';
 import { INotebookExecutionStateService } from '../../../common/notebookExecutionStateService.js';
 import { INotebookKernelService } from '../../../common/notebookKernelService.js';
@@ -91,9 +90,9 @@ export class NotebookVariables extends Disposable implements IWorkbenchContribut
     }
 
     private initializeView() {
-        const debugViewContainer = this.viewDescriptorService.getViewContainerById(debugContainerId);
+        const explorerContainer = this.viewDescriptorService.getViewContainerById('workbench.view.explorer');
 
-        if (debugViewContainer) {
+        if (explorerContainer) {
             const viewsRegistry = Registry.as<IViewsRegistry>(Extensions.ViewsRegistry);
             const viewDescriptor = {
                 id: 'workbench.notebook.variables',
@@ -108,7 +107,7 @@ export class NotebookVariables extends Disposable implements IWorkbenchContribut
                 when: NOTEBOOK_VARIABLE_VIEW_ENABLED
             };
 
-            viewsRegistry.registerViews([viewDescriptor], debugViewContainer);
+            viewsRegistry.registerViews([viewDescriptor], explorerContainer);
             return true;
         }
 

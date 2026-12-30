@@ -178,8 +178,8 @@ suite('SVG finishing', () => {
         const { outDir } = await createFixture(context);
         const sourceRoot = path.resolve(import.meta.dirname, '../../../src');
         const examples = [
-            'workbench/src/contrib/extensions/browser/media/language-icon.svg',
-            'workbench/src/contrib/extensions/browser/media/loading.svg',
+            'workbench/src/contrib/welcomeGettingStarted/common/media/git.svg',
+            'workbench/src/contrib/welcomeGettingStarted/common/media/openFolder.svg',
             'workbench/src/contrib/welcomeGettingStarted/common/media/terminal.svg'
         ];
         const inputs = await Promise.all(
@@ -190,6 +190,14 @@ suite('SVG finishing', () => {
             })
         );
 
+        const styled = path.join(outDir, 'styled.svg');
+        await fs.promises.writeFile(
+            styled,
+            `<svg xmlns="http://www.w3.org/2000/svg">
+            <style>circle { fill: red; }</style>
+            <g><circle r="2"/></g>
+        </svg>`
+        );
         await optimizeSvgFiles(outDir, true);
 
         const outputs = await Promise.all(
@@ -200,7 +208,7 @@ suite('SVG finishing', () => {
             outputs.reduce((sum, text) => sum + Buffer.byteLength(text), 0) <
                 inputs.reduce((sum, text) => sum + Buffer.byteLength(text), 0)
         );
-        assert.match(outputs[1], /<\/style><g><circle/);
+        assert.match(await fs.promises.readFile(styled, 'utf8'), /<\/style><g><circle/);
     });
 });
 

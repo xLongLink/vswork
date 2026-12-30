@@ -7,7 +7,7 @@ import { spawn } from 'node:child_process';
 import { createInterface } from 'node:readline';
 import { parseArgs } from 'node:util';
 
-export function parseServerArgs(flag: 'launch' | 'playground') {
+export function parseServerArgs(flag?: 'launch') {
     const argv = process.argv.slice(2);
     const { values, tokens } = parseArgs({
         args: argv,
@@ -16,7 +16,7 @@ export function parseServerArgs(flag: 'launch' | 'playground') {
         tokens: true,
         options: {
             help: { type: 'boolean' },
-            [flag]: { type: 'boolean' },
+            launch: { type: 'boolean' },
             verbose: { type: 'boolean' },
             host: { type: 'string' },
             port: { type: 'string' },

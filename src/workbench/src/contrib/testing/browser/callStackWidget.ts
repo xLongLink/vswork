@@ -41,6 +41,7 @@ import { Range } from '@vswork/editor/common/core/range.js';
 import { IWordAtPosition } from '@vswork/editor/common/core/wordHelper.js';
 import { IEditorContribution, IEditorDecorationsCollection } from '@vswork/editor/common/editorCommon.js';
 import { Location } from '@vswork/editor/common/languages.js';
+import { IModelDecorationOptions, TrackedRangeStickiness } from '@vswork/editor/common/model.js';
 import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import {
     ClickLinkGesture,
@@ -55,11 +56,37 @@ import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { WorkbenchList } from '@vswork/platform/list/browser/listService.js';
 import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { defaultButtonStyles } from '@vswork/platform/theme/browser/defaultStyles.js';
+import { registerColor } from '@vswork/platform/theme/common/colorRegistry.js';
 
 import { ResourceLabel } from '../../../browser/labels.js';
 import { IEditorService, SIDE_GROUP } from '../../../services/editor/common/editorService.js';
-import { makeStackFrameColumnDecoration, TOP_STACK_FRAME_DECORATION } from './callStackEditorContribution.js';
 import './media/callStackWidget.css';
+
+registerColor(
+    'editor.stackFrameHighlightBackground',
+    { dark: '#ffff0033', light: '#ffff6673', hcDark: '#ffff0033', hcLight: '#ffff6673' },
+    localize(
+        'topStackFrameLineHighlight',
+        'Background color for the highlight of line at the top stack frame position.'
+    )
+);
+const stickiness = TrackedRangeStickiness.NeverGrowsWhenTypingAtEdges;
+const TOP_STACK_FRAME_DECORATION: IModelDecorationOptions = {
+    description: 'top-stack-frame-decoration',
+    isWholeLine: true,
+    className: 'test-top-stack-frame-line',
+    stickiness
+};
+const makeStackFrameColumnDecoration = (noCharactersBefore: boolean): IModelDecorationOptions => ({
+    description: 'top-stack-frame-inline-decoration',
+    before: {
+        content: '\uEB8B',
+        inlineClassName: noCharactersBefore
+            ? 'test-top-stack-frame-column start-of-line'
+            : 'test-top-stack-frame-column',
+        inlineClassNameAffectsLetterSpacing: true
+    }
+});
 
 export class CallStackFrame {
     constructor(
@@ -127,9 +154,7 @@ type ListItem = WrappedCallStackFrame | SkippedCallFrames | WrappedCustomStackFr
 const WIDGET_CLASS_NAME = 'multiCallStackWidget';
 
 /**
- * A reusable widget that displays a call stack as a series of editors. Note
- * that this both used in debug's exception widget as well as in the testing
- * call stack view.
+ * Displays a test call stack as a series of editors.
  */
 export class CallStackWidget extends Disposable {
     private readonly list: WorkbenchList<ListItem>;
@@ -482,7 +507,7 @@ class FrameCodeRenderer extends AbstractFrameRenderer<IStackTemplateData> {
             this.instantiationService.createInstance(
                 MenuWorkbenchToolBar,
                 data.elements.actions,
-                MenuId.DebugCallStackToolbar,
+                MenuId.TestCallStackToolbar,
                 {
                     menuOptions: { shouldForwardArgs: true },
                     actionViewItemProvider: (action, options) =>
@@ -803,7 +828,7 @@ registerAction2(
                 id: 'callStackWidget.goToFile',
                 title: localize2('goToFile', 'Open File'),
                 icon: Codicon.goToFile,
-                menu: { id: MenuId.DebugCallStackToolbar, order: 22, group: 'navigation' }
+                menu: { id: MenuId.TestCallStackToolbar, order: 22, group: 'navigation' }
             });
         }
 

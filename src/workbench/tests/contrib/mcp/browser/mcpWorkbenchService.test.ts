@@ -82,7 +82,6 @@ import {
 } from '@vswork/platform/workspace/common/workspace.js';
 import * as sinon from 'sinon';
 
-import { IExtensionsWorkbenchService } from '../../../../src/contrib/extensions/common/extensions.js';
 import { McpServerEditorInput } from '../../../../src/contrib/mcp/browser/mcpServerEditorInput.js';
 import { McpWorkbenchService } from '../../../../src/contrib/mcp/browser/mcpWorkbenchService.js';
 import { InstalledMcpServersDiscovery } from '../../../../src/contrib/mcp/common/discovery/installedMcpServersDiscovery.js';
@@ -455,7 +454,6 @@ suite('McpWorkbenchService', () => {
         const allowedMcpServersService = store.add(new AllowedMcpServersService(configurationService));
         const openedEditors: McpServerEditorInput[] = [];
         const marketplaceTargets: unknown[] = [];
-        const extensionSearches: { searchValue: string; preserveFocus?: boolean }[] = [];
         const warnings: string[] = [];
         const errors: Parameters<INotificationService['error']>[0][] = [];
         const logService = store.add(new TestLogService());
@@ -503,15 +501,6 @@ suite('McpWorkbenchService', () => {
             [IConfigurationService, configurationService],
             [ITelemetryService, telemetryService],
             [ILogService, logService],
-            [
-                IExtensionsWorkbenchService,
-                upcastPartial<IExtensionsWorkbenchService>({
-                    openSearch: (searchValue, preserveFocus) =>
-                        asPromise(() => {
-                            extensionSearches.push({ searchValue, preserveFocus });
-                        })
-                })
-            ],
             [IAllowedMcpServersService, allowedMcpServersService],
             [IMcpService, upcastPartial<IMcpService>({ servers: runtimeServers })],
             [IURLService, upcastPartial<IURLService>({ registerHandler: () => Disposable.None })],
@@ -526,7 +515,6 @@ suite('McpWorkbenchService', () => {
             managementService,
             openedEditors,
             marketplaceTargets,
-            extensionSearches,
             warnings,
             errors,
             logService,
@@ -1933,21 +1921,6 @@ suite('McpWorkbenchService', () => {
         );
     });
 
-    for (const enabled of [false, undefined]) {
-        test(`MCP search preserves Extensions search and focus when Browse is ${enabled}`, async () => {
-            const { service, configurationService, marketplaceTargets, extensionSearches } = await createFixture([]);
-            await configurationService.setUserConfiguration(
-                CustomizationMarketplaceConfiguration.MarketplaceEnabled,
-                enabled
-            );
-            await service.openSearch('figma', true);
-            assert.deepStrictEqual(
-                { targets: marketplaceTargets, searches: extensionSearches },
-                { targets: [], searches: [{ searchValue: '@mcp figma', preserveFocus: true }] }
-            );
-        });
-    }
-
     test('disabling Browse during a link lookup preserves the legacy editor', async () => {
         const { service, configurationService, galleryService, openedEditors, marketplaceTargets } =
             await createFixture([]);
@@ -1967,8 +1940,7 @@ suite('McpWorkbenchService', () => {
     });
 
     test('missing and obsolete links never open Customizations when Browse is disabled', async () => {
-        const { service, configurationService, galleryService, marketplaceTargets, extensionSearches, warnings } =
-            await createFixture([]);
+        const { service, configurationService, galleryService, marketplaceTargets, warnings } = await createFixture([]);
         await configurationService.setUserConfiguration(
             CustomizationMarketplaceConfiguration.MarketplaceEnabled,
             false
@@ -1978,12 +1950,8 @@ suite('McpWorkbenchService', () => {
         await service.handleURL(URI.parse('vscode:mcp/registry.example.test/obsolete'));
         await service.handleURL(URI.parse('vscode:mcp/by-name/'));
         assert.deepStrictEqual(
-            { targets: marketplaceTargets, searches: extensionSearches, warnings: warnings.length },
-            {
-                targets: [],
-                searches: Array.from({ length: 2 }, () => ({ searchValue: '@mcp ', preserveFocus: undefined })),
-                warnings: 3
-            }
+            { targets: marketplaceTargets, warnings: warnings.length },
+            { targets: [], warnings: 3 }
         );
     });
 

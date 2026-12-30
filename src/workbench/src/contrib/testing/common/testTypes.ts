@@ -35,7 +35,6 @@ export const testResultStateToContextValues: { [K in TestResultState]: string } 
 /** note: keep in sync with TestRunProfileKind in vscode.d.ts */
 export const enum ExtTestRunProfileKind {
     Run = 1,
-    Debug = 2,
     Coverage = 3
 }
 
@@ -47,7 +46,6 @@ export const enum TestControllerCapability {
 
 export const enum TestRunProfileBitset {
     Run = 1 << 1,
-    Debug = 1 << 2,
     Coverage = 1 << 3,
     HasNonDefaultProfile = 1 << 4,
     HasConfigurable = 1 << 5,
@@ -56,7 +54,6 @@ export const enum TestRunProfileBitset {
 
 export const testProfileBitset = {
     [TestRunProfileBitset.Run]: localize('testing.runProfileBitset.run', 'Run'),
-    [TestRunProfileBitset.Debug]: localize('testing.runProfileBitset.debug', 'Debug'),
     [TestRunProfileBitset.Coverage]: localize('testing.runProfileBitset.coverage', 'Coverage')
 };
 
@@ -65,7 +62,6 @@ export const testProfileBitset = {
  */
 export const testRunProfileBitsetList = [
     TestRunProfileBitset.Run,
-    TestRunProfileBitset.Debug,
     TestRunProfileBitset.Coverage,
     TestRunProfileBitset.HasNonDefaultProfile,
     TestRunProfileBitset.HasConfigurable,

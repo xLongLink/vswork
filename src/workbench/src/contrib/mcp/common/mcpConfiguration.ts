@@ -153,14 +153,14 @@ export const mcpSchemaExampleServers = {
 
 const httpSchemaExamples = { 'my-mcp-server': { url: 'http://localhost:3001/mcp', headers: {} } };
 
-const mcpDevModeProps = (stdio: boolean): IJSONSchemaMap => ({
+const mcpDevModeProps: IJSONSchemaMap = {
     dev: {
         type: 'object',
         markdownDescription: localize(
             'app.mcp.dev',
             'Enabled development mode for the server. When present, the server will be started eagerly and output will be included in its output. Properties inside the `dev` object can configure additional behavior.'
         ),
-        examples: [{ watch: 'src/**/*.ts', debug: { type: 'node' } }],
+        examples: [{ watch: 'src/**/*.ts' }],
         properties: {
             watch: {
                 description: localize(
@@ -169,57 +169,10 @@ const mcpDevModeProps = (stdio: boolean): IJSONSchemaMap => ({
                 ),
                 examples: ['src/**/*.ts'],
                 oneOf: [{ type: 'string' }, { type: 'array', items: { type: 'string' } }]
-            },
-            ...(stdio && {
-                debug: {
-                    markdownDescription: localize(
-                        'app.mcp.dev.debug',
-                        "If set, debugs the MCP server using the given runtime as it's started."
-                    ),
-                    oneOf: [
-                        {
-                            type: 'object',
-                            required: ['type'],
-                            properties: {
-                                type: {
-                                    type: 'string',
-                                    enum: ['node'],
-                                    description: localize(
-                                        'app.mcp.dev.debug.type.node',
-                                        'Debug the MCP server using Node.js.'
-                                    )
-                                }
-                            },
-                            additionalProperties: false
-                        },
-                        {
-                            type: 'object',
-                            required: ['type'],
-                            properties: {
-                                type: {
-                                    type: 'string',
-                                    enum: ['debugpy'],
-                                    description: localize(
-                                        'app.mcp.dev.debug.type.python',
-                                        'Debug the MCP server using Python and debugpy.'
-                                    )
-                                },
-                                debugpyPath: {
-                                    type: 'string',
-                                    description: localize(
-                                        'app.mcp.dev.debug.debugpyPath',
-                                        'Path to the debugpy executable.'
-                                    )
-                                }
-                            },
-                            additionalProperties: false
-                        }
-                    ]
-                }
-            })
+            }
         }
     }
-});
+};
 
 const mcpSandboxSchema = (allowGrants: boolean): IJSONSchema => ({
     type: 'object',
@@ -345,7 +298,7 @@ export const mcpStdioServerSchema: IJSONSchema = {
             description: localize('app.mcp.env.command', 'Environment variables passed to the server.'),
             additionalProperties: { anyOf: [{ type: 'null' }, { type: 'string' }, { type: 'number' }] }
         },
-        ...mcpDevModeProps(true)
+        ...mcpDevModeProps
     }
 };
 
@@ -410,7 +363,7 @@ export const mcpRemoteServerSchema: IJSONSchema = {
                 }
             }
         },
-        ...mcpDevModeProps(false)
+        ...mcpDevModeProps
     }
 };
 

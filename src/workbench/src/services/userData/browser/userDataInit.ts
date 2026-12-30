@@ -6,21 +6,19 @@
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { mark } from '@vswork/core/common/performance.js';
 import { isWeb } from '@vswork/core/common/platform.js';
-import { createDecorator, IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
+import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
 import {
     IWorkbenchContribution,
     registerWorkbenchContribution2,
     WorkbenchPhase
 } from '../../../common/contributions.js';
-import { IExtensionService } from '../../extensions/common/extensions.js';
 
 export interface IUserDataInitializer {
     requiresInitialization(): Promise<boolean>;
     whenInitializationFinished(): Promise<void>;
     initializeRequiredResources(): Promise<void>;
-    initializeInstalledExtensions(instantiationService: IInstantiationService): Promise<void>;
-    initializeOtherResources(instantiationService: IInstantiationService): Promise<void>;
+    initializeOtherResources(): Promise<void>;
 }
 
 export const IUserDataInitializationService = createDecorator<IUserDataInitializationService>(
@@ -53,19 +51,9 @@ export class UserDataInitializationService implements IUserDataInitializationSer
         }
     }
 
-    async initializeOtherResources(instantiationService: IInstantiationService): Promise<void> {
+    async initializeOtherResources(): Promise<void> {
         if (await this.requiresInitialization()) {
-            await Promise.all(
-                this.initializers.map((initializer) => initializer.initializeOtherResources(instantiationService))
-            );
-        }
-    }
-
-    async initializeInstalledExtensions(instantiationService: IInstantiationService): Promise<void> {
-        if (await this.requiresInitialization()) {
-            await Promise.all(
-                this.initializers.map((initializer) => initializer.initializeInstalledExtensions(instantiationService))
-            );
+            await Promise.all(this.initializers.map((initializer) => initializer.initializeOtherResources()));
         }
     }
 }
@@ -75,23 +63,15 @@ class InitializeOtherResourcesContribution implements IWorkbenchContribution {
 
     constructor(
         @IUserDataInitializationService
-        userDataInitializeService: IUserDataInitializationService,
-        @IInstantiationService instantiationService: IInstantiationService,
-        @IExtensionService extensionService: IExtensionService
+        userDataInitializeService: IUserDataInitializationService
     ) {
-        extensionService
-            .whenInstalledExtensionsRegistered()
-            .then(() => this.initializeOtherResource(userDataInitializeService, instantiationService))
-            .catch(onUnexpectedError);
+        this.initializeOtherResource(userDataInitializeService).catch(onUnexpectedError);
     }
 
-    private async initializeOtherResource(
-        userDataInitializeService: IUserDataInitializationService,
-        instantiationService: IInstantiationService
-    ): Promise<void> {
+    private async initializeOtherResource(userDataInitializeService: IUserDataInitializationService): Promise<void> {
         if (await userDataInitializeService.requiresInitialization()) {
             mark('code/willInitOtherUserData');
-            await userDataInitializeService.initializeOtherResources(instantiationService);
+            await userDataInitializeService.initializeOtherResources();
             mark('code/didInitOtherUserData');
         }
     }

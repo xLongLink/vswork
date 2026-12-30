@@ -26,14 +26,6 @@ import { IViewPaneOptions, ViewPane } from '../../../../../browser/parts/views/v
 import { IEditorCloseEvent, IEditorPane } from '../../../../../common/editor.js';
 import { IViewDescriptorService } from '../../../../../common/views.js';
 import { IEditorService } from '../../../../../services/editor/common/editorService.js';
-import {
-    CONTEXT_VARIABLE_EXTENSIONID,
-    CONTEXT_VARIABLE_INTERFACES,
-    CONTEXT_VARIABLE_LANGUAGE,
-    CONTEXT_VARIABLE_NAME,
-    CONTEXT_VARIABLE_TYPE,
-    CONTEXT_VARIABLE_VALUE
-} from '../../../../debug/common/debug.js';
 import { NotebookTextModel } from '../../../common/model/notebookTextModel.js';
 import { isCompositeNotebookEditorInput } from '../../../common/notebookEditorInput.js';
 import {
@@ -127,7 +119,6 @@ export class NotebookVariablesView extends ViewPane {
 
     protected override renderBody(container: HTMLElement): void {
         super.renderBody(container);
-        this.element.classList.add('debug-pane');
 
         const renderer = this.instantiationService.createInstance(NotebookVariableRenderer);
         this.tree = this.instantiationService.createInstance(
@@ -168,12 +159,12 @@ export class NotebookVariablesView extends ViewPane {
         };
 
         const overlayedContext = this.contextKeyService.createOverlay([
-            [CONTEXT_VARIABLE_NAME.key, element.name],
-            [CONTEXT_VARIABLE_VALUE.key, element.value],
-            [CONTEXT_VARIABLE_TYPE.key, element.type],
-            [CONTEXT_VARIABLE_INTERFACES.key, element.interfaces],
-            [CONTEXT_VARIABLE_LANGUAGE.key, element.language],
-            [CONTEXT_VARIABLE_EXTENSIONID.key, element.extensionId]
+            ['variableName', element.name],
+            ['variableValue', element.value],
+            ['variableType', element.type],
+            ['variableInterfaces', element.interfaces],
+            ['variableLanguage', element.language],
+            ['variableExtensionId', element.extensionId]
         ]);
         const menuActions = this.menuService.getMenuActions(MenuId.NotebookVariablesContext, overlayedContext, {
             arg,

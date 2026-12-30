@@ -50,7 +50,6 @@ import { ViewAction } from '../../../browser/parts/views/viewPane.js';
 import { FocusedViewContext } from '../../../common/contextkeys.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
-import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
 import { getTestingConfiguration, TestingConfigKeys, TestingResultsViewLayout } from '../common/configuration.js';
 import {
     TestCommandId,
@@ -94,7 +93,6 @@ const enum ActionOrder {
     // Navigation:
     Refresh = 10,
     Run,
-    Debug,
     Coverage,
     RunContinuous,
     RunUsing,
@@ -112,7 +110,6 @@ const enum ActionOrder {
 const hasAnyTestProvider = ContextKeyGreaterExpr.create(TestingContextKeys.providerCount.key, 0);
 
 const LABEL_RUN_TESTS = localize2('runSelectedTests', 'Run Tests');
-const LABEL_DEBUG_TESTS = localize2('debugSelectedTests', 'Debug Tests');
 const LABEL_COVERAGE_TESTS = localize2('coverageSelectedTests', 'Run Tests with Coverage');
 
 export class HideTestAction extends Action2 {
@@ -202,17 +199,6 @@ abstract class RunVisibleAction extends ViewAction<TestingExplorerView> {
     }
 }
 
-export class DebugAction extends RunVisibleAction {
-    constructor() {
-        super(TestRunProfileBitset.Debug, {
-            id: TestCommandId.DebugAction,
-            title: localize2('debug test', 'Debug Test'),
-            icon: icons.testingDebugIcon,
-            menu: testItemInlineAndInContext(ActionOrder.Debug, TestingContextKeys.hasDebuggableTests.isEqualTo(true))
-        });
-    }
-}
-
 export class CoverageAction extends RunVisibleAction {
     constructor() {
         super(TestRunProfileBitset.Coverage, {
@@ -229,7 +215,7 @@ export class RunUsingProfileAction extends Action2 {
         super({
             id: TestCommandId.RunUsingProfileAction,
             title: localize2('testing.runUsing', 'Execute Using Profile...'),
-            icon: icons.testingDebugIcon,
+            icon: icons.testingRunIcon,
             menu: {
                 id: MenuId.TestItem,
                 order: ActionOrder.RunUsing,
@@ -344,7 +330,7 @@ export class ContinuousRunUsingProfileTestAction extends Action2 {
         super({
             id: TestCommandId.ContinousRunUsingForTest,
             title: localize2('testing.startContinuousRunUsing', 'Start Continuous Run Using...'),
-            icon: icons.testingDebugIcon,
+            icon: icons.testingRunIcon,
             menu: [
                 {
                     id: MenuId.TestItem,
@@ -558,12 +544,7 @@ abstract class ExecuteSelectedAction extends ViewAction<TestingExplorerView> {
             menu: [
                 {
                     id: MenuId.ViewTitle,
-                    order:
-                        group === TestRunProfileBitset.Run
-                            ? ActionOrder.Run
-                            : group === TestRunProfileBitset.Debug
-                              ? ActionOrder.Debug
-                              : ActionOrder.Coverage,
+                    order: group === TestRunProfileBitset.Run ? ActionOrder.Run : ActionOrder.Coverage,
                     group: 'navigation',
                     when: ContextKeyExpr.and(
                         ContextKeyExpr.equals('view', Testing.ExplorerViewId),
@@ -601,17 +582,11 @@ export class GetSelectedProfiles extends Action2 {
         const profiles = accessor.get(ITestProfileService);
         return [
             ...profiles.getGroupDefaultProfiles(TestRunProfileBitset.Run),
-            ...profiles.getGroupDefaultProfiles(TestRunProfileBitset.Debug),
             ...profiles.getGroupDefaultProfiles(TestRunProfileBitset.Coverage)
         ].map((p) => ({
             controllerId: p.controllerId,
             label: p.label,
-            kind:
-                p.group & TestRunProfileBitset.Coverage
-                    ? ExtTestRunProfileKind.Coverage
-                    : p.group & TestRunProfileBitset.Debug
-                      ? ExtTestRunProfileKind.Debug
-                      : ExtTestRunProfileKind.Run
+            kind: p.group & TestRunProfileBitset.Coverage ? ExtTestRunProfileKind.Coverage : ExtTestRunProfileKind.Run
         }));
     }
 }
@@ -644,15 +619,6 @@ export class RunSelectedAction extends ExecuteSelectedAction {
     }
 }
 
-export class DebugSelectedAction extends ExecuteSelectedAction {
-    constructor() {
-        super(
-            { id: TestCommandId.DebugSelectedAction, title: LABEL_DEBUG_TESTS, icon: icons.testingDebugAllIcon },
-            TestRunProfileBitset.Debug
-        );
-    }
-}
-
 export class CoverageSelectedAction extends ExecuteSelectedAction {
     constructor() {
         super(
@@ -673,7 +639,7 @@ const showDiscoveringWhile = <R>(progress: IProgressService, task: Promise<R>): 
     );
 };
 
-abstract class RunOrDebugAllTestsAction extends Action2 {
+abstract class BaseRunAllTestsAction extends Action2 {
     constructor(
         options: IAction2Options,
         private readonly group: TestRunProfileBitset,
@@ -707,7 +673,7 @@ abstract class RunOrDebugAllTestsAction extends Action2 {
     }
 }
 
-export class RunAllAction extends RunOrDebugAllTestsAction {
+export class RunAllAction extends BaseRunAllTestsAction {
     constructor() {
         super(
             {
@@ -728,28 +694,7 @@ export class RunAllAction extends RunOrDebugAllTestsAction {
     }
 }
 
-export class DebugAllAction extends RunOrDebugAllTestsAction {
-    constructor() {
-        super(
-            {
-                id: TestCommandId.DebugAllAction,
-                title: localize2('debugAllTests', 'Debug All Tests'),
-                icon: icons.testingDebugIcon,
-                keybinding: {
-                    weight: KeybindingWeight.WorkbenchContrib,
-                    primary: KeyChord(KeyMod.CtrlCmd | KeyCode.Semicolon, KeyMod.CtrlCmd | KeyCode.KeyA)
-                }
-            },
-            TestRunProfileBitset.Debug,
-            localize(
-                'noDebugTestProvider',
-                'No debuggable tests found in this workspace. You may need to install a test provider extension'
-            )
-        );
-    }
-}
-
-export class CoverageAllAction extends RunOrDebugAllTestsAction {
+export class CoverageAllAction extends BaseRunAllTestsAction {
     constructor() {
         super(
             {
@@ -1117,9 +1062,9 @@ async function getTestsAtCursor(
 
 const enum EditorContextOrder {
     RunAtCursor,
-    DebugAtCursor,
+    CoverageAtCursor,
     RunInFile,
-    DebugInFile,
+    CoverageInFile,
     GoToRelated,
     PeekRelated
 }
@@ -1139,7 +1084,7 @@ abstract class ExecuteTestAtCursor extends Action2 {
                     order:
                         group === TestRunProfileBitset.Run
                             ? EditorContextOrder.RunAtCursor
-                            : EditorContextOrder.DebugAtCursor,
+                            : EditorContextOrder.CoverageAtCursor,
                     when: ContextKeyExpr.and(
                         TestingContextKeys.activeEditorHasTests,
                         TestingContextKeys.capabilityToContextKey[group]
@@ -1236,24 +1181,6 @@ export class RunAtCursor extends ExecuteTestAtCursor {
     }
 }
 
-export class DebugAtCursor extends ExecuteTestAtCursor {
-    constructor() {
-        super(
-            {
-                id: TestCommandId.DebugAtCursor,
-                title: localize2('testing.debugAtCursor', 'Debug Test at Cursor'),
-                category,
-                keybinding: {
-                    weight: KeybindingWeight.WorkbenchContrib,
-                    when: EditorContextKeys.editorTextFocus,
-                    primary: KeyChord(KeyMod.CtrlCmd | KeyCode.Semicolon, KeyMod.CtrlCmd | KeyCode.KeyC)
-                }
-            },
-            TestRunProfileBitset.Debug
-        );
-    }
-}
-
 export class CoverageAtCursor extends ExecuteTestAtCursor {
     constructor() {
         super(
@@ -1284,7 +1211,7 @@ abstract class ExecuteTestsUnderUriAction extends Action2 {
                     id: MenuId.ExplorerContext,
                     when: TestingContextKeys.capabilityToContextKey[group].isEqualTo(true),
                     group: '6.5_testing',
-                    order: (group === TestRunProfileBitset.Run ? ActionOrder.Run : ActionOrder.Debug) + 0.1
+                    order: (group === TestRunProfileBitset.Run ? ActionOrder.Run : ActionOrder.Coverage) + 0.1
                 }
             ]
         });
@@ -1313,12 +1240,6 @@ class RunTestsUnderUri extends ExecuteTestsUnderUriAction {
     }
 }
 
-class DebugTestsUnderUri extends ExecuteTestsUnderUriAction {
-    constructor() {
-        super({ id: TestCommandId.DebugByUri, title: LABEL_DEBUG_TESTS, category }, TestRunProfileBitset.Debug);
-    }
-}
-
 class CoverageTestsUnderUri extends ExecuteTestsUnderUriAction {
     constructor() {
         super(
@@ -1343,7 +1264,7 @@ abstract class ExecuteTestsInCurrentFile extends Action2 {
                     order:
                         group === TestRunProfileBitset.Run
                             ? EditorContextOrder.RunInFile
-                            : EditorContextOrder.DebugInFile,
+                            : EditorContextOrder.CoverageInFile,
                     when: ContextKeyExpr.and(
                         TestingContextKeys.activeEditorHasTests,
                         TestingContextKeys.capabilityToContextKey[group]
@@ -1445,24 +1366,6 @@ export class RunCurrentFile extends ExecuteTestsInCurrentFile {
     }
 }
 
-export class DebugCurrentFile extends ExecuteTestsInCurrentFile {
-    constructor() {
-        super(
-            {
-                id: TestCommandId.DebugCurrentFile,
-                title: localize2('testing.debugCurrentFile', 'Debug Tests in Current File'),
-                category,
-                keybinding: {
-                    weight: KeybindingWeight.WorkbenchContrib,
-                    when: EditorContextKeys.editorTextFocus,
-                    primary: KeyChord(KeyMod.CtrlCmd | KeyCode.Semicolon, KeyMod.CtrlCmd | KeyCode.KeyF)
-                }
-            },
-            TestRunProfileBitset.Debug
-        );
-    }
-}
-
 export class CoverageCurrentFile extends ExecuteTestsInCurrentFile {
     constructor() {
         super(
@@ -1492,7 +1395,7 @@ export const discoverAndRunTests = async (
     return tests.length ? await runTests(tests) : undefined;
 };
 
-abstract class RunOrDebugExtsByPath extends Action2 {
+abstract class BaseRunExtsByPath extends Action2 {
     /**
      * @override
      */
@@ -1511,7 +1414,7 @@ abstract class RunOrDebugExtsByPath extends Action2 {
     protected abstract runTest(service: ITestService, node: readonly InternalTestItem[]): Promise<ITestResult>;
 }
 
-abstract class RunOrDebugFailedTests extends RunOrDebugExtsByPath {
+abstract class BaseRunFailedTests extends BaseRunExtsByPath {
     constructor(options: IAction2Options) {
         super({ ...options, menu: { id: MenuId.CommandPalette, when: hasAnyTestProvider } });
     }
@@ -1536,7 +1439,7 @@ abstract class RunOrDebugFailedTests extends RunOrDebugExtsByPath {
     }
 }
 
-abstract class RunOrDebugLastRun extends Action2 {
+abstract class BaseRunLastRun extends Action2 {
     constructor(options: IAction2Options) {
         super({
             ...options,
@@ -1590,7 +1493,7 @@ abstract class RunOrDebugLastRun extends Action2 {
     }
 }
 
-export class ReRunFailedTests extends RunOrDebugFailedTests {
+export class ReRunFailedTests extends BaseRunFailedTests {
     constructor() {
         super({
             id: TestCommandId.ReRunFailedTests,
@@ -1608,25 +1511,7 @@ export class ReRunFailedTests extends RunOrDebugFailedTests {
     }
 }
 
-export class DebugFailedTests extends RunOrDebugFailedTests {
-    constructor() {
-        super({
-            id: TestCommandId.DebugFailedTests,
-            title: localize2('testing.debugFailTests', 'Debug Failed Tests'),
-            category,
-            keybinding: {
-                weight: KeybindingWeight.WorkbenchContrib,
-                primary: KeyChord(KeyMod.CtrlCmd | KeyCode.Semicolon, KeyMod.CtrlCmd | KeyCode.KeyE)
-            }
-        });
-    }
-
-    protected runTest(service: ITestService, internalTests: InternalTestItem[]): Promise<ITestResult> {
-        return service.runTests({ group: TestRunProfileBitset.Debug, tests: internalTests });
-    }
-}
-
-export class ReRunLastRun extends RunOrDebugLastRun {
+export class ReRunLastRun extends BaseRunLastRun {
     constructor() {
         super({
             id: TestCommandId.ReRunLastRun,
@@ -1644,25 +1529,7 @@ export class ReRunLastRun extends RunOrDebugLastRun {
     }
 }
 
-export class DebugLastRun extends RunOrDebugLastRun {
-    constructor() {
-        super({
-            id: TestCommandId.DebugLastRun,
-            title: localize2('testing.debugLastRun', 'Debug Last Run'),
-            category,
-            keybinding: {
-                weight: KeybindingWeight.WorkbenchContrib,
-                primary: KeyChord(KeyMod.CtrlCmd | KeyCode.Semicolon, KeyMod.CtrlCmd | KeyCode.KeyL)
-            }
-        });
-    }
-
-    protected override getGroup(): TestRunProfileBitset {
-        return TestRunProfileBitset.Debug;
-    }
-}
-
-export class CoverageLastRun extends RunOrDebugLastRun {
+export class CoverageLastRun extends BaseRunLastRun {
     constructor() {
         super({
             id: TestCommandId.CoverageLastRun,
@@ -1680,7 +1547,7 @@ export class CoverageLastRun extends RunOrDebugLastRun {
     }
 }
 
-abstract class RunOrDebugFailedFromLastRun extends Action2 {
+abstract class BaseRunFailedFromLastRun extends Action2 {
     constructor(options: IAction2Options) {
         super({
             ...options,
@@ -1721,7 +1588,7 @@ abstract class RunOrDebugFailedFromLastRun extends Action2 {
     }
 }
 
-export class ReRunFailedFromLastRun extends RunOrDebugFailedFromLastRun {
+export class ReRunFailedFromLastRun extends BaseRunFailedFromLastRun {
     constructor() {
         super({
             id: TestCommandId.ReRunFailedFromLastRun,
@@ -1732,33 +1599,6 @@ export class ReRunFailedFromLastRun extends RunOrDebugFailedFromLastRun {
 
     protected override getGroup(): TestRunProfileBitset {
         return TestRunProfileBitset.Run;
-    }
-}
-
-export class DebugFailedFromLastRun extends RunOrDebugFailedFromLastRun {
-    constructor() {
-        super({
-            id: TestCommandId.DebugFailedFromLastRun,
-            title: localize2('testing.debugFailedFromLastRun', 'Debug Failed Tests from Last Run'),
-            category
-        });
-    }
-
-    protected override getGroup(): TestRunProfileBitset {
-        return TestRunProfileBitset.Debug;
-    }
-}
-
-export class SearchForTestExtension extends Action2 {
-    constructor() {
-        super({
-            id: TestCommandId.SearchForTestExtension,
-            title: localize2('testing.searchForTestExtension', 'Search for Test Extension')
-        });
-    }
-
-    public async run(accessor: ServicesAccessor) {
-        await accessor.get(IExtensionsWorkbenchService).openSearch('@category:"testing"');
     }
 }
 
@@ -2101,14 +1941,6 @@ export const allTestActions = [
     CoverageLastRun,
     CoverageSelectedAction,
     CoverageTestsUnderUri,
-    DebugAction,
-    DebugAllAction,
-    DebugAtCursor,
-    DebugCurrentFile,
-    DebugFailedTests,
-    DebugLastRun,
-    DebugSelectedAction,
-    DebugTestsUnderUri,
     GetExplorerSelection,
     GetSelectedProfiles,
     GoToRelatedCode,
@@ -2129,7 +1961,6 @@ export const allTestActions = [
     RunSelectedAction,
     RunTestsUnderUri,
     RunUsingProfileAction,
-    SearchForTestExtension,
     SelectDefaultTestProfiles,
     ShowMostRecentOutputAction,
     StartContinuousRunAction,
@@ -2143,6 +1974,5 @@ export const allTestActions = [
     ToggleResultsViewLayoutAction,
     UnhideAllTestsAction,
     UnhideTestAction,
-    ReRunFailedFromLastRun,
-    DebugFailedFromLastRun
+    ReRunFailedFromLastRun
 ];

@@ -3,10 +3,8 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { toAction } from '@vswork/core/common/actions.js';
 import { bufferToStream, streamToBuffer, VSBuffer, VSBufferReadableStream } from '@vswork/core/common/buffer.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
-import { createErrorWithActions } from '@vswork/core/common/errorMessage.js';
 import { CancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import * as glob from '@vswork/core/common/glob.js';
@@ -18,7 +16,6 @@ import { Schemas } from '@vswork/core/common/network.js';
 import { basename, isEqual } from '@vswork/core/common/resources.js';
 import { isDefined } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
-import { localize } from '@vswork/core/nls.js';
 import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
@@ -52,7 +49,6 @@ import {
     INotebookDocumentService
 } from '../../../../services/notebook/common/notebookDocumentService.js';
 import { SnapshotContext } from '../../../../services/workingCopy/common/fileWorkingCopy.js';
-import { InstallRecommendedExtensionAction } from '../../../extensions/browser/extensionsActions.js';
 import { MergeEditorInput } from '../../../mergeEditor/browser/mergeEditorInput.js';
 import { NotebookCellTextModel } from '../../common/model/notebookCellTextModel.js';
 import { NotebookTextModel } from '../../common/model/notebookTextModel.js';
@@ -647,16 +643,8 @@ class ModelData implements IDisposable, INotebookDocument {
     }
 }
 
-interface NotebookServiceMemento {
-    [viewType: string]: string | undefined;
-}
-
 export class NotebookService extends Disposable implements INotebookService {
     declare readonly _serviceBrand: undefined;
-    private static _storageNotebookViewTypeProvider = 'notebook.viewTypeProvider';
-    private readonly _memento: Memento<NotebookServiceMemento>;
-    private readonly _viewTypeCache: NotebookServiceMemento;
-
     private readonly _notebookProviders;
     private _notebookProviderInfoStore: NotebookProviderInfoStore | undefined;
     private get notebookProviderInfoStore(): NotebookProviderInfoStore {
@@ -708,7 +696,6 @@ export class NotebookService extends Disposable implements INotebookService {
         private readonly _accessibilityService: IAccessibilityService,
         @IInstantiationService
         private readonly _instantiationService: IInstantiationService,
-        @IStorageService private readonly _storageService: IStorageService,
         @INotebookDocumentService
         private readonly _notebookDocumentService: INotebookDocumentService
     ) {
@@ -828,9 +815,6 @@ export class NotebookService extends Disposable implements INotebookService {
                 updateOrder();
             })
         );
-
-        this._memento = new Memento(NotebookService._storageNotebookViewTypeProvider, this._storageService);
-        this._viewTypeCache = this._memento.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
     }
 
     getEditorTypes(): IEditorType[] {
@@ -901,8 +885,6 @@ export class NotebookService extends Disposable implements INotebookService {
         serializer: INotebookSerializer
     ): IDisposable {
         this.notebookProviderInfoStore.get(viewType)?.update({ options: serializer.options });
-        this._viewTypeCache[viewType] = extensionData.id.value;
-        this._persistMementos();
         return this._registerProviderData(
             viewType,
             new SimpleNotebookProviderInfo(viewType, serializer, extensionData)
@@ -912,27 +894,7 @@ export class NotebookService extends Disposable implements INotebookService {
     async withNotebookDataProvider(viewType: string): Promise<SimpleNotebookProviderInfo> {
         const selected = this.notebookProviderInfoStore.get(viewType);
         if (!selected) {
-            const knownProvider = this.getViewTypeProvider(viewType);
-
-            const actions = knownProvider
-                ? [
-                      toAction({
-                          id: 'workbench.notebook.action.installMissingViewType',
-                          label: localize(
-                              'notebookOpenInstallMissingViewType',
-                              "Install extension for '{0}'",
-                              viewType
-                          ),
-                          run: async () => {
-                              await this._instantiationService
-                                  .createInstance(InstallRecommendedExtensionAction, knownProvider)
-                                  .run();
-                          }
-                      })
-                  ]
-                : [];
-
-            throw createErrorWithActions(`UNKNOWN notebook type '${viewType}'`, actions);
+            throw new Error(`Unknown notebook type '${viewType}'`);
         }
         await this.canResolve(selected.id);
         const result = this._notebookProviders.get(selected.id);
@@ -948,14 +910,6 @@ export class NotebookService extends Disposable implements INotebookService {
             return undefined;
         }
         return this._notebookProviders.get(selected.id);
-    }
-
-    private _persistMementos(): void {
-        this._memento.saveMemento();
-    }
-
-    getViewTypeProvider(viewType: string): string | undefined {
-        return this._viewTypeCache[viewType];
     }
 
     getRendererInfo(rendererId: string): INotebookRendererInfo | undefined {

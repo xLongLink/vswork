@@ -44,7 +44,6 @@ import {
 } from '../../../services/configurationResolver/common/configurationResolverExpression.js';
 import { AUX_WINDOW_GROUP, IEditorService } from '../../../services/editor/common/editorService.js';
 import { isStrictPluginOnlyCustomizationEnabled, StrictPluginOnlyCustomization } from './customizationLockdown.js';
-import { IMcpDevModeDebugging } from './mcpDevMode.js';
 import { launchHasEnvironmentVariableReferences } from './mcpEnvironmentVariableExpansion.js';
 import { McpRegistryInputStorage } from './mcpRegistryInputStorage.js';
 import { IMcpHostDelegate, IMcpRegistry, IMcpResolveConnectionOptions } from './mcpRegistryTypes.js';
@@ -642,7 +641,7 @@ export class McpRegistry extends Disposable implements IMcpRegistry {
     }
 
     public async resolveConnection(opts: IMcpResolveConnectionOptions): Promise<IMcpServerConnection | undefined> {
-        const { collectionRef, definitionRef, interaction, logger, debug } = opts;
+        const { collectionRef, definitionRef, interaction, logger } = opts;
         let collection = this._collections.get().find((c) => c.id === collectionRef.id);
         if (collection && !this.isCollectionAllowed(collection, this._strictPluginOnlyCustomization.get())) {
             throw new Error(`MCP collection ${collectionRef.id} is blocked by enterprise customization policy`);
@@ -691,11 +690,6 @@ export class McpRegistry extends Disposable implements IMcpRegistry {
                 launch = await delegate.expandEnvironmentVariables(definition, launch);
             }
 
-            if (definition.devMode && debug) {
-                launch = await this._instantiationService.invokeFunction((accessor) =>
-                    accessor.get(IMcpDevModeDebugging).transform(definition, launch!)
-                );
-            }
             // If sandbox is enabled for this server, attempt to launch in sandbox
             launch = await this._mcpSandboxService.launchInSandboxIfEnabled(
                 definition,

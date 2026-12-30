@@ -5,11 +5,8 @@
 
 import * as assert from 'assert';
 
-import { asPromise } from '@vswork/core/common/async.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
-import { CommandsRegistry, ICommand } from '@vswork/platform/commands/common/commands.js';
-import { MANAGE_EXTENSION_COMMAND_ID } from '@vswork/platform/extensions/common/extensions.js';
 import { getSingletonServiceDescriptors } from '@vswork/platform/instantiation/common/extensions.js';
 import { IOpenURLOptions, IURLHandler } from '@vswork/platform/url/common/url.js';
 import * as sinon from 'sinon';
@@ -96,69 +93,11 @@ suite('ExtensionUrlHandler', () => {
         });
     });
 
-    async function openUrlOfMissingExtension(
-        registeredCommands: readonly string[]
-    ): Promise<{ handled: boolean; executedCommands: string[]; errors: string[] }> {
-        sinon
-            .stub(CommandsRegistry, 'getCommand')
-            .callsFake((id: string): ICommand | undefined =>
-                registeredCommands.includes(id) ? { id, handler: () => {} } : undefined
-            );
-        const handler = createHandler(sinon.stub().resolves({ confirmed: true, checkboxChecked: false }), false);
-        const executedCommands: string[] = [];
-        Reflect.set(handler, 'commandService', {
-            executeCommand: (id: string, ...args: unknown[]) =>
-                asPromise(() => {
-                    executedCommands.push(`${String(id)}(${String(args[0])})`);
-                    if (!registeredCommands.includes(id)) {
-                        throw new Error(`command '${id}' not found`);
-                    }
-                })
-        });
-        const error = sinon.stub();
-        Reflect.set(handler, 'notificationService', { error });
-        Reflect.set(handler, 'dialogService', {
-            confirm: sinon.stub().resolves({ confirmed: false, checkboxChecked: false })
-        });
-
-        const handled = await handler.handleURL(
-            URI.parse(
-                'vscode://github.vscode-pull-request-github/open-pull-request-webview?uri=https://github.com/microsoft/vscode/pull/335103'
-            ),
-            { trusted: true }
-        );
-        return {
-            handled,
-            executedCommands,
-            errors: error.args.map(([e]) => (e instanceof Error ? e.message : String(e)))
-        };
-    }
-
-    test('URL of a missing extension installs it where the install command exists', async () => {
-        assert.deepStrictEqual(
-            await openUrlOfMissingExtension(['workbench.extensions.installExtension', MANAGE_EXTENSION_COMMAND_ID]),
-            {
-                handled: true,
-                executedCommands: ['workbench.extensions.installExtension(github.vscode-pull-request-github)'],
-                errors: []
-            }
-        );
-    });
-
-    test('URL of a missing extension shows the extension where the install command is missing (Agents window)', async () => {
-        assert.deepStrictEqual(await openUrlOfMissingExtension([MANAGE_EXTENSION_COMMAND_ID]), {
-            handled: true,
-            executedCommands: [`${MANAGE_EXTENSION_COMMAND_ID}(github.vscode-pull-request-github)`],
-            errors: []
-        });
-    });
-
-    test('URL of a missing extension reports an error where the extension can be neither installed nor shown', async () => {
-        assert.deepStrictEqual(await openUrlOfMissingExtension([]), {
-            handled: true,
-            executedCommands: [`${MANAGE_EXTENSION_COMMAND_ID}(github.vscode-pull-request-github)`],
-            errors: [`command '${MANAGE_EXTENSION_COMMAND_ID}' not found`]
-        });
+    test('missing handlers leave the URL unhandled without asking for authorization', async () => {
+        const confirm = sinon.stub();
+        const handler = createHandler(confirm, false);
+        assert.strictEqual(await handler.handleURL(URI.parse('vscode://missing.provider/resource')), false);
+        sinon.assert.notCalled(confirm);
     });
 
     test('extension URL trust policy preserves approved overrides when the extension is absent', async () => {

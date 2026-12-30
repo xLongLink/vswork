@@ -11,7 +11,6 @@ import { ExtHostBrowserTunnelProxy, IExtHostBrowserTunnelProxy } from './extHost
 import { ExtHostCommands, IExtHostCommands } from './extHostCommands.js';
 import { ExtHostConfiguration, IExtHostConfiguration } from './extHostConfiguration.js';
 import { ExtHostDataChannels, IExtHostDataChannels } from './extHostDataChannels.js';
-import { IExtHostDebugService, WorkerExtHostDebugService } from './extHostDebugService.js';
 import { ExtHostDecorations, IExtHostDecorations } from './extHostDecorations.js';
 import { ExtHostDocumentsAndEditors, IExtHostDocumentsAndEditors } from './extHostDocumentsAndEditors.js';
 import { ExtHostEditorTabs, IExtHostEditorTabs } from './extHostEditorTabs.js';
@@ -55,7 +54,6 @@ registerSingleton(IExtHostProgress, ExtHostProgress, InstantiationType.Eager);
 registerSingleton(IExtHostConfiguration, ExtHostConfiguration, InstantiationType.Eager);
 registerSingleton(IExtHostConsumerFileSystem, ExtHostConsumerFileSystem, InstantiationType.Eager);
 registerSingleton(IExtHostTesting, ExtHostTesting, InstantiationType.Eager);
-registerSingleton(IExtHostDebugService, WorkerExtHostDebugService, InstantiationType.Eager);
 registerSingleton(IExtHostDecorations, ExtHostDecorations, InstantiationType.Eager);
 registerSingleton(IExtHostDocumentsAndEditors, ExtHostDocumentsAndEditors, InstantiationType.Eager);
 registerSingleton(IExtHostManagedSockets, ExtHostManagedSockets, InstantiationType.Eager);

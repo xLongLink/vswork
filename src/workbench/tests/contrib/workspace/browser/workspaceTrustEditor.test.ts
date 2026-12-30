@@ -17,7 +17,6 @@ import { isWindows } from '@vswork/core/common/platform.js';
 import { basename } from '@vswork/core/common/resources.js';
 import { ScrollbarVisibility } from '@vswork/core/common/scrollable.js';
 import { URI } from '@vswork/core/common/uri.js';
-import { mock } from '@vswork/core/tests/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 import { IFileDialogService, IOpenDialogOptions } from '@vswork/platform/dialogs/common/dialogs.js';
 import { TestConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
@@ -26,19 +25,15 @@ import {
     IWorkspaceTrustUriInfo
 } from '@vswork/platform/workspace/common/workspaceTrust.js';
 
-import { IExtensionsWorkbenchService } from '../../../../src/contrib/extensions/common/extensions.js';
 import {
     WorkspaceTrustEditor,
     WorkspaceTrustedUrisTable
 } from '../../../../src/contrib/workspace/browser/workspaceTrustEditor.js';
 import { IWorkbenchConfigurationService } from '../../../../src/services/configuration/common/configuration.js';
-import { IWorkbenchExtensionEnablementService } from '../../../../src/services/extensionManagement/common/extensionManagement.js';
-import { IExtensionManifestPropertiesService } from '../../../../src/services/extensions/common/extensionManifestPropertiesService.js';
 import { WorkspaceTrustEditorInput } from '../../../../src/services/workspaces/browser/workspaceTrustEditorInput.js';
 import {
     TestEditorGroupView,
     TestFileDialogService,
-    TestWorkbenchExtensionEnablementService,
     workbenchInstantiationService
 } from '../../../browser/workbenchTestServices.js';
 import { TestWorkspaceTrustManagementService } from '../../../common/workbenchTestServices.js';
@@ -210,18 +205,12 @@ suite('WorkspaceTrustEditor source recovery', () => {
         );
         const instantiationService = workbenchInstantiationService(undefined, store);
         instantiationService.stub(IWorkspaceTrustManagementService, trustService);
-        instantiationService.stub(IExtensionsWorkbenchService, { onChange: Event.None, local: [] });
         instantiationService.stub(
             IWorkbenchConfigurationService,
             Object.assign(new TestConfigurationService(), {
                 restrictedSettings: { default: [] },
                 onDidChangeRestrictedSettings: Event.None
             })
-        );
-        instantiationService.stub(IWorkbenchExtensionEnablementService, new TestWorkbenchExtensionEnablementService());
-        instantiationService.stub(
-            IExtensionManifestPropertiesService,
-            new (class extends mock<IExtensionManifestPropertiesService>() {})()
         );
         const editor = store.add(instantiationService.createInstance(WorkspaceTrustEditor, new TestEditorGroupView(1)));
         editor.create(container);
@@ -883,9 +872,6 @@ suite('WorkspaceTrustEditor', () => {
             IWorkspaceTrustManagementService,
             store.add(new TestWorkspaceTrustManagementService())
         );
-        instantiationService.stub(IExtensionsWorkbenchService, {});
-        instantiationService.stub(IExtensionManifestPropertiesService, {});
-        instantiationService.stub(IWorkbenchExtensionEnablementService, {});
         const editor = store.add(instantiationService.createInstance(WorkspaceTrustEditor, new TestEditorGroupView(0)));
         editor.create(container);
 

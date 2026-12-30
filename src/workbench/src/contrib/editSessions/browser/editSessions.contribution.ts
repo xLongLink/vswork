@@ -97,7 +97,6 @@ import { IOutputService } from '../../../services/output/common/output.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { IWorkspaceIdentityService } from '../../../services/workspaces/common/workspaceIdentityService.js';
-import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
 import { ISCMRepository, ISCMService } from '../../scm/common/scm.js';
 import {
     Change,
@@ -146,22 +145,6 @@ const showOutputChannelCommand: IAction2Options = {
     title: localize2('show log', 'Show Log'),
     category: EDIT_SESSION_SYNC_CATEGORY
 };
-const installAdditionalContinueOnOptionsCommand = {
-    id: 'workbench.action.continueOn.extensions',
-    title: localize('continueOn.installAdditional', 'Install additional development environment options')
-};
-registerAction2(
-    class extends Action2 {
-        constructor() {
-            super({ ...installAdditionalContinueOnOptionsCommand, f1: false });
-        }
-
-        async run(accessor: ServicesAccessor): Promise<void> {
-            return accessor.get(IExtensionsWorkbenchService).openSearch('@tag:continueOn');
-        }
-    }
-);
-
 const resumeProgressOptionsTitle = NotificationText.link(
     localize('resuming working changes window', 'Resuming working changes...'),
     `command:${showOutputChannelCommand.id}`
@@ -1477,12 +1460,8 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
                 quickPick.onDidAccept((_e) => {
                     const selection = quickPick.activeItems[0].command;
 
-                    if (selection === installAdditionalContinueOnOptionsCommand.id) {
-                        void this.commandService.executeCommand(installAdditionalContinueOnOptionsCommand.id);
-                    } else {
-                        resolve(selection);
-                        quickPick.hide();
-                    }
+                    resolve(selection);
+                    quickPick.hide();
                 })
             );
 
@@ -1582,16 +1561,7 @@ export class EditSessionsContribution extends Disposable implements IWorkbenchCo
             );
         }
 
-        const sortedItems: (ContinueEditSessionItem | IQuickPickSeparator)[] = items.sort((item1, item2) =>
-            item1.label.localeCompare(item2.label)
-        );
-        return sortedItems.concat(
-            { type: 'separator' },
-            new ContinueEditSessionItem(
-                installAdditionalContinueOnOptionsCommand.title,
-                installAdditionalContinueOnOptionsCommand.id
-            )
-        );
+        return items.sort((item1, item2) => item1.label.localeCompare(item2.label));
     }
 }
 

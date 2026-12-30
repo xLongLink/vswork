@@ -7,7 +7,7 @@ import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Iterable } from '@vswork/core/common/iterator.js';
 import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { ThemeIcon } from '@vswork/core/common/themables.js';
-import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { UriComponents } from '@vswork/core/common/uri.js';
 import { localize, localize2 } from '@vswork/core/nls.js';
 import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
@@ -17,8 +17,7 @@ import { ServicesAccessor } from '@vswork/platform/instantiation/common/instanti
 
 import { IEditorGroupsService } from '../../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../../services/editor/common/editorService.js';
-import { IDebugService } from '../../../debug/common/debug.js';
-import { CellKind, CellUri, NotebookSetting } from '../../common/notebookCommon.js';
+import { CellKind, NotebookSetting } from '../../common/notebookCommon.js';
 import {
     NOTEBOOK_CELL_EXECUTING,
     NOTEBOOK_CELL_EXECUTION_STATE,
@@ -801,30 +800,12 @@ registerAction2(
             const notebook = context.notebookEditor.textModel.uri;
             const executingCells = notebookExecutionStateService.getCellExecutionsForNotebook(notebook);
             if (executingCells[0]) {
-                const topStackFrameCell = this.findCellAtTopFrame(accessor, notebook);
-                const focusHandle = topStackFrameCell ?? executingCells[0].cellHandle;
+                const focusHandle = executingCells[0].cellHandle;
                 const cell = context.notebookEditor.getCellByHandle(focusHandle);
                 if (cell) {
                     context.notebookEditor.focusNotebookCell(cell, 'container')?.catch(onUnexpectedError);
                 }
             }
-        }
-
-        private findCellAtTopFrame(accessor: ServicesAccessor, notebook: URI): number | undefined {
-            const debugService = accessor.get(IDebugService);
-            for (const session of debugService.getModel().getSessions()) {
-                for (const thread of session.getAllThreads()) {
-                    const sf = thread.getTopStackFrame();
-                    if (sf) {
-                        const parsed = CellUri.parse(sf.source.uri);
-                        if (parsed && parsed.notebook.toString() === notebook.toString()) {
-                            return parsed.handle;
-                        }
-                    }
-                }
-            }
-
-            return undefined;
         }
     }
 );

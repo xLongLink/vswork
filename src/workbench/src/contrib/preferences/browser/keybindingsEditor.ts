@@ -6,7 +6,6 @@
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import './media/keybindingsEditor.css';
 import * as DOM from '@vswork/core/browser/dom.js';
-import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
 import { ActionBar } from '@vswork/core/browser/ui/actionbar/actionbar.js';
 import { IActionViewItemOptions } from '@vswork/core/browser/ui/actionbar/actionViewItems.js';
 import { HighlightedLabel } from '@vswork/core/browser/ui/highlightedlabel/highlightedLabel.js';
@@ -22,8 +21,7 @@ import { Action, IAction, Separator } from '@vswork/core/common/actions.js';
 import { Delayer } from '@vswork/core/common/async.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
-import { KeyCode } from '@vswork/core/common/keyCodes.js';
-import { Disposable, DisposableStore, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { isIOS, OS } from '@vswork/core/common/platform.js';
 import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { isString } from '@vswork/core/common/types.js';
@@ -89,7 +87,6 @@ import {
 import { IKeybindingItemEntry, IKeybindingsEditorPane } from '../../../services/preferences/common/preferences.js';
 import { AccessibilityVerbositySettingId } from '../../accessibility/browser/accessibilityConfiguration.js';
 import { SuggestEnabledInput } from '../../codeEditor/browser/suggestEnabledInput/suggestEnabledInput.js';
-import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
 import {
     CONTEXT_KEYBINDING_FOCUS,
     CONTEXT_KEYBINDINGS_EDITOR,
@@ -1269,25 +1266,9 @@ interface ISourceColumnTemplateData {
     sourceColumnHover: IManagedHover;
     sourceLabel: HighlightedLabel;
     extensionContainer: HTMLElement;
-    extensionLabel: HTMLAnchorElement;
+    extensionLabel: HTMLElement;
     extensionId: HighlightedLabel;
     disposables: DisposableStore;
-}
-
-function onClick(element: HTMLElement, callback: () => void): IDisposable {
-    const disposables = new DisposableStore();
-    disposables.add(DOM.addDisposableListener(element, DOM.EventType.CLICK, DOM.finalHandler(callback)));
-    disposables.add(
-        DOM.addDisposableListener(element, DOM.EventType.KEY_UP, (e) => {
-            const keyboardEvent = new StandardKeyboardEvent(e);
-            if (keyboardEvent.equals(KeyCode.Space) || keyboardEvent.equals(KeyCode.Enter)) {
-                e.preventDefault();
-                e.stopPropagation();
-                callback();
-            }
-        })
-    );
-    return disposables;
 }
 
 class SourceColumnRenderer implements ITableRenderer<IKeybindingItemEntry, ISourceColumnTemplateData> {
@@ -1295,11 +1276,7 @@ class SourceColumnRenderer implements ITableRenderer<IKeybindingItemEntry, ISour
 
     readonly templateId: string = SourceColumnRenderer.TEMPLATE_ID;
 
-    constructor(
-        @IExtensionsWorkbenchService
-        private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
-        @IHoverService private readonly hoverService: IHoverService
-    ) {}
+    constructor(@IHoverService private readonly hoverService: IHoverService) {}
 
     renderTemplate(container: HTMLElement): ISourceColumnTemplateData {
         const sourceColumn = DOM.append(container, $('.source'));
@@ -1310,10 +1287,7 @@ class SourceColumnRenderer implements ITableRenderer<IKeybindingItemEntry, ISour
         );
         const sourceLabel = new HighlightedLabel(DOM.append(sourceColumn, $('.source-label')));
         const extensionContainer = DOM.append(sourceColumn, $('.extension-container'));
-        const extensionLabel = DOM.append<HTMLAnchorElement>(
-            extensionContainer,
-            $('a.extension-label', { tabindex: 0 })
-        );
+        const extensionLabel = DOM.append<HTMLElement>(extensionContainer, $('span.extension-label'));
         const extensionId = new HighlightedLabel(DOM.append(extensionContainer, $('.extension-id-container.code')));
         return {
             sourceColumn,
@@ -1349,11 +1323,6 @@ class SourceColumnRenderer implements ITableRenderer<IKeybindingItemEntry, ISour
                 templateData.sourceColumnHover.update(localize('extension label', 'Extension ({0})', extensionLabel))
             ).catch(onUnexpectedError);
             templateData.extensionLabel.textContent = extensionLabel;
-            templateData.disposables.add(
-                onClick(templateData.extensionLabel, () => {
-                    this.extensionsWorkbenchService.open(extension.identifier.value)?.catch(onUnexpectedError);
-                })
-            );
             if (keybindingItemEntry.extensionIdMatches) {
                 templateData.extensionId.element.classList.remove('hide');
                 templateData.extensionId.set(extension.identifier.value, keybindingItemEntry.extensionIdMatches);

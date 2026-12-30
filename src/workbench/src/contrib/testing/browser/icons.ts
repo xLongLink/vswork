@@ -38,16 +38,6 @@ export const testingRunAllIcon = registerIcon(
     localize('testingRunAllIcon', 'Icon of the "run all tests" action.')
 );
 // todo: https://github.com/microsoft/vscode-codicons/issues/72
-export const testingDebugAllIcon = registerIcon(
-    'testing-debug-all-icon',
-    Codicon.debugAltSmall,
-    localize('testingDebugAllIcon', 'Icon of the "debug all tests" action.')
-);
-export const testingDebugIcon = registerIcon(
-    'testing-debug-icon',
-    Codicon.debugAltSmall,
-    localize('testingDebugIcon', 'Icon of the "debug test" action.')
-);
 export const testingCoverageIcon = registerIcon(
     'testing-coverage-icon',
     Codicon.runCoverage,
@@ -207,9 +197,7 @@ registerThemingParticipant((theme, collector) => {
 
     collector.addRule(`
 		.monaco-editor .glyph-margin-widgets ${ThemeIcon.asCSSSelector(testingRunIcon)},
-		.monaco-editor .glyph-margin-widgets ${ThemeIcon.asCSSSelector(testingRunAllIcon)},
-		.monaco-editor .glyph-margin-widgets ${ThemeIcon.asCSSSelector(testingDebugIcon)},
-		.monaco-editor .glyph-margin-widgets ${ThemeIcon.asCSSSelector(testingDebugAllIcon)} {
+		.monaco-editor .glyph-margin-widgets ${ThemeIcon.asCSSSelector(testingRunAllIcon)} {
 			color: ${String(theme.getColor(testingColorRunAction))};
 		}
 	`);

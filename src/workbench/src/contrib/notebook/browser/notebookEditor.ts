@@ -64,16 +64,12 @@ import {
 } from '../../../services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
-import { EnablementState } from '../../../services/extensionManagement/common/extensionManagement.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 import { IWorkingCopyBackupService } from '../../../services/workingCopy/common/workingCopyBackup.js';
-import { InstallRecommendedExtensionAction } from '../../extensions/browser/extensionsActions.js';
-import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
 import { NotebookTextModel } from '../common/model/notebookTextModel.js';
 import { CellKind, NOTEBOOK_EDITOR_ID, NotebookWorkingCopyTypeIdentifier } from '../common/notebookCommon.js';
 import { NotebookEditorInput } from '../common/notebookEditorInput.js';
 import { NotebookPerfMarks } from '../common/notebookPerformance.js';
-import { INotebookService } from '../common/notebookService.js';
 import { SELECT_KERNEL_ID } from './controller/coreActions.js';
 import { INotebookEditorOptions, INotebookEditorPane, INotebookEditorViewState } from './notebookBrowser.js';
 import { NotebookEditorWidget } from './notebookEditorWidget.js';
@@ -139,9 +135,6 @@ export class NotebookEditor extends EditorPane implements INotebookEditorPane, I
         configurationService: ITextResourceConfigurationService,
         @IEditorProgressService
         private readonly _editorProgressService: IEditorProgressService,
-        @INotebookService private readonly _notebookService: INotebookService,
-        @IExtensionsWorkbenchService
-        private readonly _extensionsWorkbenchService: IExtensionsWorkbenchService,
         @IWorkingCopyBackupService
         private readonly _workingCopyBackupService: IWorkingCopyBackupService,
         @ILogService private readonly logService: ILogService,
@@ -427,78 +420,15 @@ export class NotebookEditor extends EditorPane implements INotebookEditorPane, I
             }
 
             if (model === null) {
-                const knownProvider = this._notebookService.getViewTypeProvider(input.viewType);
-
-                if (!knownProvider) {
-                    throw new Error(
-                        localize(
-                            'fail.noEditor',
-                            "Cannot open resource with notebook editor type '{0}', please check if you have the right extension installed and enabled.",
-                            input.viewType
-                        )
-                    );
-                }
-
-                await this._extensionsWorkbenchService.whenInitialized;
-                const extensionInfo = this._extensionsWorkbenchService.local.find(
-                    (e) => e.identifier.id === knownProvider
-                );
-
                 throw createEditorOpenError(
                     new Error(
                         localize(
                             'fail.noEditor.extensionMissing',
-                            "Cannot open resource with notebook editor type '{0}', please check if you have the right extension installed and enabled.",
+                            "No notebook editor is available for '{0}'.",
                             input.viewType
                         )
                     ),
                     [
-                        toAction({
-                            id: 'workbench.notebook.action.installOrEnableMissing',
-                            label: extensionInfo
-                                ? localize(
-                                      'notebookOpenEnableMissingViewType',
-                                      "Enable extension for '{0}'",
-                                      input.viewType
-                                  )
-                                : localize(
-                                      'notebookOpenInstallMissingViewType',
-                                      "Install extension for '{0}'",
-                                      input.viewType
-                                  ),
-                            run: async () => {
-                                const d = this._notebookService.onAddViewType((viewType) => {
-                                    if (viewType === input.viewType) {
-                                        // serializer is registered, try to open again
-                                        this._editorService
-                                            .openEditor({ resource: input.resource })
-                                            ?.catch(onUnexpectedError);
-                                        d.dispose();
-                                    }
-                                });
-                                const extensionInfo = this._extensionsWorkbenchService.local.find(
-                                    (e) => e.identifier.id === knownProvider
-                                );
-
-                                try {
-                                    if (extensionInfo) {
-                                        await this._extensionsWorkbenchService.setEnablement(
-                                            extensionInfo,
-                                            extensionInfo.enablementState === EnablementState.DisabledWorkspace
-                                                ? EnablementState.EnabledWorkspace
-                                                : EnablementState.EnabledGlobally
-                                        );
-                                    } else {
-                                        await this._instantiationService
-                                            .createInstance(InstallRecommendedExtensionAction, knownProvider)
-                                            .run();
-                                    }
-                                } catch (ex) {
-                                    this.logService.error(`Failed to install or enable extension ${knownProvider}`, ex);
-                                    d.dispose();
-                                }
-                            }
-                        }),
                         toAction({
                             id: 'workbench.notebook.action.openAsText',
                             label: localize('notebookOpenAsText', 'Open As Text'),

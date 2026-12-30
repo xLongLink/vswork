@@ -36,10 +36,6 @@ export async function prepareLaunch(target: 'desktop' | 'server' | 'cli') {
     } else if (!existsSync(cliEntry)) {
         await runBun('run', 'compile');
     }
-
-    // Can't require this until after dependencies are installed
-    const { getBuiltInExtensions } = await import('vscode-extensions/build/builtInExtensions.mts');
-    await getBuiltInExtensions();
 }
 
 if (import.meta.main) {

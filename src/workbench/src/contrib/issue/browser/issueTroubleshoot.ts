@@ -12,8 +12,6 @@ import { Action2, registerAction2 } from '@vswork/platform/actions/common/action
 import { ContextKeyExpr, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IsWebContext } from '@vswork/platform/contextkey/common/contextkeys.js';
 import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
-import { IExtensionManagementService } from '@vswork/platform/extensionManagement/common/extensionManagement.js';
-import { ExtensionType } from '@vswork/platform/extensions/common/extensions.js';
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { createDecorator, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import {
@@ -26,15 +24,11 @@ import {
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
-import { IUserDataProfile, IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 
 import { RemoteNameContext } from '../../../common/contextkeys.js';
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { IExtensionBisectService } from '../../../services/extensionManagement/browser/extensionBisect.js';
-import { IWorkbenchExtensionEnablementService } from '../../../services/extensionManagement/common/extensionManagement.js';
-import { IHostService } from '../../../services/host/browser/host.js';
 import {
-    IUserDataProfileImportExportService,
     IUserDataProfileManagementService,
     IUserDataProfileService
 } from '../../../services/userDataProfile/common/userDataProfile.js';
@@ -50,11 +44,6 @@ interface ITroubleshootIssueService {
     stop(): Promise<void>;
 }
 
-enum TroubleshootStage {
-    EXTENSIONS = 1,
-    WORKBENCH
-}
-
 type TroubleShootResult = 'good' | 'bad' | 'stop';
 
 class TroubleShootState {
@@ -63,12 +52,9 @@ class TroubleShootState {
             return undefined;
         }
         try {
-            const data = JSON.parse(raw) as TroubleShootState;
-            if (
-                (data.stage === TroubleshootStage.EXTENSIONS || data.stage === TroubleshootStage.WORKBENCH) &&
-                typeof data.profile === 'string'
-            ) {
-                return new TroubleShootState(data.stage, data.profile);
+            const data: unknown = JSON.parse(raw);
+            if (data && typeof data === 'object' && 'profile' in data && typeof data.profile === 'string') {
+                return new TroubleShootState(data.profile);
             }
         } catch {
             /* ignore */
@@ -76,10 +62,7 @@ class TroubleShootState {
         return undefined;
     }
 
-    constructor(
-        readonly stage: TroubleshootStage,
-        readonly profile: string
-    ) {}
+    constructor(readonly profile: string) {}
 }
 
 class TroubleshootIssueService extends Disposable implements ITroubleshootIssueService {
@@ -96,21 +79,12 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
         private readonly userDataProfilesService: IUserDataProfilesService,
         @IUserDataProfileManagementService
         private readonly userDataProfileManagementService: IUserDataProfileManagementService,
-        @IUserDataProfileImportExportService
-        private readonly userDataProfileImportExportService: IUserDataProfileImportExportService,
         @IDialogService private readonly dialogService: IDialogService,
-        @IExtensionBisectService
-        private readonly extensionBisectService: IExtensionBisectService,
         @INotificationService
         private readonly notificationService: INotificationService,
-        @IExtensionManagementService
-        private readonly extensionManagementService: IExtensionManagementService,
-        @IWorkbenchExtensionEnablementService
-        private readonly extensionEnablementService: IWorkbenchExtensionEnablementService,
         @IWorkbenchIssueService
         private readonly issueService: IWorkbenchIssueService,
         @IProductService private readonly productService: IProductService,
-        @IHostService private readonly hostService: IHostService,
         @IStorageService private readonly storageService: IStorageService,
         @IOpenerService private readonly openerService: IOpenerService
     ) {
@@ -130,7 +104,7 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
             message: localize('troubleshoot issue', 'Troubleshoot Issue'),
             detail: localize(
                 'detail.start',
-                'Issue troubleshooting is a process to help you identify the cause for an issue. The cause for an issue can be a misconfiguration, due to an extension, or be {0} itself.\n\nDuring the process the window reloads repeatedly. Each time you must confirm if you are still seeing the issue.',
+                'Issue troubleshooting is a process to help you identify the cause for an issue. The cause can be a misconfiguration or an issue in {0} itself.\n\nDuring the process the window reloads repeatedly. Each time you must confirm if you are still seeing the issue.',
                 this.productService.nameLong
             ),
             primaryButton: localize({ key: 'msg', comment: ['&& denotes a mnemonic'] }, '&&Troubleshoot Issue'),
@@ -142,8 +116,8 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
         }
 
         const originalProfile = this.userDataProfileService.currentProfile;
-        await this.userDataProfileImportExportService.createTroubleshootProfile();
-        this.state = new TroubleShootState(TroubleshootStage.EXTENSIONS, originalProfile.id);
+        await this.userDataProfileManagementService.createAndEnterTransientProfile();
+        this.state = new TroubleShootState(originalProfile.id);
         await this.resume();
     }
 
@@ -152,13 +126,7 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
             return;
         }
 
-        if (this.state?.stage === TroubleshootStage.EXTENSIONS && !this.extensionBisectService.isActive) {
-            await this.reproduceIssueWithExtensionsDisabled();
-        }
-
-        if (this.state?.stage === TroubleshootStage.WORKBENCH) {
-            await this.reproduceIssueWithEmptyProfile();
-        }
+        await this.reproduceIssueWithEmptyProfile();
 
         await this.stop();
     }
@@ -173,10 +141,6 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
             this.notificationHandle = undefined;
         }
 
-        if (this.extensionBisectService.isActive) {
-            await this.extensionBisectService.reset();
-        }
-
         const profile =
             this.userDataProfilesService.profiles.find((p) => p.id === this.state?.profile) ??
             this.userDataProfilesService.defaultProfile;
@@ -184,35 +148,7 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
         await this.userDataProfileManagementService.switchProfile(profile);
     }
 
-    private async reproduceIssueWithExtensionsDisabled(): Promise<void> {
-        if (!(await this.extensionManagementService.getInstalled(ExtensionType.User)).length) {
-            this.state = new TroubleShootState(TroubleshootStage.WORKBENCH, this.state!.profile);
-            return;
-        }
-
-        const result = await this.askToReproduceIssue(
-            localize(
-                'profile.extensions.disabled',
-                'Issue troubleshooting is active and has temporarily disabled all installed extensions. Check if you can still reproduce the problem and proceed by selecting from these options.'
-            )
-        );
-        if (result === 'good') {
-            const profile =
-                this.userDataProfilesService.profiles.find((p) => p.id === this.state!.profile) ??
-                this.userDataProfilesService.defaultProfile;
-            await this.reproduceIssueWithExtensionsBisect(profile);
-        }
-        if (result === 'bad') {
-            this.state = new TroubleShootState(TroubleshootStage.WORKBENCH, this.state!.profile);
-        }
-        if (result === 'stop') {
-            await this.stop();
-        }
-    }
-
     private async reproduceIssueWithEmptyProfile(): Promise<void> {
-        await this.userDataProfileManagementService.createAndEnterTransientProfile();
-        this.updateState(this.state);
         const result = await this.askToReproduceIssue(
             localize(
                 'empty.profile',
@@ -239,15 +175,6 @@ class TroubleshootIssueService extends Disposable implements ITroubleshootIssueS
                 )
             );
         }
-    }
-
-    private async reproduceIssueWithExtensionsBisect(profile: IUserDataProfile): Promise<void> {
-        await this.userDataProfileManagementService.switchProfile(profile);
-        const extensions = (await this.extensionManagementService.getInstalled(ExtensionType.User)).filter((ext) =>
-            this.extensionEnablementService.isEnabled(ext)
-        );
-        await this.extensionBisectService.start(extensions);
-        await this.hostService.reload();
     }
 
     private askToReproduceIssue(message: string): Promise<TroubleShootResult> {

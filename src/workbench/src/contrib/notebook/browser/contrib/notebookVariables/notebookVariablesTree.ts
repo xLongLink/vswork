@@ -8,13 +8,10 @@ import { IListVirtualDelegate } from '@vswork/core/browser/ui/list/list.js';
 import { IListAccessibilityProvider } from '@vswork/core/browser/ui/list/listWidget.js';
 import { ITreeNode, ITreeRenderer } from '@vswork/core/browser/ui/tree/tree.js';
 import { FuzzyScore } from '@vswork/core/common/filters.js';
-import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { observableValue } from '@vswork/core/common/observable.js';
 import { ILocalizedString, localize, localize2 } from '@vswork/core/nls.js';
-import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { WorkbenchObjectTree } from '@vswork/platform/list/browser/listService.js';
 
-import { DebugExpressionRenderer } from '../../../../debug/browser/debugExpressionRenderer.js';
 import { INotebookVariableElement } from './notebookVariablesDataSource.js';
 
 const $ = dom.$;
@@ -39,7 +36,6 @@ export interface IVariableTemplateData {
     expression: HTMLElement;
     name: HTMLSpanElement;
     value: HTMLSpanElement;
-    elementDisposables: DisposableStore;
 }
 
 export class NotebookVariableRenderer implements ITreeRenderer<
@@ -47,16 +43,10 @@ export class NotebookVariableRenderer implements ITreeRenderer<
     FuzzyScore,
     IVariableTemplateData
 > {
-    private expressionRenderer: DebugExpressionRenderer;
-
     static readonly ID = 'variableElement';
 
     get templateId(): string {
         return NotebookVariableRenderer.ID;
-    }
-
-    constructor(@IInstantiationService instantiationService: IInstantiationService) {
-        this.expressionRenderer = instantiationService.createInstance(DebugExpressionRenderer);
     }
 
     renderTemplate(container: HTMLElement): IVariableTemplateData {
@@ -64,7 +54,7 @@ export class NotebookVariableRenderer implements ITreeRenderer<
         const name = dom.append(expression, $('span.name'));
         const value = dom.append(expression, $('span.value'));
 
-        const template: IVariableTemplateData = { expression, name, value, elementDisposables: new DisposableStore() };
+        const template: IVariableTemplateData = { expression, name, value };
 
         return template;
     }
@@ -77,27 +67,10 @@ export class NotebookVariableRenderer implements ITreeRenderer<
         const text = element.element.value.trim() !== '' ? `${element.element.name}:` : element.element.name;
         data.name.textContent = text;
         data.name.title = element.element.type ?? '';
-
-        data.elementDisposables.add(
-            this.expressionRenderer.renderValue(data.value, element.element, {
-                colorize: true,
-                maxValueLength: MAX_VALUE_RENDER_LENGTH_IN_VIEWLET,
-                session: undefined
-            })
-        );
+        data.value.textContent = ` ${element.element.value.slice(0, MAX_VALUE_RENDER_LENGTH_IN_VIEWLET)}`;
     }
 
-    disposeElement(
-        element: ITreeNode<INotebookVariableElement, FuzzyScore>,
-        index: number,
-        templateData: IVariableTemplateData
-    ): void {
-        templateData.elementDisposables.clear();
-    }
-
-    disposeTemplate(templateData: IVariableTemplateData): void {
-        templateData.elementDisposables.dispose();
-    }
+    disposeTemplate(): void {}
 }
 
 export class NotebookVariableAccessibilityProvider implements IListAccessibilityProvider<INotebookVariableElement> {

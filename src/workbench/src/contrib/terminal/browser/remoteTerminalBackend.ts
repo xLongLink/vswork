@@ -163,7 +163,6 @@ class RemoteTerminalBackend extends BaseTerminalBackend implements ITerminalBack
             '_remoteCLI.openExternal',
             '_remoteCLI.windowOpen',
             '_remoteCLI.getSystemStatus',
-            '_remoteCLI.manageExtensions',
             '_remoteCLI.setClipboard'
         ];
         this._register(

@@ -2,15 +2,12 @@
  *  Copyright (c) Microsoft Corporation. All rights reserved.
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
-mod legacy_args;
 
 use std::process::Command;
 
 use clap::Parser;
 use cli::{
-	commands::{
-		args, serve_web, tunnels, update, version, CommandContext,
-	},
+	commands::{args, serve_web, tunnels, update, version, CommandContext},
 	constants::get_default_user_agent,
 	desktop, log,
 	state::LauncherPaths,
@@ -21,7 +18,6 @@ use cli::{
 	},
 };
 use futures::future::LocalBoxFuture;
-use legacy_args::try_parse_legacy;
 
 #[tokio::main]
 async fn main() -> Result<(), std::convert::Infallible> {
@@ -39,15 +35,11 @@ fn command() -> LocalBoxFuture<'static, Result<i32, AnyError>> {
 
 async fn run() -> Result<i32, AnyError> {
 	let raw_args = std::env::args_os().collect::<Vec<_>>();
-	let parsed = try_parse_legacy(&raw_args)
-		.map(|core| args::AnyCli::Integrated(args::IntegratedCli { core }))
-		.unwrap_or_else(|| {
-			if let Ok(true) = is_integrated_cli() {
-				args::AnyCli::Integrated(args::IntegratedCli::parse_from(&raw_args))
-			} else {
-				args::AnyCli::Standalone(args::StandaloneCli::parse_from(&raw_args))
-			}
-		});
+	let parsed = if let Ok(true) = is_integrated_cli() {
+		args::AnyCli::Integrated(args::IntegratedCli::parse_from(&raw_args))
+	} else {
+		args::AnyCli::Standalone(args::StandaloneCli::parse_from(&raw_args))
+	};
 
 	let core = parsed.core();
 	let context_paths = LauncherPaths::migrate(core.global_options.cli_data_dir.clone()).unwrap();
@@ -85,13 +77,6 @@ async fn run() -> Result<i32, AnyError> {
 			None => {
 				let context = context!();
 				let ca = context.args.get_base_code_args();
-				start_code(context, ca).await
-			}
-
-			Some(args::Commands::Extension(extension_args)) => {
-				let context = context!();
-				let mut ca = context.args.get_base_code_args();
-				extension_args.add_code_args(&mut ca);
 				start_code(context, ca).await
 			}
 

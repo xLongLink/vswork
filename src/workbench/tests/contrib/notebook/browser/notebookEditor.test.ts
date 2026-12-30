@@ -22,7 +22,6 @@ import { TestInstantiationService } from '@vswork/platform/tests/instantiation/c
 import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
 import * as sinon from 'sinon';
 
-import { IExtensionsWorkbenchService } from '../../../../src/contrib/extensions/common/extensions.js';
 import {
     expandCellRangesWithHiddenCells,
     INotebookEditor
@@ -254,10 +253,6 @@ suite('NotebookEditor focus', () => {
         instantiationService.stub(IEditorProgressService, new (class extends mock<IEditorProgressService>() {})());
         instantiationService.stub(INotebookEditorService, new (class extends mock<INotebookEditorService>() {})());
         instantiationService.stub(INotebookService, new (class extends mock<INotebookService>() {})());
-        instantiationService.stub(
-            IExtensionsWorkbenchService,
-            new (class extends mock<IExtensionsWorkbenchService>() {})()
-        );
         instantiationService.stub(IPreferencesService, new (class extends mock<IPreferencesService>() {})());
         const pane = disposables.add(
             instantiationService.createInstance(
