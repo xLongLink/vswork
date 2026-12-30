@@ -195,12 +195,19 @@ export function devInjectNodeModuleLookupPath(injectPath: string): void {
         bun.plugin({
             name: 'vswork-server-dependencies',
             setup(build: IBunPluginBuilder) {
+                // Bun.resolveSync can re-enter this hook for conditional package exports.
+                let resolving = false;
                 build.onResolve({ filter: /^[\w@]/ }, (args) => {
-                    if (!Object.hasOwn(dependencies, args.path)) {
+                    if (resolving || !Object.hasOwn(dependencies, args.path)) {
                         return;
                     }
-                    const entry = bun.resolveSync(args.path, root, args.kind !== 'require-call');
-                    return path.isAbsolute(entry) ? { path: entry } : undefined;
+                    resolving = true;
+                    try {
+                        const entry = bun.resolveSync(args.path, root, args.kind !== 'require-call');
+                        return path.isAbsolute(entry) ? { path: entry } : undefined;
+                    } finally {
+                        resolving = false;
+                    }
                 });
             }
         });

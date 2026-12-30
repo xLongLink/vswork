@@ -27,12 +27,15 @@
 		"@vswork/core": "workspace:*",
 		"@vswork/platform": "workspace:*",
 		"@vswork/workbench": "workspace:*",
-		"minimist": "^1.2.8"
+		"engine.io": "^6.6.13",
+		"minimist": "^1.2.8",
+		"socket.io": "^4.8.4"
 	},
 	"devDependencies": {
 		"@vswork/desktop": "workspace:*",
 		"@vswork/web": "workspace:*",
 		"cookie": "^0.7.2",
-		"open": "^10.1.2"
+		"open": "^10.1.2",
+		"socket.io-client": "^4.8.4"
 	}
 }

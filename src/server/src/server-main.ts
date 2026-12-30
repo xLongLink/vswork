@@ -123,7 +123,7 @@ if (shouldSpawnCli) {
     );
     server.on(
         'upgrade',
-        handleAsync(async (req, socket) => {
+        handleAsync(async (req, socket, head) => {
             if (firstWebSocket) {
                 firstWebSocket = false;
                 perf.mark('code/server/firstWebSocket');
@@ -133,7 +133,7 @@ if (shouldSpawnCli) {
                 socket.destroy();
                 return;
             }
-            return remoteExtensionHostAgentServer.handleUpgrade(req, socket);
+            return remoteExtensionHostAgentServer.handleUpgrade(req, socket, head);
         })
     );
     server.on(

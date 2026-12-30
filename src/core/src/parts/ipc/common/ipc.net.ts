@@ -6,6 +6,7 @@
 import { VSBuffer } from '../../../common/buffer.js';
 import { Emitter, Event } from '../../../common/event.js';
 import { Disposable, DisposableStore, IDisposable } from '../../../common/lifecycle.js';
+import { isFunction, isObject } from '../../../common/types.js';
 import { IIPCLogger, IMessagePassingProtocol, IPCClient } from './ipc.js';
 
 export const enum SocketDiagnosticsEventType {
@@ -22,25 +23,6 @@ export const enum SocketDiagnosticsEventType {
     NodeEndSent = 'nodeEndSent',
     NodeDrainBegin = 'nodeDrainBegin',
     NodeDrainEnd = 'nodeDrainEnd',
-
-    zlibInflateError = 'zlibInflateError',
-    zlibInflateData = 'zlibInflateData',
-    zlibInflateInitialWrite = 'zlibInflateInitialWrite',
-    zlibInflateInitialFlushFired = 'zlibInflateInitialFlushFired',
-    zlibInflateWrite = 'zlibInflateWrite',
-    zlibInflateFlushFired = 'zlibInflateFlushFired',
-    zlibDeflateError = 'zlibDeflateError',
-    zlibDeflateData = 'zlibDeflateData',
-    zlibDeflateWrite = 'zlibDeflateWrite',
-    zlibDeflateFlushFired = 'zlibDeflateFlushFired',
-
-    WebSocketNodeSocketWrite = 'webSocketNodeSocketWrite',
-    WebSocketNodeSocketPeekedHeader = 'webSocketNodeSocketPeekedHeader',
-    WebSocketNodeSocketReadHeader = 'webSocketNodeSocketReadHeader',
-    WebSocketNodeSocketReadData = 'webSocketNodeSocketReadData',
-    WebSocketNodeSocketUnmaskedData = 'webSocketNodeSocketUnmaskedData',
-    WebSocketNodeSocketDrainBegin = 'webSocketNodeSocketDrainBegin',
-    WebSocketNodeSocketDrainEnd = 'webSocketNodeSocketDrainEnd',
 
     ProtocolHeaderRead = 'protocolHeaderRead',
     ProtocolMessageRead = 'protocolMessageRead',
@@ -789,12 +771,16 @@ export class LoadEstimator {
         for (let i = 0; i < LoadEstimator._HISTORY_LENGTH; i++) {
             this.lastRuns[i] = now - 1000 * i;
         }
-        setInterval(() => {
+        const timer: unknown = setInterval(() => {
             for (let i = LoadEstimator._HISTORY_LENGTH; i >= 1; i--) {
                 this.lastRuns[i] = this.lastRuns[i - 1];
             }
             this.lastRuns[0] = Date.now();
         }, 1000);
+        // Sampling must not keep a Node client alive after its last tunnel closes.
+        if (isObject(timer) && 'unref' in timer && isFunction(timer.unref)) {
+            timer.unref();
+        }
     }
 
     /**

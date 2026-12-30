@@ -18,6 +18,7 @@ const packages = [
     '@xterm/xterm',
     'jschardet',
     'katex',
+    'socket.io-client',
     'tas-client',
     'vscode-oniguruma',
     'vscode-textmate'

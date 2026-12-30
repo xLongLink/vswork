@@ -6,13 +6,15 @@
 import { createHash } from 'crypto';
 import type * as http from 'http';
 import { createConnection, createServer, Server as NetServer, Socket } from 'net';
+import type { Duplex } from 'node:stream';
 import { tmpdir } from 'os';
-import { createDeflateRaw, createInflateRaw, DeflateRaw, InflateRaw, ZlibOptions } from 'zlib';
+
+import { createWebSocketStream, WebSocketServer } from 'ws';
 
 import { VSBuffer } from '../../../common/buffer.js';
-import { getErrorCode, handleAsync, onUnexpectedError } from '../../../common/errors.js';
-import { Emitter, Event } from '../../../common/event.js';
-import { Disposable, IDisposable } from '../../../common/lifecycle.js';
+import { getErrorCode, onUnexpectedError } from '../../../common/errors.js';
+import { Event } from '../../../common/event.js';
+import { IDisposable } from '../../../common/lifecycle.js';
 import { join } from '../../../common/path.js';
 import { Platform, platform } from '../../../common/platform.js';
 import { generateUuid } from '../../../common/uuid.js';
@@ -27,23 +29,30 @@ import {
     SocketDiagnostics,
     SocketDiagnosticsEventType
 } from '../common/ipc.net.js';
-import { encodeWebSocketFrame, WebSocketFrameParser, WebSocketOpcode } from '../common/webSocketFraming.js';
+
+const webSockets = new WebSocketServer({ noServer: true, clientTracking: false, perMessageDeflate: true });
+const uncompressedWebSockets = new WebSocketServer({ noServer: true, clientTracking: false });
 
 export function upgradeToISocket(
     req: http.IncomingMessage,
     socket: Socket,
+    head: Buffer,
     {
         debugLabel,
         skipWebSocketFrames = false,
-        disableWebSocketCompression = false,
-        enableMessageSplitting = true
-    }: {
-        debugLabel: string;
-        skipWebSocketFrames?: boolean;
-        disableWebSocketCompression?: boolean;
-        enableMessageSplitting?: boolean;
+        disableWebSocketCompression = false
+    }: { debugLabel: string; skipWebSocketFrames?: boolean; disableWebSocketCompression?: boolean },
+    accept: (socket: NodeSocket) => void
+): void {
+    if (!skipWebSocketFrames) {
+        const server = disableWebSocketCompression ? uncompressedWebSockets : webSockets;
+        server.handleUpgrade(req, socket, head, (ws) => {
+            accept(new NodeSocket(createWebSocketStream(ws), debugLabel));
+        });
+        return;
     }
-): NodeSocket | WebSocketNodeSocket | undefined {
+
+    // Managed transports use an HTTP upgrade followed by a raw byte stream.
     if (req.headers.upgrade === undefined || req.headers.upgrade.toLowerCase() !== 'websocket') {
         socket.end('HTTP/1.1 400 Bad Request');
         return;
@@ -62,51 +71,16 @@ export function upgradeToISocket(
         `Sec-WebSocket-Accept: ${responseNonce}`
     ];
 
-    // See https://tools.ietf.org/html/rfc7692#page-12
-    let permessageDeflate = false;
-    const extensions: string | string[] | undefined = req.headers['sec-websocket-extensions'];
-    if (!skipWebSocketFrames && !disableWebSocketCompression && extensions) {
-        for (const websocketExtensionOption of typeof extensions === 'string' ? [extensions] : extensions) {
-            if (
-                /\b((server_max_window_bits)|(server_no_context_takeover)|(client_no_context_takeover))\b/.test(
-                    websocketExtensionOption
-                )
-            ) {
-                // sorry, the server does not support zlib parameter tweaks
-                continue;
-            }
-            if (/\b(permessage-deflate)\b/.test(websocketExtensionOption)) {
-                permessageDeflate = true;
-                responseHeaders.push(`Sec-WebSocket-Extensions: permessage-deflate`);
-                break;
-            }
-            if (/\b(x-webkit-deflate-frame)\b/.test(websocketExtensionOption)) {
-                permessageDeflate = true;
-                responseHeaders.push(`Sec-WebSocket-Extensions: x-webkit-deflate-frame`);
-                break;
-            }
-        }
-    }
-
     socket.write(responseHeaders.join('\r\n') + '\r\n\r\n');
 
     // Never timeout this socket due to inactivity!
     socket.setTimeout(0);
     // Disable Nagle's algorithm
     socket.setNoDelay(true);
-    // Finally!
-
-    if (skipWebSocketFrames) {
-        return new NodeSocket(socket, debugLabel);
-    } else {
-        return new WebSocketNodeSocket(
-            new NodeSocket(socket, debugLabel),
-            permessageDeflate,
-            null,
-            true,
-            enableMessageSplitting
-        );
+    if (head.length) {
+        socket.unshift(head);
     }
+    accept(new NodeSocket(socket, debugLabel));
 }
 
 /**
@@ -120,7 +94,7 @@ const socketEndTimeoutMs = 30_000;
 
 export class NodeSocket implements ISocket {
     public readonly debugLabel: string;
-    public readonly socket: Socket;
+    public readonly socket: Duplex;
     private readonly _errorListener: (err: NodeJS.ErrnoException) => void;
     private readonly _closeListener: (hadError: boolean) => void;
     private readonly _endListener: () => void;
@@ -131,7 +105,7 @@ export class NodeSocket implements ISocket {
         SocketDiagnostics.traceSocketEvent(this.socket, this.debugLabel, type, data);
     }
 
-    constructor(socket: Socket, debugLabel = '') {
+    constructor(socket: Duplex, debugLabel = '') {
         this.debugLabel = debugLabel;
         this.socket = socket;
         this.traceSocketEvent(SocketDiagnosticsEventType.Created, { type: 'NodeSocket' });
@@ -256,7 +230,7 @@ export class NodeSocket implements ISocket {
     public drain(): Promise<void> {
         this.traceSocketEvent(SocketDiagnosticsEventType.NodeDrainBegin);
         return new Promise<void>((resolve, _reject) => {
-            if (this.socket.bufferSize === 0) {
+            if (!this.socket.writableNeedDrain) {
                 this.traceSocketEvent(SocketDiagnosticsEventType.NodeDrainEnd);
                 resolve();
                 return;
@@ -276,513 +250,6 @@ export class NodeSocket implements ISocket {
             this.socket.on('timeout', finished);
             this.socket.on('drain', finished);
         });
-    }
-}
-
-const enum Constants {
-    /**
-     * If we need to write a large buffer, we will split it into 256KB chunks and
-     * send each chunk as a websocket message. This is to prevent that the sending
-     * side is stuck waiting for the entire buffer to be compressed before writing
-     * to the underlying socket or that the receiving side is stuck waiting for the
-     * entire message to be received before processing the bytes.
-     */
-    MaxWebSocketMessageLength = 256 * 1024 // 256 KB
-}
-
-interface ISocketTracer {
-    traceSocketEvent(type: SocketDiagnosticsEventType, data?: unknown): void;
-}
-
-interface FrameOptions {
-    compressed: boolean;
-    opcode: WebSocketOpcode;
-}
-
-/**
- * See https://tools.ietf.org/html/rfc6455#section-5.2
- */
-export class WebSocketNodeSocket extends Disposable implements ISocket, ISocketTracer {
-    public readonly socket: NodeSocket;
-    private readonly _flowManager: WebSocketFlowManager;
-    private readonly _frameParser = new WebSocketFrameParser({ unmaskInPlace: true });
-    private readonly _onData = this._register(new Emitter<VSBuffer>());
-    private readonly _onClose = this._register(new Emitter<SocketCloseEvent>());
-    private readonly _maxSocketMessageLength: number;
-    private _isEnded = false;
-    private _compressedMessage = false;
-
-    public get permessageDeflate(): boolean {
-        return this._flowManager.permessageDeflate;
-    }
-
-    public get recordedInflateBytes(): VSBuffer {
-        return this._flowManager.recordedInflateBytes;
-    }
-
-    public setRecordInflateBytes(record: boolean): void {
-        this._flowManager.setRecordInflateBytes(record);
-    }
-
-    public traceSocketEvent(type: SocketDiagnosticsEventType, data?: unknown): void {
-        this.socket.traceSocketEvent(type, data);
-    }
-
-    /**
-     * Create a socket which can communicate using WebSocket frames.
-     *
-     * **NOTE**: When using the permessage-deflate WebSocket extension, if parts of inflating was done
-     *  in a different zlib instance, we need to pass all those bytes into zlib, otherwise the inflate
-     *  might hit an inflated portion referencing a distance too far back.
-     *
-     * @param socket The underlying socket
-     * @param permessageDeflate Use the permessage-deflate WebSocket extension
-     * @param inflateBytes "Seed" zlib inflate with these bytes.
-     * @param recordInflateBytes Record all bytes sent to inflate
-     */
-    constructor(
-        socket: NodeSocket,
-        permessageDeflate: boolean,
-        inflateBytes: VSBuffer | null,
-        recordInflateBytes: boolean,
-        enableMessageSplitting = true
-    ) {
-        super();
-        this.socket = socket;
-        this._maxSocketMessageLength = enableMessageSplitting ? Constants.MaxWebSocketMessageLength : Infinity;
-        this.traceSocketEvent(SocketDiagnosticsEventType.Created, {
-            type: 'WebSocketNodeSocket',
-            permessageDeflate,
-            inflateBytesLength: inflateBytes?.byteLength || 0,
-            recordInflateBytes
-        });
-        this._flowManager = this._register(
-            new WebSocketFlowManager(
-                this,
-                permessageDeflate,
-                inflateBytes,
-                recordInflateBytes,
-                this._onData,
-                (data, options) => this._write(data, options)
-            )
-        );
-        this._register(
-            this._flowManager.onError((err) => {
-                // zlib errors are fatal, since we have no idea how to recover
-                console.error(err);
-                onUnexpectedError(err);
-                this._onClose.fire({ type: SocketCloseEventType.NodeSocketCloseEvent, hadError: true, error: err });
-            })
-        );
-        this._register(this.socket.onData((data) => this._acceptChunk(data)));
-        this._register(
-            this.socket.onClose(
-                handleAsync(async (e) => {
-                    // Delay surfacing the close event until the async inflating is done
-                    // and all data has been emitted
-                    if (this._flowManager.isProcessingReadQueue()) {
-                        await Event.toPromise(this._flowManager.onDidFinishProcessingReadQueue);
-                    }
-                    this._onClose.fire(e);
-                })
-            )
-        );
-    }
-
-    public override dispose(): void {
-        if (this._flowManager.isProcessingWriteQueue()) {
-            // Wait for any outstanding writes to finish before disposing
-            this._register(
-                this._flowManager.onDidFinishProcessingWriteQueue(() => {
-                    this.dispose();
-                })
-            );
-        } else {
-            this.socket.dispose();
-            super.dispose();
-        }
-    }
-
-    public onData(listener: (e: VSBuffer) => void): IDisposable {
-        return this._onData.event(listener);
-    }
-
-    public onClose(listener: (e: SocketCloseEvent) => void): IDisposable {
-        return this._onClose.event(listener);
-    }
-
-    public onEnd(listener: () => void): IDisposable {
-        return this.socket.onEnd(listener);
-    }
-
-    public write(buffer: VSBuffer): void {
-        // If we write many logical messages (let's say 1000 messages of 100KB) during a single process tick, we do
-        // this thing where we install a process.nextTick timer and group all of them together and we then issue a
-        // single WebSocketNodeSocket.write with a 100MB buffer.
-        //
-        // The first problem is that the actual writing to the underlying node socket will only happen after all of
-        // the 100MB have been deflated (due to waiting on zlib flush). The second problem is on the reading side,
-        // where we will get a single WebSocketNodeSocket.onData event fired when all the 100MB have arrived,
-        // delaying processing the 1000 received messages until all have arrived, instead of processing them as each
-        // one arrives.
-        //
-        // We therefore split the buffer into chunks, and issue a write for each chunk.
-
-        let start = 0;
-        while (start < buffer.byteLength) {
-            this._flowManager.writeMessage(
-                buffer.slice(start, Math.min(start + this._maxSocketMessageLength, buffer.byteLength)),
-                { compressed: true, opcode: WebSocketOpcode.Binary }
-            );
-            start += this._maxSocketMessageLength;
-        }
-    }
-
-    private _write(buffer: VSBuffer, { compressed, opcode }: FrameOptions): void {
-        if (this._isEnded) {
-            // Avoid ERR_STREAM_WRITE_AFTER_END
-            return;
-        }
-
-        this.traceSocketEvent(SocketDiagnosticsEventType.WebSocketNodeSocketWrite, buffer);
-        this.socket.write(encodeWebSocketFrame(buffer, { compressed, opcode }));
-    }
-
-    public end(): void {
-        this._isEnded = true;
-        this.socket.end();
-    }
-
-    private _acceptChunk(data: VSBuffer): void {
-        for (const frame of this._frameParser.acceptChunk(data)) {
-            const compressed =
-                frame.opcode === WebSocketOpcode.Continuation ? this._compressedMessage : frame.compressed;
-            if (frame.opcode === WebSocketOpcode.Text || frame.opcode === WebSocketOpcode.Binary) {
-                this._compressedMessage = frame.compressed;
-            }
-
-            this.traceSocketEvent(SocketDiagnosticsEventType.WebSocketNodeSocketPeekedHeader, {
-                bodySize: frame.payload.byteLength,
-                compressed,
-                fin: Number(frame.final),
-                mask: frame.mask,
-                opcode: frame.opcode
-            });
-            this.traceSocketEvent(SocketDiagnosticsEventType.WebSocketNodeSocketReadData, frame.payload);
-            if (frame.mask !== undefined) {
-                this.traceSocketEvent(SocketDiagnosticsEventType.WebSocketNodeSocketUnmaskedData, frame.payload);
-            }
-
-            if (
-                frame.opcode === WebSocketOpcode.Continuation ||
-                frame.opcode === WebSocketOpcode.Text ||
-                frame.opcode === WebSocketOpcode.Binary
-            ) {
-                this._flowManager.acceptFrame(frame.payload, compressed, frame.final);
-                if (frame.final) {
-                    this._compressedMessage = false;
-                }
-            } else if (frame.opcode === WebSocketOpcode.Ping) {
-                this._flowManager.writeMessage(frame.payload, { compressed: false, opcode: WebSocketOpcode.Pong });
-            }
-        }
-    }
-
-    public async drain(): Promise<void> {
-        this.traceSocketEvent(SocketDiagnosticsEventType.WebSocketNodeSocketDrainBegin);
-        if (this._flowManager.isProcessingWriteQueue()) {
-            await Event.toPromise(this._flowManager.onDidFinishProcessingWriteQueue);
-        }
-        await this.socket.drain();
-        this.traceSocketEvent(SocketDiagnosticsEventType.WebSocketNodeSocketDrainEnd);
-    }
-}
-
-class WebSocketFlowManager extends Disposable {
-    private readonly _onError = this._register(new Emitter<Error>());
-    public readonly onError = this._onError.event;
-
-    private readonly _zlibInflateStream: ZlibInflateStream | null;
-    private readonly _zlibDeflateStream: ZlibDeflateStream | null;
-    private readonly _writeQueue: { data: VSBuffer; options: FrameOptions }[] = [];
-    private readonly _readQueue: { data: VSBuffer; isCompressed: boolean; isLastFrameOfMessage: boolean }[] = [];
-
-    private readonly _onDidFinishProcessingReadQueue = this._register(new Emitter<void>());
-    public readonly onDidFinishProcessingReadQueue = this._onDidFinishProcessingReadQueue.event;
-
-    private readonly _onDidFinishProcessingWriteQueue = this._register(new Emitter<void>());
-    public readonly onDidFinishProcessingWriteQueue = this._onDidFinishProcessingWriteQueue.event;
-
-    public get permessageDeflate(): boolean {
-        return Boolean(this._zlibInflateStream && this._zlibDeflateStream);
-    }
-
-    public get recordedInflateBytes(): VSBuffer {
-        if (this._zlibInflateStream) {
-            return this._zlibInflateStream.recordedInflateBytes;
-        }
-        return VSBuffer.alloc(0);
-    }
-
-    public setRecordInflateBytes(record: boolean): void {
-        this._zlibInflateStream?.setRecordInflateBytes(record);
-    }
-
-    constructor(
-        private readonly _tracer: ISocketTracer,
-        permessageDeflate: boolean,
-        inflateBytes: VSBuffer | null,
-        recordInflateBytes: boolean,
-        private readonly _onData: Emitter<VSBuffer>,
-        private readonly _writeFn: (data: VSBuffer, options: FrameOptions) => void
-    ) {
-        super();
-        if (permessageDeflate) {
-            // See https://tools.ietf.org/html/rfc7692#page-16
-            // To simplify our logic, we don't negotiate the window size
-            // and simply dedicate (2^15) / 32kb per web socket
-            this._zlibInflateStream = this._register(
-                new ZlibInflateStream(this._tracer, recordInflateBytes, inflateBytes, { windowBits: 15 })
-            );
-            this._zlibDeflateStream = this._register(new ZlibDeflateStream(this._tracer, { windowBits: 15 }));
-            this._register(this._zlibInflateStream.onError((err) => this._onError.fire(err)));
-            this._register(this._zlibDeflateStream.onError((err) => this._onError.fire(err)));
-        } else {
-            this._zlibInflateStream = null;
-            this._zlibDeflateStream = null;
-        }
-    }
-
-    public writeMessage(data: VSBuffer, options: FrameOptions): void {
-        this._writeQueue.push({ data, options });
-        this._processWriteQueue()?.catch(onUnexpectedError);
-    }
-
-    private _isProcessingWriteQueue = false;
-    private async _processWriteQueue(): Promise<void> {
-        if (this._isProcessingWriteQueue) {
-            return;
-        }
-        this._isProcessingWriteQueue = true;
-        while (this._writeQueue.length > 0) {
-            const { data, options } = this._writeQueue.shift()!;
-            if (this._zlibDeflateStream && options.compressed) {
-                const compressedData = await this._deflateMessage(this._zlibDeflateStream, data);
-                this._writeFn(compressedData, options);
-            } else {
-                this._writeFn(data, { ...options, compressed: false });
-            }
-        }
-        this._isProcessingWriteQueue = false;
-        this._onDidFinishProcessingWriteQueue.fire();
-    }
-
-    public isProcessingWriteQueue(): boolean {
-        return this._isProcessingWriteQueue;
-    }
-
-    /**
-     * Subsequent calls should wait for the previous `_deflateBuffer` call to complete.
-     */
-    private _deflateMessage(zlibDeflateStream: ZlibDeflateStream, buffer: VSBuffer): Promise<VSBuffer> {
-        return new Promise<VSBuffer>((resolve, _reject) => {
-            zlibDeflateStream.write(buffer);
-            zlibDeflateStream.flush((data) => resolve(data));
-        });
-    }
-
-    public acceptFrame(data: VSBuffer, isCompressed: boolean, isLastFrameOfMessage: boolean): void {
-        this._readQueue.push({ data, isCompressed, isLastFrameOfMessage });
-        this._processReadQueue()?.catch(onUnexpectedError);
-    }
-
-    private _isProcessingReadQueue = false;
-    private async _processReadQueue(): Promise<void> {
-        if (this._isProcessingReadQueue) {
-            return;
-        }
-        this._isProcessingReadQueue = true;
-        while (this._readQueue.length > 0) {
-            const frameInfo = this._readQueue.shift()!;
-            if (this._zlibInflateStream && frameInfo.isCompressed) {
-                // See https://datatracker.ietf.org/doc/html/rfc7692#section-9.2
-                // Even if permessageDeflate is negotiated, it is possible
-                // that the other side might decide to send uncompressed messages
-                // So only decompress messages that have the RSV 1 bit set
-                const data = await this._inflateFrame(
-                    this._zlibInflateStream,
-                    frameInfo.data,
-                    frameInfo.isLastFrameOfMessage
-                );
-                this._onData.fire(data);
-            } else {
-                this._onData.fire(frameInfo.data);
-            }
-        }
-        this._isProcessingReadQueue = false;
-        this._onDidFinishProcessingReadQueue.fire();
-    }
-
-    public isProcessingReadQueue(): boolean {
-        return this._isProcessingReadQueue;
-    }
-
-    /**
-     * Subsequent calls should wait for the previous `transformRead` call to complete.
-     */
-    private _inflateFrame(
-        zlibInflateStream: ZlibInflateStream,
-        buffer: VSBuffer,
-        isLastFrameOfMessage: boolean
-    ): Promise<VSBuffer> {
-        return new Promise<VSBuffer>((resolve, _reject) => {
-            // See https://tools.ietf.org/html/rfc7692#section-7.2.2
-            zlibInflateStream.write(buffer);
-            if (isLastFrameOfMessage) {
-                zlibInflateStream.write(VSBuffer.fromByteArray([0x00, 0x00, 0xff, 0xff]));
-            }
-            zlibInflateStream.flush((data) => resolve(data));
-        });
-    }
-}
-
-class ZlibInflateStream extends Disposable {
-    private readonly _onError = this._register(new Emitter<Error>());
-    public readonly onError = this._onError.event;
-
-    private readonly _zlibInflate: InflateRaw;
-    private readonly _recordedInflateBytes: VSBuffer[] = [];
-    private readonly _pendingInflateData: VSBuffer[] = [];
-    private _recordInflateBytes: boolean;
-
-    public get recordedInflateBytes(): VSBuffer {
-        if (this._recordInflateBytes) {
-            return VSBuffer.concat(this._recordedInflateBytes);
-        }
-        return VSBuffer.alloc(0);
-    }
-
-    constructor(
-        private readonly _tracer: ISocketTracer,
-        recordInflateBytes: boolean,
-        inflateBytes: VSBuffer | null,
-        options: ZlibOptions
-    ) {
-        super();
-        this._recordInflateBytes = recordInflateBytes;
-        this._zlibInflate = createInflateRaw(options);
-        this._zlibInflate.on('error', (err: Error) => {
-            this._tracer.traceSocketEvent(SocketDiagnosticsEventType.zlibInflateError, {
-                message: err?.message,
-                code: (err as NodeJS.ErrnoException)?.code
-            });
-            this._onError.fire(err);
-        });
-        this._zlibInflate.on('data', (data: Buffer) => {
-            this._tracer.traceSocketEvent(SocketDiagnosticsEventType.zlibInflateData, data);
-            this._pendingInflateData.push(VSBuffer.wrap(data));
-        });
-        if (inflateBytes) {
-            this._tracer.traceSocketEvent(SocketDiagnosticsEventType.zlibInflateInitialWrite, inflateBytes.buffer);
-            this._zlibInflate.write(inflateBytes.buffer);
-            this._zlibInflate.flush(() => {
-                this._tracer.traceSocketEvent(SocketDiagnosticsEventType.zlibInflateInitialFlushFired);
-                this._pendingInflateData.length = 0;
-            });
-        }
-    }
-
-    public write(buffer: VSBuffer): void {
-        if (this._recordInflateBytes) {
-            this._recordedInflateBytes.push(buffer.clone());
-        }
-        this._tracer.traceSocketEvent(SocketDiagnosticsEventType.zlibInflateWrite, buffer);
-        this._zlibInflate.write(buffer.buffer);
-    }
-
-    public setRecordInflateBytes(record: boolean): void {
-        this._recordInflateBytes = record;
-        if (!record) {
-            this._recordedInflateBytes.length = 0;
-        }
-    }
-
-    public flush(callback: (data: VSBuffer) => void): void {
-        this._zlibInflate.flush(() => {
-            this._tracer.traceSocketEvent(SocketDiagnosticsEventType.zlibInflateFlushFired);
-            const data = VSBuffer.concat(this._pendingInflateData);
-            this._pendingInflateData.length = 0;
-            callback(data);
-        });
-    }
-
-    public override dispose(): void {
-        this._recordedInflateBytes.length = 0;
-        this._pendingInflateData.length = 0;
-        try {
-            this._zlibInflate.close();
-        } catch {
-            // ignore errors while disposing
-        }
-        super.dispose();
-    }
-}
-
-class ZlibDeflateStream extends Disposable {
-    private readonly _onError = this._register(new Emitter<Error>());
-    public readonly onError = this._onError.event;
-
-    private readonly _zlibDeflate: DeflateRaw;
-    private readonly _pendingDeflateData: VSBuffer[] = [];
-
-    constructor(
-        private readonly _tracer: ISocketTracer,
-        _options: ZlibOptions
-    ) {
-        super();
-
-        this._zlibDeflate = createDeflateRaw({ windowBits: 15 });
-        this._zlibDeflate.on('error', (err: Error) => {
-            this._tracer.traceSocketEvent(SocketDiagnosticsEventType.zlibDeflateError, {
-                message: err?.message,
-                code: (err as NodeJS.ErrnoException)?.code
-            });
-            this._onError.fire(err);
-        });
-        this._zlibDeflate.on('data', (data: Buffer) => {
-            this._tracer.traceSocketEvent(SocketDiagnosticsEventType.zlibDeflateData, data);
-            this._pendingDeflateData.push(VSBuffer.wrap(data));
-        });
-    }
-
-    public write(buffer: VSBuffer): void {
-        this._tracer.traceSocketEvent(SocketDiagnosticsEventType.zlibDeflateWrite, buffer.buffer);
-        this._zlibDeflate.write(buffer.buffer);
-    }
-
-    public flush(callback: (data: VSBuffer) => void): void {
-        // See https://zlib.net/manual.html#Constants
-        this._zlibDeflate.flush(/*Z_SYNC_FLUSH*/ 2, () => {
-            this._tracer.traceSocketEvent(SocketDiagnosticsEventType.zlibDeflateFlushFired);
-
-            let data = VSBuffer.concat(this._pendingDeflateData);
-            this._pendingDeflateData.length = 0;
-
-            // See https://tools.ietf.org/html/rfc7692#section-7.2.1
-            data = data.slice(0, data.byteLength - 4);
-
-            callback(data);
-        });
-    }
-
-    public override dispose(): void {
-        this._pendingDeflateData.length = 0;
-        try {
-            this._zlibDeflate.close();
-        } catch {
-            // ignore errors while disposing
-        }
-        super.dispose();
     }
 }
 

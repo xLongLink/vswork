@@ -104,19 +104,13 @@ export async function createRendererDebugBridge(
         res.end();
     });
 
-    server.on('upgrade', (req, socket) => {
+    server.on('upgrade', (req, socket, head) => {
         if (!isAuthorizedBridgeRequest(req, port) || !rendererDebugSocketPathMatches(req.url, ident)) {
             socket.end('HTTP/1.1 403 Forbidden\r\nConnection: close\r\nContent-Length: 0\r\n\r\n');
             return;
         }
 
-        const upgraded = upgradeToISocket(req, socket as Socket, {
-            debugLabel: 'extension-host-cdp-' + generateUuid(),
-            enableMessageSplitting: false
-        });
-        if (upgraded) {
-            onSocket(upgraded);
-        }
+        upgradeToISocket(req, socket as Socket, head, { debugLabel: 'extension-host-cdp-' + generateUuid() }, onSocket);
     });
 
     await new Promise<void>((resolve, reject) => {

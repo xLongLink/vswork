@@ -9,18 +9,17 @@ import * as net from 'net';
 import { VSBuffer } from '@vswork/core/common/buffer.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
-import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Disposable, MutableDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { FileAccess } from '@vswork/core/common/network.js';
 import { delimiter, join } from '@vswork/core/common/path.js';
 import { IProcessEnvironment, isWindows } from '@vswork/core/common/platform.js';
 import { removeDangerousEnvVariables } from '@vswork/core/common/processes.js';
-import { createRandomIPCHandle, NodeSocket, WebSocketNodeSocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
+import { createRandomIPCHandle, NodeSocket } from '@vswork/core/parts/ipc/node/ipc.net.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
     IExtHostReadyMessage,
     IExtHostReduceGraceTimeMessage,
     IExtHostSocketMessage,
-    IPCExtHostConnection,
     SocketExtHostConnection,
     writeExtHostConnection
 } from '@vswork/platform/extensions/common/extensionHostEnv.js';
@@ -95,45 +94,16 @@ export async function buildUserEnvironment(
 
 class ConnectionData {
     constructor(
-        public readonly socket: NodeSocket | WebSocketNodeSocket,
+        public readonly socket: NodeSocket,
         public readonly initialDataChunk: VSBuffer
     ) {}
-
-    public socketDrain(): Promise<void> {
-        return this.socket.drain();
-    }
-
-    public toIExtHostSocketMessage(): IExtHostSocketMessage {
-        let skipWebSocketFrames: boolean;
-        let permessageDeflate: boolean;
-        let inflateBytes: VSBuffer;
-
-        if (this.socket instanceof NodeSocket) {
-            skipWebSocketFrames = true;
-            permessageDeflate = false;
-            inflateBytes = VSBuffer.alloc(0);
-        } else {
-            skipWebSocketFrames = false;
-            permessageDeflate = this.socket.permessageDeflate;
-            inflateBytes = this.socket.recordedInflateBytes;
-            this.socket.setRecordInflateBytes(false);
-        }
-
-        return {
-            type: 'VSCODE_EXTHOST_IPC_SOCKET',
-            initialDataChunk: (<Buffer>this.initialDataChunk.buffer).toString('base64'),
-            skipWebSocketFrames: skipWebSocketFrames,
-            permessageDeflate: permessageDeflate,
-            inflateBytes: (<Buffer>inflateBytes.buffer).toString('base64')
-        };
-    }
 }
 
 export class ExtensionHostConnection extends Disposable {
     private _onClose = this._register(new Emitter<void>());
     readonly onClose: Event<void> = this._onClose.event;
 
-    private readonly _canSendSocket: boolean;
+    private readonly _forwarding = this._register(new MutableDisposable());
     private _disposed: boolean;
     private _remoteAddress: string;
     private _extensionHostProcess: cp.ChildProcess | null;
@@ -142,7 +112,7 @@ export class ExtensionHostConnection extends Disposable {
     constructor(
         private readonly _reconnectionToken: string,
         remoteAddress: string,
-        socket: NodeSocket | WebSocketNodeSocket,
+        socket: NodeSocket,
         initialDataChunk: VSBuffer,
         @IServerEnvironmentService
         private readonly _environmentService: IServerEnvironmentService,
@@ -153,14 +123,10 @@ export class ExtensionHostConnection extends Disposable {
         private readonly _configurationService: IConfigurationService
     ) {
         super();
-        this._canSendSocket = !isWindows || !this._environmentService.args['socket-path'];
         this._disposed = false;
         this._remoteAddress = remoteAddress;
         this._extensionHostProcess = null;
         this._connectionData = new ConnectionData(socket, initialDataChunk);
-        if (!this._canSendSocket && socket instanceof WebSocketNodeSocket) {
-            socket.setRecordInflateBytes(false);
-        }
 
         this._log(`New connection established.`);
     }
@@ -182,57 +148,50 @@ export class ExtensionHostConnection extends Disposable {
         this._logService.error(`${this._logPrefix}${_str}`);
     }
 
-    private _pipeSockets(extHostSocket: net.Socket, connectionData: ConnectionData): void {
-        const disposables = new DisposableStore();
-        disposables.add(connectionData.socket);
-        disposables.add(
-            toDisposable(() => {
-                if (!extHostSocket.destroyed && !extHostSocket.writableEnded) {
-                    extHostSocket.end();
-                }
-            })
-        );
-
-        const stopAndCleanup = () => {
-            disposables.dispose();
-        };
-
-        disposables.add(connectionData.socket.onEnd(stopAndCleanup));
-        disposables.add(connectionData.socket.onClose(stopAndCleanup));
-
-        disposables.add(Event.fromNodeEventEmitter<void>(extHostSocket, 'end')(stopAndCleanup));
-        disposables.add(Event.fromNodeEventEmitter<void>(extHostSocket, 'close')(stopAndCleanup));
-        disposables.add(Event.fromNodeEventEmitter<void>(extHostSocket, 'error')(stopAndCleanup));
-
-        disposables.add(connectionData.socket.onData((e) => extHostSocket.write(e.buffer)));
-        disposables.add(
-            Event.fromNodeEventEmitter<Buffer>(
-                extHostSocket,
-                'data'
-            )((e) => {
-                connectionData.socket.write(VSBuffer.wrap(e));
-            })
-        );
-
-        if (connectionData.initialDataChunk.byteLength > 0) {
-            extHostSocket.write(connectionData.initialDataChunk.buffer);
-        }
-    }
-
     private async _sendSocketToExtensionHost(
-        extensionHostProcess: cp.ChildProcess,
-        connectionData: ConnectionData
+        child: cp.ChildProcess,
+        { socket, initialDataChunk }: ConnectionData
     ): Promise<void> {
-        // Make sure all outstanding writes have been drained before sending the socket
-        await connectionData.socketDrain();
-        const msg = connectionData.toIExtHostSocketMessage();
-        let socket: net.Socket;
-        if (connectionData.socket instanceof NodeSocket) {
-            socket = connectionData.socket.socket;
-        } else {
-            socket = connectionData.socket.socket.socket;
+        const msg: IExtHostSocketMessage = {
+            type: 'VSCODE_EXTHOST_IPC_SOCKET',
+            initialDataChunk: Buffer.from(initialDataChunk.buffer).toString('base64')
+        };
+        const stream = socket.socket;
+        this._forwarding.clear();
+        if (stream instanceof net.Socket && !(isWindows && this._environmentService.args['socket-path'])) {
+            await socket.drain();
+            child.send(msg, stream);
+            return;
         }
-        extensionHostProcess.send(msg, socket);
+
+        // Keep WebSocket framing and compression in the server. The child receives
+        // the same byte stream on every connection, including after a reconnect.
+        const { namedPipeServer, pipeName } = await this._listenOnPipe();
+        let peer: net.Socket | undefined;
+        const forwarding = toDisposable(() => {
+            namedPipeServer.close();
+            peer?.destroy();
+            socket.dispose();
+        });
+        this._forwarding.value = forwarding;
+        if (this._disposed || stream.destroyed) {
+            forwarding.dispose();
+            return;
+        }
+        stream.once('close', () => forwarding.dispose());
+        namedPipeServer.once('connection', (pipe) => {
+            namedPipeServer.close();
+            peer = pipe;
+            pipe.on('error', () => forwarding.dispose());
+            pipe.on('close', () => forwarding.dispose());
+            stream.pipe(pipe).pipe(stream);
+        });
+        child.send({ ...msg, pipeName }, (error) => {
+            if (error) {
+                forwarding.dispose();
+                this._logService.error(error);
+            }
+        });
     }
 
     public shortenReconnectionGraceTimeIfNecessary(): void {
@@ -243,20 +202,14 @@ export class ExtensionHostConnection extends Disposable {
         this._extensionHostProcess.send(msg);
     }
 
-    public acceptReconnection(
-        remoteAddress: string,
-        _socket: NodeSocket | WebSocketNodeSocket,
-        initialDataChunk: VSBuffer
-    ): void {
+    public acceptReconnection(remoteAddress: string, _socket: NodeSocket, initialDataChunk: VSBuffer): void {
         this._remoteAddress = remoteAddress;
         this._log(`The client has reconnected.`);
-        if (!this._canSendSocket && _socket instanceof WebSocketNodeSocket) {
-            _socket.setRecordInflateBytes(false);
-        }
         const connectionData = new ConnectionData(_socket, initialDataChunk);
 
-        if (!this._extensionHostProcess) {
+        if (!this._extensionHostProcess || this._connectionData) {
             // The extension host didn't even start up yet
+            this._connectionData?.socket.dispose();
             this._connectionData = connectionData;
             return;
         }
@@ -305,17 +258,7 @@ export class ExtensionHostConnection extends Disposable {
             );
             removeDangerousEnvVariables(env);
 
-            let extHostNamedPipeServer: net.Server | null;
-
-            if (this._canSendSocket) {
-                writeExtHostConnection(new SocketExtHostConnection(), env);
-                extHostNamedPipeServer = null;
-            } else {
-                const { namedPipeServer, pipeName } = await this._listenOnPipe();
-                writeExtHostConnection(new IPCExtHostConnection(pipeName), env);
-                extHostNamedPipeServer = namedPipeServer;
-            }
-
+            writeExtHostConnection(new SocketExtHostConnection(), env);
             const opts = { env, execArgv, silent: true };
 
             // Refs https://github.com/microsoft/vscode/issues/189805
@@ -353,27 +296,16 @@ export class ExtensionHostConnection extends Disposable {
                 this._cleanResources();
             });
 
-            if (extHostNamedPipeServer) {
-                extHostNamedPipeServer.on('connection', (socket) => {
-                    extHostNamedPipeServer.close();
-                    try {
-                        this._pipeSockets(socket, this._connectionData!);
-                    } catch (error) {
-                        onUnexpectedError(error);
-                    }
-                });
-            } else {
-                const messageListener = (msg: IExtHostReadyMessage) => {
-                    if (msg.type === 'VSCODE_EXTHOST_IPC_READY') {
-                        this._extensionHostProcess!.removeListener('message', messageListener);
-                        this._sendSocketToExtensionHost(this._extensionHostProcess!, this._connectionData!)?.catch(
-                            onUnexpectedError
-                        );
-                        this._connectionData = null;
-                    }
-                };
-                this._extensionHostProcess.on('message', messageListener);
-            }
+            const messageListener = (msg: IExtHostReadyMessage) => {
+                if (msg.type === 'VSCODE_EXTHOST_IPC_READY') {
+                    this._extensionHostProcess!.removeListener('message', messageListener);
+                    this._sendSocketToExtensionHost(this._extensionHostProcess!, this._connectionData!)?.catch(
+                        onUnexpectedError
+                    );
+                    this._connectionData = null;
+                }
+            };
+            this._extensionHostProcess.on('message', messageListener);
         } catch (error) {
             this._logError(`Failed to start extension host process`);
             this._logService.error(error instanceof Error ? error : String(error));

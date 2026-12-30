@@ -7,15 +7,17 @@ import assert from 'assert';
 import { createHash } from 'crypto';
 import { EventEmitter, once } from 'events';
 import { mkdtemp, rmdir } from 'fs/promises';
-import { AddressInfo, connect, createServer, Server, Socket } from 'net';
+import * as http from 'http';
+import { connect, createServer, Server, Socket } from 'net';
 import { tmpdir } from 'os';
 
 import sinon from 'sinon';
+import { WebSocket } from 'ws';
 
-import { asPromise, Barrier, timeout } from '../../../../src/common/async.js';
+import { timeout } from '../../../../src/common/async.js';
 import { VSBuffer } from '../../../../src/common/buffer.js';
-import { Emitter, Event } from '../../../../src/common/event.js';
-import { Disposable, DisposableStore, toDisposable } from '../../../../src/common/lifecycle.js';
+import { Event } from '../../../../src/common/event.js';
+import { Disposable, toDisposable } from '../../../../src/common/lifecycle.js';
 import { basename, dirname, join } from '../../../../src/common/path.js';
 import { consumeStream } from '../../../../src/common/stream.js';
 import {
@@ -23,20 +25,56 @@ import {
     PersistentProtocol,
     Protocol,
     ProtocolConstants,
-    SocketCloseEvent,
-    SocketDiagnosticsEventType,
     SocketTimeoutReason
 } from '../../../../src/parts/ipc/common/ipc.net.js';
 import {
     createRandomIPCHandle,
     createStaticIPCHandle,
     NodeSocket,
-    WebSocketNodeSocket
+    upgradeToISocket
 } from '../../../../src/parts/ipc/node/ipc.net.js';
-import { upcastPartial } from '../../../common/mock.js';
 import { flakySuite } from '../../../common/testUtils.js';
 import { runWithFakedTimers } from '../../../common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../../common/utils.js';
+
+suite('WebSocket IPC upgrade', () => {
+    const store = ensureNoDisposablesAreLeakedInTestSuite();
+    for (const compression of [true, false]) {
+        test(`forwards fragmented binary messages with compression ${compression ? 'enabled' : 'disabled'}`, async () => {
+            const server = http.createServer();
+            server.on('upgrade', (request, socket, head) => {
+                assert(socket instanceof Socket);
+                upgradeToISocket(
+                    request,
+                    socket,
+                    head,
+                    { debugLabel: 'test', disableWebSocketCompression: !compression },
+                    (connection) => {
+                        store.add(connection);
+                        store.add(connection.onData((data) => connection.write(data)));
+                    }
+                );
+            });
+            server.listen(0, '127.0.0.1');
+            await once(server, 'listening');
+            const address = server.address();
+            assert(address && typeof address !== 'string');
+            const client = new WebSocket(`ws://127.0.0.1:${address.port}`);
+            try {
+                await once(client, 'open');
+                assert.strictEqual(client.extensions.includes('permessage-deflate'), compression);
+                const reply = once(client, 'message');
+                client.send(Buffer.alloc(65536, 0xff), { fin: false });
+                client.send(Buffer.from([1, 2, 3]));
+                const bytes: unknown = (await reply)[0];
+                assert.deepStrictEqual(bytes, Buffer.concat([Buffer.alloc(65536, 0xff), Buffer.from([1, 2, 3])]));
+            } finally {
+                client.terminate();
+                server.close();
+            }
+        });
+    }
+});
 
 class MessageStream extends Disposable {
     private _currentComplete: ((data: VSBuffer) => void) | null;
@@ -689,294 +727,5 @@ flakySuite('IPC, create handle', () => {
         } finally {
             await Promise.all(servers.map((server) => server[Symbol.asyncDispose]()));
         }
-    }
-});
-
-suite('WebSocketNodeSocket', () => {
-    const ds = ensureNoDisposablesAreLeakedInTestSuite();
-
-    function toUint8Array(data: number[]): Uint8Array {
-        const result = new Uint8Array(data.length);
-        for (let i = 0; i < data.length; i++) {
-            result[i] = data[i];
-        }
-        return result;
-    }
-
-    function fromUint8Array(data: Uint8Array): number[] {
-        const result = [];
-        for (let i = 0; i < data.length; i++) {
-            result[i] = data[i];
-        }
-        return result;
-    }
-
-    function fromCharCodeArray(data: number[]): string {
-        let result = '';
-        for (let i = 0; i < data.length; i++) {
-            result += String.fromCharCode(data[i]);
-        }
-        return result;
-    }
-
-    class FakeNodeSocket extends Disposable {
-        private readonly _onData = new Emitter<VSBuffer>();
-        public readonly onData = this._onData.event;
-
-        private readonly _onClose = new Emitter<SocketCloseEvent>();
-        public readonly onClose = this._onClose.event;
-
-        public writtenData: VSBuffer[] = [];
-
-        public traceSocketEvent(_type: SocketDiagnosticsEventType, _data?: unknown): void {}
-
-        constructor() {
-            super();
-        }
-
-        public write(data: VSBuffer): void {
-            this.writtenData.push(data);
-        }
-
-        public fireData(data: number[]): void {
-            this._onData.fire(VSBuffer.wrap(toUint8Array(data)));
-        }
-    }
-
-    async function testReading(frames: number[][], permessageDeflate: boolean): Promise<string> {
-        const disposables = new DisposableStore();
-        const socket = new FakeNodeSocket();
-        const webSocket = disposables.add(
-            new WebSocketNodeSocket(upcastPartial<NodeSocket>(socket), permessageDeflate, null, false)
-        );
-
-        const barrier = new Barrier();
-        let remainingFrameCount = frames.length;
-
-        let receivedData: string = '';
-        disposables.add(
-            webSocket.onData((buff) => {
-                receivedData += fromCharCodeArray(fromUint8Array(buff.buffer));
-                remainingFrameCount--;
-                if (remainingFrameCount === 0) {
-                    barrier.open();
-                }
-            })
-        );
-
-        for (let i = 0; i < frames.length; i++) {
-            socket.fireData(frames[i]);
-        }
-
-        await barrier.wait();
-
-        disposables.dispose();
-
-        return receivedData;
-    }
-
-    test('A single-frame unmasked text message', async () => {
-        const frames = [
-            [0x81, 0x05, 0x48, 0x65, 0x6c, 0x6c, 0x6f] // contains "Hello"
-        ];
-        const actual = await testReading(frames, false);
-        assert.deepStrictEqual(actual, 'Hello');
-    });
-
-    test('A single-frame masked text message', async () => {
-        const frames = [
-            [0x81, 0x85, 0x37, 0xfa, 0x21, 0x3d, 0x7f, 0x9f, 0x4d, 0x51, 0x58] // contains "Hello"
-        ];
-        const actual = await testReading(frames, false);
-        assert.deepStrictEqual(actual, 'Hello');
-    });
-
-    test('A fragmented unmasked text message', async () => {
-        // contains "Hello"
-        const frames = [
-            [0x01, 0x03, 0x48, 0x65, 0x6c], // contains "Hel"
-            [0x80, 0x02, 0x6c, 0x6f] // contains "lo"
-        ];
-        const actual = await testReading(frames, false);
-        assert.deepStrictEqual(actual, 'Hello');
-    });
-
-    suite('compression', () => {
-        test('A single-frame compressed text message', async () => {
-            // contains "Hello"
-            const frames = [
-                [0xc1, 0x07, 0xf2, 0x48, 0xcd, 0xc9, 0xc9, 0x07, 0x00] // contains "Hello"
-            ];
-            const actual = await testReading(frames, true);
-            assert.deepStrictEqual(actual, 'Hello');
-        });
-
-        test('setRecordInflateBytes(false) clears and stops recording', async () => {
-            const disposables = new DisposableStore();
-            const socket = disposables.add(new FakeNodeSocket());
-            const webSocket = disposables.add(
-                new WebSocketNodeSocket(upcastPartial<NodeSocket>(socket), true, null, true)
-            );
-
-            const compressedHelloFrame = [0xc1, 0x07, 0xf2, 0x48, 0xcd, 0xc9, 0xc9, 0x07, 0x00];
-            const waitForOneData = () =>
-                new Promise<VSBuffer>((resolve) => {
-                    const d = webSocket.onData((data) => {
-                        d.dispose();
-                        resolve(data);
-                    });
-                });
-
-            const firstPromise = waitForOneData();
-            socket.fireData(compressedHelloFrame);
-            const first = await firstPromise;
-            assert.strictEqual(fromCharCodeArray(fromUint8Array(first.buffer)), 'Hello');
-            assert.ok(webSocket.recordedInflateBytes.byteLength > 0);
-
-            webSocket.setRecordInflateBytes(false);
-            assert.strictEqual(webSocket.recordedInflateBytes.byteLength, 0);
-
-            const secondPromise = waitForOneData();
-            socket.fireData(compressedHelloFrame);
-            const second = await secondPromise;
-            assert.strictEqual(fromCharCodeArray(fromUint8Array(second.buffer)), 'Hello');
-            assert.strictEqual(webSocket.recordedInflateBytes.byteLength, 0);
-
-            webSocket.setRecordInflateBytes(true);
-            assert.strictEqual(webSocket.recordedInflateBytes.byteLength, 0);
-
-            const thirdPromise = waitForOneData();
-            socket.fireData(compressedHelloFrame);
-            const third = await thirdPromise;
-            assert.strictEqual(fromCharCodeArray(fromUint8Array(third.buffer)), 'Hello');
-            assert.ok(webSocket.recordedInflateBytes.byteLength > 0);
-
-            disposables.dispose();
-        });
-
-        test('A fragmented compressed text message', async () => {
-            // contains "Hello"
-            const frames = [
-                // contains "Hello"
-                [0x41, 0x03, 0xf2, 0x48, 0xcd],
-                [0x80, 0x04, 0xc9, 0xc9, 0x07, 0x00]
-            ];
-            const actual = await testReading(frames, true);
-            assert.deepStrictEqual(actual, 'Hello');
-        });
-
-        test('A single-frame non-compressed text message', async () => {
-            const frames = [
-                [0x81, 0x05, 0x48, 0x65, 0x6c, 0x6c, 0x6f] // contains "Hello"
-            ];
-            const actual = await testReading(frames, true);
-            assert.deepStrictEqual(actual, 'Hello');
-        });
-
-        test('A single-frame compressed text message followed by a single-frame non-compressed text message', async () => {
-            const frames = [
-                [0xc1, 0x07, 0xf2, 0x48, 0xcd, 0xc9, 0xc9, 0x07, 0x00], // contains "Hello"
-                [0x81, 0x05, 0x77, 0x6f, 0x72, 0x6c, 0x64] // contains "world"
-            ];
-            const actual = await testReading(frames, true);
-            assert.deepStrictEqual(actual, 'Helloworld');
-        });
-    });
-
-    test('Large buffers are split and sent in chunks', async () => {
-        let receivingSideOnDataCallCount = 0;
-        let receivingSideTotalBytes = 0;
-        const receivingSideSocketClosedBarrier = new Barrier();
-
-        const server = await listenOnRandomPort((socket) => {
-            // stop the server when the first connection is received
-            server.close();
-
-            const webSocketNodeSocket = new WebSocketNodeSocket(new NodeSocket(socket), true, null, false);
-            ds.add(
-                webSocketNodeSocket.onData((data) => {
-                    receivingSideOnDataCallCount++;
-                    receivingSideTotalBytes += data.byteLength;
-                })
-            );
-
-            ds.add(
-                webSocketNodeSocket.onClose(() => {
-                    webSocketNodeSocket.dispose();
-                    receivingSideSocketClosedBarrier.open();
-                })
-            );
-        });
-
-        const socket = connect({ host: '127.0.0.1', port: (<AddressInfo>server.address()).port });
-
-        const buff = generateRandomBuffer(1 * 1024 * 1024);
-
-        const webSocketNodeSocket = new WebSocketNodeSocket(new NodeSocket(socket), true, null, false);
-        webSocketNodeSocket.write(buff);
-        await webSocketNodeSocket.drain();
-        webSocketNodeSocket.dispose();
-        await receivingSideSocketClosedBarrier.wait();
-
-        assert.strictEqual(receivingSideTotalBytes, buff.byteLength);
-        assert.strictEqual(receivingSideOnDataCallCount, 4);
-    });
-
-    test('issue #194284: ping/pong opcodes are supported', () =>
-        asPromise(() => {
-            const disposables = new DisposableStore();
-            const socket = new FakeNodeSocket();
-            const webSocket = disposables.add(
-                new WebSocketNodeSocket(upcastPartial<NodeSocket>(socket), false, null, false)
-            );
-
-            let receivedData: string = '';
-            disposables.add(
-                webSocket.onData((buff) => {
-                    receivedData += fromCharCodeArray(fromUint8Array(buff.buffer));
-                })
-            );
-
-            // A single-frame non-compressed text message that contains "Hello"
-            socket.fireData([0x81, 0x05, 0x48, 0x65, 0x6c, 0x6c, 0x6f]);
-
-            // A ping message that contains "data"
-            socket.fireData([0x89, 0x04, 0x64, 0x61, 0x74, 0x61]);
-
-            // Another single-frame non-compressed text message that contains "Hello"
-            socket.fireData([0x81, 0x05, 0x48, 0x65, 0x6c, 0x6c, 0x6f]);
-
-            assert.strictEqual(receivedData, 'HelloHello');
-            assert.deepStrictEqual(
-                socket.writtenData.map((x) => fromUint8Array(x.buffer)),
-                [
-                    // A pong message that contains "data"
-                    [0x8a, 0x04, 0x64, 0x61, 0x74, 0x61]
-                ]
-            );
-
-            disposables.dispose();
-
-            return receivedData;
-        }));
-
-    function generateRandomBuffer(size: number): VSBuffer {
-        const buff = VSBuffer.alloc(size);
-        for (let i = 0; i < size; i++) {
-            buff.writeUInt8(Math.floor(256 * Math.random()), i);
-        }
-        return buff;
-    }
-
-    function listenOnRandomPort(handler: (socket: Socket) => void): Promise<Server> {
-        return new Promise((resolve, reject) => {
-            const server = createServer(handler).listen(0);
-            server.on('listening', () => {
-                resolve(server);
-            });
-            server.on('error', (err) => {
-                reject(err);
-            });
-        });
     }
 });

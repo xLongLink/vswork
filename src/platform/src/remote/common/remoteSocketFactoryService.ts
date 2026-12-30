@@ -13,6 +13,7 @@ export const IRemoteSocketFactoryService = createDecorator<IRemoteSocketFactoryS
 
 export interface IRemoteSocketFactoryService {
     readonly _serviceBrand: undefined;
+    readonly hasCustomWebSocketFactory?: boolean;
 
     /**
      * Register a socket factory for the given message passing type
@@ -32,6 +33,8 @@ export interface ISocketFactory<T extends RemoteConnectionType> {
 
 export class RemoteSocketFactoryService implements IRemoteSocketFactoryService {
     declare readonly _serviceBrand: undefined;
+
+    constructor(readonly hasCustomWebSocketFactory = false) {}
 
     private readonly factories: { [T in RemoteConnectionType]?: ISocketFactory<T>[] } = {};
 

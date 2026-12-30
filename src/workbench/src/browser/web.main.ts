@@ -464,7 +464,7 @@ export class BrowserMain extends Disposable {
         serviceCollection.set(IUserDataProfileService, userDataProfileService);
 
         // Remote Agent
-        const remoteSocketFactoryService = new RemoteSocketFactoryService();
+        const remoteSocketFactoryService = new RemoteSocketFactoryService(!!this.configuration.webSocketFactory);
         remoteSocketFactoryService.register(
             RemoteConnectionType.WebSocket,
             new BrowserSocketFactory(this.configuration.webSocketFactory)
