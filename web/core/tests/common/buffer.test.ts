@@ -662,6 +662,12 @@ suite('Buffer', () => {
             }
         });
 
+        test('accepts mixed base64 alphabets and stops at padding or incomplete bytes', () => {
+            assert.deepStrictEqual([...decodeBase64('+_8=ignored').buffer], [251, 255]);
+            assert.strictEqual(decodeBase64('YWJjZ').toString(), 'abc');
+            assert.throws(() => decodeBase64('YWJj!'), SyntaxError);
+        });
+
         test('encodes hex', () => {
             for (const [bytes, , expected] of testCases) {
                 assert.strictEqual(encodeHex(VSBuffer.wrap(bytes)), expected);
