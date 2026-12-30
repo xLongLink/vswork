@@ -4,7 +4,34 @@ import { expect, test } from 'bun:test';
 import { jsonService } from '@vswork/core/common/webLanguages.js';
 import { Range } from '@vswork/editor/common/core/range.js';
 import { createTextModel } from '@vswork/editor/tests/common/testTextModel.js';
-import { abbreviation, completion, createDocuments, document, position } from '@vswork/workbench/contrib/webLanguages/browser/documents.js';
+import { abbreviation, completion, createDocuments, document, position, range, textEdit } from '@vswork/workbench/contrib/webLanguages/browser/documents.js';
+
+test('Handlebars rename changes paired tags and preserves interpolation', () => {
+    const model = createTextModel('<div>{{name}}</div>', 'handlebars');
+    try {
+        const parsed = createDocuments(jsonService({}))(model);
+        const edits = parsed.rename?.({ line: 0, character: 2 }, 'article')?.changes?.[model.uri.toString()];
+        model.applyEdits(edits!.map(textEdit));
+        expect(model.getValue()).toBe('<article>{{name}}</article>');
+    } finally {
+        model.dispose();
+    }
+});
+
+test('embedded color edits retain the HTML source offsets', async () => {
+    const model = createTextModel('<style>\np { color: #f00 }\n</style>', 'html');
+    try {
+        const parsed = createDocuments(jsonService({}))(model);
+        const [red] = await parsed.colors();
+        expect(model.getValueInRange(range(red.range))).toBe('#f00');
+        const choices = parsed.presentations({ red: 0, green: 0, blue: 1, alpha: 1 }, red.range);
+        const blue = choices.find(item => item.label === '#0000ff');
+        model.applyEdits([textEdit(blue!.textEdit!)]);
+        expect(model.getValue()).toBe('<style>\np { color: #0000ff }\n</style>');
+    } finally {
+        model.dispose();
+    }
+});
 
 test('CSS completions inside HTML replace only the property name', async () => {
     const model = createTextModel('<style>\np { col }\n</style>', 'html');

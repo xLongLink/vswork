@@ -3,16 +3,17 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as assert from 'assert';
+import assert from 'node:assert/strict';
+import { describe, test } from 'bun:test';
 
 import { JSDOM } from 'jsdom';
 
-import { LinkDetector, linkify } from '../linkify';
+import { LinkDetector, linkify } from '../../extensions/ipynb/notebook-src/renderer/linkify';
 
 const dom = new JSDOM();
 global.document = dom.window.document;
 
-suite('Notebook builtin output link detection', () => {
+describe('Notebook builtin output link detection', () => {
     LinkDetector.injectedHtmlCreator = (value: string) => value;
 
     test('no links', () => {

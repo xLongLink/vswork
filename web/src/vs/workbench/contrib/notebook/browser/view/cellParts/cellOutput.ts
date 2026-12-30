@@ -29,6 +29,7 @@ import {
     IOrderedMimeType,
     NotebookCellExecutionState,
     NotebookCellOutputsSplice,
+    BUILTIN_OUTPUT_RENDERER,
     RENDERER_NOT_AVAILABLE
 } from '../../../common/notebookCommon.js';
 import {
@@ -245,7 +246,7 @@ class CellOutputElement extends Disposable {
         const selectedPresentation = mimeTypes[pick];
         let renderer = this.notebookService.getRendererInfo(selectedPresentation.rendererId);
         if (!renderer && selectedPresentation.mimeType.indexOf('text/') > -1) {
-            renderer = this.notebookService.getRendererInfo('vscode.builtin-renderer');
+            renderer = this.notebookService.getRendererInfo(BUILTIN_OUTPUT_RENDERER);
         }
 
         const innerContainer = this._generateInnerOutputContainer(previousSibling, selectedPresentation);

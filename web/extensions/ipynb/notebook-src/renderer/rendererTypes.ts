@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { Event } from 'vscode';
 import type { OutputItem, RendererContext } from 'vscode-notebook-renderer';
 
 export interface IDisposable {
@@ -47,7 +46,7 @@ export interface RenderOptions {
 
 export type IRichRenderContext = RendererContext<void> & {
     readonly settings: RenderOptions;
-    readonly onDidChangeSettings: Event<RenderOptions>;
+    onDidChangeSettings(listener: (settings: RenderOptions) => void): IDisposable;
 };
 
 export type OutputElementOptions = {

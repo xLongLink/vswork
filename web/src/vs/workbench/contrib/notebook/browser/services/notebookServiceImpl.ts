@@ -69,6 +69,7 @@ import {
     NotebookExtensionDescription,
     NotebookRendererMatch,
     NotebookSetting,
+    BUILTIN_OUTPUT_RENDERER,
     RENDERER_EQUIVALENT_EXTENSIONS,
     RENDERER_NOT_AVAILABLE
 } from '../../common/notebookCommon.js';
@@ -600,7 +601,7 @@ export class NotebookOutputRendererInfoStore {
                 const reuseScore =
                     preferred === renderer.id
                         ? ReuseOrder.PreviouslySelected
-                        : rendererExtId === notebookExtId ||
+                        : (rendererExtId === notebookExtId && renderer.id !== BUILTIN_OUTPUT_RENDERER) ||
                             RENDERER_EQUIVALENT_EXTENSIONS.get(rendererExtId)?.has(notebookId!)
                           ? ReuseOrder.SameExtensionAsNotebook
                           : renderer.isBuiltin

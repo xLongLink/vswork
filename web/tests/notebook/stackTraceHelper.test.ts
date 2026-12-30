@@ -3,12 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as assert from 'assert';
+import assert from 'node:assert/strict';
+import { describe, test } from 'bun:test';
 
-import { formatStackTrace } from '../stackTraceHelper';
+import { formatStackTrace } from '../../extensions/ipynb/notebook-src/renderer/stackTraceHelper';
 
 // The stack frames for these tests can be retreived by using the raw json for a notebook with an error
-suite('StackTraceHelper', () => {
+describe('StackTraceHelper', () => {
     test('Non Ipython stack trace is left alone', () => {
         const stack =
             'DivideError: integer division error\n' +

@@ -57,6 +57,8 @@ try {
         if (fixture) {
             await Bun.write(`${fixture}/page.html`, 'ul>li*2');
             await Bun.write(`${fixture}/invalid.json`, '{"broken":}');
+            await Bun.write(`${fixture}/package.json`, '{"name":"example","dependencies":{"local-lib":""}}');
+            await Bun.write(`${fixture}/package-lock.json`, '{"packages":{"node_modules/local-lib":{"version":"1.2.3"}}}');
             for (const folder of folders) await Bun.write(`${fixture}/${folder}/initial.txt`, 'before');
         }
         const port = Number(Bun.env.API_TEST_PORT ?? 8787);
@@ -66,6 +68,20 @@ try {
         if (fixture) {
             await first.getByRole('treeitem', { name: 'invalid.json' }).dblclick();
             await first.locator('.monaco-editor .squiggly-error').first().waitFor();
+            await first.getByRole('treeitem', { name: 'package.json', exact: true }).dblclick();
+            const manifest = first.locator('.view-lines').filter({ hasText: 'local-lib' }).first();
+            await manifest.click();
+            await page.keyboard.press('Control+End');
+            for (let i = 0; i < 3; i++) await page.keyboard.press('ArrowLeft');
+            await page.keyboard.press('Control+Space');
+            await first.locator('.suggest-widget .monaco-list-row').filter({ hasText: '^1.2.3' }).first().waitFor();
+            await page.keyboard.press('Escape');
+            await page.keyboard.press('F1');
+            await first.locator('.quick-input-widget input:visible').fill('>JSON: Sort Document');
+            await page.keyboard.press('Enter');
+            await first.locator('.view-lines').filter({ hasText: /"dependencies".*"name"/s }).first().waitFor();
+            await page.keyboard.press('Control+z');
+            await first.locator('.view-lines').filter({ hasText: /"name".*"dependencies"/s }).first().waitFor();
             await first.getByRole('treeitem', { name: 'page.html' }).dblclick();
             const lines = first.locator('.view-lines').filter({ hasText: 'ul>li*2' }).first();
             await lines.click();

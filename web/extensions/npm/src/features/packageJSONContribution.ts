@@ -12,7 +12,7 @@ import { CompletionItem, CompletionItemKind, DocumentSelector, l10n, MarkdownStr
 
 import { fromNow } from './date';
 import { IJSONContribution, ISuggestionsCollector } from './jsonContributions';
-import { isRecord, parseNpmViewOutput, stringField, ViewPackageInfo } from './npmViewParser';
+import { isRecord, isValidNPMName, parseNpmViewOutput, registryPackage, stringField, ViewPackageInfo } from './npmViewParser';
 
 const LIMIT = 40;
 
@@ -329,26 +329,8 @@ export class PackageJSONContribution implements IJSONContribution {
         return null;
     }
 
-    private isValidNPMName(name: string): boolean {
-        // following rules from https://github.com/npm/validate-npm-package-name,
-        // leading slash added as additional security measure
-        if (!name || name.length > 214 || name.match(/^[-_.\s]/)) {
-            return false;
-        }
-        const match = name.match(/^(?:@([^/~\s)('!*]+?)[/])?([^/~)('!*\s]+?)$/);
-        if (match) {
-            const scope = match[1];
-            if (scope && encodeURIComponent(scope) !== scope) {
-                return false;
-            }
-            const name = match[2];
-            return encodeURIComponent(name) === name;
-        }
-        return false;
-    }
-
     private async fetchPackageInfo(pack: string, resource: Uri | undefined): Promise<ViewPackageInfo | undefined> {
-        if (!this.isValidNPMName(pack)) {
+        if (!isValidNPMName(pack)) {
             return undefined; // avoid unnecessary lookups
         }
         let info: ViewPackageInfo | undefined;
@@ -415,17 +397,7 @@ export class PackageJSONContribution implements IJSONContribution {
         try {
             const success = await this.xhr({ url: queryUrl, headers: { agent: USER_AGENT } });
             const obj: unknown = JSON.parse(success.responseText);
-            if (!isRecord(obj)) return undefined;
-            const version =
-                stringField(obj['dist-tags'], 'latest') ||
-                (isRecord(obj.versions) ? Object.keys(obj.versions).pop() : undefined);
-            if (!version) return undefined;
-            return {
-                description: stringField(obj, 'description') ?? '',
-                version,
-                time: stringField(obj.time, version),
-                homepage: stringField(obj, 'homepage')
-            };
+            return registryPackage(obj);
         } catch {
             //ignore
         }

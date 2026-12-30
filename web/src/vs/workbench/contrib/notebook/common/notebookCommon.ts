@@ -89,6 +89,7 @@ export const RENDERER_EQUIVALENT_EXTENSIONS: ReadonlyMap<string, ReadonlySet<str
 ]);
 
 export const RENDERER_NOT_AVAILABLE = '_notAvailable';
+export const BUILTIN_OUTPUT_RENDERER = 'vscode.builtin-renderer';
 
 export type ContributedNotebookRendererEntrypoint = string | { readonly extends: string; readonly path: string };
 
