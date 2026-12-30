@@ -4,10 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 import * as vscode from 'vscode';
 
-interface MarkdownIt {
-    core: { ruler: { push(name: string, rule: () => void): void } };
-    use(plugin: KatexPlugin, options: MathOptions): MarkdownIt;
-}
+import type MarkdownIt from 'markdown-it';
 
 interface MathOptions {
     enableFencedBlocks: boolean;

@@ -14,7 +14,7 @@ const {
     values: { mermaid, port }
 } = parseArgs({ options: { mermaid: { type: 'boolean' }, port: { type: 'string' } } });
 copyCodicons(path.join(root, 'web'));
-const directory = mermaid ? 'web/extensions/mermaid-markdown-features/preview-src' : 'web/tests/workbench';
+const directory = mermaid ? 'web/extensions/markdown-language-features/mermaid-src' : 'web/tests/workbench';
 const files = Array.from(new Bun.Glob(`${directory}/**/*.fixture.ts`).scanSync(root), (file) =>
     JSON.stringify(`./${file.replaceAll('\\', '/')}`)
 ).sort();

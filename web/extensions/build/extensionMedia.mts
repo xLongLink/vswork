@@ -20,8 +20,7 @@ const media = [
     ['markdown-language-features/esbuild.notebook.mts', 'markdown-language-features/notebook'],
     ['markdown-language-features/esbuild.webview.mts', 'markdown-language-features/preview-src'],
     ['markdown-language-features/esbuild.markdownEditor.mts', 'markdown-language-features/markdown-editor-src'],
-    ['markdown-math/esbuild.notebook.mts', 'markdown-math/notebook'],
-    ['mermaid-markdown-features/esbuild.webview.mts', 'mermaid-markdown-features/preview-src'],
+    ['markdown-language-features/esbuild.mermaid.mts', 'markdown-language-features/mermaid-src'],
     ['notebook-renderers/esbuild.notebook.mts', 'notebook-renderers']
 ];
 

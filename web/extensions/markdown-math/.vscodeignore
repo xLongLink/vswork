@@ -1,7 +1,0 @@
-src/**
-notebook/**
-tsconfig*.json
-**/*.tsbuildinfo
-esbuild*
-package-lock.json
-.gitignore

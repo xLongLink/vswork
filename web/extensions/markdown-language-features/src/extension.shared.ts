@@ -14,9 +14,11 @@ import { registerDiagnosticSupport } from './languageFeatures/diagnostics';
 import { registerFindFileReferenceSupport } from './languageFeatures/fileReferences';
 import { registerUpdateLinksOnRename } from './languageFeatures/linkUpdater';
 import { registerUpdatePastedLinks } from './languageFeatures/updateLinksOnPaste';
-import { ILogger } from './logging';
+import { ILogger, VsCodeOutputLogger } from './logging';
 import { IMdParser, MarkdownItEngine } from './markdownEngine';
-import { getExtensionManifest, isRecord, MarkdownContributionProvider } from './markdownExtensions';
+import { activate as activateMath } from './math';
+import { activate as activateMermaid } from './mermaid/extension';
+import { getMarkdownExtensionContributions, getExtensionManifest, isRecord, MarkdownContributionProvider } from './markdownExtensions';
 import { MdDocumentRenderer } from './preview/documentRenderer';
 import {
     createSharedLinkPresentationService,
@@ -25,9 +27,32 @@ import {
 import { MarkdownEditorProvider } from './preview/markdownEditorProvider';
 import { MarkdownPreviewManager } from './preview/previewManager';
 import { ExtensionContentSecurityPolicyArbiter } from './preview/security';
+import { githubSlugifier } from './slugify';
 import { loadDefaultTelemetryReporter } from './telemetryReporter';
 import { markdownLanguageIds } from './util/file';
 import { MdLinkOpener } from './util/openDocumentLink';
+
+export async function activateMarkdown(
+    context: vscode.ExtensionContext,
+    startServer: (context: vscode.ExtensionContext, parser: IMdParser) => Promise<MdLanguageClient>
+) {
+    const math = activateMath(context);
+    const mermaid = activateMermaid(context);
+    const contributions = getMarkdownExtensionContributions(context, md =>
+        mermaid.extendMarkdownIt(math.extendMarkdownIt(md))
+    );
+    context.subscriptions.push(contributions);
+
+    const logger = new VsCodeOutputLogger();
+    context.subscriptions.push(logger);
+
+    const engine = new MarkdownItEngine(contributions, githubSlugifier, logger);
+
+    const client = await startServer(context, engine);
+    context.subscriptions.push(client);
+    activateShared(context, client, engine, logger, contributions);
+    return { markdownCodeBlockEditors: mermaid.markdownCodeBlockEditors };
+}
 
 let flushOnDeactivate: (() => Promise<void>) | undefined;
 
@@ -39,7 +64,7 @@ export async function deactivate(): Promise<void> {
     await flushOnDeactivate?.();
 }
 
-export function activateShared(
+function activateShared(
     context: vscode.ExtensionContext,
     client: MdLanguageClient,
     engine: MarkdownItEngine,

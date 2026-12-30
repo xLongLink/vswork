@@ -13,7 +13,6 @@ import { it } from 'node:test';
 import MarkdownIt from 'markdown-it';
 import { chromium } from 'playwright';
 
-import mathManifest from '../../markdown-math/package.json' with { type: 'json' };
 import previewManifest from '../package.json' with { type: 'json' };
 
 it('renders IPython Latex matrices without treating all LaTeX or Markdown as math', async () => {
@@ -23,7 +22,7 @@ it('renders IPython Latex matrices without treating all LaTeX or Markdown as mat
     const restricted = String.raw`\left[ \htmlClass{inert-test-marker}{x} \right]`;
     const entries = [
         ['../esbuild.notebook.mts', 'index.js'],
-        ['../../markdown-math/esbuild.notebook.mts', 'katex.js']
+        ['../esbuild.notebook.mts', 'katex.js']
     ];
     const [markdown, math] = await Promise.all(
         entries.map(async ([build, entry]) => {
@@ -135,12 +134,12 @@ it('renders IPython Latex matrices without treating all LaTeX or Markdown as mat
 });
 
 it('preserves wide typeset math and its accessible MathML in a narrow Markdown preview', async () => {
-    const mathExtension = path.resolve(import.meta.dirname, '../../markdown-math');
+    const mathExtension = path.resolve(import.meta.dirname, '..');
     const mathRequire = createRequire(path.join(mathExtension, 'package.json'));
     const plugin = mathRequire.resolve('@vscode/markdown-it-katex');
     // The preview's notebook-out assets are copied verbatim from the plugin's KaTeX, not the top-level KaTeX.
     const katexDist = path.dirname(createRequire(plugin).resolve('katex/dist/katex.min.css'));
-    const mathStyles = mathManifest.contributes['markdown.previewStyles'];
+    const mathStyles = previewManifest.contributes['markdown.previewStyles'].filter(style => !style.startsWith('./media/'));
     const katex = mathRequire(plugin) as { default: Parameters<MarkdownIt['use']>[0] };
     const html = new MarkdownIt().use(katex.default).render(`$$\n${'x_i + '.repeat(24)}\\frac{a}{b}\n$$`);
 
@@ -161,7 +160,7 @@ it('preserves wide typeset math and its accessible MathML in a narrow Markdown p
             return route.fulfill({ path: resource });
         });
         await page.goto('https://preview.test/');
-        const previewStyles = previewManifest.contributes['markdown.previewStyles'];
+        const previewStyles = previewManifest.contributes['markdown.previewStyles'].filter(style => style.startsWith('./media/'));
         for (const style of previewStyles) {
             await page.addStyleTag({ path: path.resolve(import.meta.dirname, '..', style) });
         }

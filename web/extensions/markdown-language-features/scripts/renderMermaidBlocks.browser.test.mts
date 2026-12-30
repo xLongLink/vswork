@@ -21,7 +21,7 @@ it('shows the failure of a diagram that fails with something other than an Error
     const script = await bundleScript(
         `
 		import mermaid from 'mermaid';
-		import { renderMermaidBlocksInElement } from './preview-src/shared';
+		import { renderMermaidBlocksInElement } from './mermaid-src/shared';
 
 		// A diagram type whose parser fails with a plain object instead of an Error.
 		const brokenDiagram = {

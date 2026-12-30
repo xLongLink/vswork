@@ -5,9 +5,9 @@
 import * as vscode from 'vscode';
 
 import { renderMermaidConfigSpan } from './markdownMermaid/config';
-import { Disposable } from './util/dispose';
+import { Disposable } from '../util/dispose';
 import { escapeHtmlText } from './util/html';
-import { generateUuid } from './util/uuid';
+import { generateUuid } from '../util/uuid';
 import { MermaidWebviewManager } from './webviewManager';
 
 export const mermaidEditorViewType = 'vscode.mermaid-markdown-features.preview';
