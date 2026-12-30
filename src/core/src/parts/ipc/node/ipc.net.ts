@@ -6,10 +6,11 @@
 import { createHash } from 'crypto';
 import type * as http from 'http';
 import { createConnection, createServer, Server as NetServer, Socket } from 'net';
+import { createRequire } from 'node:module';
 import type { Duplex } from 'node:stream';
 import { tmpdir } from 'os';
 
-import { createWebSocketStream, WebSocketServer } from 'ws';
+import type { WebSocketServer } from 'ws';
 
 import { VSBuffer } from '../../../common/buffer.js';
 import { getErrorCode, onUnexpectedError } from '../../../common/errors.js';
@@ -30,8 +31,8 @@ import {
     SocketDiagnosticsEventType
 } from '../common/ipc.net.js';
 
-const webSockets = new WebSocketServer({ noServer: true, clientTracking: false, perMessageDeflate: true });
-const uncompressedWebSockets = new WebSocketServer({ noServer: true, clientTracking: false });
+let webSockets: WebSocketServer | undefined;
+let uncompressedWebSockets: WebSocketServer | undefined;
 
 export function upgradeToISocket(
     req: http.IncomingMessage,
@@ -45,7 +46,11 @@ export function upgradeToISocket(
     accept: (socket: NodeSocket) => void
 ): void {
     if (!skipWebSocketFrames) {
-        const server = disableWebSocketCompression ? uncompressedWebSockets : webSockets;
+        // The desktop entry point imports IPC before Electron installs its node_modules.asar resolver.
+        const { createWebSocketStream, WebSocketServer } = createRequire(import.meta.url)('ws') as typeof import('ws');
+        const server = disableWebSocketCompression
+            ? (uncompressedWebSockets ??= new WebSocketServer({ noServer: true, clientTracking: false }))
+            : (webSockets ??= new WebSocketServer({ noServer: true, clientTracking: false, perMessageDeflate: true }));
         server.handleUpgrade(req, socket, head, (ws) => {
             accept(new NodeSocket(createWebSocketStream(ws), debugLabel));
         });
