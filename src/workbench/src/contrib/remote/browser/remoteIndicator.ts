@@ -756,7 +756,7 @@ export class RemoteStatusIndicator extends Disposable implements IWorkbenchContr
         quickPick.sortByLabel = false;
         quickPick.canSelectMany = false;
         disposables.add(
-            Event.once(quickPick.onDidAccept)(async (_) => {
+            Event.once(quickPick.onDidAccept)(() => {
                 const selectedItems = quickPick.selectedItems;
                 if (selectedItems.length === 1) {
                     const commandId = selectedItems[0].id!;

@@ -265,23 +265,18 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
         scopedContextKeyService: IContextKeyService
     ): QuickPickInput<KernelQuickPickItem>[];
 
-    protected async _handleQuickPick(
+    protected _handleQuickPick(
         editor: IActiveNotebookEditor,
         pick: KernelQuickPickItem,
         _quickPickItems: KernelQuickPickItem[]
     ): Promise<boolean> {
         if (isKernelPick(pick)) {
-            const newKernel = pick.kernel;
-            this._selecteKernel(editor.textModel, newKernel);
-            return true;
-        }
-
-        if (isSourcePick(pick)) {
-            // selected explicilty, it should trigger the execution?
+            this._selecteKernel(editor.textModel, pick.kernel);
+        } else if (isSourcePick(pick)) {
             pick.action.runAction()?.catch(onUnexpectedError);
         }
 
-        return true;
+        return Promise.resolve(true);
     }
 
     protected _selecteKernel(notebook: NotebookTextModel, kernel: INotebookKernel) {

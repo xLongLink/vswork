@@ -634,11 +634,7 @@ suite('ExtensionManifestPropertiesService - SessionsWindowSupport', () => {
                     viewsContainers: { activitybar: [{}] },
                     views: { explorer: [{}] }
                 }),
-                all: features({
-                    walkthroughs: [{}],
-                    statusBarItems: { item: {} },
-                    views: { explorer: [{}] }
-                })
+                all: features({ walkthroughs: [{}], statusBarItems: { item: {} }, views: { explorer: [{}] } })
             },
             {
                 none: [],

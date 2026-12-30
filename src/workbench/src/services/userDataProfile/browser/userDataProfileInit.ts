@@ -8,7 +8,6 @@ import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { isString } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
-import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { asJson, IRequestService } from '@vswork/platform/request/common/request.js';
 import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
@@ -89,7 +88,7 @@ export class UserDataProfileInitializer implements IUserDataInitializer {
         await Promise.all(promises);
     }
 
-    async initializeOtherResources(instantiationService: IInstantiationService): Promise<void> {
+    async initializeOtherResources(): Promise<void> {
         try {
             this.logService.trace(`UserDataProfileInitializer#initializeOtherResources`);
             const promises = [];

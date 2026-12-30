@@ -114,22 +114,20 @@ export class MainThreadExtensionService implements MainThreadExtensionServiceSha
         console.error(`[${extensionId.value}]${error.message}`);
         console.error(error.stack);
     }
-    async $onExtensionActivationError(
+    $onExtensionActivationError(
         extensionId: ExtensionIdentifier,
         data: SerializedError,
         _missingExtensionDependency: MissingExtensionDependency | null
     ): Promise<void> {
-        const error = transformErrorFromSerialization(data);
-
-        this._internalExtensionService._onDidActivateExtensionError(extensionId, error);
-
-        const isDev = !this._environmentService.isBuilt || this._environmentService.isExtensionDevelopment;
-        if (isDev) {
-            this._notificationService.error(error);
-            return;
-        }
-
-        console.error(error.message);
+        return asPromise(() => {
+            const error = transformErrorFromSerialization(data);
+            this._internalExtensionService._onDidActivateExtensionError(extensionId, error);
+            if (!this._environmentService.isBuilt || this._environmentService.isExtensionDevelopment) {
+                this._notificationService.error(error);
+            } else {
+                console.error(error.message);
+            }
+        });
     }
 
     $setPerformanceMarks(marks: PerformanceMark[]): Promise<void> {
