@@ -5,8 +5,8 @@
 
 import { createHash } from 'crypto';
 import type * as http from 'http';
+import { createRequire } from 'module';
 import { createConnection, createServer, Server as NetServer, Socket } from 'net';
-import { createRequire } from 'node:module';
 import type { Duplex } from 'node:stream';
 import { tmpdir } from 'os';
 
