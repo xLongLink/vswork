@@ -2586,7 +2586,9 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
                     ? await this.getTask(taskFolder, taskIdentifier, false, taskType)
                     : task) ?? task;
         }
-        await ProblemMatcherRegistry.onReady();
+        if (!workspaceTerminal(this._environmentService)) {
+            await ProblemMatcherRegistry.onReady();
+        }
         assertTaskWorkspaceTrust(this._workspaceTrustManagementService);
         const executeResult =
             runSource === TaskRunSource.Reconnect
@@ -3256,7 +3258,9 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
                 hasErrors: workspaceFolderConfiguration ? workspaceFolderConfiguration.hasErrors : false
             });
         }
-        await ProblemMatcherRegistry.onReady();
+        if (!workspaceTerminal(this._environmentService)) {
+            await ProblemMatcherRegistry.onReady();
+        }
         const taskSystemInfo: ITaskSystemInfo | undefined = this._getTaskSystemInfo(workspaceFolder.uri.scheme);
         const problemReporter = new ProblemReporter(this._outputChannel);
         const problemReporterListener = problemReporter.onDidError(() => this._showOutput(runSource));

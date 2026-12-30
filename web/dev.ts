@@ -1,4 +1,5 @@
 import { resolve, sep } from 'node:path';
+
 import { build } from './build';
 
 export function serve(port: number) {
@@ -14,7 +15,7 @@ export function serve(port: number) {
                 return new Response(null, { status: 400 });
             }
             const file = resolve(root, path === '/' ? 'index.html' : '.' + path);
-            if (file.startsWith(root + sep) && await Bun.file(file).exists()) {
+            if (file.startsWith(root + sep) && (await Bun.file(file).exists())) {
                 return new Response(Bun.file(file));
             }
             return new Response(null, { status: 404 });

@@ -20,7 +20,7 @@ Pass one or more trusted directories with distinct base names. Install `rg` (rip
 | `IDLE_MS` | Override the idle interval in milliseconds. |
 | `PORT` | Override the listening port. |
 | `WEB_ORIGIN` | Allow this browser origin (default `http://127.0.0.1:5173`). |
-| `VSWORK_TERMINAL=1` | Enable interactive terminals and process execution on Linux and macOS. Disabled by default. |
+| `VSWORK_TERMINAL=1` | Enable interactive terminals, Git and process execution on Linux and macOS. Disabled by default. |
 
 Each active folder has one worker shared by its clients. Reopening a stopped workspace starts a new worker. Use SIGTERM or SIGINT to stop the API and its workers. A persistent server can be run by a user service manager.
 
@@ -36,6 +36,7 @@ For remote use, keep the listener on loopback. Forward the port over SSH or put 
 - Send one JSON operation at a time. `list` and `read` take a relative `path` with `/` separators. `save` also requires `text` and the `revision` returned by `read`. A stale revision returns an error.
 - `stat`, `bytes`, `write`, `mkdir`, `rename` and `delete` implement the workbench file provider. Binary data uses base64. Supply a null revision to create a new file. Directories must be empty before deletion.
 - `search` lists files or searches contents when `pattern` is provided. The API uses ripgrep and reports zero-based UTF-16 positions.
+- `status`, `stage` and `unstage` use the server's Git executable when terminal access is enabled. Open the repository root as the workspace. `stage` and `unstage` take a literal file path.
 - The server sends `{ "changed": "note.txt", "deleted": false }` notifications independently of replies for up to 512 listed directories per worker.
 - If enabled, `/v1/terminal` accepts the same credentials with an optional command argument array. Send JSON input and resize messages, and consume binary output frames. Normal closure reports the process exit code in the close reason.
 

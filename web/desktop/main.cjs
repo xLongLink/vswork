@@ -9,11 +9,11 @@ app.whenReady().then(() => {
         height: 880,
         webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false }
     });
-    window.webContents.setWindowOpenHandler(({ url }) => ({
-        action: url === `${VSWORK_WEB}/` ? 'allow' : 'deny'
-    }));
+    window.webContents.setWindowOpenHandler(({ url }) => ({ action: url === `${VSWORK_WEB}/` ? 'allow' : 'deny' }));
     window.webContents.on('will-navigate', (event, url) => {
-        if (new URL(url).origin !== VSWORK_WEB) { event.preventDefault(); }
+        if (new URL(url).origin !== VSWORK_WEB) {
+            event.preventDefault();
+        }
     });
     const url = new URL(VSWORK_WEB);
     url.hash = new URLSearchParams({ local: VSWORK_ADDRESS, token: VSWORK_SECRET }).toString();

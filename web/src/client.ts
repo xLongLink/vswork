@@ -1,7 +1,7 @@
 import { Connection, discover, endpoint } from './connection';
-import { workspaceFiles, type Engine } from './files';
-import { workspaceTerminal } from './terminal';
+import { type Engine, workspaceFiles } from './files';
 import type { Workspace } from './protocol';
+import { workspaceTerminal } from './terminal';
 
 const address = document.querySelector<HTMLInputElement>('#address')!;
 const token = document.querySelector<HTMLInputElement>('#token')!;
@@ -13,7 +13,9 @@ const alert = document.querySelector<HTMLElement>('#error')!;
 let busy = false;
 
 async function run(action: () => Promise<void>) {
-    if (busy) { return; }
+    if (busy) {
+        return;
+    }
     busy = true;
     alert.hidden = true;
     try {
@@ -30,8 +32,16 @@ async function loadEngine(): Promise<Engine> {
     const out = new URL('./out/', location.href).href;
     Object.assign(globalThis, { _VSCODE_FILE_ROOT: out });
     await import(out + 'nls.messages.js');
-    const mod = await import(out + 'vs/workbench/workbench.web.main.internal.js');
-    if (!mod.files) { throw new Error('Rebuild the VSWork browser runtime for API support.'); }
+    const mod: unknown = await import(out + 'vs/workbench/workbench.web.main.internal.js');
+    if (
+        !mod ||
+        typeof mod !== 'object' ||
+        !('files' in mod) ||
+        !('create' in mod) ||
+        typeof mod.create !== 'function'
+    ) {
+        throw new Error('Rebuild the VSWork browser runtime for API support.');
+    }
     const style = document.createElement('link');
     style.rel = 'stylesheet';
     style.href = out + 'vs/workbench/workbench.web.main.internal.css';
@@ -40,7 +50,7 @@ async function loadEngine(): Promise<Engine> {
         style.onerror = () => reject(new Error('Could not load the workbench stylesheet.'));
         document.head.append(style);
     });
-    return mod;
+    return mod as Engine;
 }
 
 async function open(origin: string, secret: string, workspace: Workspace) {
@@ -49,25 +59,45 @@ async function open(origin: string, secret: string, workspace: Workspace) {
     status.textContent = 'Opening…';
     let active: Connection | undefined;
     const engine = await loadEngine();
-    const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(origin));
-    const authority = new Uint8Array(hash).toHex();
+    const authority = new URL(origin).host;
     const folderUri = engine.URI.from({ scheme: 'vswork', authority, path: '/' + name });
     const { provider, onChange } = workspaceFiles(engine, folderUri, () => {
-        if (!active) { throw new Error('Workspace disconnected.'); }
+        if (!active) {
+            throw new Error('Workspace disconnected.');
+        }
         return active;
     });
 
-    async function reconnect() {
-        const socket = new Connection(origin, event => {
+    let connecting: Promise<void> | undefined;
+    let lastRetry = 0;
+    function reconnect() {
+        if (active) {
+            return Promise.resolve();
+        }
+        connecting ??= connect().finally(() => {
+            connecting = undefined;
+        });
+        return connecting;
+    }
+
+    async function connect() {
+        const socket = new Connection(origin, (event) => {
             if (active === socket) {
                 active = undefined;
-                console.warn('Workspace disconnected', event.code, event.reason);
-                void offerReconnect();
+                const message = `Workspace disconnected (${event.code}). ${event.reason}`;
+                if (event.code === 1006 && Date.now() - lastRetry > 15000) {
+                    lastRetry = Date.now();
+                    void reconnect().catch(() => offerReconnect(message));
+                } else {
+                    void offerReconnect(message);
+                }
             }
         });
         try {
             const initial = await socket.send(credentials);
-            if (!('entries' in initial)) { throw new Error('Invalid workspace response.'); }
+            if (!('entries' in initial)) {
+                throw new Error('Invalid workspace response.');
+            }
             socket.onChange = onChange;
             active = socket;
         } catch (error) {
@@ -76,10 +106,14 @@ async function open(origin: string, secret: string, workspace: Workspace) {
         }
     }
 
-    async function offerReconnect() {
-        const choice = await engine.window.showInformationMessage('Workspace disconnected.', 'Reconnect');
+    async function offerReconnect(message: string) {
+        const choice = await engine.window.showInformationMessage(message, 'Reconnect');
         if (choice) {
-            try { await reconnect(); } catch { void offerReconnect(); }
+            try {
+                await reconnect();
+            } catch {
+                void offerReconnect('Unable to reconnect.');
+            }
         }
     }
 
@@ -90,22 +124,40 @@ async function open(origin: string, secret: string, workspace: Workspace) {
     engine.create(document.body, {
         workspaceFileSystem: provider,
         workspaceTerminal: workspace.terminal ? workspaceTerminal.bind(null, engine, origin, credentials) : undefined,
-        workspaceProvider: { workspace: { folderUri }, trusted: false, open: async () => false },
-        configurationDefaults: { 'workbench.startupEditor': 'none' },
+        workspaceProvider: { workspace: { folderUri }, trusted: false, open: () => Promise.resolve(false) },
+        configurationDefaults: {
+            'workbench.startupEditor': 'none',
+            'terminal.integrated.enablePersistentSessions': false
+        },
         commands: [
-            ...(workspace.terminal ? [
-                { id: 'vswork.gitStatus', label: 'VSWork: Git Status', handler: () => engine.window.createTerminal({
-                    name: 'Git', pty: workspaceTerminal(engine, origin, credentials, { executable: 'git', args: ['status'] })
-                }) }
-            ] : []),
+            ...(workspace.terminal
+                ? [
+                      {
+                          id: 'vswork.gitStatus',
+                          label: 'VSWork: Git Status',
+                          handler: () =>
+                              engine.window.createTerminal({
+                                  name: 'Git',
+                                  pty: workspaceTerminal(engine, origin, credentials, {
+                                      executable: 'git',
+                                      args: ['status']
+                                  })
+                              })
+                      }
+                  ]
+                : []),
             { id: 'vswork.disconnect', label: 'VSWork: Disconnect', handler: () => location.reload() },
-            { id: 'vswork.reconnect', label: 'VSWork: Reconnect', handler: () => active ? undefined : reconnect() },
-            { id: 'vswork.connect', label: 'VSWork: Connect in New Window', handler: () => window.open('./', '_blank', 'noopener') }
+            { id: 'vswork.reconnect', label: 'VSWork: Reconnect', handler: () => (active ? undefined : reconnect()) },
+            {
+                id: 'vswork.connect',
+                label: 'VSWork: Connect in New Window',
+                handler: () => window.open('./', '_blank', 'noopener')
+            }
         ]
     });
 }
 
-form.onsubmit = event => {
+form.onsubmit = (event) => {
     event.preventDefault();
     void run(async () => {
         const origin = endpoint(address.value);

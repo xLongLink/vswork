@@ -251,6 +251,10 @@ export interface IWorkbenchConstructionOptions {
 
     /** Host-supplied storage for an API-backed workspace. */
     readonly workspaceFileSystem?: IFileSystemProvider & {
+        git(
+            op: 'status' | 'stage' | 'unstage',
+            resource?: URI
+        ): Promise<{ path: string; index: string; working: string }[]>;
         find(
             folder: URI,
             content: IPatternInfo | undefined,

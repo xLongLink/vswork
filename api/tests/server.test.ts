@@ -14,7 +14,11 @@ async function start(lifecycle = 'persistent', terminal = false) {
     writeFileSync(join(dir, 'project/note.txt'), 'original');
     const child = Bun.spawn([process.execPath, join(import.meta.dir, '../src/server.ts'), join(dir, 'project')], {
         env: {
-            PATH: Bun.env.PATH, PORT: '0', VSWORK_TOKEN: token, IDLE_MS: '300', LIFECYCLE: lifecycle,
+            PATH: Bun.env.PATH,
+            PORT: '0',
+            VSWORK_TOKEN: token,
+            IDLE_MS: '300',
+            LIFECYCLE: lifecycle,
             VSWORK_TERMINAL: terminal ? '1' : '0'
         },
         stdout: 'pipe'
@@ -25,7 +29,9 @@ async function start(lifecycle = 'persistent', terminal = false) {
 }
 
 afterEach(async () => {
-    for (const socket of sockets.splice(0)) { socket.close(); }
+    for (const socket of sockets.splice(0)) {
+        socket.close();
+    }
     server.kill();
     await server.exited;
     rmSync(dir, { recursive: true, force: true });
@@ -43,9 +49,11 @@ async function connect(channel = 'workspace') {
 
 function send(ws: WebSocket, data: object) {
     return new Promise<unknown>((resolve, reject) => {
-        ws.onmessage = event => {
-            const value: unknown = JSON.parse(event.data);
-            if (value && typeof value === 'object' && !('changed' in value)) { resolve(value); }
+        ws.onmessage = (event) => {
+            const value: unknown = JSON.parse(String(event.data));
+            if (value && typeof value === 'object' && !('changed' in value)) {
+                resolve(value);
+            }
         };
         ws.onclose = () => reject(new Error('closed'));
         ws.send(JSON.stringify(data));
@@ -62,15 +70,20 @@ async function open() {
 
 async function state() {
     const response = await fetch(url + 'v1/workspaces', { headers: { Authorization: `Bearer ${token}` } });
-    return response.json();
+    const result: unknown = await response.json();
+    return result;
 }
 
 test('discovery and opening require credentials and an allowed origin', async () => {
     await start();
     expect((await fetch(url + 'v1/workspaces')).status).toBe(401);
-    expect((await fetch(url + 'v1/workspaces', {
-        headers: { Origin: 'https://untrusted.example', Authorization: `Bearer ${token}` }
-    })).status).toBe(403);
+    expect(
+        (
+            await fetch(url + 'v1/workspaces', {
+                headers: { Origin: 'https://untrusted.example', Authorization: `Bearer ${token}` }
+            })
+        ).status
+    ).toBe(403);
     await expect(send(await connect(), { token: 'wrong', workspace: 'project' })).rejects.toThrow('closed');
     await expect(send(await connect(), { token, workspace: 'unknown' })).rejects.toThrow('closed');
     await expect(connect('terminal')).rejects.toBeDefined();
@@ -99,40 +112,98 @@ test('binary file operations preserve bytes and never replace a conflicting dest
 test('watch notifications reach another client without a request', async () => {
     await start();
     const ws = await open();
-    const notice = new Promise<unknown>(resolve => { ws.onmessage = event => resolve(JSON.parse(event.data)); });
+    const notice = new Promise<unknown>((resolve) => {
+        ws.onmessage = (event: MessageEvent<string>) => resolve(JSON.parse(event.data));
+    });
     writeFileSync(join(dir, 'project/new.txt'), 'changed');
     expect(await notice).toMatchObject({ changed: 'new.txt', deleted: false });
 });
+
+test.skipIf(process.platform === 'win32')(
+    'stages and unstages a literal path without changing file contents',
+    async () => {
+        await start('persistent', true);
+        const ws = await open();
+        const cwd = join(dir, 'project');
+        const git = (...args: string[]) => Bun.spawnSync(['git', ...args], { cwd }).stdout.toString();
+        git('init', '-q');
+        const path = '[notes] file.txt';
+        writeFileSync(join(cwd, path), 'draft');
+        const status = await send(ws, { op: 'stage', path });
+        if (!status || typeof status !== 'object' || !('changes' in status)) {
+            throw new Error('No status');
+        }
+        expect(status.changes).toContainEqual({ path, index: 'A', working: ' ' });
+        expect(git('ls-files')).toBe(path + '\n');
+        expect(await send(ws, { op: 'unstage', path })).toHaveProperty('changes');
+        expect(git('ls-files')).toBe('');
+        expect(readFileSync(join(cwd, path), 'utf8')).toBe('draft');
+    }
+);
 
 test('search respects workspace boundaries and returns editor columns for Unicode', async () => {
     await start();
     const ws = await open();
     writeFileSync(join(dir, 'project/note.txt'), 'one\n🏡 house\n');
     const search = { op: 'search', path: '', pattern: 'house' };
-    expect(await send(ws, search)).toMatchObject({
-        hits: [{ path: 'note.txt', line: 1, start: 3, end: 8 }]
-    });
+    expect(await send(ws, search)).toMatchObject({ hits: [{ path: 'note.txt', line: 1, start: 3, end: 8 }] });
     expect(await send(ws, { ...search, path: '..' })).toHaveProperty('error');
 });
 
-test.skipIf(process.platform === 'win32')('terminal requires authentication and starts inside the selected project', async () => {
-    await start('persistent', true);
-    await expect(send(await connect('terminal'), { token: 'wrong', workspace: 'project' })).rejects.toThrow('closed');
-    const ws = await connect('terminal');
-    ws.binaryType = 'arraybuffer';
-    const output = new Promise<void>(resolve => {
-        let text = '';
-        ws.onmessage = event => {
-            text += new TextDecoder().decode(event.data);
-            if (text.includes(join(dir, 'project'))) { resolve(); }
+test.skipIf(process.platform === 'win32')(
+    'terminal requires authentication and starts inside the selected project',
+    async () => {
+        await start('persistent', true);
+        await expect(send(await connect('terminal'), { token: 'wrong', workspace: 'project' })).rejects.toThrow(
+            'closed'
+        );
+        const ws = await connect('terminal');
+        ws.binaryType = 'arraybuffer';
+        const output = new Promise<void>((resolve) => {
+            let text = '';
+            ws.onmessage = (event) => {
+                if (event.data instanceof ArrayBuffer) {
+                    text += new TextDecoder().decode(event.data);
+                }
+                if (text.includes(join(dir, 'project'))) {
+                    resolve();
+                }
+            };
+        });
+        ws.send(JSON.stringify({ token, workspace: 'project' }));
+        ws.send(JSON.stringify({ columns: 120, rows: 24 }));
+        ws.send(JSON.stringify({ input: 'pwd\r' }));
+        await output;
+        expect(await state()).toMatchObject([{ status: 'running', terminal: true }]);
+    }
+);
+
+test.skipIf(process.platform === 'win32')(
+    'task arguments stay separate and the process exit code reaches the client',
+    async () => {
+        await start('persistent', true);
+        const ws = await connect('terminal');
+        ws.binaryType = 'arraybuffer';
+        let output = '';
+        ws.onmessage = (event) => {
+            if (event.data instanceof ArrayBuffer) {
+                output += new TextDecoder().decode(event.data);
+            }
         };
-    });
-    ws.send(JSON.stringify({ token, workspace: 'project' }));
-    ws.send(JSON.stringify({ columns: 120, rows: 24 }));
-    ws.send(JSON.stringify({ input: 'pwd\r' }));
-    await output;
-    expect(await state()).toMatchObject([{ status: 'running', terminal: true }]);
-});
+        const exit = new Promise<string>((resolve) => {
+            ws.onclose = (event) => resolve(event.reason);
+        });
+        ws.send(
+            JSON.stringify({
+                token,
+                workspace: 'project',
+                command: ['/bin/sh', '-c', 'printf "%s" "$1"; exit 7', 'task', 'one $two']
+            })
+        );
+        expect(await exit).toBe('7');
+        expect(output).toBe('one $two');
+    }
+);
 
 test('two clients share updates, reject stale saves and reopen after worker expiry', async () => {
     await start();
@@ -141,7 +212,9 @@ test('two clients share updates, reject stale saves and reopen after worker expi
     const read = { op: 'read', path: 'note.txt' };
     const original = await send(first, read);
     expect(original).toMatchObject({ text: 'original' });
-    if (!original || typeof original !== 'object' || !('revision' in original)) { throw new Error('Missing revision'); }
+    if (!original || typeof original !== 'object' || !('revision' in original)) {
+        throw new Error('Missing revision');
+    }
     const save = { op: 'save', path: read.path, text: 'new text', revision: original.revision };
     expect(await send(first, save)).toMatchObject({ text: 'new text' });
     expect(await send(second, { ...save, text: 'stale' })).toHaveProperty('error');

@@ -13,7 +13,11 @@ Open `http://127.0.0.1:5173`, enter the API origin and session token, then choos
 
 Open a file and use **Save** or Ctrl/Cmd+S. If the connection drops, keep the page open and choose **Reconnect** when the API returns. The current draft stays in memory. If the server restarts with a different token, copy any edits before signing in again.
 
-The command palette includes **VSWork: Disconnect**, **VSWork: Reconnect**, and **VSWork: Connect in New Window**. One browser tab opens one workspace. On a server with terminal access enabled, use **Terminal: Create New Terminal** for an interactive shell or **VSWork: Git Status** to run Git. Only approve commands you trust.
+The command palette includes **VSWork: Disconnect**, **VSWork: Reconnect**, and **VSWork: Connect in New Window**. One browser tab opens one workspace. On a server with terminal access enabled:
+
+- Use **Terminal: Create New Terminal** for an interactive shell.
+- Use **Tasks: Run Task** to run configured shell and process tasks. Each starts at the project root. Only approve commands you trust.
+- Open a Git repository root to view, stage and unstage changes in Source Control. Use the terminal for commits and other Git operations.
 
 `bun run build` produces a static site in `dist/`. Use `bun run check` and `bun run test` for verification. `src/protocol.d.ts` is a generated copy of the API v1 contract. No server source is needed to build or run the client.
 

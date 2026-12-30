@@ -44,6 +44,12 @@
       "title": "Operation",
       "oneOf": [
         {
+          "type": "object", "additionalProperties": false, "required": ["op","path"],
+          "properties": {
+            "op": { "enum": ["status", "stage", "unstage"] }, "path": { "type": "string" }
+          }
+        },
+        {
           "type": "object", "additionalProperties": false, "required": ["op", "path"],
           "properties": {
             "op": { "const": "search" }, "path": { "type": "string" },
@@ -93,6 +99,21 @@
     "reply": {
       "title": "Reply",
       "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["changes"],
+          "properties": {
+            "changes": {
+              "type": "array",
+              "items": {
+                "type": "object", "title": "GitChange", "additionalProperties": false,
+                "required": ["path","index","working"],
+                "properties": {
+                  "path": { "type": "string" }, "index": { "type": "string" }, "working": { "type": "string" }
+                }
+              }
+            }
+          }
+        },
         {
           "type": "object", "additionalProperties": false, "required": ["hits", "limited"],
           "properties": {

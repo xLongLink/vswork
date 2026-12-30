@@ -1,9 +1,22 @@
 import {
-    accessSync, chmodSync, constants, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync,
-    rmdirSync, rmSync, unlinkSync, watch, writeFileSync, type FSWatcher
+    accessSync,
+    chmodSync,
+    constants,
+    type FSWatcher,
+    lstatSync,
+    mkdirSync,
+    readdirSync,
+    readFileSync,
+    renameSync,
+    rmdirSync,
+    rmSync,
+    unlinkSync,
+    watch,
+    writeFileSync
 } from 'node:fs';
-import { join, dirname } from 'node:path';
-import type { Operation, Reply } from './protocol';
+import { dirname, join } from 'node:path';
+
+import type { GitChange, Operation, Reply } from './protocol';
 import { search } from './search';
 
 const root = process.argv[2];
@@ -12,10 +25,14 @@ const textLimit = 1024 * 1024;
 const watchers = new Map<string, FSWatcher>();
 
 function observe(folder: string, path: string) {
-    if (watchers.has(folder) || watchers.size >= 512) { return; }
+    if (watchers.has(folder) || watchers.size >= 512) {
+        return;
+    }
     try {
         const watcher = watch(folder, (_, name) => {
-            if (!name || name.startsWith('.vswork-')) { return; }
+            if (!name || name.startsWith('.vswork-')) {
+                return;
+            }
             const relative = path ? `${path}/${name}` : name;
             try {
                 const info = lstatSync(join(folder, name), { throwIfNoEntry: false });
@@ -67,17 +84,57 @@ function write(target: string, bytes: Buffer, mode: number | undefined) {
     return { revision: Bun.SHA256.hash(bytes, 'hex') };
 }
 
+function git(op: 'status' | 'stage' | 'unstage', path: string): Reply {
+    const meta = lstatSync(join(root, '.git'), { throwIfNoEntry: false });
+    if (!meta || !(meta.isDirectory() || meta.isFile())) {
+        return { error: 'Open a Git repository root.', code: 'ENOTREPO' };
+    }
+    const run = (...args: string[]) =>
+        Bun.spawnSync(['git', '--no-optional-locks', '--literal-pathspecs', '-c', 'core.fsmonitor=false', ...args], {
+            cwd: root,
+            timeout: 10000,
+            stdin: 'ignore',
+            stdout: 'pipe',
+            stderr: 'pipe'
+        });
+    if (op !== 'status') {
+        if (!path || path.split('/').includes('.git')) {
+            return { error: 'Select a file.' };
+        }
+        const result = op === 'stage' ? run('add', '--', path) : run('reset', '-q', '--', path);
+        if (!result.success) {
+            return { error: 'Git could not update the index.' };
+        }
+    }
+    const result = run('status', '--porcelain=v1', '--no-renames', '--untracked-files=all', '-z');
+    if (!result.success) {
+        return { error: 'Git status failed.' };
+    }
+    const changes: GitChange[] = [];
+    for (const item of result.stdout.toString().split('\0')) {
+        if (item) {
+            changes.push({ path: item.slice(3), index: item[0], working: item[1] });
+        }
+    }
+    return { changes };
+}
+
 function execute(request: Operation): Reply | Promise<Reply> {
     const { path, op } = request;
     const target = resolvePath(path);
-    if (op === 'search') { return search(target, request); }
+    if (op === 'status' || op === 'stage' || op === 'unstage') {
+        return git(op, path);
+    }
+    if (op === 'search') {
+        return search(target, request);
+    }
     if (!path && op !== 'list' && op !== 'stat') {
         return { error: 'Cannot modify the workspace root.' };
     }
     if (op === 'list') {
         const entries = readdirSync(target, { withFileTypes: true })
-            .filter(item => item.isFile() || item.isDirectory())
-            .map(item => ({ name: item.name, directory: item.isDirectory() }))
+            .filter((item) => item.isFile() || item.isDirectory())
+            .map((item) => ({ name: item.name, directory: item.isDirectory() }))
             .sort((a, b) => Number(b.directory) - Number(a.directory) || a.name.localeCompare(b.name));
         observe(target, path);
         return { entries };
@@ -91,9 +148,13 @@ function execute(request: Operation): Reply | Promise<Reply> {
         if (data.length > binaryLimit || data.toString('base64') !== request.data) {
             return { error: 'Invalid or oversized file.' };
         }
-        if (request.revision === null) { return write(target, data, undefined); }
+        if (request.revision === null) {
+            return write(target, data, undefined);
+        }
         const stat = lstatSync(target);
-        if (!stat.isFile() || stat.size > binaryLimit) { return { error: 'Invalid or oversized file.' }; }
+        if (!stat.isFile() || stat.size > binaryLimit) {
+            return { error: 'Invalid or oversized file.' };
+        }
         if (Bun.SHA256.hash(readFileSync(target), 'hex') !== request.revision) {
             return { error: 'File changed on disk. Compare your edits before saving.', code: 'ESTALE' };
         }
@@ -145,13 +206,18 @@ function execute(request: Operation): Reply | Promise<Reply> {
 }
 
 process.on('disconnect', () => process.exit());
-process.on('message', async ({ id, request }: { id: number; request: Operation }) => {
+process.on('message', (message: { id: number; request: Operation }) => {
+    void handle(message);
+});
+
+async function handle({ id, request }: { id: number; request: Operation }) {
     let reply: Reply;
     try {
         reply = await execute(request);
     } catch (error) {
-        const code = error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : undefined;
+        const code =
+            error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : undefined;
         reply = { error: 'Cannot access this path. Check its location and permissions.', code };
     }
     process.send!({ id, reply });
-});
+}

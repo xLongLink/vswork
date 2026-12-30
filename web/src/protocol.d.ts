@@ -18,6 +18,10 @@ export type TerminalInput =
     };
 export type Operation =
   | {
+      op: "status" | "stage" | "unstage";
+      path: string;
+    }
+  | {
       op: "search";
       path: string;
       pattern?: string;
@@ -52,6 +56,9 @@ export type Operation =
       revision: string;
     };
 export type Reply =
+  | {
+      changes: GitChange[];
+    }
   | {
       limited: boolean;
       hits: Hit[];
@@ -108,6 +115,11 @@ export interface Credentials {
    * @minItems 1
    */
   command?: [string, ...string[]];
+}
+export interface GitChange {
+  path: string;
+  index: string;
+  working: string;
 }
 export interface Hit {
   path: string;

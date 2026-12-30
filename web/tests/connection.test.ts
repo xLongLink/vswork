@@ -1,4 +1,5 @@
 import { expect, test } from 'bun:test';
+
 import { Connection, discover, endpoint } from '../src/connection';
 
 test('requires encrypted transport outside loopback', () => {
@@ -10,9 +11,12 @@ test('requires encrypted transport outside loopback', () => {
 
 test('concurrent operations wait for their own reply and ignore interleaved changes', async () => {
     const server = Bun.serve({
-        hostname: '127.0.0.1', port: 0,
+        hostname: '127.0.0.1',
+        port: 0,
         fetch(req, server) {
-            if (server.upgrade(req)) { return; }
+            if (server.upgrade(req)) {
+                return;
+            }
             return new Response(null, { status: 400 });
         },
         websocket: {
@@ -28,7 +32,7 @@ test('concurrent operations wait for their own reply and ignore interleaved chan
     });
     const socket = new Connection(server.url.origin, () => {});
     const changes: string[] = [];
-    socket.onChange = path => changes.push(path);
+    socket.onChange = (path) => changes.push(path);
     try {
         const [stat, bytes] = await Promise.all([
             socket.send({ op: 'stat', path: 'note' }),
@@ -45,9 +49,12 @@ test('concurrent operations wait for their own reply and ignore interleaved chan
 
 test('rejects malformed discovery and file replies, then recovers on the same connection', async () => {
     const server = Bun.serve({
-        hostname: '127.0.0.1', port: 0,
+        hostname: '127.0.0.1',
+        port: 0,
         fetch(req, server) {
-            if (server.upgrade(req)) { return; }
+            if (server.upgrade(req)) {
+                return;
+            }
             return Response.json([{ name: 9, status: 'idle' }]);
         },
         websocket: {
