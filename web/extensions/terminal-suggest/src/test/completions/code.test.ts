@@ -84,7 +84,6 @@ export function createCodeTestSpecs(executable: string): ITestSpec[] {
         'notebooks',
         'programming languages',
         'scm providers',
-        'snippets',
         'testing',
         'themes',
         'visualization',

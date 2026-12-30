@@ -46,17 +46,10 @@ import { IPosition, Position } from '../../../common/core/position.js';
 import { Range } from '../../../common/core/range.js';
 import { IEditorContribution, ScrollType } from '../../../common/editorCommon.js';
 import { EditorContextKeys } from '../../../common/editorContextKeys.js';
-import {
-    CompletionItemInsertTextRule,
-    CompletionItemProvider,
-    CompletionTriggerKind,
-    ProviderId
-} from '../../../common/languages.js';
+import { CompletionItemProvider, CompletionTriggerKind, ProviderId } from '../../../common/languages.js';
 import { ITextModel, TrackedRangeStickiness } from '../../../common/model.js';
 import { ModelDecorationOptions } from '../../../common/model/textModel.js';
 import { EditSources } from '../../../common/textModelEditSource.js';
-import { SnippetController2 } from '../../snippet/browser/snippetController2.js';
-import { SnippetParser } from '../../snippet/browser/snippetParser.js';
 import {
     CompletionItem,
     Context as SuggestContext,
@@ -67,7 +60,6 @@ import { SuggestAlternatives } from './suggestAlternatives.js';
 import { CommitCharacterController } from './suggestCommitCharacters.js';
 import { ISuggestMemoryService } from './suggestMemory.js';
 import { State, SuggestModel } from './suggestModel.js';
-import { OvertypingCapturer } from './suggestOvertypingCapturer.js';
 import { ISelectedSuggestion, SuggestWidget } from './suggestWidget.js';
 import { WordContextKey } from './wordContextKey.js';
 
@@ -151,7 +143,6 @@ export class SuggestController implements IEditorContribution {
     private readonly _alternatives: WindowIdleValue<SuggestAlternatives>;
     private readonly _lineSuffix = new MutableDisposable<LineSuffix>();
     private readonly _toDispose = new DisposableStore();
-    private readonly _overtypingCapturer: WindowIdleValue<OvertypingCapturer>;
     private readonly _selectors = new PriorityRegistry<ISuggestItemPreselector>((s) => s.priority);
 
     private readonly _onWillInsertSuggestItem = new Emitter<{ item: CompletionItem }>();
@@ -228,7 +219,6 @@ export class SuggestController implements IEditorContribution {
                             this.editor.getOption(EditorOption.acceptSuggestionOnEnter) === 'smart' &&
                             this.model.state === State.Auto &&
                             !item.completion.additionalTextEdits &&
-                            !(item.completion.insertTextRules! & CompletionItemInsertTextRule.InsertAsSnippet) &&
                             endColumn - startColumn === item.completion.insertText.length
                         ) {
                             const oldText = this.editor
@@ -260,13 +250,6 @@ export class SuggestController implements IEditorContribution {
                 }
 
                 return widget;
-            })
-        );
-
-        // Wire up text overtyping capture
-        this._overtypingCapturer = this._toDispose.add(
-            new WindowIdleValue(getWindow(editor.getDomNode()), () => {
-                return this._toDispose.add(new OvertypingCapturer(this.editor, this.model));
             })
         );
 
@@ -374,11 +357,6 @@ export class SuggestController implements IEditorContribution {
         if (!this.editor.hasModel()) {
             return;
         }
-        const snippetController = SnippetController2.get(this.editor);
-        if (!snippetController) {
-            return;
-        }
-
         this._onWillInsertSuggestItem.fire({ item: event.item });
 
         const model = this.editor.getModel();
@@ -512,24 +490,25 @@ export class SuggestController implements IEditorContribution {
             );
         }
 
-        let { insertText } = item.completion;
-        if (!(item.completion.insertTextRules! & CompletionItemInsertTextRule.InsertAsSnippet)) {
-            insertText = SnippetParser.escape(insertText);
-        }
-
         // cancel -> stops all listening and closes widget
         this.model.cancel();
 
-        snippetController.insert(insertText, {
-            overwriteBefore: info.overwriteBefore,
-            overwriteAfter: info.overwriteAfter,
-            undoStopBefore: false,
-            undoStopAfter: false,
-            adjustWhitespace: !(item.completion.insertTextRules! & CompletionItemInsertTextRule.KeepWhitespace),
-            clipboardText: event.model.clipboardText,
-            overtypingCapturer: this._overtypingCapturer.value,
-            reason: EditSources.suggest({ providerId: ProviderId.fromExtensionId(item.extensionId?.value) })
+        const primary = this.editor.getPosition();
+        const prefix = model.getValueInRange(Range.fromPositions(primary.delta(0, -info.overwriteBefore), primary));
+        const suffix = model.getValueInRange(
+            Range.fromPositions(primary, primary.delta(0, Math.max(0, info.overwriteAfter)))
+        );
+        const edits = this.editor.getSelections().map((selection) => {
+            const position = selection.getPosition();
+            const line = model.getLineContent(position.lineNumber);
+            const offset = position.column - 1;
+            const start = line.endsWith(prefix, offset) ? position.delta(0, -prefix.length) : position;
+            const end = line.startsWith(suffix, offset) ? position.delta(0, suffix.length) : position;
+            const range = Range.fromPositions(start, end).plusRange(selection);
+            return EditOperation.replaceMove(range, item.getInsertText(model, range.getStartPosition()));
         });
+        const reason = EditSources.suggest({ providerId: ProviderId.fromExtensionId(item.extensionId?.value) });
+        this.editor.executeEdits(reason, edits);
 
         if (!(flags & InsertFlags.NoAfterUndoStop)) {
             this.editor.pushUndoStop();
@@ -751,7 +730,7 @@ export class SuggestController implements IEditorContribution {
     private _alertCompletionItem(item: CompletionItem): void {
         if (isNonEmptyArray(item.completion.additionalTextEdits)) {
             const msg = nls.localize(
-                'aria.alert.snippet',
+                'aria.alert.completion',
                 "Accepting '{0}' made {1} additional edits",
                 item.textLabel,
                 item.completion.additionalTextEdits.length
@@ -784,11 +763,7 @@ export class SuggestController implements IEditorContribution {
         };
 
         const makesTextEdit = (item: CompletionItem): boolean => {
-            if (
-                item.completion.insertTextRules! & CompletionItemInsertTextRule.InsertAsSnippet ||
-                item.completion.additionalTextEdits
-            ) {
-                // snippet, other editor -> makes edit
+            if (item.completion.additionalTextEdits) {
                 return true;
             }
             const position = this.editor.getPosition()!;
@@ -1352,8 +1327,7 @@ registerEditorCommand(
             ContextKeyExpr.equals('config.editor.tabCompletion', 'on'),
             WordContextKey.AtEnd,
             SuggestContext.Visible.toNegated(),
-            SuggestAlternatives.OtherSuggestions.toNegated(),
-            SnippetController2.InSnippetMode.toNegated()
+            SuggestAlternatives.OtherSuggestions.toNegated()
         ),
         handler: (x, arg) => {
             x.triggerSuggestAndAcceptBest(isObject(arg) ? { fallback: 'tab', ...arg } : { fallback: 'tab' });
@@ -1369,8 +1343,7 @@ registerEditorCommand(
             EditorContextKeys.textInputFocus,
             ContextKeyExpr.equals('config.editor.tabCompletion', 'on'),
             SuggestAlternatives.OtherSuggestions,
-            SuggestContext.Visible.toNegated(),
-            SnippetController2.InSnippetMode.toNegated()
+            SuggestContext.Visible.toNegated()
         ),
         handler: (x) => x.acceptNextSuggestion(),
         kbOpts: { weight: weight, kbExpr: EditorContextKeys.textInputFocus, primary: KeyCode.Tab }
@@ -1384,8 +1357,7 @@ registerEditorCommand(
             EditorContextKeys.textInputFocus,
             ContextKeyExpr.equals('config.editor.tabCompletion', 'on'),
             SuggestAlternatives.OtherSuggestions,
-            SuggestContext.Visible.toNegated(),
-            SnippetController2.InSnippetMode.toNegated()
+            SuggestContext.Visible.toNegated()
         ),
         handler: (x) => x.acceptPrevSuggestion(),
         kbOpts: { weight: weight, kbExpr: EditorContextKeys.textInputFocus, primary: KeyMod.Shift | KeyCode.Tab }

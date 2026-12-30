@@ -982,37 +982,8 @@ class ProfileResourceTreeDataSource implements IAsyncDataSource<
     AbstractUserDataProfileElement,
     ProfileContentTreeElement
 > {
-    constructor(
-        @IEditorProgressService
-        private readonly editorProgressService: IEditorProgressService
-    ) {}
-
     hasChildren(element: AbstractUserDataProfileElement | ProfileContentTreeElement): boolean {
-        if (element instanceof AbstractUserDataProfileElement) {
-            return true;
-        }
-        if ((<IProfileResourceTypeElement>element.element).resourceType) {
-            if ((<IProfileResourceTypeElement>element.element).resourceType !== ProfileResourceType.Snippets) {
-                return false;
-            }
-            if (element.root instanceof NewProfileElement) {
-                const resourceType = (<IProfileResourceTypeElement>element.element).resourceType;
-                if (element.root.getFlag(resourceType)) {
-                    return true;
-                }
-                if (!element.root.hasResource(resourceType)) {
-                    return false;
-                }
-                if (element.root.copyFrom === undefined) {
-                    return false;
-                }
-                if (!element.root.getCopyFlag(resourceType)) {
-                    return false;
-                }
-            }
-            return true;
-        }
-        return false;
+        return element instanceof AbstractUserDataProfileElement;
     }
 
     async getChildren(
@@ -1021,17 +992,6 @@ class ProfileResourceTreeDataSource implements IAsyncDataSource<
         if (element instanceof AbstractUserDataProfileElement) {
             const children = await element.getChildren();
             return children.map((e) => ({ element: e, root: element }));
-        }
-        if ((<IProfileResourceTypeElement>element.element).resourceType) {
-            const progressRunner = this.editorProgressService.show(true, 500);
-            try {
-                const extensions = await element.root.getChildren(
-                    (<IProfileResourceTypeElement>element.element).resourceType
-                );
-                return extensions.map((e) => ({ element: e, root: element.root }));
-            } finally {
-                progressRunner.done();
-            }
         }
         return [];
     }
@@ -1071,8 +1031,6 @@ class AbstractProfileResourceTreeRenderer extends Disposable {
                 return localize('settings', 'Settings');
             case ProfileResourceType.Keybindings:
                 return localize('keybindings', 'Keyboard Shortcuts');
-            case ProfileResourceType.Snippets:
-                return localize('snippets', 'Snippets');
             case ProfileResourceType.Tasks:
                 return localize('tasks', 'Tasks');
             case ProfileResourceType.Mcp:
@@ -1705,7 +1663,7 @@ class ContentsProfileRenderer extends ProfilePropertyRenderer {
                     this.instantiationService.createInstance(NewProfileResourceTreeRenderer),
                     this.instantiationService.createInstance(ProfileResourceChildTreeItemRenderer)
                 ],
-                this.instantiationService.createInstance(ProfileResourceTreeDataSource),
+                new ProfileResourceTreeDataSource(),
                 {
                     multipleSelectionSupport: false,
                     horizontalScrolling: false,
@@ -1838,7 +1796,7 @@ class ContentsProfileRenderer extends ProfilePropertyRenderer {
                 profilesContentTree.setInput(profileElement.root)?.catch(onUnexpectedError);
                 elementDisposables.add(
                     profileElement.root.onDidChange((e) => {
-                        if (e.copyFrom || e.copyFlags || e.flags || e.snippets || e.preview) {
+                        if (e.copyFrom || e.copyFlags || e.flags || e.preview) {
                             profilesContentTree.updateChildren(element.root)?.catch(onUnexpectedError);
                         }
                         if (e.copyFromInfo) {

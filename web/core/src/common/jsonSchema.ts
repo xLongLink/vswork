@@ -75,7 +75,6 @@ export interface IJSONSchema {
 
     // VSCode extensions
 
-    defaultSnippets?: IJSONSchemaSnippet[];
     errorMessage?: string;
     patternErrorMessage?: string;
     deprecationMessage?: string;
@@ -93,13 +92,6 @@ export interface IJSONSchema {
 
 export interface IJSONSchemaMap {
     [name: string]: IJSONSchema;
-}
-
-export interface IJSONSchemaSnippet {
-    label?: string;
-    description?: string;
-    body?: unknown; // a object that will be JSON stringified
-    bodyText?: string; // an already stringified JSON object that can contain new lines (\n) and tabs (\t)
 }
 
 /**

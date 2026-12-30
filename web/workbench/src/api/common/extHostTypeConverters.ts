@@ -711,20 +711,6 @@ export const WorkspaceEdit = {
                             : undefined,
                         metadata: entry.metadata
                     });
-                } else if (entry._type === types.FileEditType.Snippet) {
-                    result.edits.push({
-                        resource: entry.uri,
-                        textEdit: {
-                            range: Range.from(entry.range),
-                            text: entry.edit.value,
-                            insertAsSnippet: true,
-                            keepWhitespace: entry.keepWhitespace
-                        },
-                        versionId: !toCreate.has(entry.uri)
-                            ? versionInfo?.getTextDocumentVersion(entry.uri)
-                            : undefined,
-                        metadata: entry.metadata
-                    });
                 } else if (entry._type === types.FileEditType.Cell) {
                     // cell edit
                     result.edits.push({
@@ -754,28 +740,20 @@ export const WorkspaceEdit = {
 
     to(this: void, value: extHostProtocol.IWorkspaceEditDto) {
         const result = new types.WorkspaceEdit();
-        const edits = new ResourceMap<(types.TextEdit | types.SnippetTextEdit)[]>();
+        const edits = new ResourceMap<types.TextEdit[]>();
         for (const edit of value.edits) {
             if ((<extHostProtocol.IWorkspaceTextEditDto>edit).textEdit) {
                 const item = <extHostProtocol.IWorkspaceTextEditDto>edit;
                 const uri = URI.revive(item.resource);
                 const range = Range.to(item.textEdit.range);
                 const text = item.textEdit.text;
-                const isSnippet = item.textEdit.insertAsSnippet;
-
-                let editOrSnippetTest: types.TextEdit | types.SnippetTextEdit;
-                if (isSnippet) {
-                    editOrSnippetTest = types.SnippetTextEdit.replace(range, new types.SnippetString(text));
-                    editOrSnippetTest.keepWhitespace = item.textEdit.keepWhitespace;
-                } else {
-                    editOrSnippetTest = types.TextEdit.replace(range, text);
-                }
+                const textEdit = types.TextEdit.replace(range, text);
 
                 const array = edits.get(uri);
                 if (!array) {
-                    edits.set(uri, [editOrSnippetTest]);
+                    edits.set(uri, [textEdit]);
                 } else {
-                    array.push(editOrSnippetTest);
+                    array.push(textEdit);
                 }
             } else {
                 result.renameFile(
@@ -1301,7 +1279,6 @@ export const CompletionItemKind = (() => {
         [types.CompletionItemKind.Enum, languages.CompletionItemKind.Enum],
         [types.CompletionItemKind.EnumMember, languages.CompletionItemKind.EnumMember],
         [types.CompletionItemKind.Keyword, languages.CompletionItemKind.Keyword],
-        [types.CompletionItemKind.Snippet, languages.CompletionItemKind.Snippet],
         [types.CompletionItemKind.Text, languages.CompletionItemKind.Text],
         [types.CompletionItemKind.Color, languages.CompletionItemKind.Color],
         [types.CompletionItemKind.File, languages.CompletionItemKind.File],
@@ -1335,7 +1312,6 @@ export const CompletionItemKind = (() => {
         [languages.CompletionItemKind.Enum, types.CompletionItemKind.Enum],
         [languages.CompletionItemKind.EnumMember, types.CompletionItemKind.EnumMember],
         [languages.CompletionItemKind.Keyword, types.CompletionItemKind.Keyword],
-        [languages.CompletionItemKind.Snippet, types.CompletionItemKind.Snippet],
         [languages.CompletionItemKind.Text, types.CompletionItemKind.Text],
         [languages.CompletionItemKind.Color, types.CompletionItemKind.Color],
         [languages.CompletionItemKind.File, types.CompletionItemKind.File],
@@ -1384,16 +1360,9 @@ export const CompletionItem = {
                 ? false
                 : Boolean(suggestion.insertTextRules & languages.CompletionItemInsertTextRule.KeepWhitespace);
         // 'insertText'-logic
-        if (
-            typeof suggestion.insertTextRules !== 'undefined' &&
-            suggestion.insertTextRules & languages.CompletionItemInsertTextRule.InsertAsSnippet
-        ) {
-            result.insertText = new types.SnippetString(suggestion.insertText);
-        } else {
-            result.insertText = suggestion.insertText;
-            result.textEdit =
-                result.range instanceof types.Range ? new types.TextEdit(result.range, result.insertText) : undefined;
-        }
+        result.insertText = suggestion.insertText;
+        result.textEdit =
+            result.range instanceof types.Range ? new types.TextEdit(result.range, result.insertText) : undefined;
         if (suggestion.additionalTextEdits && suggestion.additionalTextEdits.length > 0) {
             result.additionalTextEdits = suggestion.additionalTextEdits.map((e) =>
                 TextEdit.to(e as languages.TextEdit)

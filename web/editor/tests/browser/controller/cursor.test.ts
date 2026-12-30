@@ -5402,7 +5402,7 @@ suite('Editor Controller', () => {
             viewModel.setSelections('test', [new Selection(1, 8, 1, 8)]);
 
             viewModel.executeEdits(
-                'snippet',
+                'suggest',
                 [{ range: new Range(1, 6, 1, 8), text: 'id=""' }],
                 () => [new Selection(1, 10, 1, 10)],
                 EditSources.unknown({})

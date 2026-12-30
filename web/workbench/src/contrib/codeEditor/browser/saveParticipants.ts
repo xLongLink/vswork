@@ -31,7 +31,6 @@ import {
     formatDocumentWithSelectedProvider,
     FormattingMode
 } from '@vswork/editor/contrib/format/browser/format.js';
-import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
@@ -110,16 +109,6 @@ export class TrimWhitespaceParticipant implements ITextFileSaveParticipant {
             prevSelection = editor.getSelections();
             if (isAutoSaved) {
                 cursors.push(...prevSelection.map((s) => s.getPosition()));
-                const snippetsRange = SnippetController2.get(editor)?.getSessionEnclosingRange();
-                if (snippetsRange) {
-                    for (
-                        let lineNumber = snippetsRange.startLineNumber;
-                        lineNumber <= snippetsRange.endLineNumber;
-                        lineNumber++
-                    ) {
-                        cursors.push(new Position(lineNumber, model.getLineMaxColumn(lineNumber)));
-                    }
-                }
             }
         }
 

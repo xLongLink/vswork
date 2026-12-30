@@ -12,7 +12,7 @@ import { ITypeScriptServiceClient } from '../typescriptService';
 import { readUnifiedConfig } from '../utils/configuration';
 import FileConfigurationManager from './fileConfigurationManager';
 
-const defaultJsDoc = new vscode.SnippetString(`/**\n * $0\n */`);
+const defaultJsDoc = `/**\n * \n */`;
 
 class JsDocCompletionItem extends vscode.CompletionItem {
     constructor(
@@ -81,7 +81,7 @@ class JsDocCompletionProvider implements vscode.CompletionItemProvider {
         if (response.body.newText === '/** */') {
             item.insertText = defaultJsDoc;
         } else {
-            item.insertText = templateToSnippet(response.body.newText);
+            item.insertText = response.body.newText;
         }
 
         return [item];
@@ -100,28 +100,6 @@ class JsDocCompletionProvider implements vscode.CompletionItemProvider {
         const suffix = line.slice(position.character);
         return /^\s*(\*+\/)?\s*$/.test(suffix);
     }
-}
-
-export function templateToSnippet(template: string): vscode.SnippetString {
-    // TODO: use append placeholder
-    let snippetIndex = 1;
-    template = template.replace(/\$/g, '\\$'); // CodeQL [SM02383] This is only used for text which is put into the editor. It is not for rendered html
-    template = template.replace(/^[ \t]*(?=(\/|[ ]\*))/gm, '');
-    template = template.replace(/^(\/\*\*\s*\*[ ]*)$/m, (x) => x + '$0');
-    template = template.replace(/\* @param([ ]\{\S+\})?\s+(\S+)[ \t]*$/gm, (_param, type, post) => {
-        let out = '* @param ';
-        if (type === ' {any}' || type === ' {*}') {
-            out += `{\${${snippetIndex++}:*}} `;
-        } else if (type) {
-            out += type + ' ';
-        }
-        out += post + ` \${${snippetIndex++}}`;
-        return out;
-    });
-
-    template = template.replace(/\* @returns[ \t]*$/gm, `* @returns \${${snippetIndex++}}`);
-
-    return new vscode.SnippetString(template);
 }
 
 export function register(

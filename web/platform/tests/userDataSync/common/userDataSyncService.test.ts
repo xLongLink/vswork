@@ -40,8 +40,6 @@ suite('UserDataSyncService', () => {
             { type: 'POST', url: `${target.url}/v1/resource/settings`, headers: { 'If-Match': '0' } },
             // Keybindings
             { type: 'POST', url: `${target.url}/v1/resource/keybindings`, headers: { 'If-Match': '0' } },
-            // Snippets
-            { type: 'POST', url: `${target.url}/v1/resource/snippets`, headers: { 'If-Match': '0' } },
             // Tasks
             { type: 'POST', url: `${target.url}/v1/resource/tasks`, headers: { 'If-Match': '0' } },
             // Global state
@@ -69,9 +67,6 @@ suite('UserDataSyncService', () => {
             { type: 'GET', url: `${target.url}/v1/manifest`, headers: {} },
             // Keybindings
             { type: 'POST', url: `${target.url}/v1/resource/keybindings`, headers: { 'If-Match': '0' } },
-            // Snippets
-            { type: 'POST', url: `${target.url}/v1/resource/snippets`, headers: { 'If-Match': '0' } },
-            // Snippets
             { type: 'POST', url: `${target.url}/v1/resource/tasks`, headers: { 'If-Match': '0' } },
             // Global state
             { type: 'POST', url: `${target.url}/v1/resource/globalState`, headers: { 'If-Match': '0' } },
@@ -117,7 +112,6 @@ suite('UserDataSyncService', () => {
             { type: 'GET', url: `${target.url}/v1/manifest`, headers: {} },
             { type: 'GET', url: `${target.url}/v1/resource/settings/latest`, headers: {} },
             { type: 'GET', url: `${target.url}/v1/resource/keybindings/latest`, headers: {} },
-            { type: 'GET', url: `${target.url}/v1/resource/snippets/latest`, headers: {} },
             { type: 'GET', url: `${target.url}/v1/resource/tasks/latest`, headers: {} },
             { type: 'GET', url: `${target.url}/v1/resource/globalState/latest`, headers: {} },
             { type: 'GET', url: `${target.url}/v1/resource/prompts/latest`, headers: {} }
@@ -151,10 +145,6 @@ suite('UserDataSyncService', () => {
             VSBuffer.fromString(JSON.stringify({ locale: 'de' }))
         );
         await fileService.writeFile(
-            joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'html.json'),
-            VSBuffer.fromString(`{}`)
-        );
-        await fileService.writeFile(
             joinPath(userDataProfilesService.defaultProfile.promptsHome, 'mine.prompt.md'),
             VSBuffer.fromString('text')
         );
@@ -174,8 +164,6 @@ suite('UserDataSyncService', () => {
             { type: 'POST', url: `${target.url}/v1/resource/settings`, headers: { 'If-Match': '1' } },
             { type: 'GET', url: `${target.url}/v1/resource/keybindings/latest`, headers: {} },
             { type: 'POST', url: `${target.url}/v1/resource/keybindings`, headers: { 'If-Match': '1' } },
-            { type: 'GET', url: `${target.url}/v1/resource/snippets/latest`, headers: {} },
-            { type: 'POST', url: `${target.url}/v1/resource/snippets`, headers: { 'If-Match': '1' } },
             { type: 'GET', url: `${target.url}/v1/resource/tasks/latest`, headers: {} },
             { type: 'GET', url: `${target.url}/v1/resource/globalState/latest`, headers: {} },
             { type: 'GET', url: `${target.url}/v1/resource/prompts/latest`, headers: {} },
@@ -211,10 +199,6 @@ suite('UserDataSyncService', () => {
             VSBuffer.fromString(JSON.stringify({ locale: 'de' }))
         );
         await fileService.writeFile(
-            joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'html.json'),
-            VSBuffer.fromString(`{}`)
-        );
-        await fileService.writeFile(
             joinPath(userDataProfilesService.defaultProfile.promptsHome, 'my.prompt.md'),
             VSBuffer.fromString('some prompt text')
         );
@@ -234,8 +218,6 @@ suite('UserDataSyncService', () => {
             { type: 'POST', url: `${target.url}/v1/resource/settings`, headers: { 'If-Match': '1' } },
             { type: 'GET', url: `${target.url}/v1/resource/keybindings/latest`, headers: {} },
             { type: 'POST', url: `${target.url}/v1/resource/keybindings`, headers: { 'If-Match': '1' } },
-            { type: 'GET', url: `${target.url}/v1/resource/snippets/latest`, headers: {} },
-            { type: 'POST', url: `${target.url}/v1/resource/snippets`, headers: { 'If-Match': '1' } },
             { type: 'GET', url: `${target.url}/v1/resource/tasks/latest`, headers: {} },
             { type: 'GET', url: `${target.url}/v1/resource/globalState/latest`, headers: {} },
             { type: 'GET', url: `${target.url}/v1/resource/prompts/latest`, headers: {} },
@@ -287,10 +269,6 @@ suite('UserDataSyncService', () => {
             VSBuffer.fromString(JSON.stringify([{ command: 'abcd', key: 'cmd+c' }]))
         );
         await fileService.writeFile(
-            joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'html.json'),
-            VSBuffer.fromString(`{}`)
-        );
-        await fileService.writeFile(
             joinPath(userDataProfilesService.defaultProfile.promptsHome, 'shared.prompt.md'),
             VSBuffer.fromString('prompt text')
         );
@@ -309,8 +287,6 @@ suite('UserDataSyncService', () => {
             { type: 'POST', url: `${target.url}/v1/resource/settings`, headers: { 'If-Match': '1' } },
             // Keybindings
             { type: 'POST', url: `${target.url}/v1/resource/keybindings`, headers: { 'If-Match': '1' } },
-            // Snippets
-            { type: 'POST', url: `${target.url}/v1/resource/snippets`, headers: { 'If-Match': '1' } },
             // Global state
             { type: 'POST', url: `${target.url}/v1/resource/globalState`, headers: { 'If-Match': '1' } },
             // Prompts
@@ -342,10 +318,6 @@ suite('UserDataSyncService', () => {
             VSBuffer.fromString(JSON.stringify([{ command: 'abcd', key: 'cmd+c' }]))
         );
         await fileService.writeFile(
-            joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'html.json'),
-            VSBuffer.fromString(`{}`)
-        );
-        await fileService.writeFile(
             joinPath(userDataProfilesService.defaultProfile.promptsHome, 'default.prompt.md'),
             VSBuffer.fromString('some prompt file contents')
         );
@@ -364,8 +336,6 @@ suite('UserDataSyncService', () => {
             { type: 'POST', url: `${target.url}/v1/resource/settings`, headers: { 'If-Match': '1' } },
             // Keybindings
             { type: 'POST', url: `${target.url}/v1/resource/keybindings`, headers: { 'If-Match': '1' } },
-            // Snippets
-            { type: 'POST', url: `${target.url}/v1/resource/snippets`, headers: { 'If-Match': '1' } },
             // Global state
             { type: 'POST', url: `${target.url}/v1/resource/globalState`, headers: { 'If-Match': '1' } },
             // Prompts
@@ -399,10 +369,6 @@ suite('UserDataSyncService', () => {
             VSBuffer.fromString(JSON.stringify([{ command: 'abcd', key: 'cmd+c' }]))
         );
         await fileService.writeFile(
-            joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'html.json'),
-            VSBuffer.fromString(`{}`)
-        );
-        await fileService.writeFile(
             joinPath(userDataProfilesService.defaultProfile.promptsHome, '1.prompt.md'),
             VSBuffer.fromString('random prompt text')
         );
@@ -410,9 +376,6 @@ suite('UserDataSyncService', () => {
             environmentService.argvResource,
             VSBuffer.fromString(JSON.stringify({ locale: 'de' }))
         );
-        client.instantiationService
-            .get(IUserDataSyncEnablementService)
-            .setResourceEnablement(SyncResource.Snippets, false);
         client.instantiationService
             .get(IUserDataSyncEnablementService)
             .setResourceEnablement(SyncResource.Prompts, false);
@@ -459,10 +422,6 @@ suite('UserDataSyncService', () => {
             VSBuffer.fromString(JSON.stringify([{ command: 'abcd', key: 'cmd+c' }]))
         );
         await fileService.writeFile(
-            joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'html.json'),
-            VSBuffer.fromString(`{ "a": "changed" }`)
-        );
-        await fileService.writeFile(
             joinPath(userDataProfilesService.defaultProfile.promptsHome, 'unknown.prompt.md'),
             VSBuffer.fromString('prompt text')
         );
@@ -483,8 +442,6 @@ suite('UserDataSyncService', () => {
             { type: 'GET', url: `${target.url}/v1/resource/settings/latest`, headers: { 'If-None-Match': '1' } },
             // Keybindings
             { type: 'GET', url: `${target.url}/v1/resource/keybindings/latest`, headers: { 'If-None-Match': '1' } },
-            // Snippets
-            { type: 'GET', url: `${target.url}/v1/resource/snippets/latest`, headers: { 'If-None-Match': '1' } },
             // Global state
             { type: 'GET', url: `${target.url}/v1/resource/globalState/latest`, headers: { 'If-None-Match': '1' } },
             // Prompts
@@ -520,10 +477,6 @@ suite('UserDataSyncService', () => {
             VSBuffer.fromString(JSON.stringify([{ command: 'abcd', key: 'cmd+c' }]))
         );
         await fileService.writeFile(
-            joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'html.json'),
-            VSBuffer.fromString(`{ "a": "changed" }`)
-        );
-        await fileService.writeFile(
             joinPath(userDataProfilesService.defaultProfile.promptsHome, 'global.prompt.md'),
             VSBuffer.fromString('some text goes here')
         );
@@ -544,8 +497,6 @@ suite('UserDataSyncService', () => {
             { type: 'GET', url: `${target.url}/v1/resource/settings/latest`, headers: { 'If-None-Match': '1' } },
             // Keybindings
             { type: 'GET', url: `${target.url}/v1/resource/keybindings/latest`, headers: { 'If-None-Match': '1' } },
-            // Snippets
-            { type: 'GET', url: `${target.url}/v1/resource/snippets/latest`, headers: { 'If-None-Match': '1' } },
             // Global state
             { type: 'GET', url: `${target.url}/v1/resource/globalState/latest`, headers: { 'If-None-Match': '1' } },
             // Prompts
@@ -598,8 +549,6 @@ suite('UserDataSyncService', () => {
             { type: 'POST', url: `${target.url}/v1/resource/settings`, headers: { 'If-Match': '0' } },
             // Keybindings
             { type: 'POST', url: `${target.url}/v1/resource/keybindings`, headers: { 'If-Match': '0' } },
-            // Snippets
-            { type: 'POST', url: `${target.url}/v1/resource/snippets`, headers: { 'If-Match': '0' } },
             // Tasks
             { type: 'POST', url: `${target.url}/v1/resource/tasks`, headers: { 'If-Match': '0' } },
             // Global state
@@ -624,8 +573,6 @@ suite('UserDataSyncService', () => {
 
         disposable.dispose();
         assert.deepStrictEqual(actualStatuses, [
-            SyncStatus.Syncing,
-            SyncStatus.Idle,
             SyncStatus.Syncing,
             SyncStatus.Idle,
             SyncStatus.Syncing,
@@ -822,10 +769,6 @@ suite('UserDataSyncService', () => {
             VSBuffer.fromString(JSON.stringify([{ command: 'abcd', key: 'cmd+c' }]))
         );
         await fileService.writeFile(
-            joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'html.json'),
-            VSBuffer.fromString(`{}`)
-        );
-        await fileService.writeFile(
             joinPath(userDataProfilesService.defaultProfile.promptsHome, '2.prompt.md'),
             VSBuffer.fromString('file contents')
         );
@@ -844,8 +787,6 @@ suite('UserDataSyncService', () => {
             { type: 'POST', url: `${target.url}/v1/resource/settings`, headers: { 'If-Match': '1' } },
             // Keybindings
             { type: 'POST', url: `${target.url}/v1/resource/keybindings`, headers: { 'If-Match': '1' } },
-            // Snippets
-            { type: 'POST', url: `${target.url}/v1/resource/snippets`, headers: { 'If-Match': '1' } },
             // Global state
             { type: 'POST', url: `${target.url}/v1/resource/globalState`, headers: { 'If-Match': '1' } },
             // Prompts
@@ -884,10 +825,6 @@ suite('UserDataSyncService', () => {
             VSBuffer.fromString(JSON.stringify([{ command: 'abcd', key: 'cmd+c' }]))
         );
         await fileService.writeFile(
-            joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'html.json'),
-            VSBuffer.fromString(`{ "a": "changed" }`)
-        );
-        await fileService.writeFile(
             joinPath(userDataProfilesService.defaultProfile.promptsHome, 'best.prompt.md'),
             VSBuffer.fromString('prompt prompt')
         );
@@ -908,8 +845,6 @@ suite('UserDataSyncService', () => {
             { type: 'GET', url: `${target.url}/v1/resource/settings/latest`, headers: { 'If-None-Match': '1' } },
             // Keybindings
             { type: 'GET', url: `${target.url}/v1/resource/keybindings/latest`, headers: { 'If-None-Match': '1' } },
-            // Snippets
-            { type: 'GET', url: `${target.url}/v1/resource/snippets/latest`, headers: { 'If-None-Match': '1' } },
             // Global state
             { type: 'GET', url: `${target.url}/v1/resource/globalState/latest`, headers: { 'If-None-Match': '1' } },
             // Prompts

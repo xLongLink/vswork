@@ -207,7 +207,6 @@ export function isAuthenticationProvider(thing: unknown): thing is IAuthenticati
 export enum SyncResource {
     Settings = 'settings',
     Keybindings = 'keybindings',
-    Snippets = 'snippets',
     Prompts = 'prompts',
     Tasks = 'tasks',
     Mcp = 'mcp',
@@ -219,7 +218,6 @@ export enum SyncResource {
 export const ALL_SYNC_RESOURCES: SyncResource[] = [
     SyncResource.Settings,
     SyncResource.Keybindings,
-    SyncResource.Snippets,
     SyncResource.Prompts,
     SyncResource.Tasks,
     SyncResource.Extensions,

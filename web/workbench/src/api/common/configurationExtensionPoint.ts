@@ -60,7 +60,6 @@ const configurationRegistry = Registry.as<IConfigurationRegistry>(Extensions.Con
 
 const configurationEntrySchema: IJSONSchema = {
     type: 'object',
-    defaultSnippets: [{ body: { title: '', properties: {} } }],
     properties: {
         title: {
             description: nls.localize(
@@ -615,7 +614,6 @@ jsonRegistry.registerSchema(workspaceConfigSchemaId, {
             ),
             items: {
                 type: 'object',
-                defaultSnippets: [{ body: { path: '$1' } }],
                 oneOf: [
                     {
                         properties: {

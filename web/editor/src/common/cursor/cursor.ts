@@ -620,7 +620,7 @@ export class CursorsController extends Disposable {
         reason: TextModelEditSource
     ): void {
         let autoClosingIndices: [number, number][] | null = null;
-        if (source === 'snippet' || source === 'suggest') {
+        if (source === 'suggest') {
             autoClosingIndices = this._findAutoClosingPairs(edits);
         }
 

@@ -23,7 +23,6 @@ import { ITextResourceConfigurationService } from '@vswork/editor/common/service
 import { ContextMenuController } from '@vswork/editor/contrib/contextmenu/browser/contextmenu.js';
 import { MarkerController } from '@vswork/editor/contrib/gotoError/browser/gotoError.js';
 import { ParameterHintsController } from '@vswork/editor/contrib/parameterHints/browser/parameterHints.js';
-import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import { SuggestController } from '@vswork/editor/contrib/suggest/browser/suggestController.js';
 import { createActionViewItem, getActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
 import { IMenuService, MenuId } from '@vswork/platform/actions/common/actions.js';
@@ -77,7 +76,6 @@ import {
     NotebookExecutionType
 } from '../../notebook/common/notebookExecutionStateService.js';
 import { INotebookKernelService } from '../../notebook/common/notebookKernelService.js';
-import { TabCompletionController } from '../../snippets/browser/tabCompletion.js';
 import { INTERACTIVE_INPUT_CURSOR_BOUNDARY, ReplEditorSettings } from './interactiveCommon.js';
 import { InteractiveEditorInput } from './interactiveEditorInput.js';
 import './interactiveEditor.css';
@@ -462,8 +460,6 @@ export class InteractiveEditor extends EditorPane implements IEditorPaneWithScro
                         ContextMenuController.ID,
                         SuggestController.ID,
                         ParameterHintsController.ID,
-                        SnippetController2.ID,
-                        TabCompletionController.ID,
                         ContentHoverController.ID,
                         GlyphHoverController.ID,
                         MarkerController.ID

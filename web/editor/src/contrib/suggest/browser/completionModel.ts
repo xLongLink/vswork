@@ -16,7 +16,7 @@ import {
 import { compareIgnoreCase } from '@vswork/core/common/strings.js';
 
 import { InternalSuggestOptions } from '../../../common/config/editorOptions.js';
-import { CompletionItemKind, CompletionItemProvider } from '../../../common/languages.js';
+import { CompletionItemProvider } from '../../../common/languages.js';
 import { CompletionItem } from './suggest.js';
 import { WordDistance } from './wordDistance.js';
 
@@ -47,7 +47,6 @@ export class CompletionModel {
     private readonly _column: number;
     private readonly _wordDistance: WordDistance;
     private readonly _options: InternalSuggestOptions;
-    private readonly _snippetCompareFn = CompletionModel._compareCompletionItems;
     private readonly _fuzzyScoreOptions: FuzzyScoreOptions;
 
     private _lineContext: LineContext;
@@ -63,9 +62,7 @@ export class CompletionModel {
         lineContext: LineContext,
         wordDistance: WordDistance,
         options: InternalSuggestOptions,
-        snippetSuggestions: 'top' | 'bottom' | 'inline' | 'none',
-        fuzzyScoreOptions: FuzzyScoreOptions | undefined = FuzzyScoreOptions.default,
-        readonly clipboardText: string | undefined = undefined
+        fuzzyScoreOptions: FuzzyScoreOptions | undefined = FuzzyScoreOptions.default
     ) {
         this._items = items;
         this._column = column;
@@ -74,12 +71,6 @@ export class CompletionModel {
         this._refilterKind = Refilter.All;
         this._lineContext = lineContext;
         this._fuzzyScoreOptions = fuzzyScoreOptions;
-
-        if (snippetSuggestions === 'top') {
-            this._snippetCompareFn = CompletionModel._compareCompletionItemsSnippetsUp;
-        } else if (snippetSuggestions === 'bottom') {
-            this._snippetCompareFn = CompletionModel._compareCompletionItemsSnippetsDown;
-        }
     }
 
     get lineContext(): LineContext {
@@ -255,7 +246,7 @@ export class CompletionModel {
             labelLengths.push(item.textLabel.length);
         }
 
-        this._filteredItems = target.sort(this._snippetCompareFn);
+        this._filteredItems = target.sort(CompletionModel._compareCompletionItems);
         this._refilterKind = Refilter.Nothing;
         this._stats = {
             pLabelLen: labelLengths.length ? quickSelect(labelLengths.length - 0.85, labelLengths, (a, b) => a - b) : 0
@@ -278,35 +269,5 @@ export class CompletionModel {
         } else {
             return 0;
         }
-    }
-
-    private static _compareCompletionItemsSnippetsDown(
-        this: void,
-        a: StrictCompletionItem,
-        b: StrictCompletionItem
-    ): number {
-        if (a.completion.kind !== b.completion.kind) {
-            if (a.completion.kind === CompletionItemKind.Snippet) {
-                return 1;
-            } else if (b.completion.kind === CompletionItemKind.Snippet) {
-                return -1;
-            }
-        }
-        return CompletionModel._compareCompletionItems(a, b);
-    }
-
-    private static _compareCompletionItemsSnippetsUp(
-        this: void,
-        a: StrictCompletionItem,
-        b: StrictCompletionItem
-    ): number {
-        if (a.completion.kind !== b.completion.kind) {
-            if (a.completion.kind === CompletionItemKind.Snippet) {
-                return -1;
-            } else if (b.completion.kind === CompletionItemKind.Snippet) {
-                return 1;
-            }
-        }
-        return CompletionModel._compareCompletionItems(a, b);
     }
 }

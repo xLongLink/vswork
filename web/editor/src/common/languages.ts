@@ -393,8 +393,7 @@ export const enum CompletionItemKind {
     TypeParameter,
     User,
     Issue,
-    Tool,
-    Snippet // <- highest value (used for compare!)
+    Tool
 }
 
 /**
@@ -420,7 +419,6 @@ export const CompletionItemKinds = (() => {
     byKind.set(CompletionItemKind.Constant, Codicon.symbolConstant);
     byKind.set(CompletionItemKind.EnumMember, Codicon.symbolEnumMember);
     byKind.set(CompletionItemKind.Keyword, Codicon.symbolKeyword);
-    byKind.set(CompletionItemKind.Snippet, Codicon.symbolSnippet);
     byKind.set(CompletionItemKind.Text, Codicon.symbolText);
     byKind.set(CompletionItemKind.Color, Codicon.symbolColor);
     byKind.set(CompletionItemKind.File, Codicon.symbolFile);
@@ -505,8 +503,6 @@ export const CompletionItemKinds = (() => {
                 return localize('suggestWidget.kind.issue', 'Issue');
             case CompletionItemKind.Tool:
                 return localize('suggestWidget.kind.tool', 'Tool');
-            case CompletionItemKind.Snippet:
-                return localize('suggestWidget.kind.snippet', 'Snippet');
             default:
                 return '';
         }
@@ -532,7 +528,6 @@ export const CompletionItemKinds = (() => {
     data.set('enum-member', CompletionItemKind.EnumMember);
     data.set('enumMember', CompletionItemKind.EnumMember);
     data.set('keyword', CompletionItemKind.Keyword);
-    data.set('snippet', CompletionItemKind.Snippet);
     data.set('text', CompletionItemKind.Text);
     data.set('color', CompletionItemKind.Color);
     data.set('file', CompletionItemKind.File);
@@ -583,12 +578,7 @@ export const enum CompletionItemInsertTextRule {
      * Adjust whitespace/indentation of multiline insert texts to
      * match the current line indentation.
      */
-    KeepWhitespace = 0b001,
-
-    /**
-     * `insertText` is a snippet.
-     */
-    InsertAsSnippet = 0b100
+    KeepWhitespace = 0b001
 }
 
 export interface CompletionItemRanges {
@@ -597,7 +587,7 @@ export interface CompletionItemRanges {
 }
 
 /**
- * A completion item represents a text snippet that is
+ * A completion item represents text that is
  * proposed to complete text that is being typed.
  */
 export interface CompletionItem {
@@ -645,7 +635,7 @@ export interface CompletionItem {
      */
     preselect?: boolean;
     /**
-     * A string or snippet that should be inserted in a document when selecting
+     * A string that should be inserted in a document when selecting
      * this completion.
      */
     insertText: string;
@@ -868,16 +858,14 @@ export class SelectedSuggestionInfo {
     constructor(
         public readonly range: IRange,
         public readonly text: string,
-        public readonly completionKind: CompletionItemKind,
-        public readonly isSnippetText: boolean
+        public readonly completionKind: CompletionItemKind
     ) {}
 
     public equals(other: SelectedSuggestionInfo): boolean {
         return (
             Range.lift(this.range).equalsRange(other.range) &&
             this.text === other.text &&
-            this.completionKind === other.completionKind &&
-            this.isSnippetText === other.isSnippetText
+            this.completionKind === other.completionKind
         );
     }
 }
@@ -888,10 +876,8 @@ export interface InlineCompletion {
      * If the text contains a line break, the range must end at the end of a line.
      * If existing text should be replaced, the existing text must be a prefix of the text to insert.
      *
-     * The text can also be a snippet. In that case, a preview with default parameters is shown.
-     * When accepting the suggestion, the full snippet is inserted.
      */
-    readonly insertText: string | { snippet: string } | undefined;
+    readonly insertText: string | undefined;
 
     /**
      * The range to replace.
@@ -1291,7 +1277,7 @@ export interface DocumentPasteEdit {
     readonly kind: HierarchicalKind;
     readonly handledMimeType?: string;
     yieldTo?: readonly DropYieldTo[];
-    insertText: string | { readonly snippet: string };
+    insertText: string;
     additionalEdit?: WorkspaceEdit;
 }
 
@@ -2330,7 +2316,7 @@ export interface IWorkspaceFileEdit {
 
 export interface IWorkspaceTextEdit {
     resource: URI;
-    textEdit: TextEdit & { insertAsSnippet?: boolean; keepWhitespace?: boolean };
+    textEdit: TextEdit;
     versionId: number | undefined;
     metadata?: WorkspaceEditMetadata;
 }
@@ -2868,7 +2854,7 @@ export interface DocumentDropEdit {
     readonly kind: HierarchicalKind | undefined;
     readonly handledMimeType?: string;
     readonly yieldTo?: readonly DropYieldTo[];
-    insertText: string | { readonly snippet: string };
+    insertText: string;
     additionalEdit?: WorkspaceEdit;
 }
 

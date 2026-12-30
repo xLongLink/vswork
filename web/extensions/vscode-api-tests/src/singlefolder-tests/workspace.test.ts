@@ -1355,52 +1355,6 @@ suite('vscode API - workspace', () => {
         }
     });
 
-    test('SnippetString in WorkspaceEdit', async function (): Promise<void> {
-        const file = await createRandomFile('hello\nworld');
-
-        const document = await vscode.workspace.openTextDocument(file);
-        const edt = await vscode.window.showTextDocument(document);
-
-        assert.ok(edt === vscode.window.activeTextEditor);
-
-        const we = new vscode.WorkspaceEdit();
-        we.set(document.uri, [
-            new vscode.SnippetTextEdit(new vscode.Range(0, 0, 0, 0), new vscode.SnippetString('${1:foo}${2:bar}'))
-        ]);
-        const success = await vscode.workspace.applyEdit(we);
-        if (edt !== vscode.window.activeTextEditor) {
-            return this.skip();
-        }
-
-        assert.ok(success);
-        assert.strictEqual(document.getText(), 'foobarhello\nworld');
-        assert.deepStrictEqual(edt.selections, [new vscode.Selection(0, 0, 0, 3)]);
-    });
-
-    test('SnippetString in WorkspaceEdit with keepWhitespace', async function (): Promise<void> {
-        const file = await createRandomFile('This is line 1\n  ');
-
-        const document = await vscode.workspace.openTextDocument(file);
-        const edt = await vscode.window.showTextDocument(document);
-
-        assert.ok(edt === vscode.window.activeTextEditor);
-
-        const snippetText = new vscode.SnippetTextEdit(
-            new vscode.Range(1, 3, 1, 3),
-            new vscode.SnippetString('This is line 2\n  This is line 3')
-        );
-        snippetText.keepWhitespace = true;
-        const we = new vscode.WorkspaceEdit();
-        we.set(document.uri, [snippetText]);
-        const success = await vscode.workspace.applyEdit(we);
-        if (edt !== vscode.window.activeTextEditor) {
-            return this.skip();
-        }
-
-        assert.ok(success);
-        assert.strictEqual(document.getText(), 'This is line 1\n  This is line 2\n  This is line 3');
-    });
-
     test('Support creating binary files in a WorkspaceEdit', async function (): Promise<void> {
         const fileUri = vscode.Uri.parse(`${testFs.scheme}:/${rndName()}`);
         const data = Buffer.from('Hello Binary Files');

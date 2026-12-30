@@ -298,7 +298,7 @@ export class PerfModelContentProvider implements ITextModelContentProvider {
                 undefined
             ]);
             table.push([
-                'init keybindings, snippets & extensions from settings sync service',
+                'init keybindings & extensions from settings sync service',
                 metrics.timers.ellapsedOtherUserDataInit,
                 '[renderer]',
                 undefined

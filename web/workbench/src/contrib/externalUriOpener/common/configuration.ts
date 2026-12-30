@@ -47,7 +47,6 @@ export const externalUriOpenersConfigurationNode: IConfigurationNode = {
                 'externalUriOpeners',
                 'Configure the opener to use for external URIs (http, https).'
             ),
-            defaultSnippets: [{ body: { 'example.com': '$1' } }],
             additionalProperties: {
                 anyOf: [
                     {

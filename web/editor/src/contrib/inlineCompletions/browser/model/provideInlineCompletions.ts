@@ -3,14 +3,13 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { assertNever } from '@vswork/core/common/assert.js';
 import { AsyncIterableProducer } from '@vswork/core/common/async.js';
 import { CachedFunction } from '@vswork/core/common/cache.js';
 import { CancellationToken, CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { groupByMap } from '@vswork/core/common/collections.js';
 import { BugIndicatingError, onUnexpectedError, onUnexpectedExternalError } from '@vswork/core/common/errors.js';
 import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
-import { hasKey, isDefined } from '@vswork/core/common/types.js';
+import { isDefined } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { prefixedUuid } from '@vswork/core/common/uuid.js';
 import { ICommandService } from '@vswork/platform/commands/common/commands.js';
@@ -39,7 +38,6 @@ import { ILanguageConfigurationService } from '../../../../common/languages/lang
 import { ITextModel } from '../../../../common/model.js';
 import { fixBracketsInLine } from '../../../../common/model/bracketPairsTextModelPart/fixBrackets.js';
 import { EditDeltaInfo } from '../../../../common/textModelEditSource.js';
-import { SnippetParser, Text } from '../../../snippet/browser/snippetParser.js';
 import { ErrorResult, getReadonlyEmptyArray } from '../utils.js';
 import { InlineCompletionViewData, InlineCompletionViewKind } from '../view/inlineEdits/inlineEditsViewInterface.js';
 import { InlineSuggestionEditKind } from './editKind.js';
@@ -231,70 +229,21 @@ function toInlineSuggestData(
     if (inlineCompletion.jumpToPosition !== undefined) {
         action = { kind: 'jumpTo', position: Position.lift(inlineCompletion.jumpToPosition), uri };
     } else if (inlineCompletion.insertText !== undefined) {
-        let insertText: string;
-        let snippetInfo: SnippetInfo | undefined;
+        let insertText = inlineCompletion.insertText;
         let range = inlineCompletion.range ? Range.lift(inlineCompletion.range) : defaultReplaceRange;
-
-        if (typeof inlineCompletion.insertText === 'string') {
-            insertText = inlineCompletion.insertText;
-
-            if (languageConfigurationService && inlineCompletion.completeBracketPairs) {
-                insertText = closeBrackets(
-                    insertText,
-                    range.getStartPosition(),
-                    textModel,
-                    languageConfigurationService
+        if (languageConfigurationService && inlineCompletion.completeBracketPairs) {
+            insertText = closeBrackets(insertText, range.getStartPosition(), textModel, languageConfigurationService);
+            const diff = insertText.length - inlineCompletion.insertText.length;
+            if (diff !== 0) {
+                range = new Range(
+                    range.startLineNumber,
+                    range.startColumn,
+                    range.endLineNumber,
+                    range.endColumn + diff
                 );
-
-                // Modify range depending on if brackets are added or removed
-                const diff = insertText.length - inlineCompletion.insertText.length;
-                if (diff !== 0) {
-                    range = new Range(
-                        range.startLineNumber,
-                        range.startColumn,
-                        range.endLineNumber,
-                        range.endColumn + diff
-                    );
-                }
             }
-
-            snippetInfo = undefined;
-        } else if (hasKey(inlineCompletion.insertText, { snippet: true })) {
-            const preBracketCompletionLength = inlineCompletion.insertText.snippet.length;
-
-            if (languageConfigurationService && inlineCompletion.completeBracketPairs) {
-                inlineCompletion.insertText.snippet = closeBrackets(
-                    inlineCompletion.insertText.snippet,
-                    range.getStartPosition(),
-                    textModel,
-                    languageConfigurationService
-                );
-
-                // Modify range depending on if brackets are added or removed
-                const diff = inlineCompletion.insertText.snippet.length - preBracketCompletionLength;
-                if (diff !== 0) {
-                    range = new Range(
-                        range.startLineNumber,
-                        range.startColumn,
-                        range.endLineNumber,
-                        range.endColumn + diff
-                    );
-                }
-            }
-
-            const snippet = new SnippetParser().parse(inlineCompletion.insertText.snippet);
-
-            if (snippet.children.length === 1 && snippet.children[0] instanceof Text) {
-                insertText = snippet.children[0].value;
-                snippetInfo = undefined;
-            } else {
-                insertText = snippet.toString();
-                snippetInfo = { snippet: inlineCompletion.insertText.snippet, range: range };
-            }
-        } else {
-            assertNever(inlineCompletion.insertText);
         }
-        action = { kind: 'edit', range, insertText, snippetInfo, uri, alternativeAction: undefined };
+        action = { kind: 'edit', range, insertText, uri, alternativeAction: undefined };
     } else {
         action = undefined;
         if (!inlineCompletion.hint) {
@@ -354,7 +303,6 @@ export interface IInlineSuggestDataActionEdit {
     kind: 'edit';
     range: Range;
     insertText: string;
-    snippetInfo: SnippetInfo | undefined;
     uri: URI | undefined;
     alternativeAction: InlineSuggestAlternativeAction | undefined;
 }
@@ -707,12 +655,6 @@ class InlineSuggestionsPerformance {
         }
         return JSON.stringify(deltas);
     }
-}
-
-export interface SnippetInfo {
-    snippet: string;
-    /* Could be different than the main range */
-    range: Range;
 }
 
 export enum InlineCompletionEditorType {

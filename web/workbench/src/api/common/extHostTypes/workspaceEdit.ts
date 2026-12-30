@@ -17,7 +17,6 @@ import { es5ClassCompat } from './es5ClassCompat.js';
 import { NotebookEdit } from './notebooks.js';
 import { Position } from './position.js';
 import { Range } from './range.js';
-import { SnippetTextEdit } from './snippetTextEdit.js';
 import { TextEdit } from './textEdit.js';
 
 export interface IFileOperationOptions {
@@ -32,8 +31,7 @@ export const enum FileEditType {
     File = 1,
     Text = 2,
     Cell = 3,
-    CellReplace = 5,
-    Snippet = 6
+    CellReplace = 5
 }
 
 export interface IFileOperation {
@@ -49,15 +47,6 @@ export interface IFileTextEdit {
     readonly uri: URI;
     readonly edit: TextEdit;
     readonly metadata?: vscode.WorkspaceEditEntryMetadata;
-}
-
-export interface IFileSnippetTextEdit {
-    readonly _type: FileEditType.Snippet;
-    readonly uri: URI;
-    readonly range: vscode.Range;
-    readonly edit: vscode.SnippetString;
-    readonly metadata?: vscode.WorkspaceEditEntryMetadata;
-    readonly keepWhitespace?: boolean;
 }
 
 export interface IFileCellEdit {
@@ -76,7 +65,7 @@ export interface ICellEdit {
     readonly cells: vscode.NotebookCellData[];
 }
 
-export type WorkspaceEditEntry = IFileOperation | IFileTextEdit | IFileSnippetTextEdit | IFileCellEdit | ICellEdit;
+export type WorkspaceEditEntry = IFileOperation | IFileTextEdit | IFileCellEdit | ICellEdit;
 
 @es5ClassCompat
 export class WorkspaceEdit implements vscode.WorkspaceEdit {
@@ -183,11 +172,8 @@ export class WorkspaceEdit implements vscode.WorkspaceEdit {
         return this._edits.some((edit) => edit._type === FileEditType.Text && edit.uri.toString() === uri.toString());
     }
 
-    set(uri: URI, edits: ReadonlyArray<TextEdit | SnippetTextEdit>): void;
-    set(
-        uri: URI,
-        edits: ReadonlyArray<[TextEdit | SnippetTextEdit, vscode.WorkspaceEditEntryMetadata | undefined]>
-    ): void;
+    set(uri: URI, edits: ReadonlyArray<TextEdit>): void;
+    set(uri: URI, edits: ReadonlyArray<[TextEdit, vscode.WorkspaceEditEntryMetadata | undefined]>): void;
     set(uri: URI, edits: readonly NotebookEdit[]): void;
     set(uri: URI, edits: ReadonlyArray<[NotebookEdit, vscode.WorkspaceEditEntryMetadata | undefined]>): void;
 
@@ -198,19 +184,17 @@ export class WorkspaceEdit implements vscode.WorkspaceEdit {
             | undefined
             | ReadonlyArray<
                   | TextEdit
-                  | SnippetTextEdit
                   | NotebookEdit
                   | [NotebookEdit, vscode.WorkspaceEditEntryMetadata | undefined]
-                  | [TextEdit | SnippetTextEdit, vscode.WorkspaceEditEntryMetadata | undefined]
+                  | [TextEdit, vscode.WorkspaceEditEntryMetadata | undefined]
               >
     ): void {
         if (!edits) {
-            // remove all text, snippet, or notebook edits for `uri`
+            // remove all text or notebook edits for `uri`
             for (let i = 0; i < this._edits.length; i++) {
                 const element = this._edits[i];
                 switch (element._type) {
                     case FileEditType.Text:
-                    case FileEditType.Snippet:
                     case FileEditType.Cell:
                     case FileEditType.CellReplace:
                         if (element.uri.toString() === uri.toString()) {
@@ -226,7 +210,7 @@ export class WorkspaceEdit implements vscode.WorkspaceEdit {
                 if (!editOrTuple) {
                     continue;
                 }
-                let edit: TextEdit | SnippetTextEdit | NotebookEdit;
+                let edit: TextEdit | NotebookEdit;
                 let metadata: vscode.WorkspaceEditEntryMetadata | undefined;
                 if (Array.isArray(editOrTuple)) {
                     edit = editOrTuple[0];
@@ -242,15 +226,6 @@ export class WorkspaceEdit implements vscode.WorkspaceEdit {
                     } else {
                         this.replaceNotebookCells(uri, edit.range, edit.newCells, metadata);
                     }
-                } else if (SnippetTextEdit.isSnippetTextEdit(edit)) {
-                    this._edits.push({
-                        _type: FileEditType.Snippet,
-                        uri,
-                        range: edit.range,
-                        edit: edit.snippet,
-                        metadata,
-                        keepWhitespace: edit.keepWhitespace
-                    });
                 } else {
                     this._edits.push({ _type: FileEditType.Text, uri, edit, metadata });
                 }

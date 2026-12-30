@@ -123,7 +123,6 @@ const quickFixExtensionPoint = ExtensionsRegistry.registerExtensionPoint<ITermin
             type: 'object',
             additionalProperties: false,
             required: ['id', 'commandLineMatcher', 'outputMatcher', 'commandExitResult'],
-            defaultSnippets: [{ body: { id: '$1', commandLineMatcher: '$2', outputMatcher: '$3', exitStatus: '$4' } }],
             properties: {
                 id: {
                     description: localize(

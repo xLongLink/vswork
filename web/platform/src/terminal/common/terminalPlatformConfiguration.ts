@@ -129,8 +129,7 @@ const terminalPlatformConfiguration: IConfigurationNode = {
             ),
             type: ['object', 'null'],
             default: null,
-            anyOf: [{ type: 'null' }, terminalAutomationProfileSchema],
-            defaultSnippets: [{ body: { path: '${1}', icon: '${2}' } }]
+            anyOf: [{ type: 'null' }, terminalAutomationProfileSchema]
         },
         [TerminalSettingId.AutomationProfileMacOs]: {
             restricted: true,
@@ -140,8 +139,7 @@ const terminalPlatformConfiguration: IConfigurationNode = {
             ),
             type: ['object', 'null'],
             default: null,
-            anyOf: [{ type: 'null' }, terminalAutomationProfileSchema],
-            defaultSnippets: [{ body: { path: '${1}', icon: '${2}' } }]
+            anyOf: [{ type: 'null' }, terminalAutomationProfileSchema]
         },
         [TerminalSettingId.AutomationProfileWindows]: {
             restricted: true,
@@ -152,8 +150,7 @@ const terminalPlatformConfiguration: IConfigurationNode = {
             ),
             type: ['object', 'null'],
             default: null,
-            anyOf: [{ type: 'null' }, terminalAutomationProfileSchema],
-            defaultSnippets: [{ body: { path: '${1}', icon: '${2}' } }]
+            anyOf: [{ type: 'null' }, terminalAutomationProfileSchema]
         },
         [TerminalSettingId.ProfilesWindows]: {
             restricted: true,

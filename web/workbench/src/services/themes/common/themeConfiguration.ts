@@ -137,8 +137,7 @@ const colorCustomizationsSchema: IConfigurationPropertySchema = {
     type: 'object',
     description: nls.localize('workbenchColors', 'Overrides colors from the currently selected color theme.'),
     allOf: [{ $ref: workbenchColorsSchemaId }],
-    default: {},
-    defaultSnippets: [{ body: {} }]
+    default: {}
 };
 const fileIconThemeSettingSchema: IConfigurationPropertySchema = {
     type: ['string', 'null'],

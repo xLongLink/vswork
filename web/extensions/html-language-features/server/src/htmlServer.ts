@@ -4,6 +4,7 @@
  *--------------------------------------------------------------------------------------------*/
 
 import {
+    InsertTextFormat,
     CancellationToken,
     ColorPresentationRequest,
     ConfigurationParams,
@@ -140,7 +141,6 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 
     let diagnosticsSupport: DiagnosticsSupport | undefined;
 
-    let clientSnippetSupport = false;
     let dynamicFormatterRegistration = false;
     let scopedSettingsSupport = false;
     let workspaceFoldersSupport = false;
@@ -236,7 +236,6 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
         });
 
         const { textDocument, workspace: workspaceCapabilities } = params.capabilities;
-        clientSnippetSupport = textDocument?.completion?.completionItem?.snippetSupport ?? false;
         dynamicFormatterRegistration =
             !!textDocument?.rangeFormatting?.dynamicRegistration &&
             typeof initializationOptions.provideFormatter !== 'boolean';
@@ -253,9 +252,7 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 
         const capabilities: ServerCapabilities = {
             textDocumentSync: TextDocumentSyncKind.Incremental,
-            completionProvider: clientSnippetSupport
-                ? { resolveProvider: true, triggerCharacters: ['.', ':', '<', '"', '=', '/'] }
-                : undefined,
+            completionProvider: { resolveProvider: true, triggerCharacters: ['.', ':', '<', '"', '=', '/'] },
             hoverProvider: true,
             documentHighlightProvider: true,
             documentRangeFormattingProvider: initializationOptions?.provideFormatter === true,
@@ -380,7 +377,11 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 
                 const settings = await getDocumentSettings(document, () => doComplete.length > 2);
                 const documentContext = getDocumentContext(document.uri, workspaceFolders);
-                return doComplete(document, textDocumentPosition.position, documentContext, settings);
+                const result = await doComplete(document, textDocumentPosition.position, documentContext, settings);
+                result.items = result.items.filter(
+                    (item) => !item.insertTextFormat || item.insertTextFormat === InsertTextFormat.PlainText
+                );
+                return result;
             },
             null,
             `Error while computing completions for ${textDocumentPosition.textDocument.uri}`,

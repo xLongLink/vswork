@@ -20,7 +20,6 @@ import {
     Range,
     SemanticTokens,
     SemanticTokensLegend,
-    SnippetString,
     TextDocument,
     TextEdit,
     window,
@@ -293,7 +292,6 @@ export async function startClient(
     }
 
     const regionCompletionRegExpr = /^(\s*)(<(!(-(-\s*(#\w*)?)?)?)?)?$/;
-    const htmlSnippetCompletionRegExpr = /^(\s*)(<(h(t(m(l)?)?)?)?)?$/;
     toDispose.push(
         languages.registerCompletionItemProvider(documentSelector, {
             provideCompletionItems(doc, pos) {
@@ -302,45 +300,20 @@ export async function startClient(
                 const match = lineUntilPos.match(regionCompletionRegExpr);
                 if (match) {
                     const range = new Range(new Position(pos.line, match[1].length), pos);
-                    const beginProposal = new CompletionItem('#region', CompletionItemKind.Snippet);
+                    const beginProposal = new CompletionItem('#region', CompletionItemKind.Text);
                     beginProposal.range = range;
-                    beginProposal.insertText = new SnippetString('<!-- #region $1-->');
+                    beginProposal.insertText = '<!-- #region -->';
                     beginProposal.documentation = l10n.t('Folding Region Start');
                     beginProposal.filterText = match[2];
                     beginProposal.sortText = 'za';
                     results.push(beginProposal);
-                    const endProposal = new CompletionItem('#endregion', CompletionItemKind.Snippet);
+                    const endProposal = new CompletionItem('#endregion', CompletionItemKind.Text);
                     endProposal.range = range;
-                    endProposal.insertText = new SnippetString('<!-- #endregion -->');
+                    endProposal.insertText = '<!-- #endregion -->';
                     endProposal.documentation = l10n.t('Folding Region End');
                     endProposal.filterText = match[2];
                     endProposal.sortText = 'zb';
                     results.push(endProposal);
-                }
-                const match2 = lineUntilPos.match(htmlSnippetCompletionRegExpr);
-                if (match2 && doc.getText(new Range(new Position(0, 0), pos)).match(htmlSnippetCompletionRegExpr)) {
-                    const range = new Range(new Position(pos.line, match2[1].length), pos);
-                    const snippetProposal = new CompletionItem('HTML sample', CompletionItemKind.Snippet);
-                    snippetProposal.range = range;
-                    const content = [
-                        '<!DOCTYPE html>',
-                        `<html lang='\${1:en}'>`,
-                        '<head>',
-                        `\t<meta charset='utf-8'>`,
-                        `\t<meta name='viewport' content='width=device-width, initial-scale=1'>`,
-                        '\t<title>${2:Page Title}</title>',
-                        `\t<link rel='stylesheet' href='\${3:main.css}'>`,
-                        '</head>',
-                        '<body>',
-                        '\t$0',
-                        '</body>',
-                        '</html>'
-                    ].join('\n');
-                    snippetProposal.insertText = new SnippetString(content);
-                    snippetProposal.documentation = l10n.t('Simple HTML5 starting point');
-                    snippetProposal.filterText = match2[2];
-                    snippetProposal.sortText = 'za';
-                    results.push(snippetProposal);
                 }
                 return results;
             }

@@ -9,7 +9,6 @@ import { IdGenerator } from '@vswork/core/common/idGenerator.js';
 import { Lazy } from '@vswork/core/common/lazy.js';
 import { TextEditorCursorStyle } from '@vswork/editor/common/config/editorOptions.js';
 import { ISingleEditOperation } from '@vswork/editor/common/core/editOperation.js';
-import { IRange } from '@vswork/editor/common/core/range.js';
 import { IExtensionDescription } from '@vswork/platform/extensions/common/extensions.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import type * as vscode from 'vscode';
@@ -25,7 +24,6 @@ import {
     Position,
     Range,
     Selection,
-    SnippetString,
     TextEditorLineNumbersStyle,
     TextEditorRevealType
 } from './extHostTypes.js';
@@ -513,55 +511,6 @@ export class ExtHostTextEditor {
                 const edit = new TextEditorEdit(document.value, options);
                 callback(edit);
                 return owner._applyEdit(edit);
-            },
-            // --- snippet edit
-            insertSnippet(
-                snippet: SnippetString,
-                where?: Position | readonly Position[] | Range | readonly Range[],
-                options: { undoStopBefore: boolean; undoStopAfter: boolean; keepWhitespace?: boolean } = {
-                    undoStopBefore: true,
-                    undoStopAfter: true
-                }
-            ): Promise<boolean> {
-                if (owner._disposed) {
-                    return Promise.reject(new Error('TextEditor#insertSnippet not possible on closed editors'));
-                }
-                let ranges: IRange[];
-
-                if (!where || (Array.isArray(where) && where.length === 0)) {
-                    ranges = owner._selections.map((range) => TypeConverters.Range.from(range));
-                } else if (where instanceof Position) {
-                    const { lineNumber, column } = TypeConverters.Position.from(where);
-                    ranges = [
-                        {
-                            startLineNumber: lineNumber,
-                            startColumn: column,
-                            endLineNumber: lineNumber,
-                            endColumn: column
-                        }
-                    ];
-                } else if (where instanceof Range) {
-                    ranges = [TypeConverters.Range.from(where)];
-                } else {
-                    ranges = [];
-                    for (const posOrRange of where) {
-                        if (posOrRange instanceof Range) {
-                            ranges.push(TypeConverters.Range.from(posOrRange));
-                        } else {
-                            const { lineNumber, column } = TypeConverters.Position.from(posOrRange as vscode.Position);
-                            ranges.push({
-                                startLineNumber: lineNumber,
-                                startColumn: column,
-                                endLineNumber: lineNumber,
-                                endColumn: column
-                            });
-                        }
-                    }
-                }
-                if (options.keepWhitespace === undefined) {
-                    options.keepWhitespace = false;
-                }
-                return _proxy.$tryInsertSnippet(id, document.value.version, snippet.value, ranges, options);
             },
             setDecorations(
                 decorationType: vscode.TextEditorDecorationType,

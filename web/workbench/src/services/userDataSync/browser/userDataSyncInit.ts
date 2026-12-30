@@ -22,7 +22,6 @@ import {
 } from '@vswork/platform/userDataSync/common/globalStateSync.js';
 import { KeybindingsInitializer } from '@vswork/platform/userDataSync/common/keybindingsSync.js';
 import { SettingsInitializer } from '@vswork/platform/userDataSync/common/settingsSync.js';
-import { SnippetsInitializer } from '@vswork/platform/userDataSync/common/snippetsSync.js';
 import { TasksInitializer } from '@vswork/platform/userDataSync/common/tasksSync.js';
 import {
     IUserData,
@@ -225,7 +224,7 @@ export class UserDataSyncInitializer implements IUserDataInitializer {
     async initializeOtherResources(): Promise<void> {
         try {
             this.logService.trace(`UserDataInitializationService#initializeOtherResources`);
-            await this.initialize([SyncResource.Keybindings, SyncResource.Snippets, SyncResource.Tasks]);
+            await this.initialize([SyncResource.Keybindings, SyncResource.Tasks]);
         } finally {
             this.initializationFinished.open();
         }
@@ -283,15 +282,6 @@ export class UserDataSyncInitializer implements IUserDataInitializer {
                 );
             case SyncResource.Tasks:
                 return new TasksInitializer(
-                    this.fileService,
-                    this.userDataProfilesService,
-                    this.environmentService,
-                    this.logService,
-                    this.storageService,
-                    this.uriIdentityService
-                );
-            case SyncResource.Snippets:
-                return new SnippetsInitializer(
                     this.fileService,
                     this.userDataProfilesService,
                     this.environmentService,

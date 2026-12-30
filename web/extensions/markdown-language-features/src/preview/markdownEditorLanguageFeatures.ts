@@ -91,11 +91,7 @@ export class MarkdownEditorLanguageFeatures {
                     label,
                     highlightLength: label.toLowerCase().startsWith(normalizedPrefix) ? prefix.length : 0,
                     detail: item.detail ?? (typeof item.label === 'string' ? undefined : item.label.description),
-                    type: item.kind === undefined ? undefined : vscode.CompletionItemKind[item.kind],
-                    unsupported:
-                        item.insertText instanceof vscode.SnippetString
-                            ? vscode.l10n.t('Snippet editing is not supported in the rich editor yet.')
-                            : undefined
+                    type: item.kind === undefined ? undefined : vscode.CompletionItemKind[item.kind]
                 });
             }
             return { items, incomplete: !!list.isIncomplete };
@@ -132,9 +128,6 @@ export class MarkdownEditorLanguageFeatures {
                     completionIdentity(this.#document, position, original)
             ) {
                 throw new Error(vscode.l10n.t('The completion list changed. Request suggestions again.'));
-            }
-            if (item.insertText instanceof vscode.SnippetString) {
-                throw new Error(vscode.l10n.t('Snippet editing is not supported in the rich editor yet.'));
             }
             const label = typeof item.label === 'string' ? item.label : item.label.label;
             const text = item.textEdit?.newText ?? item.insertText ?? label;

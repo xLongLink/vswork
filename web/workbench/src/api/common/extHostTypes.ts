@@ -25,7 +25,6 @@ import { Location } from './extHostTypes/location.js';
 import { MarkdownString } from './extHostTypes/markdownString.js';
 import { Position } from './extHostTypes/position.js';
 import { Range } from './extHostTypes/range.js';
-import { SnippetString } from './extHostTypes/snippetString.js';
 import { SymbolKind, SymbolTag } from './extHostTypes/symbolInformation.js';
 import { TextEdit } from './extHostTypes/textEdit.js';
 import { WorkspaceEdit } from './extHostTypes/workspaceEdit.js';
@@ -52,8 +51,6 @@ export {
 export { Position } from './extHostTypes/position.js';
 export { Range } from './extHostTypes/range.js';
 export { Selection } from './extHostTypes/selection.js';
-export { SnippetString } from './extHostTypes/snippetString.js';
-export { SnippetTextEdit } from './extHostTypes/snippetTextEdit.js';
 export { SymbolInformation, SymbolKind, SymbolTag } from './extHostTypes/symbolInformation.js';
 export { EndOfLine, TextEdit } from './extHostTypes/textEdit.js';
 export { FileEditType, WorkspaceEdit } from './extHostTypes/workspaceEdit.js';
@@ -533,7 +530,6 @@ export enum CompletionItemKind {
     Value = 11,
     Enum = 12,
     Keyword = 13,
-    Snippet = 14,
     Color = 15,
     File = 16,
     Reference = 17,
@@ -568,7 +564,7 @@ export class CompletionItem implements vscode.CompletionItem {
     sortText?: string;
     filterText?: string;
     preselect?: boolean;
-    insertText?: string | SnippetString;
+    insertText?: string;
     keepWhitespace?: boolean;
     range?: Range | { inserting: Range; replacing: Range };
     commitCharacters?: string[];
@@ -1846,13 +1842,13 @@ export class DocumentDropEdit {
 
     id: string | undefined;
 
-    insertText: string | SnippetString;
+    insertText: string;
 
     additionalEdit?: WorkspaceEdit;
 
     kind?: DocumentDropOrPasteEditKind;
 
-    constructor(insertText: string | SnippetString, title?: string, kind?: DocumentDropOrPasteEditKind) {
+    constructor(insertText: string, title?: string, kind?: DocumentDropOrPasteEditKind) {
         this.insertText = insertText;
         this.title = title;
         this.kind = kind;
@@ -1893,11 +1889,11 @@ DocumentDropOrPasteEditKind.TextUpdateImports = DocumentDropOrPasteEditKind.Text
 
 export class DocumentPasteEdit {
     title: string;
-    insertText: string | SnippetString;
+    insertText: string;
     additionalEdit?: WorkspaceEdit;
     kind: DocumentDropOrPasteEditKind;
 
-    constructor(insertText: string | SnippetString, title: string, kind: DocumentDropOrPasteEditKind) {
+    constructor(insertText: string, title: string, kind: DocumentDropOrPasteEditKind) {
         this.title = title;
         this.insertText = insertText;
         this.kind = kind;

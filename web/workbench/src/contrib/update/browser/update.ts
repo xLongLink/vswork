@@ -357,7 +357,7 @@ export class SwitchProductQualityContribution extends Disposable implements IWor
                                 ),
                                 detail: nls.localize(
                                     'selectSyncService.detail',
-                                    'The Insiders version of VS Code will synchronize your settings, keybindings, extensions, snippets and UI State using separate insiders settings sync service by default.'
+                                    'The Insiders version of VS Code will synchronize your settings, keybindings, extensions and UI State using separate insiders settings sync service by default.'
                                 ),
                                 buttons: [
                                     {

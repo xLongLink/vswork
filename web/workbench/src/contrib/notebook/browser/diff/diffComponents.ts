@@ -24,7 +24,6 @@ import { IModelService } from '@vswork/editor/common/services/model.js';
 import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
 import { ContextMenuController } from '@vswork/editor/contrib/contextmenu/browser/contextmenu.js';
-import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import { SuggestController } from '@vswork/editor/contrib/suggest/browser/suggestController.js';
 import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import { getFlatActionBarActions } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
@@ -43,7 +42,6 @@ import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { AccessibilityVerbositySettingId } from '../../../accessibility/browser/accessibilityConfiguration.js';
 import { MenuPreventer } from '../../../codeEditor/browser/menuPreventer.js';
 import { SelectionClipboardContributionID } from '../../../codeEditor/browser/selectionClipboard.js';
-import { TabCompletionController } from '../../../snippets/browser/tabCompletion.js';
 import { getFormattedMetadataJSON } from '../../common/model/notebookCellTextModel.js';
 import { CellEditType, CellUri, NotebookCellMetadata } from '../../common/notebookCommon.js';
 import { collapsedIcon, expandedIcon } from '../notebookIcons.js';
@@ -88,9 +86,7 @@ export function getOptimizedNestedCodeEditorWidgetOptions(): ICodeEditorWidgetOp
             MenuPreventer.ID,
             SelectionClipboardContributionID,
             ContextMenuController.ID,
-            SuggestController.ID,
-            SnippetController2.ID,
-            TabCompletionController.ID
+            SuggestController.ID
         ])
     };
 }

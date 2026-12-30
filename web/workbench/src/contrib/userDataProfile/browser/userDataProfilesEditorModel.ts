@@ -60,10 +60,6 @@ import {
     SettingsResource,
     SettingsResourceTreeItem
 } from '../../../services/userDataProfile/browser/settingsResource.js';
-import {
-    SnippetsResource,
-    SnippetsResourceTreeItem
-} from '../../../services/userDataProfile/browser/snippetsResource.js';
 import { TasksResource, TasksResourceTreeItem } from '../../../services/userDataProfile/browser/tasksResource.js';
 import {
     IProfileResourceChildTreeItem,
@@ -87,7 +83,6 @@ export type ChangeEvent = {
     readonly copyFlags?: boolean;
     readonly preview?: boolean;
     readonly profile?: boolean;
-    readonly snippets?: boolean;
     readonly disabled?: boolean;
     readonly newWindowProfile?: boolean;
 };
@@ -267,55 +262,38 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
             this.message = localize('profileExists', 'Profile with name {0} already exists.', this.name);
             return;
         }
-        if (
-            this.flags &&
-            this.flags.settings &&
-            this.flags.keybindings &&
-            this.flags.tasks &&
-            this.flags.snippets &&
-            this.flags.mcp
-        ) {
+        if (this.flags && this.flags.settings && this.flags.keybindings && this.flags.tasks && this.flags.mcp) {
             this.message = localize('invalid configurations', 'The profile should contain at least one configuration.');
             return;
         }
         this.message = undefined;
     }
 
-    async getChildren(resourceType?: ProfileResourceType): Promise<IProfileChildElement[]> {
-        if (resourceType === undefined) {
-            const resourceTypes = [
-                ProfileResourceType.Settings,
-                ProfileResourceType.Keybindings,
-                ProfileResourceType.Tasks,
-                ProfileResourceType.Mcp,
-                ProfileResourceType.Snippets
-            ];
-            return Promise.all(
-                resourceTypes.map<Promise<IProfileResourceTypeElement>>(async (r) => {
-                    const children =
-                        r === ProfileResourceType.Settings ||
-                        r === ProfileResourceType.Keybindings ||
-                        r === ProfileResourceType.Tasks ||
-                        r === ProfileResourceType.Mcp
-                            ? await this.getChildrenForResourceType(r)
-                            : [];
-                    return {
-                        handle: r,
-                        checkbox: undefined,
-                        resourceType: r,
-                        openAction: children.length
-                            ? toAction({
-                                  id: '_open',
-                                  label: localize('open', 'Open to the Side'),
-                                  class: ThemeIcon.asClassName(Codicon.goToFile),
-                                  run: () => children[0]?.openAction?.run()
-                              })
-                            : undefined
-                    };
-                })
-            );
-        }
-        return this.getChildrenForResourceType(resourceType);
+    async getChildren(): Promise<IProfileChildElement[]> {
+        const resourceTypes = [
+            ProfileResourceType.Settings,
+            ProfileResourceType.Keybindings,
+            ProfileResourceType.Tasks,
+            ProfileResourceType.Mcp
+        ];
+        return Promise.all(
+            resourceTypes.map<Promise<IProfileResourceTypeElement>>(async (r) => {
+                const children = await this.getChildrenForResourceType(r);
+                return {
+                    handle: r,
+                    checkbox: undefined,
+                    resourceType: r,
+                    openAction: children.length
+                        ? toAction({
+                              id: '_open',
+                              label: localize('open', 'Open to the Side'),
+                              class: ThemeIcon.asClassName(Codicon.goToFile),
+                              run: () => children[0]?.openAction?.run()
+                          })
+                        : undefined
+                };
+            })
+        );
     }
 
     protected getChildrenForResourceType(_resourceType: ProfileResourceType): Promise<IProfileChildElement[]> {
@@ -338,11 +316,6 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
                 children = await this.instantiationService
                     .createInstance(KeybindingsResourceTreeItem, profile)
                     .getChildren();
-                break;
-            case ProfileResourceType.Snippets:
-                children =
-                    (await this.instantiationService.createInstance(SnippetsResourceTreeItem, profile).getChildren()) ??
-                    [];
                 break;
             case ProfileResourceType.Tasks:
                 children = await this.instantiationService.createInstance(TasksResourceTreeItem, profile).getChildren();
@@ -523,14 +496,6 @@ export class UserDataProfileElement extends AbstractUserDataProfileElement {
                 }
             })
         );
-        this._register(fileService.watch(this.profile.snippetsHome));
-        this._register(
-            fileService.onDidFilesChange((e) => {
-                if (e.affects(this.profile.snippetsHome)) {
-                    this._onDidChange.fire({ snippets: true });
-                }
-            })
-        );
     }
 
     reset(): void {
@@ -687,7 +652,6 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
         }
     }
 
-    private readonly previewProfileWatchDisposables = this._register(new DisposableStore());
     private _previewProfile: IUserDataProfile | undefined;
     get previewProfile(): IUserDataProfile | undefined {
         return this._previewProfile;
@@ -696,25 +660,11 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
         if (this._previewProfile !== profile) {
             this._previewProfile = profile;
             this._onDidChange.fire({ preview: true });
-            this.previewProfileWatchDisposables.clear();
-            if (this._previewProfile) {
-                this.previewProfileWatchDisposables.add(this.fileService.watch(this._previewProfile.snippetsHome));
-                this.previewProfileWatchDisposables.add(
-                    this.fileService.onDidFilesChange((e) => {
-                        if (!this._previewProfile) {
-                            return;
-                        }
-                        if (e.affects(this._previewProfile.snippetsHome)) {
-                            this._onDidChange.fire({ snippets: true });
-                        }
-                    })
-                );
-            }
         }
     }
 
     private getCopyFlagsFrom(copyFrom: URI | IUserDataProfile | undefined): ProfileResourceTypeFlags | undefined {
-        return copyFrom ? { settings: true, keybindings: true, snippets: true, tasks: true, mcp: true } : undefined;
+        return copyFrom ? { settings: true, keybindings: true, tasks: true, mcp: true } : undefined;
     }
 
     private async initialize(): Promise<void> {
@@ -733,7 +683,6 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
                     this.setCopyFlag(ProfileResourceType.Settings, !!this.template.settings);
                     this.setCopyFlag(ProfileResourceType.Keybindings, !!this.template.keybindings);
                     this.setCopyFlag(ProfileResourceType.Tasks, !!this.template.tasks);
-                    this.setCopyFlag(ProfileResourceType.Snippets, !!this.template.snippets);
                     this.setCopyFlag(ProfileResourceType.Mcp, !!this.template.mcp);
                     this._onDidChange.fire({ copyFromInfo: true });
                 }
@@ -750,7 +699,6 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
                 this.setCopyFlag(ProfileResourceType.Settings, true);
                 this.setCopyFlag(ProfileResourceType.Keybindings, true);
                 this.setCopyFlag(ProfileResourceType.Tasks, true);
-                this.setCopyFlag(ProfileResourceType.Snippets, true);
                 this.setCopyFlag(ProfileResourceType.Mcp, true);
                 this._onDidChange.fire({ copyFromInfo: true });
                 return;
@@ -765,7 +713,6 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
             this.setCopyFlag(ProfileResourceType.Settings, false);
             this.setCopyFlag(ProfileResourceType.Keybindings, false);
             this.setCopyFlag(ProfileResourceType.Tasks, false);
-            this.setCopyFlag(ProfileResourceType.Snippets, false);
             this.setCopyFlag(ProfileResourceType.Mcp, false);
             this._onDidChange.fire({ copyFromInfo: true });
         } finally {
@@ -796,22 +743,6 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
         }
         await this.templatePromise;
         return this.template;
-    }
-
-    hasResource(resourceType: ProfileResourceType): boolean {
-        if (this.template) {
-            switch (resourceType) {
-                case ProfileResourceType.Settings:
-                    return !!this.template.settings;
-                case ProfileResourceType.Keybindings:
-                    return !!this.template.keybindings;
-                case ProfileResourceType.Snippets:
-                    return !!this.template.snippets;
-                case ProfileResourceType.Tasks:
-                    return !!this.template.tasks;
-            }
-        }
-        return true;
     }
 
     getCopyFlag(key: ProfileResourceType): boolean {
@@ -886,14 +817,6 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
                     await this.instantiationService
                         .createInstance(KeybindingsResource)
                         .apply(profileTemplate.keybindings, profile);
-                    return this.getChildrenFromProfile(profile, resourceType);
-                }
-                return [];
-            case ProfileResourceType.Snippets:
-                if (profileTemplate.snippets) {
-                    await this.instantiationService
-                        .createInstance(SnippetsResource)
-                        .apply(profileTemplate.snippets, profile);
                     return this.getChildrenFromProfile(profile, resourceType);
                 }
                 return [];

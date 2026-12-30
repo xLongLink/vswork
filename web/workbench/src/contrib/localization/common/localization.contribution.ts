@@ -43,16 +43,6 @@ export class BaseLocalizationWorkbenchContribution extends Disposable implements
                 items: {
                     type: 'object',
                     required: ['languageId', 'translations'],
-                    defaultSnippets: [
-                        {
-                            body: {
-                                languageId: '',
-                                languageName: '',
-                                localizedLanguageName: '',
-                                translations: [{ id: 'vscode', path: '' }]
-                            }
-                        }
-                    ],
                     properties: {
                         languageId: {
                             description: localize(
@@ -105,8 +95,7 @@ export class BaseLocalizationWorkbenchContribution extends Disposable implements
                                             'A relative path to a file containing translations for the language.'
                                         )
                                     }
-                                },
-                                defaultSnippets: [{ body: { id: '', path: '' } }]
+                                }
                             }
                         }
                     }

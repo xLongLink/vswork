@@ -8,6 +8,7 @@ import { CancellationError, isCancellationError, onUnexpectedExternalError } fro
 import { FuzzyScore } from '@vswork/core/common/filters.js';
 import { DisposableStore, IDisposable, isDisposable } from '@vswork/core/common/lifecycle.js';
 import { StopWatch } from '@vswork/core/common/stopwatch.js';
+import { getLeadingWhitespace } from '@vswork/core/common/strings.js';
 import { assertType } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
@@ -28,7 +29,6 @@ import * as languages from '../../../common/languages.js';
 import { ITextModel } from '../../../common/model.js';
 import { ILanguageFeaturesService } from '../../../common/services/languageFeatures.js';
 import { ITextModelService } from '../../../common/services/resolverService.js';
-import { SnippetParser } from '../../snippet/browser/snippetParser.js';
 
 export const Context = {
     Visible: historyNavigationVisible,
@@ -87,6 +87,21 @@ export const Context = {
 export const suggestWidgetStatusbarMenu = new MenuId('suggestWidgetStatusBar');
 
 export class CompletionItem {
+    getInsertText(model: ITextModel, start: IPosition): string {
+        const { insertText, insertTextRules } = this.completion;
+        if (insertTextRules && insertTextRules & languages.CompletionItemInsertTextRule.KeepWhitespace) {
+            return insertText;
+        }
+        if (!/[\r\n]/.test(insertText)) {
+            return model.normalizeIndentation(insertText);
+        }
+        const indent = getLeadingWhitespace(model.getLineContent(start.lineNumber), 0, start.column - 1);
+        return insertText
+            .split(/\r\n|\r|\n/)
+            .map((part, index) => model.normalizeIndentation(index === 0 ? part : indent + part))
+            .join(model.getEOL());
+    }
+
     _brand!: 'ISuggestionItem';
 
     //
@@ -213,17 +228,10 @@ export class CompletionItem {
     }
 }
 
-export const enum SnippetSortOrder {
-    Top,
-    Inline,
-    Bottom
-}
-
 export class CompletionOptions {
     static readonly default = new CompletionOptions();
 
     constructor(
-        readonly snippetSortOrder = SnippetSortOrder.Bottom,
         readonly kindFilter = new Set<languages.CompletionItemKind>(),
         readonly providerFilter = new Set<languages.CompletionItemProvider>(),
         readonly providerItemsToReuse: ReadonlyMap<languages.CompletionItemProvider, CompletionItem[]> = new Map<
@@ -232,20 +240,6 @@ export class CompletionOptions {
         >(),
         readonly showDeprecated = true
     ) {}
-}
-
-let _snippetSuggestSupport: languages.CompletionItemProvider | undefined;
-
-export function getSnippetSuggestSupport(): languages.CompletionItemProvider | undefined {
-    return _snippetSuggestSupport;
-}
-
-export function setSnippetSuggestSupport(
-    support: languages.CompletionItemProvider | undefined
-): languages.CompletionItemProvider | undefined {
-    const old = _snippetSuggestSupport;
-    _snippetSuggestSupport = support;
-    return old;
 }
 
 export interface CompletionDurationEntry {
@@ -262,7 +256,6 @@ export interface CompletionDurations {
 export class CompletionItemModel {
     constructor(
         readonly items: CompletionItem[],
-        readonly needsClipboard: boolean,
         readonly durations: CompletionDurations,
         readonly disposable: IDisposable
     ) {}
@@ -291,7 +284,6 @@ export async function provideSuggestionItems(
     const result: CompletionItem[] = [];
     const disposables = new DisposableStore();
     const durations: CompletionDurationEntry[] = [];
-    let needsClipboard = false;
 
     const onCompletionList = (
         provider: languages.CompletionItemProvider,
@@ -317,13 +309,6 @@ export async function provideSuggestionItems(
                     suggestion.sortText =
                         typeof suggestion.label === 'string' ? suggestion.label : suggestion.label.label;
                 }
-                if (
-                    !needsClipboard &&
-                    suggestion.insertTextRules &&
-                    suggestion.insertTextRules & languages.CompletionItemInsertTextRule.InsertAsSnippet
-                ) {
-                    needsClipboard = SnippetParser.guessNeedsClipboard(suggestion.insertText);
-                }
                 result.push(new CompletionItem(position, suggestion, container, provider));
                 didAddResult = true;
             }
@@ -339,29 +324,8 @@ export async function provideSuggestionItems(
         return didAddResult;
     };
 
-    // ask for snippets in parallel to asking "real" providers. Only do something if configured to
-    // do so - no snippet filter, no special-providers-only request
-    const snippetCompletions = (async () => {
-        if (!_snippetSuggestSupport || options.kindFilter.has(languages.CompletionItemKind.Snippet)) {
-            return;
-        }
-        // we have items from a previous session that we can reuse
-        const reuseItems = options.providerItemsToReuse.get(_snippetSuggestSupport);
-        if (reuseItems) {
-            reuseItems.forEach((item) => result.push(item));
-            return;
-        }
-        if (options.providerFilter.size > 0 && !options.providerFilter.has(_snippetSuggestSupport)) {
-            return;
-        }
-        const sw = new StopWatch();
-        const list = await _snippetSuggestSupport.provideCompletionItems(model, position, context, token);
-        onCompletionList(_snippetSuggestSupport, list, sw);
-    })();
-
     // add suggestions from contributed providers - providers are ordered in groups of
     // equal score and once a group produces a result the process stops
-    // get provider groups, always add snippet suggestion provider
     for (const providerGroup of registry.orderedGroups(model)) {
         // for each support in the group ask for suggestions
         let didAddResult = false;
@@ -393,22 +357,19 @@ export async function provideSuggestionItems(
         }
     }
 
-    await snippetCompletions;
-
     if (token.isCancellationRequested) {
         disposables.dispose();
         return Promise.reject(new CancellationError());
     }
 
     return new CompletionItemModel(
-        result.sort(getSuggestionComparator(options.snippetSortOrder)),
-        needsClipboard,
+        result.sort(defaultComparator),
         { entries: durations, elapsed: sw.elapsed() },
         disposables
     );
 }
 
-function defaultComparator(a: CompletionItem, b: CompletionItem): number {
+export function defaultComparator(a: CompletionItem, b: CompletionItem): number {
     // check with 'sortText'
     if (a.sortTextLow && b.sortTextLow) {
         if (a.sortTextLow < b.sortTextLow) {
@@ -425,42 +386,6 @@ function defaultComparator(a: CompletionItem, b: CompletionItem): number {
     }
     // check with 'type'
     return a.completion.kind - b.completion.kind;
-}
-
-function snippetUpComparator(a: CompletionItem, b: CompletionItem): number {
-    if (a.completion.kind !== b.completion.kind) {
-        if (a.completion.kind === languages.CompletionItemKind.Snippet) {
-            return -1;
-        } else if (b.completion.kind === languages.CompletionItemKind.Snippet) {
-            return 1;
-        }
-    }
-    return defaultComparator(a, b);
-}
-
-function snippetDownComparator(a: CompletionItem, b: CompletionItem): number {
-    if (a.completion.kind !== b.completion.kind) {
-        if (a.completion.kind === languages.CompletionItemKind.Snippet) {
-            return 1;
-        } else if (b.completion.kind === languages.CompletionItemKind.Snippet) {
-            return -1;
-        }
-    }
-    return defaultComparator(a, b);
-}
-
-interface Comparator<T> {
-    (a: T, b: T): number;
-}
-const _snippetComparators = new Map<SnippetSortOrder, Comparator<CompletionItem>>();
-_snippetComparators.set(SnippetSortOrder.Top, snippetUpComparator);
-_snippetComparators.set(SnippetSortOrder.Bottom, snippetDownComparator);
-_snippetComparators.set(SnippetSortOrder.Inline, defaultComparator);
-
-export function getSuggestionComparator(
-    snippetConfig: SnippetSortOrder
-): (a: CompletionItem, b: CompletionItem) => number {
-    return _snippetComparators.get(snippetConfig)!;
 }
 
 CommandsRegistry.registerCommand(

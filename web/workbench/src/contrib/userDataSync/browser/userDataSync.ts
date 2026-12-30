@@ -873,7 +873,6 @@ export class UserDataSyncWorkbenchContribution extends Disposable implements IWo
         const result = [
             { id: SyncResource.Settings, label: getSyncAreaLabel(SyncResource.Settings) },
             { id: SyncResource.Keybindings, label: getSyncAreaLabel(SyncResource.Keybindings) },
-            { id: SyncResource.Snippets, label: getSyncAreaLabel(SyncResource.Snippets) },
             { id: SyncResource.Tasks, label: getSyncAreaLabel(SyncResource.Tasks) },
             { id: SyncResource.Mcp, label: getSyncAreaLabel(SyncResource.Mcp) },
             { id: SyncResource.GlobalState, label: getSyncAreaLabel(SyncResource.GlobalState) },
@@ -936,7 +935,7 @@ export class UserDataSyncWorkbenchContribution extends Disposable implements IWo
             message: localize('turn off sync confirmation', 'Do you want to turn off sync?'),
             detail: localize(
                 'turn off sync detail',
-                'Your settings, keybindings, extensions, snippets and UI State will no longer be synced.'
+                'Your settings, keybindings, extensions and UI State will no longer be synced.'
             ),
             primaryButton: localize({ key: 'turn off', comment: ['&& denotes a mnemonic'] }, '&&Turn off'),
             checkbox:
@@ -960,8 +959,6 @@ export class UserDataSyncWorkbenchContribution extends Disposable implements IWo
                 return this.userDataSyncEnablementService.setResourceEnablement(SyncResource.Settings, false);
             case SyncResource.Keybindings:
                 return this.userDataSyncEnablementService.setResourceEnablement(SyncResource.Keybindings, false);
-            case SyncResource.Snippets:
-                return this.userDataSyncEnablementService.setResourceEnablement(SyncResource.Snippets, false);
             case SyncResource.Tasks:
                 return this.userDataSyncEnablementService.setResourceEnablement(SyncResource.Tasks, false);
             case SyncResource.Extensions:

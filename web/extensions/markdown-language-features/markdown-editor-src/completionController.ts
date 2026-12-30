@@ -158,9 +158,7 @@ export class CompletionController extends Disposable {
                 this.cancel();
                 return;
             }
-            this.#suggest.show(
-                result.items.map((item) => (item.unsupported ? { ...item, detail: item.unsupported } : item))
-            );
+            this.#suggest.show(result.items);
         } catch (error) {
             if (!this.#disposed && this.#active === requestId) {
                 this.#suggest.showError(error instanceof Error ? error.message : String(error));
@@ -169,10 +167,6 @@ export class CompletionController extends Disposable {
     }
 
     async #accept(item: MarkdownCompletion): Promise<void> {
-        if (item.unsupported) {
-            this.#suggest.showError(item.unsupported);
-            return;
-        }
         const requestId = this.#active;
         if (requestId === undefined) {
             return;

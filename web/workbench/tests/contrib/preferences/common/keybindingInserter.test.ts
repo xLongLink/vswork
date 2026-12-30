@@ -9,16 +9,16 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/comm
 import { Position } from '@vswork/editor/common/core/position.js';
 import { createTextModel } from '@vswork/editor/tests/common/testTextModel.js';
 
-import { SmartSnippetInserter } from '../../../../src/contrib/preferences/common/smartSnippetInserter.js';
+import { KeybindingInserter } from '../../../../src/contrib/preferences/common/keybindingInserter.js';
 
-suite('SmartSnippetInserter', () => {
-    function testSmartSnippetInserter(
+suite('KeybindingInserter', () => {
+    function testKeybindingInserter(
         text: string[],
         runner: (assert: (desiredPos: Position, pos: Position, prepend: string, append: string) => void) => void
     ): void {
         const model = createTextModel(text.join('\n'));
         runner((desiredPos, pos, prepend, append) => {
-            const actual = SmartSnippetInserter.insertSnippet(model, desiredPos);
+            const actual = KeybindingInserter.findInsertionPoint(model, desiredPos);
             const expected = { position: pos, prepend, append };
             assert.deepStrictEqual(actual, expected);
         });
@@ -26,21 +26,21 @@ suite('SmartSnippetInserter', () => {
     }
 
     test('empty text', () => {
-        testSmartSnippetInserter([], (assert) => {
+        testKeybindingInserter([], (assert) => {
             assert(new Position(1, 1), new Position(1, 1), '\n[', ']');
         });
 
-        testSmartSnippetInserter([' '], (assert) => {
+        testKeybindingInserter([' '], (assert) => {
             assert(new Position(1, 1), new Position(1, 2), '\n[', ']');
             assert(new Position(1, 2), new Position(1, 2), '\n[', ']');
         });
 
-        testSmartSnippetInserter(['// just some text'], (assert) => {
+        testKeybindingInserter(['// just some text'], (assert) => {
             assert(new Position(1, 1), new Position(1, 18), '\n[', ']');
             assert(new Position(1, 18), new Position(1, 18), '\n[', ']');
         });
 
-        testSmartSnippetInserter(['// just some text', ''], (assert) => {
+        testKeybindingInserter(['// just some text', ''], (assert) => {
             assert(new Position(1, 1), new Position(2, 1), '\n[', ']');
             assert(new Position(1, 18), new Position(2, 1), '\n[', ']');
             assert(new Position(2, 1), new Position(2, 1), '\n[', ']');
@@ -48,7 +48,7 @@ suite('SmartSnippetInserter', () => {
     });
 
     test('empty array 1', () => {
-        testSmartSnippetInserter(['// just some text', '[]'], (assert) => {
+        testKeybindingInserter(['// just some text', '[]'], (assert) => {
             assert(new Position(1, 1), new Position(2, 2), '', '');
             assert(new Position(2, 1), new Position(2, 2), '', '');
             assert(new Position(2, 2), new Position(2, 2), '', '');
@@ -57,7 +57,7 @@ suite('SmartSnippetInserter', () => {
     });
 
     test('empty array 2', () => {
-        testSmartSnippetInserter(['// just some text', '[', ']'], (assert) => {
+        testKeybindingInserter(['// just some text', '[', ']'], (assert) => {
             assert(new Position(1, 1), new Position(2, 2), '', '');
             assert(new Position(2, 1), new Position(2, 2), '', '');
             assert(new Position(2, 2), new Position(2, 2), '', '');
@@ -67,7 +67,7 @@ suite('SmartSnippetInserter', () => {
     });
 
     test('empty array 3', () => {
-        testSmartSnippetInserter(['// just some text', '[', '// just some text', ']'], (assert) => {
+        testKeybindingInserter(['// just some text', '[', '// just some text', ']'], (assert) => {
             assert(new Position(1, 1), new Position(2, 2), '', '');
             assert(new Position(2, 1), new Position(2, 2), '', '');
             assert(new Position(2, 2), new Position(2, 2), '', '');
@@ -79,7 +79,7 @@ suite('SmartSnippetInserter', () => {
     });
 
     test('one element array 1', () => {
-        testSmartSnippetInserter(['// just some text', '[', '{}', ']'], (assert) => {
+        testKeybindingInserter(['// just some text', '[', '{}', ']'], (assert) => {
             assert(new Position(1, 1), new Position(2, 2), '', ',');
             assert(new Position(2, 1), new Position(2, 2), '', ',');
             assert(new Position(2, 2), new Position(2, 2), '', ',');
@@ -92,7 +92,7 @@ suite('SmartSnippetInserter', () => {
     });
 
     test('two elements array 1', () => {
-        testSmartSnippetInserter(['// just some text', '[', '{},', '{}', ']'], (assert) => {
+        testKeybindingInserter(['// just some text', '[', '{},', '{}', ']'], (assert) => {
             assert(new Position(1, 1), new Position(2, 2), '', ',');
             assert(new Position(2, 1), new Position(2, 2), '', ',');
             assert(new Position(2, 2), new Position(2, 2), '', ',');
@@ -109,7 +109,7 @@ suite('SmartSnippetInserter', () => {
     });
 
     test('two elements array 2', () => {
-        testSmartSnippetInserter(['// just some text', '[', '{},{}', ']'], (assert) => {
+        testKeybindingInserter(['// just some text', '[', '{},{}', ']'], (assert) => {
             assert(new Position(1, 1), new Position(2, 2), '', ',');
             assert(new Position(2, 1), new Position(2, 2), '', ',');
             assert(new Position(2, 2), new Position(2, 2), '', ',');

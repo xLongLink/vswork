@@ -247,10 +247,6 @@ export class UserDataSyncClient extends Disposable {
                 VSBuffer.fromString(JSON.stringify([]))
             );
             await fileService.writeFile(
-                joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'c.json'),
-                VSBuffer.fromString(`{}`)
-            );
-            await fileService.writeFile(
                 joinPath(userDataProfilesService.defaultProfile.promptsHome, 'c.prompt.md'),
                 VSBuffer.fromString(' ')
             );

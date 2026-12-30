@@ -23,7 +23,6 @@ import sinon from 'sinon';
 import { IBulkEditService, ResourceEdit, ResourceTextEdit } from '../../../../src/browser/services/bulkEditService.js';
 import { DocumentPasteEditProvider, WorkspaceEdit } from '../../../../src/common/languages.js';
 import { CopyPasteController } from '../../../../src/contrib/dropOrPasteInto/browser/copyPasteController.js';
-import { SnippetParser } from '../../../../src/contrib/snippet/browser/snippetParser.js';
 import { withAsyncTestCodeEditor } from '../../../browser/testCodeEditor.js';
 
 suite('CopyPasteController - paste edit session', () => {
@@ -130,7 +129,7 @@ suite('CopyPasteController - paste edit session', () => {
                                         assert.ok(ResourceTextEdit.is(edit));
                                         return {
                                             range: edit.textEdit.range,
-                                            text: new SnippetParser().parse(edit.textEdit.text).toString()
+                                            text: edit.textEdit.text
                                         };
                                     });
                                     editor.getModel().pushStackElement();

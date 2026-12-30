@@ -155,7 +155,6 @@ enum InitialVisibility {
 const viewDescriptor: IJSONSchema = {
     type: 'object',
     required: ['id', 'name', 'icon'],
-    defaultSnippets: [{ body: { id: '${1:id}', name: '${2:name}', icon: '${3:icon}' } }],
     properties: {
         type: {
             markdownDescription: localize(

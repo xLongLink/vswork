@@ -54,7 +54,6 @@ import { InlineCompletionsController } from '@vswork/editor/contrib/inlineComple
 import { LinkDetector } from '@vswork/editor/contrib/links/browser/links.js';
 import { MessageController } from '@vswork/editor/contrib/message/browser/messageController.js';
 import { PlaceholderTextContribution } from '@vswork/editor/contrib/placeholderText/browser/placeholderTextContribution.js';
-import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import { SuggestController } from '@vswork/editor/contrib/suggest/browser/suggestController.js';
 import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import { DropdownWithPrimaryActionViewItem } from '@vswork/platform/actions/browser/dropdownWithPrimaryActionViewItem.js';
@@ -755,7 +754,6 @@ export class SCMInputWidget {
                 MessageController.ID,
                 PlaceholderTextContribution.ID,
                 SelectionClipboardContributionID,
-                SnippetController2.ID,
                 SuggestController.ID
             ]),
             isSimpleWidget: true

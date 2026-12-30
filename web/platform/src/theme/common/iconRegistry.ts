@@ -200,8 +200,7 @@ class IconRegistry extends Disposable implements IIconRegistry {
                         )
                     }
                 },
-                additionalProperties: false,
-                defaultSnippets: [{ body: { fontCharacter: '\\\\e030' } }]
+                additionalProperties: false
             }
         },
         type: 'object',

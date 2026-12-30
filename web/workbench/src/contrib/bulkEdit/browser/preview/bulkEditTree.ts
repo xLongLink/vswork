@@ -28,7 +28,6 @@ import { PLAINTEXT_LANGUAGE_ID } from '@vswork/editor/common/languages/modesRegi
 import { ITextModel } from '@vswork/editor/common/model.js';
 import { TextModel } from '@vswork/editor/common/model/textModel.js';
 import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
-import { SnippetParser } from '@vswork/editor/contrib/snippet/browser/snippetParser.js';
 import { FileKind } from '@vswork/platform/files/common/files.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILabelService } from '@vswork/platform/label/common/label.js';
@@ -297,9 +296,7 @@ export class BulkEditDataSource implements IAsyncDataSource<BulkFileOperations, 
                         )
                     ),
                     textModel.getValueInRange(range),
-                    !edit.textEdit.textEdit.insertAsSnippet
-                        ? edit.textEdit.textEdit.text
-                        : SnippetParser.asInsertText(edit.textEdit.textEdit.text),
+                    edit.textEdit.textEdit.text,
                     textModel.getValueInRange(
                         new Range(
                             range.endLineNumber,

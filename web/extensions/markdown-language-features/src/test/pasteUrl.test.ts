@@ -29,7 +29,7 @@ suite('createEditAddingLinksForUriList', () => {
             [new vscode.Range(0, 0, 0, 12)],
             UriList.from('https://www.microsoft.com/')
         );
-        // need to check the actual result -> snippet value
+        assert.strictEqual(result?.edits[0].newText, '[hello world!](https://www.microsoft.com/)');
         assert.strictEqual(result?.label, 'Insert Markdown Link');
     });
 
@@ -101,22 +101,22 @@ suite('createEditAddingLinksForUriList', () => {
     });
 
     suite('createInsertUriListEdit', () => {
-        test('Should create snippet with < > when pasted link has an mismatched parentheses', () => {
+        test('Should create link with < > when pasted link has an mismatched parentheses', () => {
             const edit = createInsertUriListEdit(
                 makeTestDoc(''),
                 [new vscode.Range(0, 0, 0, 0)],
                 UriList.from('https://www.mic(rosoft.com')
             );
-            assert.strictEqual(edit?.edits?.[0].snippet.value, '[${1:text}](<https://www.mic(rosoft.com>)');
+            assert.strictEqual(edit?.edits?.[0].newText, '[text](<https://www.mic(rosoft.com>)');
         });
 
-        test('Should create Markdown link snippet when pasteAsMarkdownLink is true', () => {
+        test('Should create Markdown link when pasteAsMarkdownLink is true', () => {
             const edit = createInsertUriListEdit(
                 makeTestDoc(''),
                 [new vscode.Range(0, 0, 0, 0)],
                 UriList.from('https://www.microsoft.com')
             );
-            assert.strictEqual(edit?.edits?.[0].snippet.value, '[${1:text}](https://www.microsoft.com)');
+            assert.strictEqual(edit?.edits?.[0].newText, '[text](https://www.microsoft.com)');
         });
 
         test('Should use an unencoded URI string in Markdown link when passing in an external browser link', () => {
@@ -125,7 +125,7 @@ suite('createEditAddingLinksForUriList', () => {
                 [new vscode.Range(0, 0, 0, 0)],
                 UriList.from('https://www.microsoft.com')
             );
-            assert.strictEqual(edit?.edits?.[0].snippet.value, '[${1:text}](https://www.microsoft.com)');
+            assert.strictEqual(edit?.edits?.[0].newText, '[text](https://www.microsoft.com)');
         });
 
         test('Should not decode an encoded URI string when passing in an external browser link', () => {
@@ -134,7 +134,7 @@ suite('createEditAddingLinksForUriList', () => {
                 [new vscode.Range(0, 0, 0, 0)],
                 UriList.from('https://www.microsoft.com/%20')
             );
-            assert.strictEqual(edit?.edits?.[0].snippet.value, '[${1:text}](https://www.microsoft.com/%20)');
+            assert.strictEqual(edit?.edits?.[0].newText, '[text](https://www.microsoft.com/%20)');
         });
 
         test('Should not encode an unencoded URI string when passing in an external browser link', () => {
@@ -144,8 +144,8 @@ suite('createEditAddingLinksForUriList', () => {
                 UriList.from('https://www.example.com/path?query=value&another=value#fragment')
             );
             assert.strictEqual(
-                edit?.edits?.[0].snippet.value,
-                '[${1:text}](https://www.example.com/path?query=value&another=value#fragment)'
+                edit?.edits?.[0].newText,
+                '[text](https://www.example.com/path?query=value&another=value#fragment)'
             );
         });
 
@@ -155,7 +155,7 @@ suite('createEditAddingLinksForUriList', () => {
                 [new vscode.Range(0, 0, 0, 0)],
                 UriList.from('https://www.example.com/cat.png')
             );
-            assert.strictEqual(edit?.edits?.[0].snippet.value, '![${1:alt text}](https://www.example.com/cat.png)');
+            assert.strictEqual(edit?.edits?.[0].newText, '![alt text](https://www.example.com/cat.png)');
         });
 
         test('Should be able to override insert style to use link', () => {
@@ -165,7 +165,7 @@ suite('createEditAddingLinksForUriList', () => {
                 UriList.from('https://www.example.com/cat.png'),
                 { linkKindHint: linkEditKind }
             );
-            assert.strictEqual(edit?.edits?.[0].snippet.value, '[${1:text}](https://www.example.com/cat.png)');
+            assert.strictEqual(edit?.edits?.[0].newText, '[text](https://www.example.com/cat.png)');
         });
 
         test('Should be able to override insert style to use images', () => {
@@ -175,7 +175,7 @@ suite('createEditAddingLinksForUriList', () => {
                 UriList.from('https://www.example.com/'),
                 { linkKindHint: imageEditKind }
             );
-            assert.strictEqual(edit?.edits?.[0].snippet.value, '![${1:alt text}](https://www.example.com/)');
+            assert.strictEqual(edit?.edits?.[0].newText, '![alt text](https://www.example.com/)');
         });
     });
 

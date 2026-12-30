@@ -18,6 +18,7 @@ import {
     TextDocument
 } from 'vscode-json-languageservice';
 import {
+    InsertTextFormat,
     CodeAction,
     CodeActionKind,
     Connection,
@@ -151,7 +152,6 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
     // for open, change and close text document events
     documents.listen(connection);
 
-    let clientSnippetSupport = false;
     let dynamicFormatterRegistration = false;
     let hierarchicalDocumentSymbolSupport = false;
 
@@ -188,7 +188,6 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 
         const { textDocument } = params.capabilities;
 
-        clientSnippetSupport = textDocument?.completion?.completionItem?.snippetSupport ?? false;
         dynamicFormatterRegistration =
             (textDocument?.rangeFormatting?.dynamicRegistration ?? false) &&
             typeof initializationOptions.provideFormatter !== 'boolean';
@@ -205,12 +204,10 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
 
         const capabilities: ServerCapabilities = {
             textDocumentSync: TextDocumentSyncKind.Incremental,
-            completionProvider: clientSnippetSupport
-                ? {
-                      resolveProvider: false, // turn off resolving as the current language service doesn't do anything on resolve. Also fixes #91747
-                      triggerCharacters: ['"', ':']
-                  }
-                : undefined,
+            completionProvider: {
+                resolveProvider: false, // turn off resolving as the current language service doesn't do anything on resolve. Also fixes #91747
+                triggerCharacters: ['"', ':']
+            },
             hoverProvider: true,
             documentSymbolProvider: true,
             documentRangeFormattingProvider: initializationOptions.provideFormatter === true,
@@ -464,7 +461,18 @@ export function startServer(connection: Connection, runtime: RuntimeEnvironment)
                 const document = documents.get(textDocumentPosition.textDocument.uri);
                 if (document) {
                     const jsonDocument = getJSONDocument(document);
-                    return languageService.doComplete(document, textDocumentPosition.position, jsonDocument);
+                    const result = await languageService.doComplete(
+                        document,
+                        textDocumentPosition.position,
+                        jsonDocument
+                    );
+                    if (!result) {
+                        return null;
+                    }
+                    result.items = result.items.filter(
+                        (item) => !item.insertTextFormat || item.insertTextFormat === InsertTextFormat.PlainText
+                    );
+                    return result;
                 }
                 return null;
             },

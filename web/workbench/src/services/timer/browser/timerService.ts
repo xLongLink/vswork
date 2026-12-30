@@ -310,7 +310,7 @@ export interface IStartupMetrics {
         readonly ellapsedRequiredUserDataInit: number;
 
         /**
-         * The time it took to initialize other user data (keybindings, snippets & extensions) using settings sync service.
+         * The time it took to initialize other user data (keybindings & extensions) using settings sync service.
          *
          * * Happens in the renderer-process (only in Web)
          * * Measured with the `willInitOtherUserData` and `didInitOtherUserData` performance marks.

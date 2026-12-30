@@ -137,9 +137,7 @@ function renderSuggestWidget(options: SuggestFixtureOptions): void {
         new LineContext(leadingLineContent, 0),
         WordDistance.None,
         editor.getOption(EditorOption.suggest),
-        'inline',
-        FuzzyScoreOptions.default,
-        undefined
+        FuzzyScoreOptions.default
     );
 
     widget.showSuggestions(completionModel, 0, false, false, false);
@@ -281,11 +279,11 @@ const mixedKindCompletions: CompletionList = {
             range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 }
         },
         {
-            label: 'mySnippet',
-            kind: CompletionItemKind.Snippet,
-            insertText: 'mySnippet',
+            label: 'myText',
+            kind: CompletionItemKind.Text,
+            insertText: 'myText',
             range: { startLineNumber: 1, startColumn: 1, endLineNumber: 1, endColumn: 1 },
-            detail: 'snippet'
+            detail: 'text'
         }
     ]
 };

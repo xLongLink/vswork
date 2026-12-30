@@ -86,16 +86,6 @@
           ],
           "markdownDescription": "%emmetExclude%"
         },
-        "emmet.extensionsPath": {
-          "type": "array",
-          "items": {
-            "type": "string",
-            "markdownDescription": "%emmetExtensionsPathItem%"
-          },
-          "default": [],
-          "scope": "machine-overridable",
-          "markdownDescription": "%emmetExtensionsPath%"
-        },
         "emmet.triggerExpansionOnTab": {
           "type": "boolean",
           "default": false,
@@ -250,11 +240,6 @@
               "markdownDescription": "%emmetPreferencesCssColorShort%"
             }
           }
-        },
-        "emmet.showSuggestionsAsSnippets": {
-          "type": "boolean",
-          "default": false,
-          "markdownDescription": "%emmetShowSuggestionsAsSnippets%"
         },
         "emmet.optimizeStylesheetParsing": {
           "type": "boolean",

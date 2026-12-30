@@ -610,10 +610,6 @@ export interface IEditorOptions {
      */
     acceptSuggestionOnCommitCharacter?: boolean;
     /**
-     * Enable snippet suggestions. Default to 'true'.
-     */
-    snippetSuggestions?: 'top' | 'bottom' | 'inline' | 'none';
-    /**
      * Copying without a selection copies the current line.
      */
     emptySelectionClipboard?: boolean;
@@ -638,7 +634,7 @@ export interface IEditorOptions {
     /**
      * Enable tab completion.
      */
-    tabCompletion?: 'on' | 'off' | 'onlySnippets';
+    tabCompletion?: 'on' | 'off';
     /**
      * Enable selection highlight.
      * Defaults to true.
@@ -5292,7 +5288,6 @@ export interface IInlineSuggestOptions {
     suppressSuggestions?: boolean;
 
     minShowDelay?: number;
-    suppressInSnippetMode?: boolean;
     /**
      * Does not clear active inline suggestions when the editor loses focus.
      */
@@ -5372,7 +5367,6 @@ class InlineEditorSuggest extends BaseEditorOption<
             fontFamily: 'default',
             syntaxHighlightingEnabled: true,
             minShowDelay: 0,
-            suppressInSnippetMode: true,
             edits: {
                 enabled: true,
                 showCollapsed: false,
@@ -5432,14 +5426,6 @@ class InlineEditorSuggest extends BaseEditorOption<
                 description: nls.localize(
                     'inlineSuggest.suppressSuggestions',
                     'Controls how inline suggestions interact with the suggest widget. If enabled, the suggest widget is not shown automatically when inline suggestions are available.'
-                )
-            },
-            'editor.inlineSuggest.suppressInSnippetMode': {
-                type: 'boolean',
-                default: defaults.suppressInSnippetMode,
-                description: nls.localize(
-                    'inlineSuggest.suppressInSnippetMode',
-                    'Controls whether inline suggestions are suppressed when in snippet mode.'
                 )
             },
             'editor.inlineSuggest.minShowDelay': {
@@ -5577,7 +5563,6 @@ class InlineEditorSuggest extends BaseEditorOption<
                 this.defaultValue.syntaxHighlightingEnabled
             ),
             minShowDelay: EditorIntOption.clampedInt(input.minShowDelay, 0, 0, 10000),
-            suppressInSnippetMode: boolean(input.suppressInSnippetMode, this.defaultValue.suppressInSnippetMode),
             edits: this._validateEdits(input.edits),
             triggerCommandOnProviderChange: boolean(
                 input.triggerCommandOnProviderChange,
@@ -5900,10 +5885,6 @@ export interface ISuggestOptions {
      */
     filterGraceful?: boolean;
     /**
-     * Prevent quick suggestions when a snippet is active. Defaults to true.
-     */
-    snippetsPreventQuickSuggestions?: boolean;
-    /**
      * Favors words that appear close to the cursor.
      */
     localityBonus?: boolean;
@@ -6058,10 +6039,6 @@ export interface ISuggestOptions {
      * Show user-suggestions.
      */
     showUsers?: boolean;
-    /**
-     * Show snippet-suggestions.
-     */
-    showSnippets?: boolean;
 }
 
 /**
@@ -6074,7 +6051,6 @@ class EditorSuggest extends BaseEditorOption<EditorOption.suggest, ISuggestOptio
         const defaults: InternalSuggestOptions = {
             insertMode: 'insert',
             filterGraceful: true,
-            snippetsPreventQuickSuggestions: false,
             localityBonus: false,
             shareSuggestSelections: false,
             selectionMode: 'always',
@@ -6111,7 +6087,6 @@ class EditorSuggest extends BaseEditorOption<EditorOption.suggest, ISuggestOptio
             showReferences: true,
             showFolders: true,
             showTypeParameters: true,
-            showSnippets: true,
             showUsers: true,
             showIssues: true
         };
@@ -6188,14 +6163,6 @@ class EditorSuggest extends BaseEditorOption<EditorOption.suggest, ISuggestOptio
                     '`#editor.suggestOnTriggerCharacters#`'
                 )
             },
-            'editor.suggest.snippetsPreventQuickSuggestions': {
-                type: 'boolean',
-                default: defaults.snippetsPreventQuickSuggestions,
-                description: nls.localize(
-                    'suggest.snippetsPreventQuickSuggestions',
-                    'Controls whether an active snippet prevents quick suggestions.'
-                )
-            },
             'editor.suggest.reopenOnDelete': {
                 type: 'boolean',
                 default: defaults.reopenOnDelete,
@@ -6238,7 +6205,7 @@ class EditorSuggest extends BaseEditorOption<EditorOption.suggest, ISuggestOptio
                 type: 'object',
                 deprecationMessage: nls.localize(
                     'deprecated',
-                    "This setting is deprecated, please use separate settings like 'editor.suggest.showKeywords' or 'editor.suggest.showSnippets' instead."
+                    "This setting is deprecated, please use separate settings like 'editor.suggest.showKeywords' or 'editor.suggest.showMethods' instead."
                 )
             },
             'editor.suggest.showMethods': {
@@ -6457,14 +6424,6 @@ class EditorSuggest extends BaseEditorOption<EditorOption.suggest, ISuggestOptio
                     'When enabled IntelliSense shows `typeParameter`-suggestions.'
                 )
             },
-            'editor.suggest.showSnippets': {
-                type: 'boolean',
-                default: true,
-                markdownDescription: nls.localize(
-                    'editor.suggest.showSnippets',
-                    'When enabled IntelliSense shows `snippet`-suggestions.'
-                )
-            },
             'editor.suggest.showUsers': {
                 type: 'boolean',
                 default: true,
@@ -6492,10 +6451,6 @@ class EditorSuggest extends BaseEditorOption<EditorOption.suggest, ISuggestOptio
         return {
             insertMode: stringSet(input.insertMode, this.defaultValue.insertMode, ['insert', 'replace']),
             filterGraceful: boolean(input.filterGraceful, this.defaultValue.filterGraceful),
-            snippetsPreventQuickSuggestions: boolean(
-                input.snippetsPreventQuickSuggestions,
-                this.defaultValue.filterGraceful
-            ),
             localityBonus: boolean(input.localityBonus, this.defaultValue.localityBonus),
             shareSuggestSelections: boolean(input.shareSuggestSelections, this.defaultValue.shareSuggestSelections),
             selectionMode: stringSet(input.selectionMode, this.defaultValue.selectionMode, [
@@ -6541,7 +6496,6 @@ class EditorSuggest extends BaseEditorOption<EditorOption.suggest, ISuggestOptio
             showReferences: boolean(input.showReferences, this.defaultValue.showReferences),
             showFolders: boolean(input.showFolders, this.defaultValue.showFolders),
             showTypeParameters: boolean(input.showTypeParameters, this.defaultValue.showTypeParameters),
-            showSnippets: boolean(input.showSnippets, this.defaultValue.showSnippets),
             showUsers: boolean(input.showUsers, this.defaultValue.showUsers),
             showIssues: boolean(input.showIssues, this.defaultValue.showIssues)
         };
@@ -7083,7 +7037,6 @@ export const enum EditorOption {
     selectOnLineNumbers,
     showFoldingControls,
     showUnused,
-    snippetSuggestions,
     smartSelect,
     smoothScrolling,
     stickyScroll,
@@ -8374,26 +8327,6 @@ export const EditorOptions = {
         })
     ),
     inlayHints: register(new EditorInlayHints()),
-    snippetSuggestions: register(
-        new EditorStringEnumOption(
-            EditorOption.snippetSuggestions,
-            'snippetSuggestions',
-            'inline',
-            ['top', 'bottom', 'inline', 'none'] as const,
-            {
-                enumDescriptions: [
-                    nls.localize('snippetSuggestions.top', 'Show snippet suggestions on top of other suggestions.'),
-                    nls.localize('snippetSuggestions.bottom', 'Show snippet suggestions below other suggestions.'),
-                    nls.localize('snippetSuggestions.inline', 'Show snippets suggestions with other suggestions.'),
-                    nls.localize('snippetSuggestions.none', 'Do not show snippet suggestions.')
-                ],
-                description: nls.localize(
-                    'snippetSuggestions',
-                    'Controls whether snippets are shown with other suggestions and how they are sorted.'
-                )
-            }
-        )
-    ),
     smartSelect: register(new SmartSelect()),
     smoothScrolling: register(
         new EditorBooleanOption(EditorOption.smoothScrolling, 'smoothScrolling', false, {
@@ -8478,26 +8411,16 @@ export const EditorOptions = {
         )
     ),
     tabCompletion: register(
-        new EditorStringEnumOption(
-            EditorOption.tabCompletion,
-            'tabCompletion',
-            'off',
-            ['on', 'off', 'onlySnippets'] as const,
-            {
-                enumDescriptions: [
-                    nls.localize(
-                        'tabCompletion.on',
-                        'Tab complete will insert the best matching suggestion when pressing tab.'
-                    ),
-                    nls.localize('tabCompletion.off', 'Disable tab completions.'),
-                    nls.localize(
-                        'tabCompletion.onlySnippets',
-                        "Tab complete snippets when their prefix match. Works best when 'quickSuggestions' aren't enabled."
-                    )
-                ],
-                description: nls.localize('tabCompletion', 'Enables tab completions.')
-            }
-        )
+        new EditorStringEnumOption(EditorOption.tabCompletion, 'tabCompletion', 'off', ['on', 'off'] as const, {
+            enumDescriptions: [
+                nls.localize(
+                    'tabCompletion.on',
+                    'Tab complete will insert the best matching suggestion when pressing tab.'
+                ),
+                nls.localize('tabCompletion.off', 'Disable tab completions.')
+            ],
+            description: nls.localize('tabCompletion', 'Enables tab completions.')
+        })
     ),
     tabIndex: register(new EditorIntOption(EditorOption.tabIndex, 'tabIndex', 0, -1, Constants.MAX_SAFE_SMALL_INTEGER)),
     trimWhitespaceOnDelete: register(

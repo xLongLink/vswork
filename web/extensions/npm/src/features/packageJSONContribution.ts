@@ -8,16 +8,7 @@ import { dirname } from 'path';
 
 import { Location } from 'jsonc-parser';
 import { XHRRequest } from 'request-light';
-import {
-    CompletionItem,
-    CompletionItemKind,
-    DocumentSelector,
-    l10n,
-    MarkdownString,
-    SnippetString,
-    Uri,
-    workspace
-} from 'vscode';
+import { CompletionItem, CompletionItemKind, DocumentSelector, l10n, MarkdownString, Uri, workspace } from 'vscode';
 
 import { fromNow } from './date';
 import { IJSONContribution, ISuggestionsCollector } from './jsonContributions';
@@ -116,22 +107,6 @@ export class PackageJSONContribution implements IJSONContribution {
         private npmCommandPath: string | undefined
     ) {}
 
-    public collectDefaultSuggestions(_resource: Uri, result: ISuggestionsCollector): Thenable<void> {
-        const defaultValue = {
-            name: '${1:name}',
-            description: '${2:description}',
-            authors: '${3:author}',
-            version: '${4:1.0.0}',
-            main: '${5:pathToMain}',
-            dependencies: {}
-        };
-        const proposal = new CompletionItem(l10n.t('Default package.json'));
-        proposal.kind = CompletionItemKind.Module;
-        proposal.insertText = new SnippetString(JSON.stringify(defaultValue, null, '\t'));
-        result.add(proposal);
-        return Promise.resolve();
-    }
-
     private isEnabled() {
         return this.npmCommandPath || this.onlineEnabled();
     }
@@ -167,10 +142,7 @@ export class PackageJSONContribution implements IJSONContribution {
                     for (const scope of this.knownScopes) {
                         const proposal = new CompletionItem(scope);
                         proposal.kind = CompletionItemKind.Property;
-                        proposal.insertText = new SnippetString()
-                            .appendText(`"${scope}/`)
-                            .appendTabstop()
-                            .appendText('"');
+                        proposal.insertText = `"${scope}/`;
                         proposal.filterText = JSON.stringify(scope);
                         proposal.documentation = '';
                         proposal.command = { title: '', command: 'editor.action.triggerSuggest' };
@@ -183,11 +155,11 @@ export class PackageJSONContribution implements IJSONContribution {
                 return this.searchPackages(queryUrl, addValue, isLast, collector);
             } else {
                 this.mostDependedOn.forEach((name) => {
-                    const insertText = new SnippetString().appendText(JSON.stringify(name));
+                    let insertText = JSON.stringify(name);
                     if (addValue) {
-                        insertText.appendText(': "').appendTabstop().appendText('"');
+                        insertText += ': ""';
                         if (!isLast) {
-                            insertText.appendText(',');
+                            insertText += ',';
                         }
                     }
                     const proposal = new CompletionItem(name);
@@ -520,17 +492,11 @@ export class PackageJSONContribution implements IJSONContribution {
         const name = stringField(pack, 'name');
         const version = stringField(pack, 'version');
         if (name) {
-            const insertText = new SnippetString().appendText(JSON.stringify(name));
+            let insertText = JSON.stringify(name);
             if (addValue) {
-                insertText.appendText(': "');
-                if (version) {
-                    insertText.appendVariable('version', version);
-                } else {
-                    insertText.appendTabstop();
-                }
-                insertText.appendText('"');
+                insertText += ': ' + JSON.stringify(version ?? '');
                 if (!isLast) {
-                    insertText.appendText(',');
+                    insertText += ',';
                 }
             }
             const proposal = new CompletionItem(name);

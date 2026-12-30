@@ -19,18 +19,12 @@ import { ISelection, Selection } from '@vswork/editor/common/core/selection.js';
 import { IDecorationOptions, ScrollType } from '@vswork/editor/common/editorCommon.js';
 import { ITextModel, ITextModelUpdateOptions } from '@vswork/editor/common/model.js';
 import { IModelService } from '@vswork/editor/common/services/model.js';
-import { CodeEditorStateFlag, EditorState } from '@vswork/editor/contrib/editorState/browser/editorState.js';
-import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
-import { SnippetParser } from '@vswork/editor/contrib/snippet/browser/snippetParser.js';
-import { ISnippetEdit } from '@vswork/editor/contrib/snippet/browser/snippetSession.js';
-import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
 
 import { IEditorPane } from '../../common/editor.js';
 import {
     IApplyEditsOptions,
     IEditorPropertiesChangeData,
     IResolvedTextEditorConfiguration,
-    ISnippetOptions,
     ITextEditorConfigurationUpdate,
     TextEditorRevealType
 } from '../common/extHost.protocol.js';
@@ -193,7 +187,6 @@ export class MainThreadTextEditor {
     private readonly _model: ITextModel;
     private readonly _mainThreadDocuments: MainThreadDocuments;
     private readonly _modelService: IModelService;
-    private readonly _clipboardService: IClipboardService;
     private readonly _modelListeners = new DisposableStore();
     private _codeEditor: ICodeEditor | null;
     private readonly _focusTracker: IFocusTracker;
@@ -208,8 +201,7 @@ export class MainThreadTextEditor {
         codeEditor: ICodeEditor,
         focusTracker: IFocusTracker,
         mainThreadDocuments: MainThreadDocuments,
-        modelService: IModelService,
-        clipboardService: IClipboardService
+        modelService: IModelService
     ) {
         this._id = id;
         this._model = model;
@@ -218,7 +210,6 @@ export class MainThreadTextEditor {
         this._focusTracker = focusTracker;
         this._mainThreadDocuments = mainThreadDocuments;
         this._modelService = modelService;
-        this._clipboardService = clipboardService;
 
         this._onPropertiesChanged = new Emitter<IEditorPropertiesChangeData>();
 
@@ -551,47 +542,6 @@ export class MainThreadTextEditor {
         if (opts.undoStopAfter) {
             this._codeEditor.pushUndoStop();
         }
-        return true;
-    }
-
-    async insertSnippet(modelVersionId: number, template: string, ranges: readonly IRange[], opts: ISnippetOptions) {
-        if (!this._codeEditor || !this._codeEditor.hasModel()) {
-            return false;
-        }
-
-        // check if clipboard is required and only iff read it (async)
-        let clipboardText: string | undefined;
-        const needsTemplate = SnippetParser.guessNeedsClipboard(template);
-        if (needsTemplate) {
-            const state = new EditorState(this._codeEditor, CodeEditorStateFlag.Value | CodeEditorStateFlag.Position);
-            clipboardText = await this._clipboardService.readText();
-            if (!state.validate(this._codeEditor)) {
-                return false;
-            }
-        }
-
-        if (this._codeEditor.getModel().getVersionId() !== modelVersionId) {
-            return false;
-        }
-
-        const snippetController = SnippetController2.get(this._codeEditor);
-        if (!snippetController) {
-            return false;
-        }
-
-        this._codeEditor.focus();
-
-        // make modifications as snippet edit
-        const edits: ISnippetEdit[] = ranges.map((range) => ({ range: Range.lift(range), template }));
-        snippetController.apply(edits, {
-            overwriteBefore: 0,
-            overwriteAfter: 0,
-            undoStopBefore: opts.undoStopBefore,
-            undoStopAfter: opts.undoStopAfter,
-            adjustWhitespace: !opts.keepWhitespace,
-            clipboardText
-        });
-
         return true;
     }
 }

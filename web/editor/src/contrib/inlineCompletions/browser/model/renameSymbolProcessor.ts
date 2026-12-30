@@ -651,7 +651,6 @@ export class RenameSymbolProcessor extends Disposable {
             kind: 'edit',
             range: renameEdits[0].range,
             insertText: renameEdits[0].text,
-            snippetInfo: suggestItem.snippetInfo,
             alternativeAction,
             uri: textModel.uri
         };

@@ -27,7 +27,6 @@ import {
     OverviewRulerLane,
     TrackedRangeStickiness
 } from '@vswork/editor/common/model.js';
-import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { themeColorFromId } from '@vswork/platform/theme/common/themeService.js';
@@ -38,7 +37,7 @@ import {
     IDefineKeybindingEditorContribution
 } from '../../../services/preferences/common/preferences.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
-import { SmartSnippetInserter } from '../common/smartSnippetInserter.js';
+import { KeybindingInserter } from '../common/keybindingInserter.js';
 import { DefineKeybindingOverlayWidget } from './keybindingWidgets.js';
 
 const NLS_KB_LAYOUT_ERROR_MESSAGE = nls.localize(
@@ -88,27 +87,22 @@ class DefineKeybindingEditorContribution extends Disposable implements IDefineKe
     private _onAccepted(keybinding: string | null): void {
         this._editor.focus();
         if (keybinding && this._editor.hasModel()) {
-            const regexp = new RegExp(/\\/g);
-            const backslash = regexp.test(keybinding);
-            if (backslash) {
-                keybinding = keybinding.slice(0, -1) + '\\\\';
-            }
-            let snippetText = [
+            let bindingText = [
                 '{',
                 '\t"key": ' + JSON.stringify(keybinding) + ',',
-                '\t"command": "${1:commandId}",',
-                '\t"when": "${2:editorTextFocus}"',
-                '}$0'
+                '\t"command": "commandId",',
+                '\t"when": "editorTextFocus"',
+                '}'
             ].join('\n');
 
-            const smartInsertInfo = SmartSnippetInserter.insertSnippet(
+            const smartInsertInfo = KeybindingInserter.findInsertionPoint(
                 this._editor.getModel(),
                 this._editor.getPosition()
             );
-            snippetText = smartInsertInfo.prepend + snippetText + smartInsertInfo.append;
+            bindingText = smartInsertInfo.prepend + bindingText + smartInsertInfo.append;
             this._editor.setPosition(smartInsertInfo.position);
 
-            SnippetController2.get(this._editor)?.insert(snippetText, { overwriteBefore: 0, overwriteAfter: 0 });
+            this._editor.executeEdits('keybinding', [{ range: this._editor.getSelection()!, text: bindingText }]);
         }
     }
 }

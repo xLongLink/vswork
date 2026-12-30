@@ -429,40 +429,6 @@ export const editorLightBulbAiForeground = registerColor(
     nls.localize('editorLightBulbAiForeground', 'The color used for the lightbulb AI icon.')
 );
 
-// ----- editor snippet
-
-export const snippetTabstopHighlightBackground = registerColor(
-    'editor.snippetTabstopHighlightBackground',
-    {
-        dark: new Color(new RGBA(124, 124, 124, 0.3)),
-        light: new Color(new RGBA(10, 50, 100, 0.2)),
-        hcDark: new Color(new RGBA(124, 124, 124, 0.3)),
-        hcLight: new Color(new RGBA(10, 50, 100, 0.2))
-    },
-    nls.localize('snippetTabstopHighlightBackground', 'Highlight background color of a snippet tabstop.')
-);
-
-export const snippetTabstopHighlightBorder = registerColor(
-    'editor.snippetTabstopHighlightBorder',
-    null,
-    nls.localize('snippetTabstopHighlightBorder', 'Highlight border color of a snippet tabstop.')
-);
-
-export const snippetFinalTabstopHighlightBackground = registerColor(
-    'editor.snippetFinalTabstopHighlightBackground',
-    null,
-    nls.localize(
-        'snippetFinalTabstopHighlightBackground',
-        'Highlight background color of the final tabstop of a snippet.'
-    )
-);
-
-export const snippetFinalTabstopHighlightBorder = registerColor(
-    'editor.snippetFinalTabstopHighlightBorder',
-    { dark: '#525252', light: new Color(new RGBA(10, 50, 100, 0.5)), hcDark: '#525252', hcLight: '#292929' },
-    nls.localize('snippetFinalTabstopHighlightBorder', 'Highlight border color of the final tabstop of a snippet.')
-);
-
 // ----- diff editor
 
 export const defaultInsertColor = new Color(new RGBA(155, 185, 85, 0.2));

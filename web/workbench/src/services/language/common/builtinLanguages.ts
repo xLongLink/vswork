@@ -163,28 +163,12 @@ export const builtinLanguages: BuiltinLanguage[] = [
                 extensions: ['.jsonl', '.ndjson'],
                 filenames: [],
                 configuration: './language-configuration.json'
-            },
-            {
-                id: 'snippets',
-                aliases: ['Code Snippets'],
-                extensions: ['.code-snippets'],
-                filenamePatterns: [
-                    '**/User/snippets/*.json',
-                    '**/User/profiles/*/snippets/*.json',
-                    '**/snippets*.json'
-                ],
-                configuration: './language-configuration.json'
             }
         ],
         grammars: [
             { language: 'json', scopeName: 'source.json', path: './syntaxes/JSON.tmLanguage.json' },
             { language: 'jsonc', scopeName: 'source.json.comments', path: './syntaxes/JSONC.tmLanguage.json' },
-            { language: 'jsonl', scopeName: 'source.json.lines', path: './syntaxes/JSONL.tmLanguage.json' },
-            {
-                language: 'snippets',
-                scopeName: 'source.json.comments.snippets',
-                path: './syntaxes/snippets.tmLanguage.json'
-            }
+            { language: 'jsonl', scopeName: 'source.json.lines', path: './syntaxes/JSONL.tmLanguage.json' }
         ]
     },
     {

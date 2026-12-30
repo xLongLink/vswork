@@ -11,7 +11,6 @@ import { IFileService } from '@vswork/platform/files/common/files.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { asJson, IRequestService } from '@vswork/platform/request/common/request.js';
 import { IStorageService, StorageScope } from '@vswork/platform/storage/common/storage.js';
-import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { ProfileResourceType } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
@@ -25,7 +24,6 @@ import { GlobalStateResourceInitializer } from './globalStateResource.js';
 import { KeybindingsResourceInitializer } from './keybindingsResource.js';
 import { McpResourceInitializer } from './mcpProfileResource.js';
 import { SettingsResourceInitializer } from './settingsResource.js';
-import { SnippetsResourceInitializer } from './snippetsResource.js';
 import { TasksResourceInitializer } from './tasksResource.js';
 
 export class UserDataProfileInitializer implements IUserDataInitializer {
@@ -42,8 +40,6 @@ export class UserDataProfileInitializer implements IUserDataInitializer {
         private readonly userDataProfileService: IUserDataProfileService,
         @IStorageService private readonly storageService: IStorageService,
         @ILogService private readonly logService: ILogService,
-        @IUriIdentityService
-        private readonly uriIdentityService: IUriIdentityService,
         @IRequestService private readonly requestService: IRequestService
     ) {}
 
@@ -121,20 +117,6 @@ export class UserDataProfileInitializer implements IUserDataInitializer {
                         new McpResourceInitializer(this.userDataProfileService, this.fileService, this.logService),
                         profileTemplate.mcp,
                         ProfileResourceType.Mcp
-                    )
-                );
-            }
-            if (profileTemplate?.snippets) {
-                promises.push(
-                    this.initialize(
-                        new SnippetsResourceInitializer(
-                            this.userDataProfileService,
-                            this.fileService,
-                            this.uriIdentityService,
-                            this.logService
-                        ),
-                        profileTemplate.snippets,
-                        ProfileResourceType.Snippets
                     )
                 );
             }

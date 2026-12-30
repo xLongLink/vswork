@@ -28,7 +28,6 @@ import { ITextModel } from '@vswork/editor/common/model.js';
 import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 import { IModelService } from '@vswork/editor/common/services/model.js';
 import { ContextMenuController } from '@vswork/editor/contrib/contextmenu/browser/contextmenu.js';
-import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import { SuggestController } from '@vswork/editor/contrib/suggest/browser/suggestController.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IContextKey, IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
@@ -188,7 +187,6 @@ export class SuggestEnabledInput extends Widget {
             instantiationService.createInstance(CodeEditorWidget, this.stylingContainer, editorOptions, {
                 contributions: EditorExtensionsRegistry.getSomeEditorContributions([
                     SuggestController.ID,
-                    SnippetController2.ID,
                     ContextMenuController.ID,
                     MenuPreventer.ID,
                     SelectionClipboardContributionID
@@ -592,7 +590,6 @@ function getSuggestEnabledInputOptions(ariaLabel?: string): IEditorOptions {
         cursorWidth: 1,
         fontFamily: DEFAULT_FONT_FAMILY,
         ariaLabel: ariaLabel || '',
-        snippetSuggestions: 'none',
         suggest: { filterGraceful: false, showIcons: false },
         autoClosingBrackets: 'never'
     };

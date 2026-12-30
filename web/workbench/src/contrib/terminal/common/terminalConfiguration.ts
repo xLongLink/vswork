@@ -5,7 +5,6 @@
 
 import { Codicon } from '@vswork/core/common/codicons.js';
 import type { IStringDictionary } from '@vswork/core/common/collections.js';
-import { IJSONSchemaSnippet } from '@vswork/core/common/jsonSchema.js';
 import { isMacintosh, isWindows } from '@vswork/core/common/platform.js';
 import { isString } from '@vswork/core/common/types.js';
 import { localize } from '@vswork/core/nls.js';
@@ -1148,7 +1147,7 @@ export const terminalConfiguration: IStringDictionary<IConfigurationPropertySche
     ...terminalContribConfiguration
 };
 
-export async function registerTerminalConfiguration(getFontSnippets: () => Promise<IJSONSchemaSnippet[]>) {
+export function registerTerminalConfiguration() {
     const configurationRegistry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
     configurationRegistry.registerConfiguration({
         id: 'terminal',
@@ -1157,7 +1156,6 @@ export async function registerTerminalConfiguration(getFontSnippets: () => Promi
         type: 'object',
         properties: terminalConfiguration
     });
-    terminalConfiguration[TerminalSettingId.FontFamily].defaultSnippets = await getFontSnippets();
 }
 
 Registry.as<IConfigurationMigrationRegistry>(

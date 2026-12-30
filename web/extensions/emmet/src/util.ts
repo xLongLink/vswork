@@ -23,14 +23,6 @@ import { getRootNode } from './parseDocument';
 declare function require(id: '@vscode/emmet-helper'): typeof EmmetHelper;
 
 let _emmetHelper: typeof EmmetHelper;
-let _currentExtensionsPath: string[] | undefined;
-
-let _homeDir: vscode.Uri | undefined;
-
-export function setHomeDir(homeDir: vscode.Uri) {
-    _homeDir = homeDir;
-}
-
 export function getEmmetHelper() {
     // Lazy load vscode-emmet-helper instead of importing it
     // directly to reduce the start-up time of the extension
@@ -38,57 +30,6 @@ export function getEmmetHelper() {
         _emmetHelper = require('@vscode/emmet-helper');
     }
     return _emmetHelper;
-}
-
-/**
- * Update Emmet Helper to use user snippets from the extensionsPath setting
- */
-export function updateEmmetExtensionsPath(forceRefresh: boolean = false) {
-    const helper = getEmmetHelper();
-    let extensionsPath = vscode.workspace.getConfiguration('emmet').get<string[]>('extensionsPath');
-    if (!extensionsPath) {
-        extensionsPath = [];
-    }
-    if (forceRefresh || _currentExtensionsPath !== extensionsPath) {
-        _currentExtensionsPath = extensionsPath;
-        const rootPaths = vscode.workspace.workspaceFolders?.length
-            ? vscode.workspace.workspaceFolders.map((f) => f.uri)
-            : undefined;
-        const fileSystem = vscode.workspace.fs;
-        helper.updateExtensionsPath(extensionsPath, fileSystem, rootPaths, _homeDir).catch((err: unknown) => {
-            if (Array.isArray(extensionsPath) && extensionsPath.length) {
-                vscode.window.showErrorMessage(err instanceof Error ? err.message : String(err));
-            }
-        });
-    }
-}
-
-/**
- * Migrate old configuration(string) for extensionsPath to new type(string[])
- * https://github.com/microsoft/vscode/issues/117517
- */
-export function migrateEmmetExtensionsPath() {
-    // Get the detail info of emmet.extensionsPath setting
-    const config = vscode.workspace.getConfiguration().inspect('emmet.extensionsPath');
-
-    // Update Global setting if the value type is string or the value is null
-    if (typeof config?.globalValue === 'string') {
-        vscode.workspace.getConfiguration().update('emmet.extensionsPath', [config.globalValue], true);
-    } else if (config?.globalValue === null) {
-        vscode.workspace.getConfiguration().update('emmet.extensionsPath', [], true);
-    }
-    // Update Workspace setting if the value type is string or the value is null
-    if (typeof config?.workspaceValue === 'string') {
-        vscode.workspace.getConfiguration().update('emmet.extensionsPath', [config.workspaceValue], false);
-    } else if (config?.workspaceValue === null) {
-        vscode.workspace.getConfiguration().update('emmet.extensionsPath', [], false);
-    }
-    // Update WorkspaceFolder setting if the value type is string or the value is null
-    if (typeof config?.workspaceFolderValue === 'string') {
-        vscode.workspace.getConfiguration().update('emmet.extensionsPath', [config.workspaceFolderValue]);
-    } else if (config?.workspaceFolderValue === null) {
-        vscode.workspace.getConfiguration().update('emmet.extensionsPath', []);
-    }
 }
 
 /**
@@ -665,8 +606,7 @@ export function getEmmetConfiguration(syntax: string) {
         showAbbreviationSuggestions: emmetConfig.get('showAbbreviationSuggestions'),
         syntaxProfiles,
         variables: emmetConfig.get('variables'),
-        excludeLanguages: emmetConfig.get('excludeLanguages'),
-        showSuggestionsAsSnippets: emmetConfig.get('showSuggestionsAsSnippets')
+        excludeLanguages: emmetConfig.get('excludeLanguages')
     } satisfies EmmetHelper.VSCodeEmmetConfig;
 }
 
@@ -765,12 +705,6 @@ export function isNumber(obj: unknown): obj is number {
 
 export function toLSTextDocument(doc: vscode.TextDocument): LSTextDocument {
     return LSTextDocument.create(doc.uri.toString(), doc.languageId, doc.version, doc.getText());
-}
-
-export function getPathBaseName(path: string): string {
-    const pathAfterSlashSplit = path.split('/').pop();
-    const pathAfterBackslashSplit = pathAfterSlashSplit ? pathAfterSlashSplit.split('\\').pop() : '';
-    return pathAfterBackslashSplit ?? '';
 }
 
 export function getSyntaxes() {

@@ -61,7 +61,6 @@ import {
     ITextDocumentShowOptions,
     ITextEditorConfigurationUpdate,
     ITextEditorPositionData,
-    IUndoStopOptions,
     MainThreadTextEditorsShape,
     TextEditorRevealType
 } from '../common/extHost.protocol.js';
@@ -405,20 +404,6 @@ export class MainThreadTextEditors implements MainThreadTextEditorsShape {
             return Promise.reject(illegalArgument(`TextEditor(${id})`));
         }
         return Promise.resolve(editor.applyEdits(modelVersionId, edits, opts));
-    }
-
-    $tryInsertSnippet(
-        id: string,
-        modelVersionId: number,
-        template: string,
-        ranges: readonly IRange[],
-        opts: IUndoStopOptions
-    ): Promise<boolean> {
-        const editor = this._editorLocator.getEditor(id);
-        if (!editor) {
-            return Promise.reject(illegalArgument(`TextEditor(${id})`));
-        }
-        return Promise.resolve(editor.insertSnippet(modelVersionId, template, ranges, opts));
     }
 
     $registerTextEditorDecorationType(

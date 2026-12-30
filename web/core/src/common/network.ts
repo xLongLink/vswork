@@ -32,11 +32,6 @@ export const Schemas = {
      */
     walkThrough: 'walkThrough',
 
-    /**
-     * An embedded code snippet.
-     */
-    walkThroughSnippet: 'walkThroughSnippet',
-
     http: 'http',
 
     https: 'https',

@@ -137,24 +137,8 @@
         "url": "vscode://schemas/language-models"
       },
       {
-        "fileMatch": "%APP_SETTINGS_HOME%/snippets/*.json",
-        "url": "vscode://schemas/snippets"
-      },
-      {
         "fileMatch": "%APP_SETTINGS_HOME%/prompts/*.toolsets.jsonc",
         "url": "vscode://schemas/toolsets"
-      },
-      {
-        "fileMatch": "%APP_SETTINGS_HOME%/profiles/*/snippets/.json",
-        "url": "vscode://schemas/snippets"
-      },
-      {
-        "fileMatch": "%APP_SETTINGS_HOME%/sync/snippets/preview/*.json",
-        "url": "vscode://schemas/snippets"
-      },
-      {
-        "fileMatch": "**/*.code-snippets",
-        "url": "vscode://schemas/global-snippets"
       },
       {
         "fileMatch": "/.vscode/extensions.json",

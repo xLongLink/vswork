@@ -69,7 +69,6 @@ import { IFeatureDebounceInformation } from '../../../../common/services/languag
 import { ILanguageFeaturesService } from '../../../../common/services/languageFeatures.js';
 import { EditSources, TextModelEditSource } from '../../../../common/textModelEditSource.js';
 import { IModelContentChangedEvent } from '../../../../common/textModelEvents.js';
-import { SnippetController2 } from '../../../snippet/browser/snippetController2.js';
 import { getInlineCompletionsController } from '../controller/common.js';
 import { getEndPositionsAfterApplying, removeTextReplacementCommonSuffixPrefix } from '../utils.js';
 import { InlineCompletionViewData, InlineCompletionViewKind } from '../view/inlineEdits/inlineEditsViewInterface.js';
@@ -139,8 +138,6 @@ export class InlineCompletionsModel extends Disposable {
     private readonly _triggerCommandOnProviderChange;
     private readonly _minShowDelay;
     private readonly _showOnSuggestConflict;
-    private readonly _suppressInSnippetMode;
-    private readonly _isInSnippetMode;
 
     get editor() {
         return this._editor;
@@ -201,10 +198,6 @@ export class InlineCompletionsModel extends Disposable {
         this._triggerCommandOnProviderChange = inlineSuggest.map((s) => s.triggerCommandOnProviderChange);
         this._minShowDelay = inlineSuggest.map((s) => s.minShowDelay);
         this._showOnSuggestConflict = inlineSuggest.map((s) => s.experimental.showOnSuggestConflict);
-        this._suppressInSnippetMode = inlineSuggest.map((s) => s.suppressInSnippetMode);
-
-        const snippetController = SnippetController2.get(this._editor);
-        this._isInSnippetMode = snippetController?.isInSnippetObservable ?? constObservable(false);
 
         defaultAccountService
             .getDefaultAccount()
@@ -814,10 +807,6 @@ export class InlineCompletionsModel extends Disposable {
         (reader) => {
             const model = this.textModel;
 
-            if (this._suppressInSnippetMode.read(reader) && this._isInSnippetMode.read(reader)) {
-                return undefined;
-            }
-
             const item = this._inlineSuggestionItems.read(reader);
             const inlineEditResult = item?.inlineEdit;
             if (inlineEditResult) {
@@ -1204,16 +1193,6 @@ export class InlineCompletionsModel extends Disposable {
                     await this._commandService
                         .executeCommand(altCommand.id, ...(altCommand.arguments || []))
                         .then(undefined, onUnexpectedExternalError);
-                } else if (action.snippetInfo) {
-                    const mainEdit = TextReplacement.delete(action.textReplacement.range);
-                    const additionalEdits = completion.additionalTextEdits.map(
-                        (e) => new TextReplacement(Range.lift(e.range), e.text ?? '')
-                    );
-                    const edit = TextEdit.fromParallelReplacementsUnsorted([mainEdit, ...additionalEdits]);
-                    editor.edit(edit, this._getMetadata(completion, this.textModel.getLanguageId()));
-
-                    editor.setPosition(action.snippetInfo.range.getStartPosition(), 'inlineCompletionAccept');
-                    SnippetController2.get(editor)?.insert(action.snippetInfo.snippet, { undoStopBefore: false });
                 } else {
                     const edits = state.edits;
 
@@ -1349,12 +1328,6 @@ export class InlineCompletionsModel extends Disposable {
         }
         const ghostText = state.primaryGhostText;
         const completion = state.inlineSuggestion;
-
-        if (completion.snippetInfo) {
-            // not in WYSIWYG mode, partial commit might change completion, thus it is not supported
-            await this.accept(editor);
-            return;
-        }
 
         const firstPart = ghostText.parts[0];
         const ghostTextPos = new Position(ghostText.lineNumber, firstPart.column);

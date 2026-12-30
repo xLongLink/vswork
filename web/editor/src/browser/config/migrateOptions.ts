@@ -103,7 +103,7 @@ registerSimpleEditorSettingMigration('acceptSuggestionOnEnter', [
 ]);
 registerSimpleEditorSettingMigration('tabCompletion', [
     [false, 'off'],
-    [true, 'onlySnippets']
+    [true, 'on']
 ]);
 registerSimpleEditorSettingMigration('hover', [
     [true, { enabled: true }],
@@ -201,8 +201,7 @@ const suggestFilteredTypesMapping: Record<string, string> = {
     file: 'showFiles',
     reference: 'showReferences',
     folder: 'showFolders',
-    typeParameter: 'showTypeParameters',
-    snippet: 'showSnippets'
+    typeParameter: 'showTypeParameters'
 };
 
 registerEditorSettingMigration('suggest.filteredTypes', (value, read, write) => {

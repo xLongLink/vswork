@@ -43,7 +43,6 @@ function contextKeyForSupportedActions(kind: HierarchicalKind) {
 
 const argsSchema = {
     type: 'object',
-    defaultSnippets: [{ body: { kind: '' } }],
     properties: {
         kind: { type: 'string', description: nls.localize('args.schema.kind', 'Kind of the code action to run.') },
         apply: {

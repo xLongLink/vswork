@@ -152,28 +152,7 @@ const textmateColorSchema: IJSONSchema = {
                     patternErrorMessage: nls.localize(
                         'schema.fontStyle.error',
                         "Font style must be 'italic', 'bold', 'underline', 'strikethrough' or a combination or the empty string."
-                    ),
-                    defaultSnippets: [
-                        {
-                            label: nls.localize('schema.token.fontStyle.none', 'None (clear inherited style)'),
-                            bodyText: '""'
-                        },
-                        { body: 'italic' },
-                        { body: 'bold' },
-                        { body: 'underline' },
-                        { body: 'strikethrough' },
-                        { body: 'italic bold' },
-                        { body: 'italic underline' },
-                        { body: 'italic strikethrough' },
-                        { body: 'bold underline' },
-                        { body: 'bold strikethrough' },
-                        { body: 'underline strikethrough' },
-                        { body: 'italic bold underline' },
-                        { body: 'italic bold strikethrough' },
-                        { body: 'italic underline strikethrough' },
-                        { body: 'bold underline strikethrough' },
-                        { body: 'italic bold underline strikethrough' }
-                    ]
+                    )
                 },
                 fontFamily: {
                     type: 'string',
@@ -197,13 +176,11 @@ const textmateColorSchema: IJSONSchema = {
                     )
                 }
             },
-            additionalProperties: false,
-            defaultSnippets: [{ body: { foreground: '${1:#FF0000}', fontStyle: '${2:bold}' } }]
+            additionalProperties: false
         }
     },
     items: {
         type: 'object',
-        defaultSnippets: [{ body: { scope: '${1:keyword.operator}', settings: { foreground: '${2:#FF0000}' } } }],
         properties: {
             name: { type: 'string', description: nls.localize('schema.properties.name', 'Description of the rule.') },
             scope: {

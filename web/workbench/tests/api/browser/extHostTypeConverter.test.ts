@@ -9,13 +9,11 @@ import { isEmptyObject } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-import { IWorkspaceTextEditDto } from '../../../src/api/common/extHost.protocol.js';
 import {
     LanguageSelector,
     MarkdownString,
     NotebookCellOutputItem,
-    NotebookData,
-    WorkspaceEdit
+    NotebookData
 } from '../../../src/api/common/extHostTypeConverters.js';
 import * as extHostTypes from '../../../src/api/common/extHostTypes.js';
 
@@ -129,26 +127,5 @@ suite('ExtHostTypeConverter', function () {
             pattern: undefined,
             exclusive: undefined
         });
-    });
-
-    test('WorkspaceEdit round-trip preserves insertAsSnippet and keepWhitespace (#178654, #325990)', function () {
-        const uri = URI.parse('file:///foo/bar');
-        const ws = new extHostTypes.WorkspaceEdit();
-        const snippet = extHostTypes.SnippetTextEdit.insert(
-            new extHostTypes.Position(1, 1),
-            new extHostTypes.SnippetString('foo$0bar')
-        );
-        snippet.keepWhitespace = true;
-        ws.set(uri, [snippet]);
-
-        const dto = WorkspaceEdit.from(ws);
-        const first = <IWorkspaceTextEditDto>dto.edits[0];
-        assert.strictEqual(first.textEdit.insertAsSnippet, true);
-
-        const ws2 = WorkspaceEdit.to(dto);
-        const dto2 = WorkspaceEdit.from(ws2);
-        const first2 = <IWorkspaceTextEditDto>dto2.edits[0];
-        assert.strictEqual(first2.textEdit.insertAsSnippet, true);
-        assert.strictEqual(first2.textEdit.keepWhitespace, true);
     });
 });

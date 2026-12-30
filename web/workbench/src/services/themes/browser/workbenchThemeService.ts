@@ -27,7 +27,6 @@ import { getRemoteAuthority } from '@vswork/platform/remote/common/remoteHosts.j
 import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { getIconsStyleSheet } from '@vswork/platform/theme/browser/iconsStyleSheet.js';
-import { getColorRegistry } from '@vswork/platform/theme/common/colorRegistry.js';
 import { ISizeService } from '@vswork/platform/theme/common/sizeService.js';
 import { ColorScheme, ThemeTypeSelector } from '@vswork/platform/theme/common/theme.js';
 import {
@@ -194,8 +193,6 @@ export class WorkbenchThemeService extends Disposable implements IWorkbenchTheme
         this.onProductIconThemeChange = this._register(new Emitter<IWorkbenchProductIconTheme>());
         this.currentProductIconTheme = ProductIconThemeData.createUnloadedTheme('');
         this.productIconThemeSequencer = new Sequencer();
-
-        this._register(this.onDidColorThemeChange((theme) => getColorRegistry().notifyThemeUpdate(theme)));
 
         // In order to avoid paint flashing for tokens, because
         // themes are loaded asynchronously, we need to initialize

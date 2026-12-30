@@ -62,7 +62,6 @@ import {
 } from './globalStateResource.js';
 import { KeybindingsResource, KeybindingsResourceTreeItem } from './keybindingsResource.js';
 import { SettingsResource, SettingsResourceTreeItem } from './settingsResource.js';
-import { SnippetsResource, SnippetsResourceTreeItem } from './snippetsResource.js';
 import { TasksResource, TasksResourceTreeItem } from './tasksResource.js';
 
 interface IUserDataProfileTemplate {
@@ -71,7 +70,6 @@ interface IUserDataProfileTemplate {
     readonly settings?: string;
     readonly keybindings?: string;
     readonly tasks?: string;
-    readonly snippets?: string;
     readonly globalState?: string;
 }
 
@@ -270,14 +268,6 @@ export class UserDataProfileImportExportService extends Disposable implements IU
         if (token.isCancellationRequested) {
             return;
         }
-        if (
-            profileTemplate.snippets &&
-            (options.resourceTypeFlags?.snippets ?? true) &&
-            !profile.useDefaultFlags?.snippets
-        ) {
-            reportProgress(localize('create snippets', 'Creating Snippets...'));
-            await this.instantiationService.createInstance(SnippetsResource).apply(profileTemplate.snippets, profile);
-        }
         if (token.isCancellationRequested) {
             return;
         }
@@ -413,10 +403,6 @@ export class UserDataProfileImportExportService extends Disposable implements IU
 
         if (options?.resourceTypeFlags?.keybindings === false) {
             profileTemplate.keybindings = undefined;
-        }
-
-        if (options?.resourceTypeFlags?.snippets === false) {
-            profileTemplate.snippets = undefined;
         }
 
         if (options?.resourceTypeFlags?.tasks === false) {
@@ -662,7 +648,6 @@ abstract class UserDataProfileImportExportState extends Disposable implements IT
         let settings: string | undefined;
         let keybindings: string | undefined;
         let tasks: string | undefined;
-        let snippets: string | undefined;
         let globalState: string | undefined;
         for (const root of roots) {
             if (!this.isSelected(root)) {
@@ -674,14 +659,12 @@ abstract class UserDataProfileImportExportState extends Disposable implements IT
                 keybindings = await root.getContent();
             } else if (root instanceof TasksResourceTreeItem) {
                 tasks = await root.getContent();
-            } else if (root instanceof SnippetsResourceTreeItem) {
-                snippets = await root.getContent();
             } else if (root instanceof GlobalStateResourceTreeItem) {
                 globalState = await root.getContent();
             }
         }
 
-        return { name, icon, settings, keybindings, tasks, snippets, globalState };
+        return { name, icon, settings, keybindings, tasks, globalState };
     }
 
     private isSelected(treeItem: IProfileResourceTreeItem): boolean {
@@ -749,19 +732,6 @@ class UserDataProfileExportState extends UserDataProfileImportExportState {
             }
         }
 
-        if (this.exportFlags?.snippets ?? true) {
-            const snippetsResource = this.instantiationService.createInstance(SnippetsResource);
-            const snippetsContent = await snippetsResource.getContent(this.profile);
-            await snippetsResource.apply(snippetsContent, exportPreviewProfle);
-            const snippetsResourceTreeItem = this.instantiationService.createInstance(
-                SnippetsResourceTreeItem,
-                exportPreviewProfle
-            );
-            if (await snippetsResourceTreeItem.hasContent()) {
-                roots.push(snippetsResourceTreeItem);
-            }
-        }
-
         if (this.exportFlags?.tasks ?? true) {
             const tasksResource = this.instantiationService.createInstance(TasksResource);
             const tasksContent = await tasksResource.getContent(this.profile);
@@ -814,7 +784,6 @@ class UserDataProfileExportState extends UserDataProfileImportExportState {
             tasksResource: profile.tasksResource.with({ scheme: USER_DATA_PROFILE_EXPORT_SCHEME }),
             mcpResource: profile.mcpResource.with({ scheme: USER_DATA_PROFILE_EXPORT_SCHEME }),
             languageModelsResource: profile.languageModelsResource.with({ scheme: USER_DATA_PROFILE_EXPORT_SCHEME }),
-            snippetsHome: profile.snippetsHome.with({ scheme: USER_DATA_PROFILE_EXPORT_SCHEME }),
             promptsHome: profile.promptsHome.with({ scheme: USER_DATA_PROFILE_EXPORT_SCHEME }),
             extensionsResource: profile.extensionsResource,
             cacheHome: profile.cacheHome,

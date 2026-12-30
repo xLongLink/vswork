@@ -949,7 +949,6 @@ export const codiconSearchTerms: Readonly<Record<string, readonly string[]>> = {
         'symbol',
         'Property symbol'
     ],
-    '\\eb66': ['symbol-snippet', 'code', 'template', 'fragment', 'reuse', 'paste', 'symbol', 'Snippet symbol'],
     '\\eb67': ['tasklist', 'todo', 'check', 'items', 'plan', 'manage', 'content', 'Task list'],
     '\\eb68': ['telescope', 'search', 'find', 'explore', 'look', 'space', 'Telescope'],
     '\\eb69': ['text-size', 'font', 'typography', 'scale', 'zoom', 'text', 'Text size or font'],

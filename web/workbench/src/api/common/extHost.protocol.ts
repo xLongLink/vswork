@@ -487,9 +487,6 @@ export interface IApplyEditsOptions extends IUndoStopOptions {
     setEndOfLine?: EndOfLineSequence;
 }
 
-export interface ISnippetOptions extends IUndoStopOptions {
-    keepWhitespace?: boolean;
-}
 export interface ITextDocumentShowOptions {
     position?: EditorGroupColumn;
     preserveFocus?: boolean;
@@ -534,13 +531,6 @@ export interface MainThreadTextEditorsShape extends IDisposable {
         modelVersionId: number,
         edits: ISingleEditOperation[],
         opts: IApplyEditsOptions
-    ): Promise<boolean>;
-    $tryInsertSnippet(
-        id: string,
-        modelVersionId: number,
-        template: string,
-        selections: readonly IRange[],
-        opts: IUndoStopOptions
     ): Promise<boolean>;
     $getDiffInformation(id: string): Promise<IChange[]>;
 }
@@ -2998,7 +2988,7 @@ export interface IPasteEditDto {
     _cacheId?: ChainedCacheId;
     title: string;
     kind: { value: string } | undefined;
-    insertText: string | { snippet: string };
+    insertText: string;
     additionalEdit?: IWorkspaceEditDto;
     yieldTo?: readonly string[];
 }
@@ -3014,7 +3004,7 @@ export interface IDocumentDropEditDto {
     _cacheId?: ChainedCacheId;
     title: string;
     kind: string | undefined;
-    insertText: string | { snippet: string };
+    insertText: string;
     additionalEdit?: IWorkspaceEditDto;
     yieldTo?: readonly string[];
 }

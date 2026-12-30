@@ -241,15 +241,6 @@ export const SYMBOL_ICON_REFERENCE_FOREGROUND = registerColor(
     )
 );
 
-export const SYMBOL_ICON_SNIPPET_FOREGROUND = registerColor(
-    'symbolIcon.snippetForeground',
-    foreground,
-    localize(
-        'symbolIcon.snippetForeground',
-        'The foreground color for snippet symbols. These symbols appear in the outline, breadcrumb, and suggest widget.'
-    )
-);
-
 export const SYMBOL_ICON_STRING_FOREGROUND = registerColor(
     'symbolIcon.stringForeground',
     foreground,

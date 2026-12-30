@@ -140,7 +140,6 @@ export const extensionManagementOptions = (cliName: string): Fig.Option[] => [
                 'notebooks',
                 'programming languages',
                 'scm providers',
-                'snippets',
                 'testing',
                 'themes',
                 'visualization',

@@ -412,7 +412,7 @@ export class UserDataSyncDataViews extends Disposable {
                                 {
                                     key: 'confirm replace',
                                     comment: [
-                                        'A confirmation message to replace current user data (settings, extensions, keybindings, snippets) with selected version'
+                                        'A confirmation message to replace current user data (settings, extensions, keybindings) with selected version'
                                     ]
                                 },
                                 'Would you like to replace your current {0} with selected?',

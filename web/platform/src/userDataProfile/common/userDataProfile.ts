@@ -35,7 +35,6 @@ const AGENTS_WINDOW_PROFILE_FLAGS: UseDefaultProfileFlags = {
     prompts: true,
     mcp: true,
     languageModels: true,
-    snippets: true,
     tasks: true,
     extensions: true
 };
@@ -43,7 +42,6 @@ const AGENTS_WINDOW_PROFILE_FLAGS: UseDefaultProfileFlags = {
 export const enum ProfileResourceType {
     Settings = 'settings',
     Keybindings = 'keybindings',
-    Snippets = 'snippets',
     Prompts = 'prompts',
     Tasks = 'tasks',
     Extensions = 'extensions',
@@ -70,7 +68,6 @@ export interface IUserDataProfile {
     readonly settingsResource: URI;
     readonly keybindingsResource: URI;
     readonly tasksResource: URI;
-    readonly snippetsHome: URI;
     readonly promptsHome: URI;
     readonly extensionsResource: URI;
     readonly mcpResource: URI;
@@ -98,7 +95,6 @@ export function isUserDataProfile(thing: unknown): thing is IUserDataProfile {
         URI.isUri(candidate.settingsResource) &&
         URI.isUri(candidate.keybindingsResource) &&
         URI.isUri(candidate.tasksResource) &&
-        URI.isUri(candidate.snippetsHome) &&
         URI.isUri(candidate.promptsHome) &&
         URI.isUri(candidate.extensionsResource) &&
         URI.isUri(candidate.mcpResource) &&
@@ -186,7 +182,6 @@ export function reviveProfile(profile: UriDto<IUserDataProfile>, scheme: string)
         settingsResource: URI.revive(profile.settingsResource).with({ scheme }),
         keybindingsResource: URI.revive(profile.keybindingsResource).with({ scheme }),
         tasksResource: URI.revive(profile.tasksResource).with({ scheme }),
-        snippetsHome: URI.revive(profile.snippetsHome).with({ scheme }),
         promptsHome: URI.revive(profile.promptsHome).with({ scheme }),
         extensionsResource: URI.revive(profile.extensionsResource).with({ scheme }),
         mcpResource: URI.revive(profile.mcpResource).with({ scheme }),
@@ -232,10 +227,6 @@ export function toUserDataProfile(
             defaultProfile && options?.useDefaultFlags?.tasks
                 ? defaultProfile.tasksResource
                 : joinPath(location, 'tasks.json'),
-        snippetsHome:
-            defaultProfile && options?.useDefaultFlags?.snippets
-                ? defaultProfile.snippetsHome
-                : joinPath(location, 'snippets'),
         promptsHome:
             defaultProfile && options?.useDefaultFlags?.prompts
                 ? defaultProfile.promptsHome

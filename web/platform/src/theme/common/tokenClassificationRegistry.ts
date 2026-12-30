@@ -341,28 +341,7 @@ class TokenClassificationRegistry extends Disposable implements ITokenClassifica
                         patternErrorMessage: nls.localize(
                             'schema.fontStyle.error',
                             "Font style must be 'italic', 'bold', 'underline' or 'strikethrough' or a combination. The empty string unsets all styles."
-                        ),
-                        defaultSnippets: [
-                            {
-                                label: nls.localize('schema.token.fontStyle.none', 'None (clear inherited style)'),
-                                bodyText: '""'
-                            },
-                            { body: 'italic' },
-                            { body: 'bold' },
-                            { body: 'underline' },
-                            { body: 'strikethrough' },
-                            { body: 'italic bold' },
-                            { body: 'italic underline' },
-                            { body: 'italic strikethrough' },
-                            { body: 'bold underline' },
-                            { body: 'bold strikethrough' },
-                            { body: 'underline strikethrough' },
-                            { body: 'italic bold underline' },
-                            { body: 'italic bold strikethrough' },
-                            { body: 'italic underline strikethrough' },
-                            { body: 'bold underline strikethrough' },
-                            { body: 'italic bold underline strikethrough' }
-                        ]
+                        )
                     },
                     bold: {
                         type: 'boolean',
@@ -392,8 +371,7 @@ class TokenClassificationRegistry extends Disposable implements ITokenClassifica
                             "Sets or unsets the font style to strikethrough. Note, the presence of 'fontStyle' overrides this setting."
                         )
                     }
-                },
-                defaultSnippets: [{ body: { foreground: '${1:#FF0000}', fontStyle: '${2:bold}' } }]
+                }
             }
         }
     };
@@ -725,7 +703,6 @@ function getStylingSchemeEntry(description?: string, deprecationMessage?: string
     return {
         description,
         deprecationMessage,
-        defaultSnippets: [{ body: '${1:#ff0000}' }],
         anyOf: [{ type: 'string', format: 'color-hex' }, { $ref: '#/definitions/style' }]
     };
 }

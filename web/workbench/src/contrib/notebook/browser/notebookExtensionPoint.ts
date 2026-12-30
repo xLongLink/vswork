@@ -77,7 +77,6 @@ interface INotebookPreloadContribution {
 const notebookProviderContribution: IJSONSchema = {
     description: nls.localize('contributes.notebook.provider', 'Contributes notebook document provider.'),
     type: 'array',
-    defaultSnippets: [{ body: [{ type: '', displayName: '', selector: [{ filenamePattern: '' }] }] }],
     items: {
         type: 'object',
         required: [
@@ -146,14 +145,10 @@ const notebookProviderContribution: IJSONSchema = {
     }
 };
 
-const defaultRendererSnippet = Object.freeze({ id: '', displayName: '', mimeTypes: [''], entrypoint: '' });
-
 const notebookRendererContribution: IJSONSchema = {
     description: nls.localize('contributes.notebook.renderer', 'Contributes notebook output renderer provider.'),
     type: 'array',
-    defaultSnippets: [{ body: [defaultRendererSnippet] }],
     items: {
-        defaultSnippets: [{ body: defaultRendererSnippet }],
         allOf: [
             {
                 type: 'object',
@@ -275,7 +270,6 @@ const notebookRendererContribution: IJSONSchema = {
 const notebookPreloadContribution: IJSONSchema = {
     description: nls.localize('contributes.preload.provider', 'Contributes notebook preloads.'),
     type: 'array',
-    defaultSnippets: [{ body: [{ type: '', entrypoint: '' }] }],
     items: {
         type: 'object',
         required: [NotebookPreloadContribution.type, NotebookPreloadContribution.entrypoint],

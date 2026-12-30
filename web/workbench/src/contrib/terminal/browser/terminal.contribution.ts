@@ -3,8 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getFontSnippets } from '@vswork/core/browser/fonts.js';
-import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { Schemas } from '@vswork/core/common/network.js';
 import { URI } from '@vswork/core/common/uri.js';
@@ -101,7 +99,7 @@ registerWorkbenchContribution2(
 
 // Register configurations
 registerTerminalPlatformConfiguration();
-registerTerminalConfiguration(getFontSnippets)?.catch(onUnexpectedError);
+registerTerminalConfiguration();
 
 // Register editor/dnd contributions
 Registry.as<IEditorPaneRegistry>(EditorExtensions.EditorPane).registerEditorPane(

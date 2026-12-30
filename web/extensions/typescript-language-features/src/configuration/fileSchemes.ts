@@ -16,7 +16,6 @@ export const chatEditingTextModel = 'chat-editing-text-model';
 
 /** Live share scheme */
 export const vsls = 'vsls';
-export const walkThroughSnippet = 'walkThroughSnippet';
 export const vscodeNotebookCell = 'vscode-notebook-cell';
 export const officeScript = 'office-script';
 
@@ -24,7 +23,7 @@ export const officeScript = 'office-script';
 export const chatCodeBlock = 'vscode-chat-code-block';
 
 export function getSemanticSupportedSchemes() {
-    const alwaysSupportedSchemes = [untitled, walkThroughSnippet, vscodeNotebookCell, chatCodeBlock];
+    const alwaysSupportedSchemes = [untitled, vscodeNotebookCell, chatCodeBlock];
 
     if (isWeb()) {
         return [
