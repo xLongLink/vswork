@@ -50,6 +50,6 @@ From `api/`, build with `docker build -t vswork-api .`. Run `docker run --rm --n
 - The server sends `{ "changed": "note.txt", "deleted": false }` notifications independently of replies for up to 512 listed directories per API.
 - If enabled, `/v1/terminal` accepts the same credentials with an optional command argument array. Send JSON input and resize messages, and consume binary output frames. Normal closure reports the process exit code in the close reason.
 
-`protocol.json` defines the wire types. Run `bun run contract` to regenerate `src/protocol.d.ts`. Publish that declaration to clients when changing the contract. The web client keeps its own generated copy.
+`protocol.json` defines the wire types. Run `make contract` from the repository root to regenerate both the API and web declarations. In a standalone API checkout, `bun run contract` regenerates only `src/protocol.d.ts`.
 
 The workbench file limit is 16 MiB. The text-only `read` and `save` operations accept UTF-8 files up to 1 MiB. The API skips symlinks and rejects parent traversal. Writes replace files by rename, retaining ordinary permission bits. Use trusted directories only: API processes run as the server user and do not provide OS sandboxing or protection against concurrent filesystem manipulation.

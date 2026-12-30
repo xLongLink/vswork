@@ -4,13 +4,11 @@
  *--------------------------------------------------------------------------------------------*/
 
 import * as fs from 'fs';
-import { pathToFileURL } from 'node:url';
 import * as path from 'path';
 
 import { build, write } from 'bun';
 
-import { clientOutput, linkModules, moduleRoots, runtimePath } from './layout.ts';
-import { watchBuild } from './watchBuild.ts';
+import { linkModules } from './layout.ts';
 
 export const UTF8_BOM = Buffer.from([0xef, 0xbb, 0xbf]);
 
@@ -19,9 +17,8 @@ export const MAX_CONCURRENT_FILE_OPERATIONS = 256;
 
 export async function transpileFiles(
     root: string,
-    outDir: string | ((source: string) => string),
-    entrypoints: string[],
-    embedSources = false
+    destination: (source: string) => string,
+    entrypoints: string[]
 ): Promise<void> {
     if (!entrypoints.length) {
         return;
@@ -40,32 +37,18 @@ export async function transpileFiles(
             return;
         }
         const map = (await output.sourcemap!.json()) as { sources: string[]; sourcesContent?: string[] };
-        if (!embedSources || map.sources.length) {
-            map.sources = [path.resolve(root, output.path.replace(/\.js$/, '.ts'))];
-        }
-        if (!embedSources) {
-            delete map.sourcesContent;
-        }
+        map.sources = [path.resolve(root, output.path.replace(/\.js$/, '.ts'))];
+        delete map.sourcesContent;
         const encoded = Buffer.from(JSON.stringify(map)).toString('base64');
         const source = output.path.replaceAll('\\', '/').replace(/^\.\//, '');
         const code = linkModules(source, adjustEsmUrl(await output.text()));
-        const destination = typeof outDir === 'string' ? path.join(outDir, runtimePath(source)) : outDir(source);
-        await write(destination, `${code}//# sourceMappingURL=data:application/json;base64,${encoded}\n`);
+        await write(destination(source), `${code}//# sourceMappingURL=data:application/json;base64,${encoded}\n`);
     });
 }
 
-export async function copyFile(srcPath: string, destPath: string, compile = false): Promise<void> {
+export async function copyFile(srcPath: string, destPath: string): Promise<void> {
     await fs.promises.mkdir(path.dirname(destPath), { recursive: true });
 
-    if (compile || needsBomAdded(srcPath)) {
-        let content = await fs.promises.readFile(srcPath);
-        if (content.subarray(0, 3).equals(UTF8_BOM)) content = content.subarray(3);
-        if (needsBomAdded(srcPath)) content = Buffer.concat([UTF8_BOM, content]);
-        if (compile && srcPath.endsWith('.js') && !srcPath.includes('fixtures')) {
-            content = Buffer.concat([content, Buffer.from(`\n//# sourceURL=${pathToFileURL(srcPath)}`)]);
-        }
-        return fs.promises.writeFile(destPath, content);
-    }
     await fs.promises.copyFile(srcPath, destPath);
 }
 
@@ -103,169 +86,6 @@ export async function mapWithConcurrency<T, R>(
     return results;
 }
 
-export function isClientSource(file: string): boolean {
-    const [name, dir] = file.split('/');
-    return moduleRoots.has(name) && (dir === 'src' || dir === 'tests') && !file.includes('/node_modules/');
-}
-
-export function watchClientSources(buildClient: (changes: string[]) => Promise<void>) {
-    return watchBuild(
-        'core',
-        buildClient,
-        (file) => isClientSource(path.relative(process.cwd(), file).replaceAll('\\', '/')),
-        [...moduleRoots.keys()].filter((name) => name !== 'core')
-    );
-}
-
-export function workspaceOutput(source: string): string | undefined {
-    const [name, dir] = source.split('/');
-    if (dir === 'src' && moduleRoots.has(name)) {
-        return path.join(name, 'dist', runtimePath(source));
-    }
-    return undefined;
-}
-
-export async function emitBundleInput(repoRoot: string, source: string) {
-    const dist = workspaceOutput(source);
-    if (!dist) return;
-    const input = path.join(repoRoot, source);
-    const output = path.join(repoRoot, dist);
-    if (await isFile(input)) {
-        await Bun.write(output, linkModules(source, await Bun.file(input).text()));
-    } else {
-        await fs.promises.rm(output, { force: true });
-    }
-}
-
-export function clientFiles(exclude: string[] = [], cwd = process.cwd(), components = [...moduleRoots.keys()]) {
-    const sources: string[] = [];
-    const resources: string[] = [];
-    const patterns = components.map((name) => `${name}/{src,tests}/**/*`);
-    for (const entry of fs.globSync(patterns, {
-        cwd,
-        withFileTypes: true,
-        exclude: ['**/node_modules/**', ...exclude]
-    })) {
-        const file = path.join(entry.parentPath, entry.name);
-        if (entry.isDirectory() || (entry.isSymbolicLink() && fs.statSync(file).isDirectory())) {
-            continue;
-        }
-        if (file.endsWith('.ts') && !file.endsWith('.d.ts')) {
-            sources.push(file);
-        } else {
-            resources.push(file);
-        }
-    }
-    return { sources, resources };
-}
-
-export async function applyIncrementalClientChanges(
-    repoRoot: string,
-    outDir: string,
-    changedPaths: readonly string[]
-): Promise<void> {
-    const destinations = new Set<string>();
-    for (const changedPath of changedPaths) {
-        if (!isClientSource(changedPath)) {
-            continue;
-        }
-        destinations.add(getOutputRelativePath(changedPath));
-    }
-
-    const operations = await mapWithConcurrency([...destinations], MAX_CONCURRENT_FILE_OPERATIONS, async (file) => {
-        const destination = file;
-        const destinationPath = path.join(repoRoot, outDir, runtimePath(destination));
-        const dist = outDir === clientOutput ? workspaceOutput(destination) : undefined;
-        const outputs = dist ? [destinationPath, path.join(repoRoot, dist)] : [destinationPath];
-        const resourceSource = path.join(repoRoot, file);
-
-        if (!resourceSource.endsWith('.ts') && (await isFile(resourceSource))) {
-            return { outputs, sourcePath: resourceSource, kind: 'copy' as const };
-        }
-
-        if (destination.endsWith('.js')) {
-            const typeScriptSource = resourceSource.slice(0, -'.js'.length) + '.ts';
-            if ((await isFile(typeScriptSource)) && !typeScriptSource.endsWith('.d.ts')) {
-                return { outputs, sourcePath: typeScriptSource, kind: 'transpile' as const };
-            }
-        }
-
-        if (await isFile(resourceSource)) {
-            return { outputs, sourcePath: resourceSource, kind: 'copy' as const };
-        }
-
-        return { outputs, kind: 'remove' as const };
-    });
-
-    for (const operation of operations) {
-        if (operation.kind === 'remove') {
-            for (const file of operation.outputs) {
-                await fs.promises.rm(file, { recursive: true, force: true });
-            }
-        }
-    }
-    for (const operation of operations) {
-        for (const file of operation.outputs) {
-            if (operation.kind !== 'remove' && (await isDirectory(file))) {
-                await fs.promises.rm(file, { recursive: true, force: true });
-            }
-        }
-    }
-
-    const sources = operations.flatMap((operation) => (operation.kind === 'transpile' ? [operation.sourcePath] : []));
-    await transpileFiles(repoRoot, path.join(repoRoot, outDir), sources);
-    await mapWithConcurrency(operations, MAX_CONCURRENT_FILE_OPERATIONS, async (operation) => {
-        if (operation.kind === 'copy') {
-            await copyFile(operation.sourcePath, operation.outputs[0]);
-        }
-        if (operation.kind !== 'remove' && operation.outputs[1]) {
-            await copyFile(operation.outputs[0], operation.outputs[1]);
-        }
-    });
-    if (outDir === clientOutput) {
-        await mapWithConcurrency(changedPaths, MAX_CONCURRENT_FILE_OPERATIONS, async (file) => {
-            if (!isClientSource(file) || !file.endsWith('.ts') || file.endsWith('.d.ts')) return;
-            await emitBundleInput(repoRoot, file);
-        });
-    }
-}
-
-export function getOutputRelativePath(sourceRelativePath: string): string {
-    return sourceRelativePath.endsWith('.ts') && !sourceRelativePath.endsWith('.d.ts')
-        ? sourceRelativePath.slice(0, -'.ts'.length) + '.js'
-        : sourceRelativePath;
-}
-
 function adjustEsmUrl(code: string): string {
     return code.replace(/\.ts(\?esm['"])/g, '.js$1');
-}
-
-export function needsBomAdded(filePath: string): boolean {
-    return /([/\\])tests?\1.*utf8/.test(filePath);
-}
-
-async function isFile(filePath: string): Promise<boolean> {
-    try {
-        return (await fs.promises.stat(filePath)).isFile();
-    } catch (error) {
-        if (isPathMissing(error)) {
-            return false;
-        }
-        throw error;
-    }
-}
-
-async function isDirectory(filePath: string): Promise<boolean> {
-    try {
-        return (await fs.promises.stat(filePath)).isDirectory();
-    } catch (error) {
-        if (isPathMissing(error)) {
-            return false;
-        }
-        throw error;
-    }
-}
-
-function isPathMissing(error: unknown): error is NodeJS.ErrnoException {
-    return error instanceof Error && 'code' in error && (error.code === 'ENOENT' || error.code === 'ENOTDIR');
 }

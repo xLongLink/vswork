@@ -26,39 +26,27 @@ export function currentComponent() {
 }
 
 interface WorkspaceManifest {
-    name: string;
     dependencies: Record<string, string>;
-    devDependencies?: Record<string, string>;
     optionalDependencies?: Record<string, string>;
 }
 
-export function workspaceManifest(root: string, name: string) {
-    return JSON.parse(readFileSync(join(root, name, 'package.json'), 'utf8')) as WorkspaceManifest;
-}
-
-export function workspaceDependencies(root: string, components: readonly string[], tests = false) {
+export function workspaceDependencies(root: string, component: string) {
     const built = new Set<string>();
     const visiting = new Set<string>();
-    const queue = new Set(components);
     function visit(name: string) {
         if (built.has(name)) return;
         if (!moduleRoots.has(name) || visiting.has(name)) {
             throw new Error(`Invalid workspace dependency: ${[...visiting, name].join(' → ')}`);
         }
         visiting.add(name);
-        const pkg = workspaceManifest(root, name);
+        const pkg = JSON.parse(readFileSync(join(root, name, 'package.json'), 'utf8')) as WorkspaceManifest;
         for (const id of Object.keys({ ...pkg.dependencies, ...pkg.optionalDependencies })) {
             if (id.startsWith('@vswork/')) visit(id.slice('@vswork/'.length));
         }
         visiting.delete(name);
         built.add(name);
-        if (tests) {
-            for (const id of Object.keys(pkg.devDependencies ?? {})) {
-                if (id.startsWith('@vswork/')) queue.add(id.slice('@vswork/'.length));
-            }
-        }
     }
-    for (const name of queue) visit(name);
+    visit(component);
     return [...built];
 }
 
