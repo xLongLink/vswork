@@ -6,11 +6,11 @@
 import * as DOM from '@vswork/core/browser/dom.js';
 import { StandardKeyboardEvent } from '@vswork/core/browser/keyboardEvent.js';
 import { alert } from '@vswork/core/browser/ui/aria/aria.js';
-import { Delayer } from '@vswork/core/common/async.js';
+import { Delayer, RunOnceScheduler } from '@vswork/core/common/async.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { handleAsync, onUnexpectedError } from '@vswork/core/common/errors.js';
 import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
-import { DisposableStore } from '@vswork/core/common/lifecycle.js';
+import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { assertReturnsDefined } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import './media/searchEditor.css';
@@ -55,6 +55,7 @@ import { IEditorGroup, IEditorGroupsService } from '../../../services/editor/com
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { ITextQueryBuilderOptions, QueryBuilder } from '../../../services/search/common/queryBuilder.js';
 import {
+    DEFAULT_MAX_SEARCH_RESULTS,
     IPatternInfo,
     ISearchComplete,
     ISearchConfigurationProperties,
@@ -70,12 +71,10 @@ import { ISearchResult } from '../../search/browser/searchTreeModel/searchTreeCo
 import { SearchWidget } from '../../search/browser/searchWidget.js';
 import { SearchContext } from '../../search/common/constants.js';
 import { getOutOfWorkspaceEditorResources } from '../../search/common/search.js';
-import { InSearchEditor, SearchConfiguration, SearchEditorID, SearchEditorInputTypeId } from './constants.js';
+import { FILE_LINE_REGEX, InSearchEditor, RESULT_LINE_REGEX, SearchConfiguration, SearchEditorID, SearchEditorInputTypeId } from './constants.js';
 import type { SearchEditorInput } from './searchEditorInput.js';
 import { serializeSearchResultForEditor } from './searchEditorSerialization.js';
 
-const RESULT_LINE_REGEX = /^(\s+)(\d+)(: | {2})(\s*)(.*)$/;
-const FILE_LINE_REGEX = /^(\S.*):$/;
 const DEFAULT_QUERY_EDITOR_LAYOUT_OFFSET = 28;
 
 type SearchEditorViewState = ICodeEditorViewState & { focused: 'input' | 'editor' };
@@ -953,6 +952,20 @@ export class SearchEditor extends AbstractTextCodeEditor<SearchEditorViewState> 
         }
 
         this.searchResultEditor.setModel(resultsModel);
+        const prefixes = this.searchResultEditor.createDecorationsCollection();
+        const decorate = this.inputDisposables.add(new RunOnceScheduler(() => {
+            const matches = resultsModel.findMatches(RESULT_LINE_REGEX.source, false, true, true, null, true, DEFAULT_MAX_SEARCH_RESULTS);
+            prefixes.set(matches.map(({ range, matches }) => ({
+                range,
+                options: {
+                    description: 'search-result-prefix',
+                    inlineClassName: matches?.[2] === ': ' ? 'search-match-prefix' : 'search-context-prefix'
+                }
+            })));
+        }, 100));
+        this.inputDisposables.add(toDisposable(() => prefixes.clear()));
+        this.inputDisposables.add(resultsModel.onDidChangeContent(() => decorate.schedule()));
+        decorate.schedule();
         this.pauseSearching = true;
 
         this.toggleRunAgainMessage(
