@@ -9,17 +9,22 @@ import { basename, joinPath } from '@vswork/core/common/resources.js';
 import { ResourceTree } from '@vswork/core/common/resourceTree.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
+import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { IModelService } from '@vswork/editor/common/services/model.js';
+import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import { MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
 import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
 import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
-import { ISCMProvider, ISCMResource, ISCMResourceGroup, ISCMService } from '../../scm/common/scm.js';
+import { ISCMInput, ISCMProvider, ISCMResource, ISCMResourceGroup, ISCMService } from '../../scm/common/scm.js';
 
 class WorkspaceGit extends Disposable {
     constructor(
@@ -28,6 +33,11 @@ class WorkspaceGit extends Disposable {
         @ISCMService scm: ISCMService,
         @IModelService models: IModelService,
         @IEditorService editors: IEditorService,
+        @ITextModelService resolver: ITextModelService,
+        @ILanguageService languages: ILanguageService,
+        @IDialogService dialogs: IDialogService,
+        @IQuickInputService quick: IQuickInputService,
+        @INotificationService notifications: INotificationService,
         @ILogService log: ILogService
     ) {
         super();
@@ -39,6 +49,8 @@ class WorkspaceGit extends Disposable {
         const changed = this._register(new Emitter<void>());
         const count = observableValue('gitChanges', 0);
         const groups: ISCMResourceGroup[] = [];
+        const commit = { id: 'vswork.git.commit', title: localize('commit', 'Commit Staged Changes') };
+        const branch = observableValue('gitBranch', basename(root));
         const provider: ISCMProvider = {
             id: 'vswork.git',
             providerId: 'vswork.git',
@@ -55,17 +67,27 @@ class WorkspaceGit extends Disposable {
             commitTemplate: constObservable(''),
             artifactProvider: constObservable(undefined),
             historyProvider: constObservable(undefined),
-            actionButton: constObservable(undefined),
-            statusBarCommands: constObservable(undefined),
+            acceptInputCommand: commit,
+            actionButton: constObservable({ command: commit, enabled: true }),
+            statusBarCommands: branch.map((name) => [
+                {
+                    id: 'vswork.git.branches',
+                    title: `$(git-branch) ${name}`,
+                    tooltip: localize('switchBranch', 'Switch Branch')
+                }
+            ]),
             getOriginalResource: () => Promise.resolve(null),
             dispose() {}
         };
-        let registered = false;
-        const refresh = async (op: 'status' | 'stage' | 'unstage', uri?: URI) => {
-            const changes = await files.git(op, uri);
+        type Action = Parameters<typeof files.git>[0];
+        let input: ISCMInput | undefined;
+        const refresh = async (op: Action, uri?: URI, value?: string) => {
+            const result = await files.git(op, uri, value);
+            const { changes } = result;
             if (this._store.isDisposed) {
                 return;
             }
+            branch.set(result.branch || basename(root), undefined);
             groups.length = 0;
             for (const index of [true, false]) {
                 const resources: ISCMResource[] = [];
@@ -88,7 +110,9 @@ class WorkspaceGit extends Disposable {
                     }
                 };
                 for (const item of changes) {
-                    const state = index ? item.index : item.working;
+                    const conflict = ['DD', 'AU', 'UD', 'UA', 'DU', 'AA', 'UU'].includes(item.index + item.working);
+                    if (conflict && index) continue;
+                    const state = conflict ? 'U' : index ? item.index : item.working;
                     if (state === ' ' || (index && state === '?')) {
                         continue;
                     }
@@ -102,8 +126,10 @@ class WorkspaceGit extends Disposable {
                         multiDiffEditorOriginalUri: undefined,
                         multiDiffEditorModifiedUri: undefined,
                         async open(preserveFocus) {
-                            if (state !== 'D') {
+                            if (conflict) {
                                 await editors.openEditor({ resource: sourceUri, options: { preserveFocus } });
+                            } else {
+                                await show(index ? 'staged' : 'diff', sourceUri, preserveFocus);
                             }
                         }
                     });
@@ -113,13 +139,166 @@ class WorkspaceGit extends Disposable {
                 }
             }
             count.set(changes.length, undefined);
-            if (!registered) {
+            if (!input) {
                 const repository = this._register(scm.registerSCMProvider(provider));
-                repository.input.visible = false;
-                registered = true;
+                input = repository.input;
+                input.visible = true;
+                input.placeholder = localize('message', 'Commit message');
             }
             changed.fire();
         };
+        const show = async (action: 'diff' | 'staged' | 'history' | 'blame', uri: URI, preserveFocus = false) => {
+            const resource = uri.with({ scheme: 'vswork-git', query: action });
+            const existing = models.getModel(resource);
+            if (existing) existing.setValue((await files.git(action, uri)).output ?? '');
+            await editors.openEditor({ resource, label: `${basename(uri)} (${action})`, options: { preserveFocus } });
+        };
+        this._register(
+            resolver.registerTextModelContentProvider('vswork-git', {
+                async provideTextContent(resource) {
+                    const action = resource.query;
+                    if (action !== 'diff' && action !== 'staged' && action !== 'history' && action !== 'blame')
+                        return null;
+                    const uri = resource.with({ scheme: root.scheme, query: '' });
+                    const { output } = await files.git(action, uri);
+                    return (
+                        models.getModel(resource) ??
+                        models.createModel(
+                            output ?? '',
+                            languages.createById(action === 'diff' || action === 'staged' ? 'diff' : 'plaintext'),
+                            resource
+                        )
+                    );
+                }
+            })
+        );
+        this._register(
+            CommandsRegistry.registerCommand(commit.id, async () => {
+                if (!input?.enabled) return;
+                const message = input.value;
+                if (!message.trim()) {
+                    input.setFocus();
+                    return;
+                }
+                input.enabled = false;
+                try {
+                    await refresh('commit', root, message);
+                    if (input.value === message) input.setValue('', false);
+                } finally {
+                    input.enabled = true;
+                }
+            })
+        );
+        for (const [action, title] of [
+            ['history', 'Show History'],
+            ['branches', 'Switch Branch'],
+            ['create', 'Create Branch'],
+            ['deleteBranch', 'Delete Branch'],
+            ['merge', 'Merge Branch'],
+            ['fetch', 'Fetch'],
+            ['pull', 'Pull (Fast-Forward Only)'],
+            ['push', 'Push to Origin']
+        ] as const) {
+            const id = `vswork.git.${action}`;
+            this._register(
+                CommandsRegistry.registerCommand(id, async () => {
+                    if (action === 'history') return show('history', root);
+                    let value: string | undefined;
+                    if (action === 'create') {
+                        value = await quick.input({ prompt: 'New branch name' });
+                        if (!value) return;
+                    } else if (action === 'branches' || action === 'deleteBranch' || action === 'merge') {
+                        const { output, branch } = await files.git('branches');
+                        const names = output?.split('\n').filter((name) => name && name !== branch) ?? [];
+                        value = (
+                            await quick.pick(
+                                names.map((label) => ({ label })),
+                                { placeHolder: title }
+                            )
+                        )?.label;
+                        if (!value) return;
+                    }
+                    if (action === 'deleteBranch' || action === 'push' || action === 'merge' || action === 'pull') {
+                        if (
+                            !(
+                                await dialogs.confirm({
+                                    message: `${title} ${value ?? branch.get()}?`,
+                                    primaryButton: title
+                                })
+                            ).confirmed
+                        )
+                            return;
+                    }
+                    try {
+                        await refresh(action === 'branches' ? 'switch' : action, root, value);
+                        notifications.info(`Git: ${title} — ${branch.get()}`);
+                    } catch (error) {
+                        schedule.schedule(0);
+                        throw error;
+                    }
+                })
+            );
+            this._register(
+                MenuRegistry.appendMenuItem(MenuId.SCMTitle, {
+                    command: { id, title },
+                    group: 'git',
+                    when: ContextKeyExpr.equals('scmProvider', provider.providerId)
+                })
+            );
+        }
+        for (const [action, title] of [
+            ['history', 'File History'],
+            ['blame', 'Blame'],
+            ['discard', 'Discard Changes'],
+            ['ours', 'Accept Current Version'],
+            ['theirs', 'Accept Incoming Version']
+        ] as const) {
+            const id = `vswork.git.file.${action}`;
+            const inspect = action === 'history' || action === 'blame';
+            this._register(
+                CommandsRegistry.registerCommand(id, async (_accessor, item: ISCMResource | URI) => {
+                    const uri = URI.isUri(item) ? item : item.sourceUri;
+                    if (action === 'history' || action === 'blame') return show(action, uri);
+                    if (
+                        !(
+                            await dialogs.confirm({
+                                message: `${title}: ${basename(uri)}?`,
+                                detail: 'This overwrites the file on disk. This cannot be undone.',
+                                primaryButton: title
+                            })
+                        ).confirmed
+                    )
+                        return;
+                    await refresh(action, uri);
+                })
+            );
+            const when = ContextKeyExpr.and(
+                ContextKeyExpr.equals('scmProvider', provider.providerId),
+                inspect ? undefined : ContextKeyExpr.equals('scmResourceGroup', 'working'),
+                inspect
+                    ? undefined
+                    : action === 'discard'
+                      ? ContextKeyExpr.and(
+                            ContextKeyExpr.notEquals('scmResourceState', '?'),
+                            ContextKeyExpr.notEquals('scmResourceState', 'U')
+                        )
+                      : ContextKeyExpr.equals('scmResourceState', 'U')
+            );
+            this._register(
+                MenuRegistry.appendMenuItem(MenuId.SCMResourceContext, { command: { id, title }, group: 'git', when })
+            );
+            if (inspect)
+                this._register(
+                    MenuRegistry.appendMenuItem(MenuId.ExplorerContext, {
+                        command: { id, title: `Git: ${title}` },
+                        group: 'git',
+                        when: ContextKeyExpr.and(
+                            ContextKeyExpr.equals('resourceScheme', 'vswork'),
+                            ContextKeyExpr.not('explorerResourceIsFolder')
+                        )
+                    })
+                );
+        }
         const schedule = this._register(
             new RunOnceScheduler(() => {
                 refresh('status').catch((error) => log.debug('Git status', error));

@@ -71,6 +71,19 @@ try {
             .filter({ hasText: /second\s+fixture/ })
             .first()
             .waitFor();
+        await second.getByRole('tab', { name: /^Source Control/ }).click();
+        await second.getByRole('treeitem', { name: /^example\.txt,/ }).click();
+        await second
+            .locator('.view-lines')
+            .filter({ hasText: /-original\s*\+second\s+fixture/ })
+            .first()
+            .waitFor();
+        await second.getByRole('button', { name: 'Stage Changes', exact: true }).click();
+        await second.getByRole('treeitem', { name: 'Staged Changes', exact: true }).waitFor();
+        await second.locator('.part.sidebar .view-line').first().click();
+        await page.keyboard.type('Browser commit');
+        await second.getByRole('button', { name: 'Commit Staged Changes' }).click();
+        await second.getByRole('treeitem', { name: /^example\.txt,/ }).waitFor({ state: 'hidden' });
         await second.getByRole('button', { name: 'Switch Project' }).click();
         await launcher.getByRole('button', { name: /8787.*Connected/ }).click();
         await draft.first().waitFor();

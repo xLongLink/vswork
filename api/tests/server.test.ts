@@ -168,6 +168,92 @@ test.skipIf(process.platform === 'win32')(
     }
 );
 
+async function repository() {
+    await start();
+    const ws = await open();
+    const cwd = join(dir, 'project');
+    const git = (...args: string[]) => {
+        const result = Bun.spawnSync(['git', ...args], { cwd });
+        if (!result.success) throw new Error(result.stderr.toString());
+        return result.stdout.toString().trim();
+    };
+    git('init', '-q', '-b', 'main');
+    git('config', 'user.name', 'Tester');
+    git('config', 'user.email', 'test@example.com');
+    git('add', 'note.txt');
+    git('commit', '-qm', 'Original');
+    const run = (action: string, value?: string, path = '') => send(ws, { op: 'git', action, path, value });
+    return { cwd, git, run, note: join(cwd, 'note.txt') };
+}
+
+test('compares the index and worktree separately and commits only staged content', async () => {
+    const { cwd, git, run, note } = await repository();
+    writeFileSync(note, 'staged\n');
+    git('add', 'note.txt');
+    writeFileSync(note, 'working\n');
+    expect(await run('staged', undefined, 'note.txt')).toMatchObject({ output: expect.stringContaining('+staged') });
+    expect(await run('diff', undefined, 'note.txt')).toMatchObject({
+        output: expect.stringContaining('-staged\n+working')
+    });
+    expect(await run('commit', 'Update note')).toMatchObject({ branch: 'main' });
+    expect(git('show', 'HEAD:note.txt')).toBe('staged');
+    expect(readFileSync(note, 'utf8')).toBe('working\n');
+    await run('discard', undefined, 'note.txt');
+    expect(readFileSync(note, 'utf8')).toBe('staged\n');
+    expect(await run('history', undefined, 'note.txt')).toMatchObject({
+        output: expect.stringContaining('Update note')
+    });
+    expect(await run('blame', undefined, 'note.txt')).toMatchObject({ output: expect.stringContaining('Tester') });
+    writeFileSync(join(cwd, 'new.txt'), 'new file');
+    expect(await run('diff', undefined, 'new.txt')).toMatchObject({ output: expect.stringContaining('+new file') });
+    expect(await run('discard', undefined, 'new.txt')).toHaveProperty('error');
+    expect(await run('discard', undefined, '../outside')).toHaveProperty('error');
+    expect(await run('discard', undefined, '')).toHaveProperty('error');
+    expect(await run('create', '--detach')).toHaveProperty('error');
+});
+
+test('merges local branches and leaves conflict resolution for review before staging', async () => {
+    const { git, run, note } = await repository();
+    expect(await run('create', 'topic')).toMatchObject({ branch: 'topic' });
+    writeFileSync(note, 'topic\n');
+    git('commit', '-qam', 'Incoming');
+    expect(await run('switch', 'main')).toMatchObject({ branch: 'main' });
+    expect(await run('deleteBranch', 'topic')).toHaveProperty('error');
+    writeFileSync(note, 'main\n');
+    git('commit', '-qam', 'Current');
+    expect(await run('merge', 'topic')).toHaveProperty('error');
+    expect(git('status', '--porcelain')).toBe('UU note.txt');
+    await run('ours', undefined, 'note.txt');
+    expect(readFileSync(note, 'utf8')).toBe('main\n');
+    await run('theirs', undefined, 'note.txt');
+    expect(readFileSync(note, 'utf8')).toBe('topic\n');
+    expect(git('status', '--porcelain')).toBe('UU note.txt');
+    git('add', 'note.txt');
+    await run('commit', 'Resolve');
+    expect(git('rev-parse', 'HEAD^2')).toBe(git('rev-parse', 'topic'));
+    await run('deleteBranch', 'topic');
+    expect(git('branch', '--list', 'topic')).toBe('');
+});
+
+test('pushes to origin, fetches without editing files, and fast-forwards on pull', async () => {
+    const { git, run, note } = await repository();
+    const remote = join(dir, 'remote.git');
+    git('init', '--bare', '-b', 'main', remote);
+    git('remote', 'add', 'origin', remote);
+    expect(await run('push')).toHaveProperty('changes');
+    expect(git('--git-dir', remote, 'rev-parse', 'main')).toBe(git('rev-parse', 'HEAD'));
+    const other = join(dir, 'other');
+    git('clone', remote, other);
+    writeFileSync(join(other, 'note.txt'), 'upstream');
+    git('-C', other, '-c', 'user.name=Other', '-c', 'user.email=other@example.com', 'commit', '-am', 'Update');
+    git('-C', other, 'push');
+    expect(await run('fetch')).toHaveProperty('changes');
+    expect(git('show', 'origin/main:note.txt')).toBe('upstream');
+    expect(readFileSync(note, 'utf8')).toBe('original');
+    expect(await run('pull')).toHaveProperty('changes');
+    expect(readFileSync(note, 'utf8')).toBe('upstream');
+});
+
 test('search respects workspace boundaries and returns editor columns for Unicode', async () => {
     await start();
     const ws = await open();

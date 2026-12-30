@@ -17,6 +17,7 @@ export type TerminalInput =
       rows: number;
     };
 export type Operation =
+  | GitRequest
   | {
       op: "status" | "stage" | "unstage";
       path: string;
@@ -56,9 +57,7 @@ export type Operation =
       revision: string;
     };
 export type Reply =
-  | {
-      changes: GitChange[];
-    }
+  | GitResult
   | {
       limited: boolean;
       hits: Hit[];
@@ -116,6 +115,33 @@ export interface Credentials {
    * @minItems 1
    */
   command?: [string, ...string[]];
+}
+export interface GitRequest {
+  op: "git";
+  action:
+    | "diff"
+    | "staged"
+    | "history"
+    | "blame"
+    | "branches"
+    | "create"
+    | "switch"
+    | "deleteBranch"
+    | "commit"
+    | "discard"
+    | "fetch"
+    | "pull"
+    | "push"
+    | "merge"
+    | "ours"
+    | "theirs";
+  path: string;
+  value?: string;
+}
+export interface GitResult {
+  branch?: string;
+  output?: string;
+  changes: GitChange[];
 }
 export interface GitChange {
   path: string;

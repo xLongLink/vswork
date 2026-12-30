@@ -76,6 +76,32 @@ function operation(value: unknown): value is Operation {
     switch (value.op) {
         case 'importSpreadsheet':
             return !!gridcraft;
+        case 'git':
+            return (
+                terminals &&
+                'action' in value &&
+                typeof value.action === 'string' &&
+                [
+                    'diff',
+                    'staged',
+                    'history',
+                    'blame',
+                    'branches',
+                    'create',
+                    'switch',
+                    'deleteBranch',
+                    'commit',
+                    'discard',
+                    'fetch',
+                    'pull',
+                    'push',
+                    'merge',
+                    'ours',
+                    'theirs'
+                ].includes(value.action) &&
+                (!('value' in value) ||
+                    (typeof value.value === 'string' && value.value.length <= 16384 && !value.value.includes('\0')))
+            );
         case 'status':
         case 'stage':
         case 'unstage':
