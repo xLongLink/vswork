@@ -47,7 +47,7 @@ import { getMenuBarVisibility, hasNativeMenu } from '@vswork/platform/window/com
 import { CustomMenubarControl } from '../../../../src/browser/parts/titlebar/menubarControl.js';
 import { BrowserTitlebarPart } from '../../../../src/browser/parts/titlebar/titlebarPart.js';
 import { WindowTitle } from '../../../../src/browser/parts/titlebar/windowTitle.js';
-import { ACCOUNTS_ACTIVITY_ID, GLOBAL_ACTIVITY_ID } from '../../../../src/common/activity.js';
+import { ACCOUNTS_ACTIVITY_ID } from '../../../../src/common/activity.js';
 import { IEditorPartOptions } from '../../../../src/common/editor.js';
 import {
     MODERN_UI_INACTIVE_SHELL_BACKGROUND,
@@ -590,7 +590,7 @@ suite('Workbench - Titlebar Part', () => {
             new (class extends mock<IActionViewItemService>() {
                 override readonly onDidChange = Event.None;
                 override lookUp(_menu: unknown, id: unknown): IActionViewItemFactory | undefined {
-                    return id === ACCOUNTS_ACTIVITY_ID || id === GLOBAL_ACTIVITY_ID
+                    return id === ACCOUNTS_ACTIVITY_ID
                         ? (action, options) => new ActionViewItem(undefined, action, options)
                         : undefined;
                 }

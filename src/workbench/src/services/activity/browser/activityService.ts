@@ -8,7 +8,7 @@ import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifec
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 
-import { ACCOUNTS_ACTIVITY_ID, GLOBAL_ACTIVITY_ID } from '../../../common/activity.js';
+import { ACCOUNTS_ACTIVITY_ID } from '../../../common/activity.js';
 import { IViewDescriptorService, ViewContainer } from '../../../common/views.js';
 import { IActivity, IActivityService, IViewTitleBadge } from '../common/activity.js';
 
@@ -174,7 +174,7 @@ export class ActivityService extends Disposable implements IActivityService {
     }
 
     showGlobalActivity(activity: IActivity): IDisposable {
-        return this.showActivity(GLOBAL_ACTIVITY_ID, activity);
+        return this.showAccountsActivity(activity);
     }
 
     getActivity(id: string): IActivity[] {
