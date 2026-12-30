@@ -183,6 +183,26 @@ try {
         await first.getByRole('option', { name: /Manage Workspace Processes/ }).click();
         await first.getByRole('option', { name: /Attached.*PID/ }).waitFor();
         await page.keyboard.press('Escape');
+        await first.getByRole('treeitem', { name: 'example.txt' }).dblclick();
+        await first.locator('.view-lines .view-line').first().click();
+        await page.keyboard.press('Control+Home');
+        await page.keyboard.press('Shift+Alt+F12');
+        await first.getByRole('status').filter({ hasText: 'Text matches in current file' }).waitFor();
+        await first.getByRole('treeitem', { name: /in example\.txt on line 1 at column 1/ }).click();
+        await first.getByRole('button', { name: 'Clear', exact: true }).first().click();
+        await first.getByRole('status').filter({ hasText: 'No results.' }).waitFor();
+        await page.keyboard.press('F1');
+        await first.locator('.quick-input-widget input:visible').fill('>Simple Browser: Show');
+        await first.getByRole('option', { name: /Simple Browser: Show/ }).click();
+        const url = `http://127.0.0.1:${port}/v1/health`;
+        await first.locator('.quick-input-widget input:visible').fill(url);
+        await page.keyboard.press('Enter');
+        const address = first.getByRole('textbox', { name: 'Address', exact: true });
+        await address.fill(`${url}?second`);
+        await address.press('Enter');
+        await first.getByRole('button', { name: 'Back', exact: true }).click();
+        if (await address.inputValue() !== url) throw new Error('Browser did not restore the previous address.');
+        await first.frameLocator('iframe[title="Simple Browser"]').getByText(/"status":"ok"/).waitFor();
         if (shutdownErrors.length) throw new Error(shutdownErrors.join('\n'));
     } finally {
         await server.stop(true);

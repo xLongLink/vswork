@@ -187,5 +187,6 @@ import './contrib/processExplorer/browser/processExplorer.web.contribution.js';
 
 // Browser View
 import './contrib/browserView/browser/browserView.contribution.js';
+import './contrib/browserView/browser/simpleBrowser.js';
 
 //#endregion
