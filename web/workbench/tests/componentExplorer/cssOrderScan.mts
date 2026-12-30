@@ -22,8 +22,8 @@
  *
  * Intended for a scheduled CI job; runs against an already-running `serve`
  * (see `component-explorer-attach.json`). Prerequisites: start the serve, e.g.
- * `bun test/componentFixtures/server.mts --port 5123`, then run:
- *   bun test/componentFixtures/cssOrderScan.mts [--out <dir>] [--fixture-id-regex <rx>]
+ * `bun web/workbench/tests/componentExplorer/server.mts --port 5123`, then run:
+ *   bun web/workbench/tests/componentExplorer/cssOrderScan.mts [--out <dir>] [--fixture-id-regex <rx>]
  *     [--time-budget-minutes <n>] [--batch-size <n>]
  */
 

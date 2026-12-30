@@ -8,7 +8,7 @@ spreadsheets, presentations, design, and media.
 ## Repository layout
 
 - DO keep backend code in `api/` and user interfaces in `web/`.
-- DO keep standalone test suites and automation in `test/`.
+- DO keep standalone test suites under the owning component's `tests/` directory.
 - DO keep distribution assembly in `build/`.
 - DO keep build logic with the component that owns it.
 - DON'T import root distribution scripts from components.
@@ -46,7 +46,6 @@ vswork/                # Repository root
 │   │   └── resources/ # Web manifest and icons
 │   └── workbench/     # Workspace UI, contributions and extension host
 │       └── src/api/vscode-dts/ # Stable and proposed extension APIs
-├── test/              # Test suites, fixtures, and automation
 ├── dist/              # Distributions and release archives
 ├── .build/            # Compiled code, bundles, caches, binaries, and logs
 ├── .vscode-test/      # Isolated user data and extensions for test runs

@@ -39,12 +39,14 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@types/source-map-support": "^0.5.10",
     "@types/svgo": "2.6.4",
     "@vscode/component-explorer": "^0.2.1-161",
     "events": "^3.3.0",
     "jsonc-parser": "3.3.1",
     "sinon": "^12.0.1",
     "source-map": "0.6.1",
+    "source-map-support": "^0.5.21",
     "svgo": "2.8.4",
     "typescript": "npm:@typescript/typescript6@^6.0.2"
   }
