@@ -11,7 +11,7 @@ export default {
     mode: 'production',
     entry: {
         core: './core.js',
-        editorWebWorkerMain: '../../.build/monaco/esm/vs/editor/common/services/editorWebWorkerMain.js'
+        editorWebWorkerMain: '../../../.build/monaco/esm/vs/editor/common/services/editorWebWorkerMain.js'
     },
     output: { globalObject: 'self', filename: '[name].bundle.js', path: path.resolve(import.meta.dirname, './dist') },
     module: {
@@ -25,7 +25,7 @@ export default {
     },
     resolve: {
         alias: {
-            'monaco-editor-core': path.resolve(import.meta.dirname, '../../.build/monaco/esm/vs/editor/editor.main.js')
+            'monaco-editor-core': path.resolve(import.meta.dirname, '../../../.build/monaco/esm/vs/editor/editor.main.js')
         }
     },
     stats: {

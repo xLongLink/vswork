@@ -22,7 +22,7 @@ declare global {
 }
 
 const DEBUG_TESTS = false;
-const MONACO_ESM_DIR = path.join(import.meta.dirname, '../../../.build/monaco/esm');
+const MONACO_ESM_DIR = path.join(import.meta.dirname, '../../../../.build/monaco/esm');
 const OUT_DIR = path.join(import.meta.dirname, './out');
 
 /** The diff of `a b c` against `a B c d` in index.js, as [originalStart, originalEnd, modifiedStart, modifiedEnd]. */

@@ -30,7 +30,7 @@ test('hover link colors preserve interaction fallbacks and apply overrides', asy
         'web/editor/src/contrib/message/browser/messageController.css',
         'web/platform/src/hover/browser/hover.css'
     ]) {
-        await page.addStyleTag({ path: fileURLToPath(new URL(`../../../../${css}`, import.meta.url)) });
+        await page.addStyleTag({ path: fileURLToPath(new URL(`../../../../../../${css}`, import.meta.url)) });
     }
 
     const container = page.locator('.monaco-workbench');

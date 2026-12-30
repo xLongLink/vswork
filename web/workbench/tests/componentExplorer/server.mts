@@ -6,13 +6,14 @@
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { copyCodicons } from '../../web/core/build/codicons.ts';
+import { copyCodicons } from '@vswork/core/build/codicons.ts';
 
-const root = path.resolve(import.meta.dirname, '../..');
+const root = path.resolve(import.meta.dirname, '../../../..');
+const entry = path.join(root, 'fixtures.js');
 const {
     values: { mermaid, port }
 } = parseArgs({ options: { mermaid: { type: 'boolean' }, port: { type: 'string' } } });
-copyCodicons(root);
+copyCodicons(path.join(root, 'web'));
 const directory = mermaid ? 'web/extensions/mermaid-markdown-features/preview-src' : 'web/workbench/tests';
 const files = Array.from(new Bun.Glob(`${directory}/**/*.fixture.ts`).scanSync(root), (file) =>
     JSON.stringify(`./${file.replaceAll('\\', '/')}`)
@@ -21,21 +22,25 @@ const imports = files.map((file, i) => `import * as f${i} from ${file};`);
 const fixtures = files.map((file, i) => `${file}: f${i}`);
 const bundle = await Bun.build({
     root,
-    entrypoints: [path.join(root, 'fixtures.js')],
+    entrypoints: [entry],
     files: {
-        [path.join(root, 'fixtures.js')]: `
+        [entry]: `
 			import { ExplorerApp } from '@vscode/component-explorer/viewer';
 			${imports.join('\n')}
 			new ExplorerApp(document.getElementById('root'), { loadFixtures: async () => ({${fixtures.join(',')}}) });
 		`
     },
     target: 'browser',
+    external: ['module'],
     loader: { '.ttf': 'file', '.svg': 'file' },
     plugins: [
         {
-            name: 'fixture-themes',
+            name: 'fixture-resources',
             setup(build) {
-                build.onLoad({ filter: /\/extensions\/theme-[^/]+\/themes\/.*\.json$/ }, async ({ path }) => ({
+                build.onResolve({ filter: /^(@vscode\/component-explorer(\/viewer)?|zod)$/ }, ({ path }) => ({
+                    path: import.meta.resolveSync(path)
+                }));
+                build.onLoad({ filter: /\/theme-[^/]+\/themes\/.*\.json$/ }, async ({ path }) => ({
                     contents: await Bun.file(path).text(),
                     loader: 'text'
                 }));
@@ -46,26 +51,24 @@ const bundle = await Bun.build({
 
 const assets = new Map<string, Blob>();
 for (const file of bundle.outputs) {
-    const name = file.path.slice(1);
+    const name = `/${path.basename(file.path)}`;
     if (name.endsWith('.css')) {
-        const css = (await file.text()).replace(/^\/\* (?:\.\.\/)*(src\/.*?\.css) \*\/$/gm, '/* @css-source: $1 */');
+        const css = (await file.text()).replace(/^\/\* (?:\.\.\/)*(web\/.*?\.css) \*\/$/gm, '/* @css-source: $1 */');
         assets.set(name, new Blob([css], { type: 'text/css' }));
     } else {
         assets.set(name, file);
     }
 }
 const wasm = 'node_modules/vscode-oniguruma/release/onig.wasm';
-assets.set(`/${wasm}`, Bun.file(path.join(root, wasm)));
-const media = 'web/workbench/tests/browser/componentFixtures/chat/media';
-for (const name of new Bun.Glob('*.png').scanSync(path.join(root, media))) {
-    assets.set(`/${media}/${name}`, Bun.file(path.join(root, media, name)));
-}
-for (const file of new Bun.Glob('web/workbench/src/services/{language,themes}/media/**/*').scanSync(root)) {
+assets.set(`/${wasm}`, Bun.file(path.join(root, 'web', wasm)));
+const media = new Bun.Glob('web/workbench/src/services/{language,themes}/media/**/*');
+for (const file of media.scanSync(root)) {
     const resource = Bun.file(path.join(root, file));
     const url = encodeURI(`/${file.replaceAll('\\', '/')}`);
     assets.set(url, resource);
 }
-const html = `<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="/fixtures.css">
+const html = `<!doctype html><meta charset="utf-8">
+    ${assets.has('/fixtures.css') ? '<link rel="stylesheet" href="/fixtures.css">' : ''}
 	<style>html,body,#root{height:100%;width:100%;margin:0;padding:0}</style>
 	<div id="root"></div><script type="module" src="/fixtures.js"></script>`;
 const server = Bun.serve({

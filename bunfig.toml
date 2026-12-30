@@ -13,7 +13,6 @@ ignorePatterns = [
 	"web/core/src/common/signals-core/", "web/core/src/common/marked/",
 	"web/core/src/common/semver/", "web/core/src/common/jsonc-parser.js",
 	"web/core/src/common/yaml-parser.js",
-	"test/unit/assert.js",
 ]
 
 [lint.rules]
@@ -48,7 +47,6 @@ ignorePatterns = [
 	"web/core/src/common/semver/semver.js",
 	"web/core/src/common/jsonc-parser.js",
 	"web/core/src/common/yaml-parser.js",
-	"test/unit/assert.js",
 	"**/codicon/**",
 	"web/*/src/*/**/*.d.ts",
 	"web/src/protocol.d.ts",
