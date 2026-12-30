@@ -39,8 +39,8 @@ export class ChatEditor extends EditorPane {
     private readonly listener = this._register(new MutableDisposable());
     private readonly history = $('.chat-history', { role: 'log', tabindex: '0' });
     private readonly status = $('.chat-status', { role: 'status' });
-    private readonly agent = $<HTMLButtonElement>('button.ask-agent', {
-        title: localize('askHint', 'Send this message to OpenCode in a separate Git worktree')
+    private readonly note = $<HTMLButtonElement>('button.save-note', {
+        title: localize('saveNoteHint', 'Save without sending to OpenCode')
     });
     private readonly draft = $<HTMLTextAreaElement>('textarea', {
         placeholder: localize('message', 'Write a message…'),
@@ -65,11 +65,18 @@ export class ChatEditor extends EditorPane {
         const root = append(parent, $('.vswork-chat'));
         root.append(this.history);
         const composer = append(root, $('.chat-composer'));
-        this.agent.textContent = localize('ask', 'Ask OpenCode');
-        composer.append(this.draft, this.agent, this.send);
+        this.note.textContent = localize('note', 'Save note');
+        this.note.hidden = !this.chats.connected;
+        if (this.chats.connected) {
+            this.draft.placeholder = localize('ask', 'Ask OpenCode…');
+            this.send.setAttribute('aria-label', localize('askLabel', 'Send to OpenCode'));
+        }
+        this.send.title = this.chats.connected ? localize('askHint', 'Send to OpenCode (Enter)')
+            : localize('sendHint', 'Send (Enter) · New line (Shift+Enter)');
+        composer.append(this.draft, this.note, this.send);
         root.append(this.status);
-        this.agent.onclick = () => {
-            if (this.input instanceof ChatInput) void this.chats.send(this.input.chat, true);
+        this.note.onclick = () => {
+            if (this.input instanceof ChatInput) void this.chats.send(this.input.chat, false);
             this.focus();
         };
         this.draft.oninput = () => {
@@ -92,10 +99,7 @@ export class ChatEditor extends EditorPane {
 
     private updateDraft(chat: Chat): void {
         if (this.draft.value !== chat.draft) this.draft.value = chat.draft;
-        this.agent.hidden = !this.chats.canAsk(chat);
-        this.send.title = this.agent.hidden ? localize('sendHint', 'Send (Enter) · New line (Shift+Enter)')
-            : localize('saveNote', 'Save to workspace without asking OpenCode (Enter)');
-        this.agent.disabled = this.send.disabled = !!chat.pending || !chat.draft.trim();
+        this.note.disabled = this.send.disabled = !!chat.pending || !chat.draft.trim();
     }
 
     override async setInput(input: ChatInput, options: IEditorOptions | undefined, context: IEditorOpenContext, token: CancellationToken) {
@@ -109,6 +113,8 @@ export class ChatEditor extends EditorPane {
                 else append(this.history, $('.chat-message.answer')).textContent = message.answer;
             }
             this.status.textContent = chat.error || (chat.pending ? localize('pending', 'Waiting for the server…')
+                : this.chats.connected ? chat.branch ? `OpenCode · ${chat.branch}`
+                    : localize('connected', 'OpenCode connected. New prompts and replies are shared with this workspace.')
                 : chat.revision === undefined ? localize('local', 'Saved locally. OpenCode is not connected.')
                 : chat.branch || localize('server', 'Messages are shared with this workspace. Drafts stay local.'));
             this.history.scrollTop = this.history.scrollHeight;

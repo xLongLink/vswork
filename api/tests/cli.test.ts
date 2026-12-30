@@ -9,11 +9,11 @@ test('CLI serves isolated agent sessions, restores chat across restarts and prob
     mkdirSync(root);
     const cli = [process.execPath, join(import.meta.dir, '../src/server.ts')];
     const headers = { Authorization: 'Bearer test' };
-    const env = { PATH: `${dir}:${Bun.env.PATH}`, XDG_STATE_HOME: dir, VSWORK_TOKEN: 'test' };
+    const env: NodeJS.ProcessEnv = { PATH: `${dir}:${Bun.env.PATH}`, XDG_STATE_HOME: dir, VSWORK_TOKEN: 'test' };
     const id = crypto.randomUUID();
     let server: Bun.Subprocess | undefined;
-    async function start() {
-        const child = Bun.spawn([...cli, 'serve', root, '--port', '0', '--opencode'], { env, stdout: 'pipe' });
+    async function start(...flags: string[]) {
+        const child = Bun.spawn([...cli, 'serve', root, '--port', '0', ...flags], { env, stdout: 'pipe' });
         server = child;
         const output = await child.stdout.getReader().read();
         return new URL(new TextDecoder().decode(output.value).trim().split(' ').at(-1)!);
@@ -25,13 +25,29 @@ test('CLI serves isolated agent sessions, restores chat across restarts and prob
         writeFileSync(command, `#!/bin/sh
 set -eu
 test -z "\${VSWORK_TOKEN:-}"
-test "$5" = --session
-echo "$6" >> sessions
+if [ "$1" = service ] && [ "$2" = status ]; then
+    if [ -e "$XDG_STATE_HOME/running" ]; then echo http://127.0.0.1:49374; else echo stopped; fi
+    exit 0
+fi
+test "$1" = run
+shift
+if [ -e "$XDG_STATE_HOME/running" ]; then
+    test "$1" = --format
+else
+    test "$1" = --standalone
+    shift
+fi
+test "$3" = --session
+echo "$4" >> sessions
 cat >> prompts
 echo '{"type":"text","part":{"text":"done"}}'
 `);
         chmodSync(command, 0o700);
         const url = await start();
+        const discover = async (url: URL) => (await fetch(new URL('v1/workspace?chats', url), { headers })).json();
+        expect(await discover(url)).toMatchObject({ chats: 'storage' });
+        writeFileSync(join(dir, 'running'), '');
+        expect(await discover(url)).toMatchObject({ chats: 'opencode' });
         const health = Bun.spawn([...cli, 'health', '-p', url.port], { stdout: 'pipe' });
         expect(await new Response(health.stdout).json()).toEqual({ status: 'ok' });
         const ask = (url: URL, revision: number) => fetch(new URL('v1/chats', url), {
@@ -40,7 +56,8 @@ echo '{"type":"text","part":{"text":"done"}}'
         expect(await (await ask(url, 0)).json()).toMatchObject({ messages: ['--help', { answer: 'done' }] });
         server!.kill();
         await server!.exited;
-        const next = await start();
+        rmSync(join(dir, 'running'));
+        const next = await start('--opencode');
         expect(await (await ask(next, 2)).json()).toMatchObject({
             messages: ['--help', { answer: 'done' }, '--help', { answer: 'done' }]
         });
@@ -51,6 +68,13 @@ echo '{"type":"text","part":{"text":"done"}}'
         const sessions = readFileSync(join(cwd, 'sessions'), 'utf8').trim().split('\n');
         expect(sessions).toEqual([expect.stringMatching(/^ses_/), sessions[0]]);
         expect(await Bun.$`git -C ${root} status --porcelain`.text()).toBe('');
+        server!.kill();
+        await server!.exited;
+        writeFileSync(join(dir, 'running'), '');
+        env.VSWORK_OPENCODE = '0';
+        const disabled = await start();
+        expect(await discover(disabled)).toMatchObject({ chats: 'storage' });
+        expect((await ask(disabled, 4)).status).toBe(403);
     } finally {
         server?.kill();
         await server?.exited;

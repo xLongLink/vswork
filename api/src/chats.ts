@@ -10,6 +10,21 @@ const ajv = new Ajv();
 const valid = ajv.compile<ChatRequest>(protocol.properties.chatRequest);
 const isChat = ajv.compile<WorkspaceChat>(protocol.properties.chat);
 
+export async function openCodeMode(terminals: boolean) {
+    if (!terminals || Bun.env.VSWORK_OPENCODE === '0' || !Bun.which('opencode')) return;
+    const { VSWORK_TOKEN, ...env } = Bun.env;
+    try {
+        const status = Bun.spawn(['opencode', 'service', 'status'], {
+            env, stdin: 'ignore', stdout: 'pipe', stderr: 'ignore', timeout: 3000
+        });
+        const address = (await new Response(status.stdout).text()).trim();
+        if (await status.exited === 0 && /^https?:\/\/\S+$/.test(address)) return 'shared';
+    } catch {
+        // A missing or unavailable service must not prevent opening a workspace.
+    }
+    if (Bun.env.VSWORK_OPENCODE === '1') return 'standalone';
+}
+
 function decode(row: { data: string }) {
     const chat: unknown = JSON.parse(row.data);
     if (!isChat(chat)) throw new Error('Invalid saved chat.');
@@ -38,9 +53,11 @@ async function worktree(root: string, directory: string, task: string, create: b
     return cwd;
 }
 
-async function agent(cwd: string, task: string, message: string) {
+async function agent(cwd: string, task: string, message: string, mode: 'shared' | 'standalone') {
     const { VSWORK_TOKEN, ...env } = Bun.env;
-    const child = Bun.spawn(['opencode', 'run', '--standalone', '--format', 'json', '--session', `ses_${task}`], {
+    // The CLI authenticates to its managed service automatically. Passing its URL bypasses that discovery.
+    const flags = mode === 'shared' ? [] : ['--standalone'];
+    const child = Bun.spawn(['opencode', 'run', ...flags, '--format', 'json', '--session', `ses_${task}`], {
         cwd, env, stdin: new Blob([message]), stdout: 'pipe', stderr: 'ignore', timeout: 600000
     });
     const answers: string[] = [];
@@ -72,7 +89,7 @@ async function agent(cwd: string, task: string, message: string) {
     return answers.join('\n\n');
 }
 
-export function createChats(root: string, enabled: boolean) {
+export function createChats(root: string, terminals: boolean) {
     const directory = join(Bun.env.XDG_STATE_HOME || join(homedir(), '.local/state'), 'vswork', Bun.SHA256.hash(root, 'hex'));
     mkdirSync(directory, { mode: 0o700, recursive: true });
     const db = new Database(join(directory, 'chats.sqlite'));
@@ -90,8 +107,9 @@ export function createChats(root: string, enabled: boolean) {
         const body: unknown = await req.json().catch(() => null);
         if (!valid(body)) return empty(400);
         const { id, action, revision, text } = body;
-        if (action === 'agent' && !enabled) return empty(403);
         if (action !== 'delete' && !text.trim()) return empty(400);
+        const mode = action === 'agent' ? await openCodeMode(terminals) : undefined;
+        if (action === 'agent' && !mode) return empty(403);
         const row = read.get(id);
         const chat: WorkspaceChat = row ? decode(row) : { id, revision: 0, title: '', messages: [] };
         if (busy.has(id) || chat.revision !== revision) return empty(409);
@@ -112,14 +130,14 @@ export function createChats(root: string, enabled: boolean) {
         }
         if (action === 'rename') chat.title = text.trim();
         else chat.messages.push(text.trim());
-        if (action === 'agent') {
+        if (mode) {
             task ??= crypto.randomUUID().replaceAll('-', '').slice(0, 26);
             busy.add(id);
             try {
                 const cwd = await worktree(root, directory, task, !row?.task);
                 chat.branch = `vswork/${task}`;
                 if (!save()) return empty(409);
-                const answer = await agent(cwd, task, text).catch(() =>
+                const answer = await agent(cwd, task, text, mode).catch(() =>
                     'OpenCode failed. Check the server’s OpenCode configuration and review the worktree before retrying.');
                 chat.messages.push({ answer });
             } catch {

@@ -40,6 +40,7 @@ export function workspaceChats(origin: string, token: string, mode: Workspace['c
             signal: AbortSignal.timeout(change?.action === 'agent' ? 690000 : 15000)
         });
         if (response.status === 409) throw new Error('Chat changed elsewhere. Reopen the project to refresh.');
+        if (response.status === 403 && change?.action === 'agent') throw new Error('OpenCode is unavailable. Reconnect or save a note.');
         if (response.status === 502) throw new Error('Cannot open the agent worktree. Check the Git repository and branch.');
         if (!response.ok) throw new Error('Cannot access workspace chats.');
         const data: unknown = response.status === 204 ? [] : await response.json();
