@@ -24,6 +24,9 @@ try {
         await page.getByRole('button', { name: 'Connect', exact: true }).click();
         await page.getByRole('button', { name: /^project/ }).click();
         await page.getByRole('treeitem', { name: 'example.txt' }).dblclick();
+        await page.locator('.part.titlebar .menubar').getByRole('menuitem', { name: 'File', exact: true }).click();
+        await page.getByRole('menuitem', { name: /^New Text File/ }).first().waitFor();
+        await page.keyboard.press('Escape');
         await page.locator('.monaco-workbench.vs').waitFor();
         await page.emulateMedia({ colorScheme: 'dark' });
         await page.locator('.monaco-workbench.vs-dark').waitFor();
