@@ -9,7 +9,7 @@ import { resolvePackageDirectory } from '../esbuild-common.mts';
 import { buildWebview, bundleScripts } from '../esbuild-webview-common.mts';
 
 const root = import.meta.dirname;
-const src = path.join(root, 'preview-src');
+const src = path.join(root, 'mermaid-src');
 const icons = path.join(resolvePackageDirectory(root, '@vscode/codicons'), 'dist', 'codicon.css');
 const loader = { '.ttf': 'dataurl', '.woff': 'dataurl', '.woff2': 'dataurl' } as const;
 
@@ -21,7 +21,7 @@ const files = {
     [path.join(src, 'diagram-editor.js')]: `import './chat/index-editor.ts';`
 };
 
-await buildWebview(root, 'preview-src', 'webview-out', [...Object.keys(files), icons], {
+await buildWebview(root, 'mermaid-src', 'webview-out', [...Object.keys(files), icons], {
     files,
     loader,
     splitting: true,

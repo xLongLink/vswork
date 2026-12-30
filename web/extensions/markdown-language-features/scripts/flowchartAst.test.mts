@@ -18,7 +18,7 @@ import {
     removeNode,
     retargetEdge,
     retargetEdgeSource
-} from '../preview-src/markdownEditor/flowchartAst.ts';
+} from '../mermaid-src/markdownEditor/flowchartAst.ts';
 
 const SAMPLE = [
     'flowchart LR',

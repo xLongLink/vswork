@@ -16,11 +16,10 @@ import { it } from 'node:test';
 import MarkdownIt from 'markdown-it';
 import { chromium } from 'playwright';
 
-import { extendMarkdownItWithMermaid } from '../../mermaid-markdown-features/src/markdownMermaid/markdownIt.ts';
+import { extendMarkdownItWithMermaid } from '../src/mermaid/markdownMermaid/markdownIt.ts';
 import { bundlePreviewScript } from './bundlePreviewScript.mts';
 
 const extensionDir = path.join(import.meta.dirname, '..');
-const mermaidExtensionDir = path.join(extensionDir, '..', 'mermaid-markdown-features');
 
 const paragraph =
     'An adjacency list pairs every node of a graph with the nodes that are next to it, which makes it a compact way to store a graph that has few edges.';
@@ -90,7 +89,7 @@ it('does not scroll the editor or the preview when content with a Mermaid diagra
     // The Mermaid preview script ships as an ES module that is split into chunks, so it renders over several tasks.
     const outputRoot = fs.mkdtempSync(path.join(os.tmpdir(), 'mermaid-preview-'));
     t.after(() => fs.rmSync(outputRoot, { recursive: true, force: true }));
-    await Bun.$`bun ./esbuild.webview.mts --outputRoot ${outputRoot}`.cwd(mermaidExtensionDir);
+    await Bun.$`bun ./esbuild.mermaid.mts --outputRoot ${outputRoot}`.cwd(extensionDir);
     const scripts = path.join(outputRoot, 'webview-out');
 
     const source = 'file:///workspace/README.md';

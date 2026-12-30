@@ -10,5 +10,6 @@ out/test/**
 out/**
 package-lock.json
 preview-src/**
+mermaid-src/**
 .gitignore
 **/*.d.ts

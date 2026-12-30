@@ -11,7 +11,7 @@ import { it } from 'node:test';
 
 import { chromium } from 'playwright';
 
-import { renderMermaidEditorHtml } from '../src/markdownEditor/editorHtml.ts';
+import { renderMermaidEditorHtml } from '../src/mermaid/markdownEditor/editorHtml.ts';
 import { bundleScript } from './bundleScript.mts';
 
 const themes = {
@@ -21,7 +21,7 @@ const themes = {
 
 it('renders diagrams at their natural size in the VS Code theme, and follows edits, theme changes, and errors', async () => {
     const [guest, host] = await Promise.all([
-        bundleScript(`import './preview-src/markdownEditor/index';`),
+        bundleScript(`import './mermaid-src/markdownEditor/index';`),
         bundleScript(`
 			import { HubRpcConnection, WindowMessageTransport } from '@vscode/hubrpc/web';
 			import { WebEditorHost } from '@vscode/web-editors';
@@ -325,7 +325,7 @@ it('keeps subgraph titles clear of SVG text edge labels', async () => {
     // No Mermaid layout reliably puts an edge label in a title's band, so place titles on a minimal diagram
     // shaped like Mermaid's output with `htmlLabels: false`: an edge label behind the centered title.
     const placement = await bundleScript(
-        `import { placeSubgraphTitles } from './preview-src/shared/subgraphTitles'; window.placeSubgraphTitles = placeSubgraphTitles;`,
+        `import { placeSubgraphTitles } from './mermaid-src/shared/subgraphTitles'; window.placeSubgraphTitles = placeSubgraphTitles;`,
         'iife'
     );
     const browser = await chromium.launch({
@@ -354,7 +354,7 @@ it('keeps subgraph titles clear of SVG text edge labels', async () => {
 it('re-reports natural height when the frame is reused with unchanged height', async () => {
     const initialText = 'flowchart TD\n A[Top] --> B[Middle]\n B --> C[Bottom]';
     const [guest, host] = await Promise.all([
-        bundleScript(`import './preview-src/markdownEditor/index';`),
+        bundleScript(`import './mermaid-src/markdownEditor/index';`),
         bundleScript(`
 			import { HubRpcConnection, WindowMessageTransport } from '@vscode/hubrpc/web';
 			import { WebEditorHost } from '@vscode/web-editors';

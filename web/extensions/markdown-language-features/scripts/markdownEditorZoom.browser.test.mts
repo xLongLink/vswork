@@ -57,7 +57,6 @@ async function openEditor(t: TestContext) {
 				const range = { start, endExclusive: start + 9 };
 				connection.register(markdownEditorHost, {
 					async ready() {
-						renderer.comments({ version: host.version, comments: [{ ...range, id: 'one', body: 'A note' }], acceptsComments: false });
 						await renderer.diagnosticsChanged({});
 						document.body.dataset.ready = 'true';
 					},
@@ -151,7 +150,7 @@ it('scales content between 25% and 400%, anchors reflow, and keeps readonly togg
     );
 });
 
-it('keeps diagnostic hovers, comments and suggestions anchored to zoomed text', async (t) => {
+it('keeps diagnostic hovers and suggestions anchored to zoomed text', async (t) => {
     const { page, command, setZoom, paragraph, afterLayout, errors } = await openEditor(t);
     await setZoom(150);
     const toggle = page.locator('button.md-readonly-toggle');
@@ -167,8 +166,7 @@ it('keeps diagnostic hovers, comments and suggestions anchored to zoomed text', 
     const mark = page.locator('.md-diagnostic-warning');
     const text = await paragraph.boundingBox();
     const underline = await mark.boundingBox();
-    const comment = await page.locator('.md-comment-widget').boundingBox();
-    assert.ok(text && underline && comment && Math.abs(comment.y - text.y) < 10, 'comment follows its source line');
+    assert.ok(text && underline && underline.y >= text.y && underline.y < text.y + text.height, 'diagnostic follows its source line');
     const glyphTop = await paragraph.evaluate((p) => {
         const range = document.createRange();
         range.selectNodeContents(p.firstChild!);

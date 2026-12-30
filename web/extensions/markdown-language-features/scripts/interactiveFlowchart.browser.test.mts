@@ -11,7 +11,7 @@ import { it } from 'node:test';
 
 import { chromium } from 'playwright';
 
-import { renderMermaidEditorHtml } from '../src/markdownEditor/editorHtml.ts';
+import { renderMermaidEditorHtml } from '../src/mermaid/markdownEditor/editorHtml.ts';
 import { bundleScript } from './bundleScript.mts';
 
 declare global {
@@ -27,7 +27,7 @@ declare global {
 
 it('keeps read-only mode untouched, toggles interactivity live, and edits labels without stray native selection', async () => {
     const [guest, host] = await Promise.all([
-        bundleScript(`import './preview-src/markdownEditor/index';`),
+        bundleScript(`import './mermaid-src/markdownEditor/index';`),
         bundleScript(`
 			import { HubRpcConnection, WindowMessageTransport } from '@vscode/hubrpc/web';
 			import { WebEditorHost } from '@vscode/web-editors';

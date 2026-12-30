@@ -6,7 +6,7 @@ import type MarkdownIt from 'markdown-it';
 import mermaid from 'mermaid';
 import type { RendererContext } from 'vscode-notebook-renderer';
 
-import { extendMarkdownItWithMermaid } from '../../src/markdownMermaid/markdownIt';
+import { extendMarkdownItWithMermaid } from '../../src/mermaid/markdownMermaid/markdownIt';
 import {
     buildMermaidConfig,
     loadExtensionConfig,

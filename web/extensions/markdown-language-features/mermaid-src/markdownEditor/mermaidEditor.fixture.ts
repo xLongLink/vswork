@@ -6,7 +6,7 @@
 import { defineFixture, defineFixtureGroup } from '@vscode/component-explorer';
 import { z } from 'zod';
 
-import { mermaidEditorBaseCss } from '../../src/markdownEditor/editorHtml';
+import { mermaidEditorBaseCss } from '../../src/mermaid/markdownEditor/editorHtml';
 import { defaultExtensionConfig } from '../shared';
 import { type MermaidStringEdit, mountMermaidEditor } from './mermaidEditorView';
 

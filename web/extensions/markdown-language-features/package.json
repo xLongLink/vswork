@@ -34,7 +34,8 @@
     "onLanguage:skill",
     "onCommand:markdown.api.render",
     "onCommand:markdown.api.reloadPlugins",
-    "onWebviewPanel:markdown.preview"
+    "onWebviewPanel:markdown.preview",
+    "onWebviewPanel:vscode.mermaid-markdown-features.preview"
   ],
   "capabilities": {
     "virtualWorkspaces": true,
@@ -143,6 +144,23 @@
           "text/x-yaml",
           "application/json"
         ]
+      },
+      {
+        "id": "vscode.markdown-it-katex-extension",
+        "displayName": "Markdown it KaTeX renderer",
+        "entrypoint": {
+          "extends": "vscode.markdown-it-renderer",
+          "path": "./notebook-out/katex.js"
+        }
+      },
+      {
+        "id": "vscode.markdown-it.mermaid-extension",
+        "displayName": "Markdown-It Mermaid Renderer",
+        "requiresMessaging": "optional",
+        "entrypoint": {
+          "extends": "vscode.markdown-it-renderer",
+          "path": "./webview-out/notebook.js"
+        }
       }
     ],
     "commands": [
@@ -700,6 +718,18 @@
         "category": "Markdown Editor",
         "enablement": "activeCustomEditorId == 'vscode.markdown.editor'",
         "$generated": true
+      },
+      {
+        "command": "_mermaid-markdown.resetPanZoom",
+        "title": "%command.resetPanZoom.title%"
+      },
+      {
+        "command": "_mermaid-markdown.openInEditor",
+        "title": "%command.openInEditor.title%"
+      },
+      {
+        "command": "_mermaid-markdown.copySource",
+        "title": "%command.copySource.title%"
       }
     ],
     "menus": {
@@ -715,6 +745,21 @@
         {
           "command": "_markdown.openFrontMatterSettings",
           "when": "(webviewId == 'markdown.preview' || webviewId == 'vscode.markdown.preview.editor') && webviewSection == 'frontMatter'"
+        },
+        {
+          "command": "_mermaid-markdown.openInEditor",
+          "when": "webviewSection == 'mermaid' && (webviewId == 'markdown.preview' || webviewId == 'vscode.markdown.preview.editor' || webviewId == 'notebook.output')",
+          "group": "navigation@1"
+        },
+        {
+          "command": "_mermaid-markdown.copySource",
+          "when": "webviewId == 'vscode.mermaid-markdown-features.preview' || (webviewSection == 'mermaid' && (webviewId == 'markdown.preview' || webviewId == 'vscode.markdown.preview.editor' || webviewId == 'notebook.output'))",
+          "group": "navigation@2"
+        },
+        {
+          "command": "_mermaid-markdown.resetPanZoom",
+          "when": "!mermaidError && webviewId == 'vscode.mermaid-markdown-features.preview'",
+          "group": "navigation@3"
         }
       ],
       "editor/title": [
@@ -1192,6 +1237,18 @@
           "command": "markdown.editor.table.alignColumnNone",
           "when": "false",
           "$generated": true
+        },
+        {
+          "command": "_mermaid-markdown.resetPanZoom",
+          "when": "false"
+        },
+        {
+          "command": "_mermaid-markdown.openInEditor",
+          "when": "false"
+        },
+        {
+          "command": "_mermaid-markdown.copySource",
+          "when": "false"
         }
       ]
     },
@@ -2205,6 +2262,138 @@
             "description": "%markdown.server.log.desc%"
           }
         }
+      },
+      {
+        "title": "Markdown Math",
+        "properties": {
+          "markdown.math.enabled": {
+            "type": "boolean",
+            "default": true,
+            "description": "%config.markdown.math.enabled%"
+          },
+          "markdown.math.macros": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "default": {},
+            "description": "%config.markdown.math.macros%",
+            "scope": "resource"
+          }
+        }
+      },
+      {
+        "title": "%config.title%",
+        "properties": {
+          "markdown-mermaid.lightModeTheme": {
+            "order": 0,
+            "type": "string",
+            "enum": [
+              "vscode",
+              "base",
+              "forest",
+              "dark",
+              "default",
+              "neutral"
+            ],
+            "enumDescriptions": [
+              "%config.markdown-mermaid.theme.vscode.description%",
+              "%config.markdown-mermaid.theme.base.description%",
+              "%config.markdown-mermaid.theme.forest.description%",
+              "%config.markdown-mermaid.theme.dark.description%",
+              "%config.markdown-mermaid.theme.default.description%",
+              "%config.markdown-mermaid.theme.neutral.description%"
+            ],
+            "default": "vscode",
+            "description": "%config.markdown-mermaid.lightModeTheme.description%"
+          },
+          "markdown-mermaid.darkModeTheme": {
+            "order": 1,
+            "type": "string",
+            "enum": [
+              "vscode",
+              "base",
+              "forest",
+              "dark",
+              "default",
+              "neutral"
+            ],
+            "enumDescriptions": [
+              "%config.markdown-mermaid.theme.vscode.description%",
+              "%config.markdown-mermaid.theme.base.description%",
+              "%config.markdown-mermaid.theme.forest.description%",
+              "%config.markdown-mermaid.theme.dark.description%",
+              "%config.markdown-mermaid.theme.default.description%",
+              "%config.markdown-mermaid.theme.neutral.description%"
+            ],
+            "default": "vscode",
+            "description": "%config.markdown-mermaid.darkModeTheme.description%"
+          },
+          "markdown-mermaid.languages": {
+            "order": 2,
+            "type": "array",
+            "default": [
+              "mermaid"
+            ],
+            "description": "%config.markdown-mermaid.languages.description%"
+          },
+          "markdown-mermaid.maxTextSize": {
+            "order": 3,
+            "type": "number",
+            "default": 50000,
+            "description": "%config.markdown-mermaid.maxTextSize.description%"
+          },
+          "markdown-mermaid.mouseNavigation.enabled": {
+            "type": "string",
+            "description": "%config.markdown-mermaid.mouseNavigation.enabled.description%",
+            "enum": [
+              "always",
+              "alt",
+              "never"
+            ],
+            "default": "alt",
+            "markdownEnumDescriptions": [
+              "%config.markdown-mermaid.mouseNavigation.enabled.always%",
+              "%config.markdown-mermaid.mouseNavigation.enabled.alt%",
+              "%config.markdown-mermaid.mouseNavigation.enabled.never%"
+            ]
+          },
+          "markdown-mermaid.controls.show": {
+            "type": "string",
+            "description": "%config.markdown-mermaid.controls.show.description%",
+            "enum": [
+              "never",
+              "onHoverOrFocus",
+              "always"
+            ],
+            "enumDescriptions": [
+              "%config.markdown-mermaid.controls.show.never%",
+              "%config.markdown-mermaid.controls.show.onHoverOrFocus%",
+              "%config.markdown-mermaid.controls.show.always%"
+            ],
+            "default": "onHoverOrFocus"
+          },
+          "markdown-mermaid.resizable": {
+            "type": "boolean",
+            "default": true,
+            "description": "%config.markdown-mermaid.resizable.description%"
+          },
+          "markdown-mermaid.maxHeight": {
+            "order": 7,
+            "type": "string",
+            "default": "",
+            "markdownDescription": "%config.markdown-mermaid.maxHeight.markdownDescription%"
+          },
+          "markdown-mermaid.interactiveEditing.enabled": {
+            "order": 8,
+            "type": "boolean",
+            "default": false,
+            "tags": [
+              "experimental"
+            ],
+            "description": "%config.markdown-mermaid.interactiveEditing.enabled.description%"
+          }
+        }
       }
     ],
     "configurationDefaults": {
@@ -2225,11 +2414,17 @@
     ],
     "markdown.previewStyles": [
       "./media/markdown.css",
-      "./media/highlight.css"
+      "./media/highlight.css",
+      "./notebook-out/katex.min.css",
+      "./preview-styles/index.css"
     ],
     "markdown.previewScripts": [
       {
         "path": "./media/index.js",
+        "type": "module"
+      },
+      {
+        "path": "./webview-out/markdown-preview.js",
         "type": "module"
       }
     ],
@@ -2265,11 +2460,24 @@
           }
         ]
       }
+    ],
+    "markdown.codeBlockEditorProviders": [
+      {
+        "id": "mermaid",
+        "selector": {
+          "language": "mermaid"
+        },
+        "source": {
+          "kind": "exportApi",
+          "apiVersion": 1
+        },
+        "contentType": "text"
+      }
     ]
   },
   "scripts": {
-    "compile": "bun run --parallel build-ext build-webview build-notebook build-markdown-editor",
-    "watch": "bun run --parallel watch-ext watch-webview watch-notebook watch-markdown-editor",
+    "compile": "bun run --parallel build-ext build-webview build-notebook build-markdown-editor build-mermaid",
+    "watch": "bun run --parallel watch-ext watch-webview watch-notebook watch-markdown-editor watch-mermaid",
     "build-ext": "bun run --cwd ../.. extensions compile markdown-language-features",
     "watch-ext": "bun run --cwd ../.. extensions watch markdown-language-features",
     "build-notebook": "bun ./esbuild.notebook.mts",
@@ -2290,7 +2498,9 @@
     "typecheck-web": "bun check --no-script -p tsconfig.browser.json --incremental",
     "watch-web": "bun run --parallel watch-bundle-web watch-typecheck-web",
     "watch-bundle-web": "bun ./esbuild.browser.mts --watch",
-    "watch-typecheck-web": "bun ../build/watch.mts tsconfig.browser.json"
+    "watch-typecheck-web": "bun ../build/watch.mts tsconfig.browser.json",
+    "build-mermaid": "bun ./esbuild.mermaid.mts",
+    "watch-mermaid": "bun ./esbuild.mermaid.mts --watch"
   },
   "dependencies": {
     "@vscode/extension-telemetry": "^0.9.8",
@@ -2307,7 +2517,13 @@
     "vscode-languageserver-textdocument": "^1.0.11",
     "vscode-markdown-languageserver": "0.5.0",
     "vscode-uri": "^3.0.3",
-    "yaml": "^2.8.3"
+    "yaml": "^2.8.3",
+    "@vscode/markdown-it-katex": "^1.1.2",
+    "@iconify-json/logos": "^1.2.0",
+    "@iconify-json/mdi": "^1.2.0",
+    "@mermaid-js/layout-tidy-tree": "^1.0.1",
+    "@mermaid-js/mermaid-zenuml": "^1.0.1",
+    "mermaid": "^12.2.0"
   },
   "devDependencies": {
     "@types/lodash.throttle": "^4.1.9",
@@ -2318,13 +2534,14 @@
     "@types/vscode-notebook-renderer": "^1.60.0",
     "@types/vscode-webview": "^1.57.0",
     "@vscode/hubrpc": "0.0.2-54",
-    "@vscode/markdown-it-katex": "^1.1.1",
     "json5": "^2.2.3",
     "lodash.throttle": "^4.1.1",
     "playwright": "^1.61.1",
     "vscode-languageserver-types": "^3.17.2",
     "vscode-markdown-languageservice": "0.5.0",
-    "zod": "4.4.3"
+    "zod": "4.4.3",
+    "@vscode/codicons": "^0.0.36",
+    "type-fest": "^5.7.0"
   },
   "repository": {
     "type": "git",

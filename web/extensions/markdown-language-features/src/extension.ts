@@ -7,25 +7,13 @@ import * as vscode from 'vscode';
 import { LanguageClient, ServerOptions, TransportKind } from 'vscode-languageclient/node';
 
 import { MdLanguageClient, startClient } from './client/client';
-import { activateShared } from './extension.shared';
+import { activateMarkdown } from './extension.shared';
 export { deactivate } from './extension.shared';
-import { VsCodeOutputLogger } from './logging';
-import { IMdParser, MarkdownItEngine } from './markdownEngine';
-import { getExtensionManifest, getMarkdownExtensionContributions } from './markdownExtensions';
-import { githubSlugifier } from './slugify';
+import { IMdParser } from './markdownEngine';
+import { getExtensionManifest } from './markdownExtensions';
 
 export async function activate(context: vscode.ExtensionContext) {
-    const contributions = getMarkdownExtensionContributions(context);
-    context.subscriptions.push(contributions);
-
-    const logger = new VsCodeOutputLogger();
-    context.subscriptions.push(logger);
-
-    const engine = new MarkdownItEngine(contributions, githubSlugifier, logger);
-
-    const client = await startServer(context, engine);
-    context.subscriptions.push(client);
-    activateShared(context, client, engine, logger, contributions);
+    return activateMarkdown(context, startServer);
 }
 
 function startServer(context: vscode.ExtensionContext, parser: IMdParser): Promise<MdLanguageClient> {

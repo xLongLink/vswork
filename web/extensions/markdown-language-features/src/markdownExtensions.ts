@@ -516,7 +516,7 @@ class VSCodeExtensionMarkdownContributionProvider extends Disposable implements 
     #contributions?: MarkdownContributions;
     readonly #extensionContext: vscode.ExtensionContext;
 
-    public constructor(extensionContext: vscode.ExtensionContext) {
+    public constructor(extensionContext: vscode.ExtensionContext, private readonly builtinPlugin: MarkdownItPlugin) {
         super();
         this.#extensionContext = extensionContext;
 
@@ -545,12 +545,13 @@ class VSCodeExtensionMarkdownContributionProvider extends Disposable implements 
     }
 
     #getCurrentContributions(): MarkdownContributions {
+        const builtins = new Map([[this.#extensionContext.extension.id, Promise.resolve(this.builtinPlugin)]]);
         return vscode.extensions.all
             .map(MarkdownContributions.fromExtension)
-            .reduce(MarkdownContributions.merge, MarkdownContributions.Empty);
+            .reduce<MarkdownContributions>(MarkdownContributions.merge, { ...MarkdownContributions.Empty, markdownItPlugins: builtins });
     }
 }
 
-export function getMarkdownExtensionContributions(context: vscode.ExtensionContext): MarkdownContributionProvider {
-    return new VSCodeExtensionMarkdownContributionProvider(context);
+export function getMarkdownExtensionContributions(context: vscode.ExtensionContext, plugin: MarkdownItPlugin): MarkdownContributionProvider {
+    return new VSCodeExtensionMarkdownContributionProvider(context, plugin);
 }
