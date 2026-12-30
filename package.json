@@ -54,6 +54,7 @@
     "build:windows": "bun build/windows/index.ts",
     "build:macos": "bun build/macos/index.ts",
     "build:client": "bun build/client/index.ts",
+    "build:workspace-web": "bun build/client/index.ts --workspace-runtime && bun run --cwd web build",
     "build:server": "bun build/server/index.ts",
     "build:server:web": "bun build/server/index.ts --web",
     "build:docker": "bun build/docker/index.ts",

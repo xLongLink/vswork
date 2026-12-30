@@ -61,6 +61,21 @@ Temporary source trees under `.build/tmp/` are removed after use.
 Release packages go to `dist/`.
 Setup uses the frozen lockfiles and runs dependency scripts through Bun.
 
+### Workspace API and browser client
+
+The [workspace API](api/README.md) runs one worker per active project. The
+[web client](web/README.md) opens these projects in the VSWork workbench.
+After setup, build the browser runtime and the API from the repository root:
+
+```sh
+bun run build:workspace-web
+bun run --cwd api build
+```
+
+Run `bun api/dist/server.js /absolute/path/to/project` in one terminal and
+`bun run --cwd web dev` in another. Open `http://127.0.0.1:5173` and enter the
+token printed by the API. Only expose trusted project directories.
+
 | Command | Purpose |
 | --- | --- |
 | `bun run build` | Update the client and built-in extensions. Use `--client-only` to skip extensions or `--force` to rebuild. |

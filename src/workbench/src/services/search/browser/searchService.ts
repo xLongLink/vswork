@@ -10,6 +10,7 @@ import { Emitter, Event } from '@vswork/core/common/event.js';
 import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { revive } from '@vswork/core/common/marshalling.js';
 import { FileAccess, Schemas } from '@vswork/core/common/network.js';
+import { basename, joinPath } from '@vswork/core/common/resources.js';
 import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { IWebWorkerClient, logOnceWebWorkerWarning } from '@vswork/core/common/worker/webWorker.js';
 import { localize } from '@vswork/core/nls.js';
@@ -25,7 +26,9 @@ import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIden
 import { WebWorkerDescriptor } from '@vswork/platform/webWorker/browser/webWorkerDescriptor.js';
 import { IWebWorkerService } from '@vswork/platform/webWorker/browser/webWorkerService.js';
 
+import type { IWorkbenchConstructionOptions } from '../../../browser/web.api.js';
 import { IEditorService } from '../../editor/common/editorService.js';
+import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
 import { ILocalFileSearchWorker, LocalFileSearchWorkerHost } from '../common/localFileSearchWorkerTypes.js';
 import {
@@ -35,9 +38,13 @@ import {
     ISearchProgressItem,
     ISearchResultProvider,
     ISearchService,
+    isFilePatternMatch,
     ITextQuery,
+    OneLineRange,
+    QueryGlobTester,
     SearchProviderType,
-    TextSearchCompleteMessageType
+    TextSearchCompleteMessageType,
+    TextSearchMatch
 } from '../common/search.js';
 import { SearchService } from '../common/searchService.js';
 
@@ -51,7 +58,8 @@ export class RemoteSearchService extends SearchService {
         @IFileService fileService: IFileService,
         @IInstantiationService
         private readonly instantiationService: IInstantiationService,
-        @IUriIdentityService uriIdentityService: IUriIdentityService
+        @IUriIdentityService uriIdentityService: IUriIdentityService,
+        @IBrowserWorkbenchEnvironmentService environment: IBrowserWorkbenchEnvironmentService
     ) {
         super(
             modelService,
@@ -65,6 +73,97 @@ export class RemoteSearchService extends SearchService {
         const searchProvider = this.instantiationService.createInstance(LocalFileSearchWorkerClient);
         this.registerSearchResultProvider(Schemas.file, SearchProviderType.file, searchProvider);
         this.registerSearchResultProvider(Schemas.file, SearchProviderType.text, searchProvider);
+        const workspace = environment.options?.workspaceFileSystem;
+        if (workspace) {
+            const provider = new WorkspaceSearch(workspace.find.bind(workspace));
+            this.registerSearchResultProvider('vswork', SearchProviderType.file, provider);
+            this.registerSearchResultProvider('vswork', SearchProviderType.text, provider);
+        }
+    }
+}
+
+class WorkspaceSearch implements ISearchResultProvider {
+    constructor(private readonly find: NonNullable<IWorkbenchConstructionOptions['workspaceFileSystem']>['find']) {}
+
+    async clearCache(): Promise<void> {}
+
+    fileSearch(query: IFileQuery, token?: CancellationToken): Promise<ISearchComplete> {
+        return this.search(query, token);
+    }
+
+    textSearch(query: ITextQuery, progress?: (result: ISearchProgressItem) => void, token?: CancellationToken) {
+        return this.search(query, token, progress);
+    }
+
+    private async search(
+        query: IFileQuery | ITextQuery,
+        token?: CancellationToken,
+        progress?: (result: ISearchProgressItem) => void
+    ) {
+        const results: IFileMatch[] = [];
+        let count = 0;
+        let limitHit = false;
+        for (const folder of query.folderQueries) {
+            if (token?.isCancellationRequested) {
+                break;
+            }
+            const tester = new QueryGlobTester(query, folder);
+            const found = await this.find(
+                folder.folder,
+                'contentPattern' in query ? query.contentPattern : undefined,
+                !folder.disregardIgnoreFiles
+            );
+            limitHit ||= found.limited;
+            const matches = new Map<string, IFileMatch>();
+            for (const hit of found.hits) {
+                if (token?.isCancellationRequested) {
+                    break;
+                }
+                const resource = joinPath(folder.folder, hit.path);
+                if (!tester.includedInQuerySync(hit.path, basename(resource))) {
+                    continue;
+                }
+                if (
+                    'filePattern' in query &&
+                    query.filePattern &&
+                    !isFilePatternMatch(
+                        { relativePath: hit.path, searchPath: hit.path },
+                        query.filePattern,
+                        !query.shouldGlobMatchFilePattern,
+                        query.ignoreGlobCase
+                    )
+                ) {
+                    continue;
+                }
+                if (('exists' in query && query.exists) || count >= (query.maxResults ?? Infinity)) {
+                    limitHit = true;
+                    break;
+                }
+                count++;
+                const file: IFileMatch = matches.get(hit.path) ?? { resource };
+                if (
+                    'contentPattern' in query &&
+                    hit.text !== undefined &&
+                    hit.line !== undefined &&
+                    hit.start !== undefined &&
+                    hit.end !== undefined
+                ) {
+                    (file.results ??= []).push(
+                        new TextSearchMatch(
+                            hit.text,
+                            new OneLineRange(hit.line, hit.start, hit.end),
+                            query.previewOptions
+                        )
+                    );
+                }
+                matches.set(hit.path, file);
+            }
+            for (const file of matches.values()) {
+                results.push(file);
+                progress?.(file);
+            }
+        }
+        return { results, limitHit, messages: [] };
     }
 }
 

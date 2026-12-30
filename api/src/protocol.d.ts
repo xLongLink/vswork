@@ -5,7 +5,42 @@
  * and run json-schema-to-typescript to regenerate this file.
  */
 
+/**
+ * After credentials on /v1/terminal. Server frames are raw terminal output.
+ */
+export type TerminalInput =
+  | {
+      input: string;
+    }
+  | {
+      columns: number;
+      rows: number;
+    };
 export type Operation =
+  | {
+      op: "search";
+      path: string;
+      pattern?: string;
+      regex?: boolean;
+      word?: boolean;
+      sensitive?: boolean;
+      ignore?: boolean;
+    }
+  | {
+      op: "stat" | "bytes" | "mkdir" | "delete";
+      path: string;
+    }
+  | {
+      op: "rename";
+      path: string;
+      to: string;
+    }
+  | {
+      op: "write";
+      path: string;
+      data: string;
+      revision: string | null;
+    }
   | {
       op: "list" | "read";
       path: string;
@@ -18,6 +53,23 @@ export type Operation =
     };
 export type Reply =
   | {
+      limited: boolean;
+      hits: Hit[];
+    }
+  | {
+      directory: boolean;
+      mtime: number;
+      ctime: number;
+      size: number;
+    }
+  | {
+      data?: string;
+      revision: string;
+    }
+  | {
+      ok: true;
+    }
+  | {
       entries: Entry[];
     }
   | {
@@ -26,24 +78,43 @@ export type Reply =
     }
   | {
       error: string;
+      code?: string;
     };
 
 /**
  * GET /v1/workspaces returns Workspace[]. Open /v1/workspace, send credentials first, then one request per reply.
  */
 export interface WorkspaceProtocol {
+  change: FileChange;
+  terminal: TerminalInput;
   workspace: Workspace;
   credentials: Credentials;
   request: Operation;
   reply: Reply;
 }
+export interface FileChange {
+  changed: string;
+  deleted: boolean;
+}
 export interface Workspace {
   name: string;
+  terminal?: boolean;
   status: "running" | "idle" | "stopped";
 }
 export interface Credentials {
   token: string;
   workspace: string;
+  /**
+   * @minItems 1
+   */
+  command?: [string, ...string[]];
+}
+export interface Hit {
+  path: string;
+  line?: number;
+  text?: string;
+  start?: number;
+  end?: number;
 }
 export interface Entry {
   name: string;

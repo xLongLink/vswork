@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "bun dev.ts",
-    "build": "bun build src/index.html --outdir=dist",
+    "desktop": "bun desktop/start.ts",
+    "build": "bun build.ts",
     "check": "bun check --no-script -p tsconfig.json",
     "test": "bun test tests"
   },

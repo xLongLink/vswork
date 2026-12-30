@@ -401,6 +401,10 @@ export class BrowserMain extends Disposable {
             logsPath
         );
 
+        if (this.configuration.workspaceFileSystem) {
+            this._register(fileService.registerProvider('vswork', this.configuration.workspaceFileSystem));
+        }
+
         const connectionToken = environmentService.options.connectionToken || getCookieValue(connectionTokenCookieName);
         const resourceProvider = this.configuration.remoteResourceProvider;
         const browserResourceService = this._register(

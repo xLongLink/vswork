@@ -16,7 +16,7 @@ import product from '../../../product.json' with { type: 'json' };
 
 export const webAssets = ['favicon.ico', 'manifest.json', 'code-192.png', 'code-512.png'];
 
-export async function prepareDistribution(target: 'web' | 'server' | 'server-web') {
+export async function prepareDistribution(target: 'web' | 'server' | 'server-web', includeWebExtensions = true) {
     const commit = getVersion(path.resolve(import.meta.dirname, '../../..'));
     const quality = (product as { quality?: string }).quality;
     const version = quality && quality !== 'stable' ? `${packageJson.version}-${quality}` : packageJson.version;
@@ -24,7 +24,7 @@ export async function prepareDistribution(target: 'web' | 'server' | 'server-web
     if (target !== 'server') copyCodicons();
     await writeISODate(productOutput);
     if (target === 'web') {
-        await packageWebExtensions();
+        if (includeWebExtensions) await packageWebExtensions();
     } else {
         await prepareExtensions();
     }

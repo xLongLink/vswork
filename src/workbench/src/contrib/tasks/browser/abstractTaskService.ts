@@ -86,6 +86,7 @@ import { IPaneCompositePartService } from '../../../services/panecomposite/brows
 import { IPathService } from '../../../services/path/common/pathService.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
+import { workspaceTerminal } from '../../../services/terminal/common/embedderTerminalService.js';
 import { ITextFileService } from '../../../services/textfile/common/textfiles.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import {
@@ -397,10 +398,12 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
     ) {
         super();
         this._register(workspaceEditingService.onWillRemoveFolders((evt) => this._vetoRemoveFolders(evt)));
-        this._whenTaskSystemReady = Event.toPromise(
-            Event.filter(this.onDidChangeTaskSystemInfo, () => this.hasTaskSystemInfo),
-            this._store
-        );
+        this._whenTaskSystemReady = workspaceTerminal(this._environmentService)
+            ? Promise.resolve()
+            : Event.toPromise(
+                  Event.filter(this.onDidChangeTaskSystemInfo, () => this.hasTaskSystemInfo),
+                  this._store
+              );
         this._workspaceTasksPromise = undefined;
         this._taskSystem = undefined;
         this._taskSystemListeners = undefined;
@@ -597,6 +600,9 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
             })
             .catch(onUnexpectedError);
 
+        if (workspaceTerminal(this._environmentService)) {
+            this.registerSupportedExecutions(false, true, true);
+        }
         this._upgrade()?.catch(onUnexpectedError);
     }
 
@@ -605,7 +611,8 @@ export abstract class AbstractTaskService extends Disposable implements ITaskSer
             const customContext = CustomExecutionSupportedContext.bindTo(this._contextKeyService);
             customContext.set(custom);
         }
-        const isVirtual = !!VirtualWorkspaceContext.getValue(this._contextKeyService);
+        const isVirtual =
+            !!VirtualWorkspaceContext.getValue(this._contextKeyService) && !workspaceTerminal(this._environmentService);
         if (shell !== undefined) {
             const shellContext = ShellExecutionSupportedContext.bindTo(this._contextKeyService);
             shellContext.set(shell && !isVirtual);

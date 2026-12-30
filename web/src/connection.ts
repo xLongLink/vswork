@@ -22,6 +22,7 @@ export async function discover(address: string, token: string): Promise<Workspac
     }
     const data: unknown = await response.json();
     if (!Array.isArray(data) || !data.every(item => typeof item?.name === 'string'
+        && (item.terminal === undefined || typeof item.terminal === 'boolean')
         && ['stopped', 'idle', 'running'].includes(item.status))) {
         throw new Error('Invalid workspace list.');
     }
@@ -33,42 +34,72 @@ function isReply(value: unknown): value is Reply {
         return false;
     }
     if ('error' in value) {
-        return typeof value.error === 'string';
+        return typeof value.error === 'string' && (!('code' in value) || typeof value.code === 'string');
+    }
+    if ('ok' in value) { return value.ok === true; }
+    if ('hits' in value) {
+        return 'limited' in value && typeof value.limited === 'boolean' && Array.isArray(value.hits)
+            && value.hits.every(hit => typeof hit?.path === 'string' && !hit.path.split('/').includes('..')
+                && (hit.text === undefined || typeof hit.text === 'string' && Number.isInteger(hit.line)
+                    && Number.isInteger(hit.start) && Number.isInteger(hit.end)));
+    }
+    if ('directory' in value) {
+        return typeof value.directory === 'boolean' && 'mtime' in value && typeof value.mtime === 'number'
+            && 'ctime' in value && typeof value.ctime === 'number' && 'size' in value && typeof value.size === 'number';
     }
     if ('entries' in value) {
         return Array.isArray(value.entries) && value.entries.every(e =>
             typeof e?.name === 'string' && typeof e.directory === 'boolean');
     }
-    return 'text' in value && typeof value.text === 'string' && 'revision' in value && typeof value.revision === 'string';
+    return 'revision' in value && typeof value.revision === 'string'
+        && (!('text' in value) || typeof value.text === 'string')
+        && (!('data' in value) || typeof value.data === 'string');
+}
+
+export class WorkspaceError extends Error {
+    constructor(message: string, readonly code?: string) { super(message); }
 }
 
 export class Connection {
     private socket: WebSocket;
+    private queue = Promise.resolve();
+    onChange?: (path: string, deleted: boolean) => void;
     private pending?: { resolve: (reply: Reply) => void; reject: (error: Error) => void };
 
-    constructor(address: string, onClose: () => void) {
+    constructor(address: string, onClose: (event: CloseEvent) => void) {
         this.socket = new WebSocket(`${address.replace(/^http/, 'ws')}/v1/workspace`);
         this.socket.onmessage = event => {
             try {
                 const value: unknown = JSON.parse(event.data);
+                if (value && typeof value === 'object' && 'changed' in value && typeof value.changed === 'string'
+                    && 'deleted' in value && typeof value.deleted === 'boolean') {
+                    this.onChange?.(value.changed, value.deleted);
+                    return;
+                }
                 if (!isReply(value)) {
                     throw new Error('Unexpected server response.');
                 }
                 if ('error' in value) {
-                    throw new Error(value.error);
+                    throw new WorkspaceError(value.error, value.code);
                 }
                 this.pending?.resolve(value);
             } catch (error) {
                 this.pending?.reject(error instanceof Error ? error : new Error('Invalid response.'));
             }
         };
-        this.socket.onclose = () => {
+        this.socket.onclose = event => {
             this.pending?.reject(new Error('Connection closed.'));
-            onClose();
+            onClose(event);
         };
     }
 
-    async send(message: Credentials | Operation) {
+    send(message: Credentials | Operation) {
+        const result = this.queue.then(() => this.request(message));
+        this.queue = result.then(() => {}, () => {});
+        return result;
+    }
+
+    private async request(message: Credentials | Operation) {
         if (this.pending || this.socket.readyState > WebSocket.OPEN) {
             throw new Error('Workspace unavailable. Try again.');
         }

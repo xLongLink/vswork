@@ -940,7 +940,7 @@ export class SearchView extends ViewPane {
             this.searchWidget.onSearchSubmit((options) => {
                 const shouldRenderAIResults =
                     this.configurationService.getValue<ISearchConfigurationProperties>('search').searchView
-                        .semanticSearchBehavior;
+                        ?.semanticSearchBehavior;
                 if (shouldRenderAIResults === SemanticSearchBehavior.Auto) {
                     this.logService.info(`SearchView: Automatically rendering AI results`);
                 }
@@ -2649,7 +2649,7 @@ export class SearchView extends ViewPane {
                 clearTimeout(slowTimer);
                 const config =
                     this.configurationService.getValue<ISearchConfigurationProperties>('search').searchView
-                        .semanticSearchBehavior;
+                        ?.semanticSearchBehavior;
                 if (!skipAISearch && complete.results.length === 0 && config === SemanticSearchBehavior.RunOnEmpty) {
                     this.logService.info(`SearchView: Requesting semantic results on empty search.`);
                     this.model.searchResult.aiTextSearchResult.hidden = false;

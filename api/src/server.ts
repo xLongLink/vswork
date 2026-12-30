@@ -1,9 +1,12 @@
 import { realpathSync, statSync } from 'node:fs';
 import { basename, extname, join } from 'node:path';
 import type { ServerWebSocket } from 'bun';
-import type { Operation, Reply, Workspace } from './protocol';
+import type { FileChange, Operation, Reply, Workspace } from './protocol';
 
-type Client = ServerWebSocket<{ project?: Project; pending?: number; deadline?: Timer }>;
+type Client = ServerWebSocket<{
+    project?: Project; pending?: number; deadline?: Timer; terminal: boolean; shell?: Bun.Subprocess
+}>;
+const terminals = Bun.env.VSWORK_TERMINAL === '1' && process.platform !== 'win32';
 const projects = new Map<string, Project>();
 const lifecycle = Bun.env.LIFECYCLE ?? 'persistent';
 if (lifecycle !== 'managed' && lifecycle !== 'persistent') {
@@ -34,11 +37,14 @@ class Project {
         const entry = join(import.meta.dir, `workspace${extname(import.meta.path)}`);
         const child = Bun.spawn([process.execPath, entry, this.root], {
             env: { PATH: Bun.env.PATH },
-            ipc: ({ id, reply }: { id: number; reply: Reply }) => {
+            ipc: (message: { id: number; reply: Reply } | FileChange) => {
                 for (const client of this.clients) {
-                    if (client.data.pending === id) {
+                    if (client.data.terminal) { continue; }
+                    if ('changed' in message) {
+                        client.send(JSON.stringify(message));
+                    } else if (client.data.pending === message.id) {
                         client.data.pending = undefined;
-                        client.send(JSON.stringify(reply));
+                        client.send(JSON.stringify(message.reply));
                         break;
                     }
                 }
@@ -55,13 +61,24 @@ class Project {
         return child;
     }
 
-    attach(client: Client) {
+    attach(client: Client, command?: string[]) {
         clearTimeout(shutdown);
         clearTimeout(this.timeout);
         this.worker ??= this.start();
         this.clients.add(client);
         client.data.project = this;
-        this.send(client, { op: 'list', path: '' });
+        if (client.data.terminal) {
+            const { HOME, USER, PATH, LANG, SHELL } = Bun.env;
+            const shell = Bun.spawn(command ?? [SHELL || '/bin/sh', '-i'], {
+                cwd: this.root,
+                env: { HOME, USER, PATH, LANG, SHELL, TERM: 'xterm-256color' },
+                terminal: { data: (_, chunk) => { client.send(chunk); } }
+            });
+            client.data.shell = shell;
+            shell.exited.then(code => client.close(1000, String(code)));
+        } else {
+            this.send(client, { op: 'list', path: '' });
+        }
     }
 
     send(client: Client, request: Operation) {
@@ -70,6 +87,8 @@ class Project {
     }
 
     detach(client: Client) {
+        client.data.shell?.terminal?.close();
+        client.data.shell?.kill();
         this.clients.delete(client);
         if (!this.clients.size) {
             this.timeout = setTimeout(() => {
@@ -85,9 +104,24 @@ function operation(value: unknown): value is Operation {
     if (!value || typeof value !== 'object' || !('path' in value) || typeof value.path !== 'string' || !('op' in value)) {
         return false;
     }
-    return value.op === 'list' || value.op === 'read' || (value.op === 'save'
-        && 'text' in value && typeof value.text === 'string'
-        && 'revision' in value && typeof value.revision === 'string');
+    switch (value.op) {
+        case 'search':
+            return (!('pattern' in value) || typeof value.pattern === 'string' && value.pattern.length < 8192)
+                && Object.entries(value).every(([key, v]) => ['op', 'path', 'pattern'].includes(key)
+                    || ['regex', 'sensitive', 'word', 'ignore'].includes(key) && typeof v === 'boolean');
+        case 'list': case 'read': case 'stat': case 'bytes': case 'mkdir': case 'delete':
+            return true;
+        case 'rename':
+            return 'to' in value && typeof value.to === 'string';
+        case 'write':
+            return 'data' in value && typeof value.data === 'string'
+                && 'revision' in value && (value.revision === null || typeof value.revision === 'string');
+        case 'save':
+            return 'text' in value && typeof value.text === 'string'
+                && 'revision' in value && typeof value.revision === 'string';
+        default:
+            return false;
+    }
 }
 
 for (const path of process.argv.slice(2)) {
@@ -121,7 +155,8 @@ const server = Bun.serve<Client['data']>({
         if (path === '/v1/health') {
             return Response.json({ status: 'ok' }, { headers });
         }
-        if (path === '/v1/workspace' && server.upgrade(req, { data: {} })) {
+        const terminal = path === '/v1/terminal' && terminals;
+        if ((path === '/v1/workspace' || terminal) && server.upgrade(req, { data: { terminal } })) {
             return;
         }
         if (req.headers.get('authorization') !== `Bearer ${token}`) {
@@ -129,14 +164,16 @@ const server = Bun.serve<Client['data']>({
         }
         if (path === '/v1/workspaces') {
             const list = Array.from(projects, ([name, project]): Workspace => ({
-                name, status: project.clients.size ? 'running' : project.worker ? 'idle' : 'stopped'
+                name, status: project.clients.size ? 'running' : project.worker ? 'idle' : 'stopped',
+                ...(terminals && { terminal: true })
             }));
             return Response.json(list, { headers });
         }
         return new Response(null, { status: 404, headers });
     },
     websocket: {
-        maxPayloadLength: 8 * 1024 * 1024,
+        maxPayloadLength: 24 * 1024 * 1024,
+        backpressureLimit: 24 * 1024 * 1024,
         open(client) {
             client.data.deadline = setTimeout(() => client.close(1008), 5000);
         },
@@ -148,10 +185,33 @@ const server = Bun.serve<Client['data']>({
                     const selected = value && typeof value === 'object' && 'token' in value && value.token === token
                         && 'workspace' in value && typeof value.workspace === 'string'
                         ? projects.get(value.workspace) : undefined;
-                    if (selected) {
+                    if (selected && value && typeof value === 'object') {
+                        let command: string[] | undefined;
+                        if ('command' in value) {
+                            if (!client.data.terminal || !Array.isArray(value.command) || !value.command.length
+                                || !value.command.every(arg => typeof arg === 'string')) {
+                                client.close(1008);
+                                return;
+                            }
+                            command = value.command;
+                        }
                         clearTimeout(client.data.deadline);
-                        selected.attach(client);
+                        selected.attach(client, command);
                         return;
+                    }
+                } else if (client.data.terminal) {
+                    const terminal = client.data.shell?.terminal;
+                    if (terminal && value && typeof value === 'object') {
+                        if ('input' in value && typeof value.input === 'string') {
+                            terminal.write(value.input);
+                            return;
+                        }
+                        if ('columns' in value && 'rows' in value && typeof value.columns === 'number'
+                            && typeof value.rows === 'number' && Number.isInteger(value.columns) && Number.isInteger(value.rows)
+                            && value.columns > 0 && value.rows > 0 && value.columns <= 1000 && value.rows <= 1000) {
+                            terminal.resize(value.columns, value.rows);
+                            return;
+                        }
                     }
                 } else if (!client.data.pending && operation(value)) {
                     project.send(client, value);
@@ -171,6 +231,7 @@ const server = Bun.serve<Client['data']>({
 });
 function stop() {
     for (const project of projects.values()) {
+        for (const client of project.clients) { client.data.shell?.kill(); }
         project.worker?.kill();
     }
     server.stop(true);

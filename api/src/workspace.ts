@@ -1,70 +1,157 @@
-import { accessSync, chmodSync, constants, lstatSync, readFileSync, readdirSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import {
+    accessSync, chmodSync, constants, lstatSync, mkdirSync, readFileSync, readdirSync, renameSync,
+    rmdirSync, rmSync, unlinkSync, watch, writeFileSync, type FSWatcher
+} from 'node:fs';
 import { join, dirname } from 'node:path';
 import type { Operation, Reply } from './protocol';
+import { search } from './search';
 
-const limit = 1024 * 1024;
 const root = process.argv[2];
+const binaryLimit = 16 * 1024 * 1024;
+const textLimit = 1024 * 1024;
+const watchers = new Map<string, FSWatcher>();
 
-function execute(request: Operation): Reply {
-    const { path, op } = request;
+function observe(folder: string, path: string) {
+    if (watchers.has(folder) || watchers.size >= 512) { return; }
+    try {
+        const watcher = watch(folder, (_, name) => {
+            if (!name || name.startsWith('.vswork-')) { return; }
+            const relative = path ? `${path}/${name}` : name;
+            try {
+                const info = lstatSync(join(folder, name), { throwIfNoEntry: false });
+                process.send!({ changed: relative, deleted: !info });
+            } catch {
+                // A watched directory may have been moved or unmounted.
+                remove();
+            }
+        });
+        const remove = () => {
+            watcher.close();
+            watchers.delete(folder);
+        };
+        watcher.on('error', remove);
+        watchers.set(folder, watcher);
+    } catch {
+        // Some network filesystems do not support watching.
+    }
+}
+
+function resolvePath(path: string) {
     let target = root;
     for (const segment of path ? path.split('/') : []) {
         if (!segment || segment === '.' || segment === '..' || /[\\:\0]/.test(segment)) {
-            return { error: 'Invalid path.' };
+            throw new Error('Invalid path');
         }
         target = join(target, segment);
-        if (lstatSync(target).isSymbolicLink()) {
-            return { error: 'Symbolic links are unavailable.' };
+        if (lstatSync(target, { throwIfNoEntry: false })?.isSymbolicLink()) {
+            throw new Error('Symbolic link');
         }
+    }
+    return target;
+}
+
+function write(target: string, bytes: Buffer, mode: number | undefined) {
+    if (mode === undefined) {
+        writeFileSync(target, bytes, { flag: 'wx' });
+    } else {
+        accessSync(target, constants.W_OK);
+        const temp = join(dirname(target), `.vswork-${crypto.randomUUID()}`);
+        try {
+            writeFileSync(temp, bytes, { flag: 'wx', mode: 0o600 });
+            chmodSync(temp, mode & 0o777);
+            renameSync(temp, target);
+        } finally {
+            rmSync(temp, { force: true });
+        }
+    }
+    return { revision: Bun.SHA256.hash(bytes, 'hex') };
+}
+
+function execute(request: Operation): Reply | Promise<Reply> {
+    const { path, op } = request;
+    const target = resolvePath(path);
+    if (op === 'search') { return search(target, request); }
+    if (!path && op !== 'list' && op !== 'stat') {
+        return { error: 'Cannot modify the workspace root.' };
     }
     if (op === 'list') {
         const entries = readdirSync(target, { withFileTypes: true })
             .filter(item => item.isFile() || item.isDirectory())
             .map(item => ({ name: item.name, directory: item.isDirectory() }))
             .sort((a, b) => Number(b.directory) - Number(a.directory) || a.name.localeCompare(b.name));
+        observe(target, path);
         return { entries };
     }
-
+    if (op === 'mkdir') {
+        mkdirSync(target);
+        return { ok: true };
+    }
+    if (op === 'write') {
+        const data = Buffer.from(request.data, 'base64');
+        if (data.length > binaryLimit || data.toString('base64') !== request.data) {
+            return { error: 'Invalid or oversized file.' };
+        }
+        if (request.revision === null) { return write(target, data, undefined); }
+        const stat = lstatSync(target);
+        if (!stat.isFile() || stat.size > binaryLimit) { return { error: 'Invalid or oversized file.' }; }
+        if (Bun.SHA256.hash(readFileSync(target), 'hex') !== request.revision) {
+            return { error: 'File changed on disk. Compare your edits before saving.', code: 'ESTALE' };
+        }
+        return write(target, data, stat.mode);
+    }
     const stat = lstatSync(target);
-    if (!stat.isFile() || stat.size > limit) {
-        return { error: 'Open a UTF-8 text file up to 1 MiB.' };
+    if (op === 'stat') {
+        return { directory: stat.isDirectory(), mtime: stat.mtimeMs, ctime: stat.ctimeMs, size: stat.size };
+    }
+    if (op === 'delete' || op === 'rename') {
+        if (op === 'rename') {
+            const to = resolvePath(request.to);
+            if (lstatSync(to, { throwIfNoEntry: false })) {
+                return { error: 'Destination exists.', code: 'EEXIST' };
+            }
+            renameSync(target, to);
+        } else if (stat.isDirectory()) {
+            rmdirSync(target);
+        } else {
+            unlinkSync(target);
+        }
+        watchers.get(target)?.close();
+        watchers.delete(target);
+        return { ok: true };
+    }
+    const binary = op === 'bytes';
+    if (!stat.isFile() || stat.size > (binary ? binaryLimit : textLimit)) {
+        return { error: 'File exceeds the size limit or is not a regular file.', code: 'EFBIG' };
     }
     const bytes = readFileSync(target);
+    const revision = Bun.SHA256.hash(bytes, 'hex');
+    if (op === 'bytes') {
+        return { data: bytes.toString('base64'), revision };
+    }
+    if (op === 'save' && request.revision !== revision) {
+        return { error: 'File changed on disk. Compare your edits before saving.', code: 'ESTALE' };
+    }
     const text = bytes.toString('utf8');
     if (text.includes('\0') || !Buffer.from(text).equals(bytes)) {
         return { error: 'This file is not UTF-8 text.' };
     }
-    const revision = Bun.SHA256.hash(bytes, 'hex');
-    if (op === 'read') {
-        return { text, revision };
-    }
-    if (request.op !== 'save' || request.revision !== revision) {
-        return { error: 'File changed on disk. Copy your edits and reopen the file.' };
-    }
-    if (Buffer.byteLength(request.text) > limit || request.text.includes('\0')) {
-        return { error: 'Only UTF-8 text up to 1 MiB can be saved.' };
-    }
-    if (request.text !== text) {
-        accessSync(target, constants.W_OK);
-        const temp = join(dirname(target), `.vswork-${crypto.randomUUID()}`);
-        try {
-            writeFileSync(temp, request.text, { flag: 'wx', mode: 0o600 });
-            chmodSync(temp, stat.mode & 0o777);
-            renameSync(temp, target);
-        } finally {
-            rmSync(temp, { force: true });
+    if (op === 'save') {
+        if (Buffer.byteLength(request.text) > textLimit || request.text.includes('\0')) {
+            return { error: 'Only UTF-8 text up to 1 MiB can be saved.' };
         }
+        return { text: request.text, ...write(target, Buffer.from(request.text), stat.mode) };
     }
-    return { text: request.text, revision: Bun.SHA256.hash(request.text, 'hex') };
+    return { text, revision };
 }
 
 process.on('disconnect', () => process.exit());
-process.on('message', ({ id, request }: { id: number; request: Operation }) => {
+process.on('message', async ({ id, request }: { id: number; request: Operation }) => {
     let reply: Reply;
     try {
-        reply = execute(request);
-    } catch {
-        reply = { error: 'Cannot access this path. Check its location and permissions.' };
+        reply = await execute(request);
+    } catch (error) {
+        const code = error instanceof Error && 'code' in error && typeof error.code === 'string' ? error.code : undefined;
+        reply = { error: 'Cannot access this path. Check its location and permissions.', code };
     }
     process.send!({ id, reply });
 });

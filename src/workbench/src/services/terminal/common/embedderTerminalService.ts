@@ -19,6 +19,20 @@ import {
     ProcessPropertyType
 } from '@vswork/platform/terminal/common/terminal.js';
 
+import type { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
+import type { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
+
+export function workspaceTerminal(environment: IWorkbenchEnvironmentService) {
+    return (environment as IBrowserWorkbenchEnvironmentService).options?.workspaceTerminal;
+}
+
+export function embedderProcess(pty: IEmbedderTerminalPty): NonNullable<IShellLaunchConfig['customPtyImplementation']> {
+    return (terminalId, cols, rows) => {
+        pty.setDimensions?.(cols, rows);
+        return new EmbedderTerminalProcess(terminalId, pty);
+    };
+}
+
 export const IEmbedderTerminalService = createDecorator<IEmbedderTerminalService>('embedderTerminalService');
 
 /**
@@ -55,11 +69,11 @@ export interface IEmbedderTerminalPty {
 
     open(): void;
     close(): void;
+    handleInput?(data: string): void;
+    setDimensions?(columns: number, rows: number): void;
 
     // Extension APIs that have not been implemented for embedders:
     //   onDidOverrideDimensions?: Event<TerminalDimensions | undefined>;
-    //   handleInput?(data: string): void;
-    //   setDimensions?(dimensions: TerminalDimensions): void;
 }
 
 class EmbedderTerminalService implements IEmbedderTerminalService {
@@ -72,9 +86,7 @@ class EmbedderTerminalService implements IEmbedderTerminalService {
         const slc: EmbedderTerminal = {
             name: options.name,
             isFeatureTerminal: true,
-            customPtyImplementation(terminalId, _cols, _rows) {
-                return new EmbedderTerminalProcess(terminalId, options.pty);
-            }
+            customPtyImplementation: embedderProcess(options.pty)
         };
         this._onDidCreateTerminal.fire(slc);
     }
@@ -127,8 +139,8 @@ class EmbedderTerminalProcess extends Disposable implements ITerminalChildProces
     // TODO: A lot of these aren't useful for some implementations of ITerminalChildProcess, should
     // they be optional? Should there be a base class for "external" consumers to implement?
 
-    input(): void {
-        // not supported
+    input(data: string): void {
+        this._pty.handleInput?.(data);
     }
     sendSignal(): void {
         // not supported
@@ -136,8 +148,8 @@ class EmbedderTerminalProcess extends Disposable implements ITerminalChildProces
     async processBinary(): Promise<void> {
         // not supported
     }
-    resize(): void {
-        // no-op
+    resize(cols: number, rows: number): void {
+        this._pty.setDimensions?.(cols, rows);
     }
     clearBuffer(): void {
         // no-op

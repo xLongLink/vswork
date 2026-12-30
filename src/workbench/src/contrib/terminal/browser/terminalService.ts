@@ -88,6 +88,7 @@ import {
     WillShutdownEvent
 } from '../../../services/lifecycle/common/lifecycle.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
+import { embedderProcess, workspaceTerminal } from '../../../services/terminal/common/embedderTerminalService.js';
 import { ITimerService } from '../../../services/timer/browser/timerService.js';
 import {
     IRemoteTerminalAttachTarget,
@@ -375,7 +376,9 @@ export class TerminalService extends Disposable implements ITerminalService {
         this._handleInstanceContextKeys();
         this._terminalShellTypeContextKey = TerminalContextKeys.shellType.bindTo(this._contextKeyService);
         this._processSupportContextKey = TerminalContextKeys.processSupported.bindTo(this._contextKeyService);
-        this._processSupportContextKey.set(!isWeb || this._remoteAgentService.getConnection() !== null);
+        this._processSupportContextKey.set(
+            !isWeb || !!workspaceTerminal(this._environmentService) || this._remoteAgentService.getConnection() !== null
+        );
         this._terminalHasBeenCreated = TerminalContextKeys.terminalHasBeenCreated.bindTo(this._contextKeyService);
         this._terminalCountContextKey = TerminalContextKeys.count.bindTo(this._contextKeyService);
 
@@ -1278,12 +1281,13 @@ export class TerminalService extends Disposable implements ITerminalService {
     }
 
     async createTerminal(options?: ICreateTerminalOptions): Promise<ITerminalInstance> {
+        const factory = workspaceTerminal(this._environmentService);
         // Await the initialization of available profiles as long as this is not a pty terminal or a
         // local terminal in a remote workspace as profile won't be used in those cases and these
         // terminals need to be launched before remote connections are established.
         const isLocalInRemoteTerminal =
             this._remoteAgentService.getConnection() && URI.isUri(options?.cwd) && options?.cwd.scheme === Schemas.file;
-        if (this._terminalProfileService.availableProfiles.length === 0) {
+        if (!factory && this._terminalProfileService.availableProfiles.length === 0) {
             const isPtyTerminal = options?.config && hasKey(options.config, { customPtyImplementation: true });
             if (!isPtyTerminal && !isLocalInRemoteTerminal) {
                 if (this._connectionState === TerminalConnectionState.Connecting) {
@@ -1305,13 +1309,16 @@ export class TerminalService extends Disposable implements ITerminalService {
             }
         }
 
-        if (!config) {
+        if (!config && !factory) {
             config = this._terminalProfileService.getDefaultProfile();
         }
         const shellLaunchConfig =
             config && hasKey(config, { extensionIdentifier: true })
                 ? {}
                 : this._terminalInstanceService.convertProfileToShellLaunchConfig(config || {});
+        if (factory && !shellLaunchConfig.customPtyImplementation) {
+            shellLaunchConfig.customPtyImplementation = embedderProcess(factory(shellLaunchConfig));
+        }
 
         // Get the contributed profile if it was provided
         const contributedProfile = options?.skipContributedProfileCheck

@@ -114,17 +114,19 @@ export class ExtensionService extends AbstractExtensionService implements IExten
         @IDialogService dialogService: IDialogService
     ) {
         const extensionsProposedApi = instantiationService.createInstance(ExtensionsProposedApi);
-        const extensionHostFactory = new BrowserExtensionHostFactory(
-            extensionsProposedApi,
-            () => this._scanWebExtensions(),
-            () => this._scanRemoteExtensionsForInitialStart(),
-            () => this._getExtensionRegistrySnapshotWhenReady(),
-            instantiationService,
-            remoteAgentService,
-            remoteAuthorityResolverService,
-            extensionEnablementService,
-            logService
-        );
+        const extensionHostFactory = _browserEnvironmentService.options?.workspaceFileSystem
+            ? { createExtensionHost: () => null }
+            : new BrowserExtensionHostFactory(
+                  extensionsProposedApi,
+                  () => this._scanWebExtensions(),
+                  () => this._scanRemoteExtensionsForInitialStart(),
+                  () => this._getExtensionRegistrySnapshotWhenReady(),
+                  instantiationService,
+                  remoteAgentService,
+                  remoteAuthorityResolverService,
+                  extensionEnablementService,
+                  logService
+              );
         super(
             { hasLocalProcess: false, allowRemoteExtensionsInLocalWebWorker: true },
             extensionsProposedApi,
@@ -167,6 +169,9 @@ export class ExtensionService extends AbstractExtensionService implements IExten
 
     private _scanWebExtensionsPromise: Promise<IExtensionDescription[]> | undefined;
     private _scanWebExtensions(): Promise<IExtensionDescription[]> {
+        if (this._browserEnvironmentService.options?.workspaceFileSystem) {
+            return Promise.resolve([]);
+        }
         return (this._scanWebExtensionsPromise ??= this._webExtensionsScannerService
             .scanBuiltinExtensions()
             .then((extensions) => extensions.map((extension) => toExtensionDescription(extension))));

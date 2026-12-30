@@ -8,6 +8,7 @@ import type { PerformanceMark } from '@vswork/core/common/performance.js';
 import type { IProductConfiguration } from '@vswork/core/common/product.js';
 import type { URI, UriComponents } from '@vswork/core/common/uri.js';
 import type { ITextEditorOptions } from '@vswork/platform/editor/common/editor.js';
+import type { IFileSystemProvider } from '@vswork/platform/files/common/files.js';
 import type { LogLevel } from '@vswork/platform/log/common/log.js';
 import type {
     IProgress,
@@ -20,12 +21,17 @@ import type {
 } from '@vswork/platform/progress/common/progress.js';
 import type { IWebSocketFactory } from '@vswork/platform/remote/browser/browserSocketFactory.js';
 import type { ISecretStorageProvider } from '@vswork/platform/secrets/common/secrets.js';
+import type { IShellLaunchConfig } from '@vswork/platform/terminal/common/terminal.js';
 import type { TunnelProviderFeatures } from '@vswork/platform/tunnel/common/tunnel.js';
 import type { IFolderToOpen, IWorkspaceToOpen } from '@vswork/platform/window/common/window.js';
 
 import type { IAuthenticationProvider } from '../services/authentication/common/authentication.js';
 import type { EditorGroupLayout } from '../services/editor/common/editorGroupsService.js';
-import type { IEmbedderTerminalOptions } from '../services/terminal/common/embedderTerminalService.js';
+import type { IPatternInfo } from '../services/search/common/search.js';
+import type {
+    IEmbedderTerminalOptions,
+    IEmbedderTerminalPty
+} from '../services/terminal/common/embedderTerminalService.js';
 import type { IUpdateProvider } from '../services/update/browser/updateService.js';
 import type { IURLCallbackProvider } from '../services/url/browser/urlService.js';
 
@@ -241,6 +247,19 @@ export interface IWorkbenchConstructionOptions {
      * A handler for opening workspaces and providing the initial workspace.
      */
     readonly workspaceProvider?: IWorkspaceProvider;
+    readonly workspaceTerminal?: (config: IShellLaunchConfig) => IEmbedderTerminalPty;
+
+    /** Host-supplied storage for an API-backed workspace. */
+    readonly workspaceFileSystem?: IFileSystemProvider & {
+        find(
+            folder: URI,
+            content: IPatternInfo | undefined,
+            ignore: boolean
+        ): Promise<{
+            hits: { path: string; line?: number; start?: number; end?: number; text?: string }[];
+            limited: boolean;
+        }>;
+    };
 
     /**
      * Settings sync options

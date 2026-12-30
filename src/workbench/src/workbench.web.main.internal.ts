@@ -15,6 +15,13 @@ import './workbench.web.main.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { Disposable } from '@vswork/core/common/lifecycle.js';
 import { URI } from '@vswork/core/common/uri.js';
+import {
+    createFileSystemProviderError,
+    FileChangeType,
+    FileSystemProviderCapabilities,
+    FileSystemProviderErrorCode,
+    FileType
+} from '@vswork/platform/files/common/files.js';
 import { LogLevel } from '@vswork/platform/log/common/log.js';
 import {
     RemoteAuthorityResolverError,
@@ -24,6 +31,17 @@ import {
 import { Menu } from './browser/web.api.js';
 import { commands, create, env, logger, window, workspace } from './browser/web.factory.js';
 import { GroupOrientation } from './services/editor/common/editorGroupsService.js';
+
+export const files = {
+    createError: createFileSystemProviderError,
+    errors: FileSystemProviderErrorCode,
+    capabilities: FileSystemProviderCapabilities.FileReadWrite | FileSystemProviderCapabilities.PathCaseSensitive,
+    file: FileType.File,
+    directory: FileType.Directory,
+    added: FileChangeType.ADDED,
+    updated: FileChangeType.UPDATED,
+    deleted: FileChangeType.DELETED
+};
 
 export {
     // Factory
