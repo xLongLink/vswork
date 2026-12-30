@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>VSWork</title>
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./client.ts"></script>
+</head>
+<body>
+    <header>
+        <svg width="28" height="26" viewBox="0 0 28 26" aria-hidden="true">
+            <path d="M0 5L7 2L14 17L21 2L28 5L17 25H11Z" fill="#385fea"/>
+            <path d="M7 2L14 6L21 2L14 17Z" fill="#99b3ff"/>
+        </svg>
+        <strong>VSWork</strong>
+        <span id="status" role="status">Disconnected</span>
+        <button id="disconnect" hidden>Disconnect</button>
+    </header>
+    <main>
+        <form id="connect">
+            <h1>Connect to a server</h1>
+            <label>API address<input id="address" type="url" value="http://127.0.0.1:8787" required></label>
+            <label>Access token<input id="token" type="password" autocomplete="off" required></label>
+            <button class="primary">Connect</button>
+        </form>
+        <section id="projects" hidden>
+            <h1>Open workspace</h1>
+            <div id="choices"></div>
+        </section>
+        <section id="workspace" hidden>
+            <aside>
+                <button id="switch" title="Switch workspace"></button>
+                <nav aria-label="Files"></nav>
+            </aside>
+            <article>
+                <div class="toolbar">
+                    <span id="filename">Choose a file</span>
+                    <button class="primary" id="save" disabled>Save</button>
+                </div>
+                <div id="sheet">
+                    <pre aria-hidden="true"></pre>
+                    <textarea aria-label="File contents" spellcheck="false" wrap="off" disabled></textarea>
+                </div>
+                <footer><span id="position"></span>UTF-8</footer>
+            </article>
+        </section>
+        <div id="error" role="alert" hidden></div>
+    </main>
+</body>
+</html>

@@ -1,0 +1,66 @@
+{
+  "title": "WorkspaceProtocol",
+  "description": "GET /v1/workspaces returns Workspace[]. Open /v1/workspace, send credentials first, then one request per reply.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["workspace", "credentials", "request", "reply"],
+  "properties": {
+    "workspace": {
+      "title": "Workspace", "type": "object", "additionalProperties": false,
+      "required": ["name", "status"],
+      "properties": {
+        "name": { "type": "string" },
+        "status": { "enum": ["running", "idle", "stopped"] }
+      }
+    },
+    "credentials": {
+      "title": "Credentials", "type": "object", "additionalProperties": false,
+      "required": ["token", "workspace"],
+      "properties": { "token": { "type": "string" }, "workspace": { "type": "string" } }
+    },
+    "request": {
+      "title": "Operation",
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["op", "path"],
+          "properties": { "op": { "enum": ["list", "read"] }, "path": { "type": "string" } }
+        },
+        {
+          "type": "object", "additionalProperties": false,
+          "required": ["op", "path", "text", "revision"],
+          "properties": {
+            "op": { "const": "save" }, "path": { "type": "string" },
+            "text": { "type": "string" }, "revision": { "type": "string" }
+          }
+        }
+      ]
+    },
+    "reply": {
+      "title": "Reply",
+      "oneOf": [
+        {
+          "type": "object", "additionalProperties": false, "required": ["entries"],
+          "properties": {
+            "entries": {
+              "type": "array",
+              "items": {
+                "title": "Entry", "type": "object", "additionalProperties": false,
+                "required": ["name", "directory"],
+                "properties": { "name": { "type": "string" }, "directory": { "type": "boolean" } }
+              }
+            }
+          }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["text", "revision"],
+          "properties": { "text": { "type": "string" }, "revision": { "type": "string" } }
+        },
+        {
+          "type": "object", "additionalProperties": false, "required": ["error"],
+          "properties": { "error": { "type": "string" } }
+        }
+      ]
+    }
+  }
+}
