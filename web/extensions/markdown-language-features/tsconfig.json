@@ -12,15 +12,15 @@
 	},
 	"include": [
 		"src/**/*",
-		"../../workbench/src/api/vscode-dts/vscode.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.customEditorDiffs.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.customTextEditorNavigation.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.documentDiff.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.documentSyntaxHighlighting.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.externalUriOpener.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.linkPresentation.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.textDocumentReadonly.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.textEditorDiffInformation.d.ts",
-		"../../workbench/src/api/vscode-dts/vscode.proposed.workspaceEditUndoStops.d.ts"
+		"../../src/vs/workbench/api/vscode-dts/vscode.d.ts",
+		"../../src/vs/workbench/api/vscode-dts/vscode.proposed.customEditorDiffs.d.ts",
+		"../../src/vs/workbench/api/vscode-dts/vscode.proposed.customTextEditorNavigation.d.ts",
+		"../../src/vs/workbench/api/vscode-dts/vscode.proposed.documentDiff.d.ts",
+		"../../src/vs/workbench/api/vscode-dts/vscode.proposed.documentSyntaxHighlighting.d.ts",
+		"../../src/vs/workbench/api/vscode-dts/vscode.proposed.externalUriOpener.d.ts",
+		"../../src/vs/workbench/api/vscode-dts/vscode.proposed.linkPresentation.d.ts",
+		"../../src/vs/workbench/api/vscode-dts/vscode.proposed.textDocumentReadonly.d.ts",
+		"../../src/vs/workbench/api/vscode-dts/vscode.proposed.textEditorDiffInformation.d.ts",
+		"../../src/vs/workbench/api/vscode-dts/vscode.proposed.workspaceEditUndoStops.d.ts"
 	]
 }

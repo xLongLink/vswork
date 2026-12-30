@@ -112,6 +112,7 @@ const server = Bun.serve<Client['data']>({
                 ...(searchParams.has('compactReads') && { compactReads: true }),
                 status: clients.size ? 'running' : 'idle',
                 ...(terminals && { terminal: true }),
+                ...(terminals && searchParams.has('branchChoices') && { branchChoices: true }),
                 ...(terminals && searchParams.has('sessions') && { sessions: true }),
                 ...(gridcraft && { gridcraft: true })
             };

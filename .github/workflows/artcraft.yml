@@ -17,7 +17,7 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup-bun
       - name: Check Rust and Docker build inputs
-        run: bun run --cwd web/artcraft check
+        run: bun run --cwd web artcraft:check
       - uses: actions/cache@v4
         with:
           path: .build/artcraft.tar.gz
@@ -26,5 +26,5 @@ jobs:
         env:
           ARTCRAFT_ARCHIVE: ${{ github.workspace }}/.build/artcraft.tar.gz
         run: |
-          bun run --cwd web/artcraft lint
-          bun run --cwd web/artcraft test
+          bun run --cwd web artcraft:lint
+          bun run --cwd web artcraft:test

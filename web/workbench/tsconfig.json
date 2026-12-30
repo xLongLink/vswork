@@ -1,9 +1,0 @@
-{
-	"extends": "../build/config/tsconfig.json",
-	"compilerOptions": { "noEmit": true },
-	"include": [
-		"src/**/*.ts",
-		"tests/**/*.ts",
-		"../editor/src/monaco.d.ts"
-	]
-}

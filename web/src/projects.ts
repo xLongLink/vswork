@@ -232,10 +232,12 @@ async function launch(key: string, project: Project) {
     try {
         await new Promise<void>((resolve, reject) => {
             const timer = setTimeout(() => reject(new Error('Workspace startup timed out.')), 30000);
-            frame.boot = (start) => {
+            let dirty: (() => boolean) | undefined;
+            const boot: NonNullable<WorkspaceFrame['boot']> = (start) => {
                 delete frame.boot;
                 start({
                     project,
+                    onReady: VSWORK_DEV ? hasDirty => { dirty = hasDirty; } : undefined,
                     projects: showProjects,
                     close,
                     connected(value) {
@@ -243,9 +245,28 @@ async function launch(key: string, project: Project) {
                         if (button) button.querySelector('span')!.textContent = state();
                     }
                 })
-                    .then(resolve, reject)
+                    .then(resolve, error => {
+                        if (button) {
+                            showProjects();
+                            alert.textContent = String(error);
+                            alert.hidden = false;
+                        }
+                        reject(error);
+                    })
                     .finally(() => clearTimeout(timer));
             };
+            frame.boot = boot;
+            if (VSWORK_DEV) {
+                frame.reload = () => {
+                    if (!dirty || dirty()) {
+                        console.info(`Skipped live reload of ${name}: project is starting or has unsaved changes.`);
+                        return;
+                    }
+                    dirty = undefined;
+                    frame.boot = boot;
+                    frame.contentWindow?.location.reload();
+                };
+            }
             document.body.append(frame);
         });
     } catch (error) {

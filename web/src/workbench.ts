@@ -13,6 +13,7 @@ export interface Session {
     projects(): void;
     close(): void;
     connected(value: boolean): void;
+    onReady?(hasDirty: () => boolean): void;
 }
 
 export const configurationDefaults = {
@@ -157,7 +158,7 @@ export async function open(session: Session) {
             ? { ...configurationDefaults, 'terminal.integrated.hideOnStartup': 'whenEmpty' }
             : configurationDefaults,
         workspaceFileSystem: provider,
-        workspaceGit: workspace.terminal ? workspaceGit(connection, relative, workspace.compactReads) : undefined,
+        workspaceGit: workspace.terminal ? workspaceGit(connection, relative, workspace) : undefined,
         workspaceSearch: find,
         importSpreadsheet: workspace.gridcraft ? importSpreadsheet : undefined,
         workspaceTerminal: terminals?.create,
@@ -188,6 +189,7 @@ function start(engine: Engine, folderUri: Resource, session: Session, options: o
         workspaceProvider: { workspace: { folderUri }, trusted: false, open: () => Promise.resolve(false) },
         configurationDefaults,
         showProjects: session.projects,
+        onReady: session.onReady,
         ...options
     });
 }

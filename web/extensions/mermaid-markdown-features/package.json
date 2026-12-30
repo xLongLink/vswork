@@ -218,10 +218,10 @@
     "markdown.markdownItPlugins": true
   },
   "scripts": {
-    "compile": "bun run --cwd .. build mermaid-markdown-features && bun run build-webview",
-    "watch": "bun run build-webview && bun run --cwd .. dev mermaid-markdown-features",
+    "compile": "bun run --cwd ../.. extensions compile mermaid-markdown-features && bun run build-webview",
+    "watch": "bun run build-webview && bun run --cwd ../.. extensions watch mermaid-markdown-features",
     "vscode:prepublish": "bun run build-ext && bun run build-webview",
-    "build-ext": "bun run --cwd .. build mermaid-markdown-features",
+    "build-ext": "bun run --cwd ../.. extensions compile mermaid-markdown-features",
     "build-webview": "bun ./esbuild.webview.mts",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "bun ./esbuild.browser.mts",

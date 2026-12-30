@@ -28,8 +28,8 @@
     }
   },
   "scripts": {
-    "compile": "bun run --cwd .. build json-language-features-client json-language-features-server",
-    "watch": "bun run --cwd .. dev json-language-features-client json-language-features-server",
+    "compile": "bun run --cwd ../.. extensions compile json-language-features-client json-language-features-server",
+    "watch": "bun run --cwd ../.. extensions watch json-language-features-client json-language-features-server",
     "update-dependencies": "bun install vscode-languageclient@latest"
   },
   "categories": [

@@ -3,9 +3,9 @@ import { copyFile, mkdir, rm } from 'node:fs/promises';
 import { $ } from 'bun';
 
 import { copyRuntime } from './build/runtime';
-import { buildBrowserLibraries } from './core/build/browserLibraries';
-import { copyCodicons } from './core/build/codicons';
-import { bundleToOutput } from './workbench/build/bundle';
+import { buildBrowserLibraries } from './build/core/browserLibraries';
+import { copyCodicons } from './build/core/codicons';
+import { bundleToOutput } from './build/workbench/bundle';
 
 export async function build() {
     await rm('dist', { recursive: true, force: true });
@@ -17,7 +17,7 @@ export async function build() {
         copyRuntime('dist'),
         copyFile('LICENSE', 'dist/LICENSE'),
         $`bash artcraft/build/install.sh dist`,
-        Bun.build({ entrypoints: ['src/index.html'], outdir: 'dist', target: 'browser' })
+        Bun.build({ entrypoints: ['src/index.html'], outdir: 'dist', target: 'browser', define: { VSWORK_DEV: 'false' } })
     ]);
 }
 

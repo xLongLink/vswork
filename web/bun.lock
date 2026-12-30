@@ -25,153 +25,46 @@
         "vscode-textmate": "^9.4.1",
       },
       "devDependencies": {
+        "@microsoft/applicationinsights-common": "3.4.8",
         "@types/bun": "1.5.0",
         "@types/mocha": "^10.0.10",
         "@types/node": "24.12.4",
         "@types/semver": "^7.5.8",
         "@types/sinon": "^10.0.2",
+        "@types/source-map-support": "^0.5.10",
         "@types/svgo": "2.6.4",
         "@types/trusted-types": "^2.0.7",
         "@types/vscode-notebook-renderer": "^1.72.0",
         "@types/wicg-file-system-access": "^2023.10.7",
+        "@typescript/native": "npm:typescript@7.1.0-dev.20261105.1",
         "@vscode/codicons": "^0.0.46-54",
+        "@vscode/component-explorer": "^0.2.1-161",
+        "@vscode/l10n": "^0.0.18",
         "@webgpu/types": "^0.1.66",
+        "@xterm/headless": "^6.1.0-beta.335",
         "buffer": "^5.7.1",
         "dompurify": "3.5.0",
         "events": "^3.3.0",
         "jsonc-parser": "3.3.1",
         "marked": "14.0.0",
+        "minimist": "^1.2.8",
         "mocha": "^10.8.2",
+        "path-browserify": "^1.0.1",
         "playwright": "^1.61.1",
         "semver": "7.8.5",
         "sinon": "^12.0.1",
         "source-map": "0.6.1",
+        "source-map-support": "^0.5.21",
         "svgo": "2.8.4",
-        "typescript": "npm:@typescript/typescript6@^6.0.2",
-        "yaml": "2.9.0",
-      },
-    },
-    "core": {
-      "name": "@vswork/core",
-      "devDependencies": {
-        "@types/trusted-types": "^2.0.7",
-        "@typescript/native": "npm:typescript@7.1.0-dev.20261105.1",
-        "@vswork/platform": "workspace:*",
-        "dompurify": "3.5.0",
-        "events": "^3.3.0",
-        "jsonc-parser": "3.3.1",
-        "marked": "14.0.0",
-        "mocha": "^10.8.2",
-        "semver": "7.8.5",
-        "sinon": "^12.0.1",
-        "source-map": "0.6.1",
-        "typescript": "npm:@typescript/typescript6@^6.0.2",
-        "yaml": "2.9.0",
-      },
-    },
-    "editor": {
-      "name": "@vswork/editor",
-      "dependencies": {
-        "@vscode/diff": "0.0.2-176",
-        "@vscode/tree-sitter-wasm": "^0.3.1",
-        "@vswork/core": "workspace:*",
-        "@vswork/platform": "workspace:*",
-      },
-      "devDependencies": {
-        "sinon": "^12.0.1",
-        "typescript": "npm:@typescript/typescript6@^6.0.2",
-      },
-    },
-    "extensions": {
-      "name": "vscode-extensions",
-      "version": "0.0.1",
-      "devDependencies": {
-        "@microsoft/applicationinsights-common": "3.4.8",
-        "@vswork/core": "workspace:*",
-        "jsonc-parser": "3.3.1",
-        "path-browserify": "^1.0.1",
         "typescript": "^6.0.3",
+        "vscode-css-languageservice": "^7.0.0-next.4",
         "vscode-grammar-updater": "^1.1.0",
-      },
-    },
-    "extensions/css-language-features/server": {
-      "name": "vscode-css-languageserver",
-      "version": "10.0.0",
-      "dependencies": {
-        "@vscode/l10n": "^0.0.18",
-        "vscode-css-languageservice": "^7.0.0-next.4",
-        "vscode-languageserver": "^11.0.0",
-        "vscode-uri": "^3.2.0",
-      },
-      "devDependencies": {
-        "@types/node": "24.x",
-      },
-    },
-    "extensions/html-language-features/server": {
-      "name": "vscode-html-languageserver",
-      "version": "10.0.0",
-      "dependencies": {
-        "@vscode/l10n": "^0.0.18",
-        "vscode-css-languageservice": "^7.0.0-next.4",
         "vscode-html-languageservice": "^6.0.0-next.3",
         "vscode-languageserver": "^11.0.0",
         "vscode-languageserver-textdocument": "^1.0.16",
         "vscode-uri": "^3.2.0",
-      },
-      "devDependencies": {
-        "@types/node": "24.x",
-      },
-    },
-    "platform": {
-      "name": "@vswork/platform",
-      "dependencies": {
-        "@vscode/iconv-lite-umd": "0.7.1",
-        "@vswork/core": "workspace:*",
-        "@xterm/headless": "^6.1.0-beta.335",
-        "@xterm/xterm": "^6.1.0-beta.337",
-        "minimist": "^1.2.8",
-        "socket.io-client": "^4.8.4",
-      },
-      "devDependencies": {
-        "events": "^3.3.0",
-        "sinon": "^12.0.1",
-      },
-    },
-    "workbench": {
-      "name": "@vswork/workbench",
-      "dependencies": {
-        "@vscode/iconv-lite-umd": "0.7.1",
-        "@vscode/tree-sitter-wasm": "^0.3.1",
-        "@vscode/vscode-languagedetection": "1.0.23",
-        "@vswork/core": "workspace:*",
-        "@vswork/editor": "workspace:*",
-        "@vswork/platform": "workspace:*",
-        "@xterm/addon-clipboard": "^0.3.0-beta.335",
-        "@xterm/addon-image": "^0.10.0-beta.332",
-        "@xterm/addon-ligatures": "^0.11.0-beta.331",
-        "@xterm/addon-progress": "^0.3.0-beta.331",
-        "@xterm/addon-search": "^0.17.0-beta.331",
-        "@xterm/addon-serialize": "^0.15.0-beta.331",
-        "@xterm/addon-unicode11": "^0.10.0-beta.331",
-        "@xterm/addon-webgl": "^0.20.0-beta.330",
-        "@xterm/headless": "^6.1.0-beta.335",
-        "@xterm/xterm": "^6.1.0-beta.337",
-        "jschardet": "3.1.4",
-        "katex": "^0.16.47",
-        "vscode-oniguruma": "1.7.0",
-        "vscode-textmate": "^9.4.1",
+        "yaml": "2.9.0",
         "zod": "^4.6.7",
-      },
-      "devDependencies": {
-        "@types/source-map-support": "^0.5.10",
-        "@types/svgo": "2.6.4",
-        "@vscode/component-explorer": "^0.2.1-161",
-        "events": "^3.3.0",
-        "sinon": "^12.0.1",
-        "source-map": "0.6.1",
-        "source-map-support": "^0.5.21",
-        "svgo": "2.8.4",
-        "typescript": "npm:@typescript/typescript6@^6.0.2",
       },
     },
   },
@@ -222,8 +115,6 @@
 
     "@typescript/native": ["typescript@7.1.0-dev.20261105.1", "", { "optionalDependencies": { "@typescript/typescript-darwin-arm64": "7.1.0-dev.20261105.1", "@typescript/typescript-darwin-x64": "7.1.0-dev.20261105.1", "@typescript/typescript-linux-arm": "7.1.0-dev.20261105.1", "@typescript/typescript-linux-arm64": "7.1.0-dev.20261105.1", "@typescript/typescript-linux-x64": "7.1.0-dev.20261105.1", "@typescript/typescript-win32-arm64": "7.1.0-dev.20261105.1", "@typescript/typescript-win32-x64": "7.1.0-dev.20261105.1" }, "bin": { "tsc": "bin/tsc" } }, "sha512-/IHg+L3KpEzR5YgEklCa6kgILQz+dewocB0PObwwN5IPSurbo2LCgPPhHgeH8d9rR26Rg7G/feyWK7SEnTGL3g=="],
 
-    "@typescript/old": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
-
     "@typescript/typescript-darwin-arm64": ["@typescript/typescript-darwin-arm64@7.1.0-dev.20261105.1", "", { "os": "darwin", "cpu": "arm64" }, "sha512-W2JkCxq8H2HU6A0f/JZyRKR6HGtFnkjJLmHpheqqRgKpuSbtNDvphuv3JZJ2QRes+sX3Qv/1IpbAzbTUGe5lFQ=="],
 
     "@typescript/typescript-darwin-x64": ["@typescript/typescript-darwin-x64@7.1.0-dev.20261105.1", "", { "os": "darwin", "cpu": "x64" }, "sha512-NYxfN+FSuPDhWeAzVr4h9l58eiqGMYtr9N6Y0+crz2keq4WdArN2T5PEtxqF8mGuqY4PrCpXWuOCXcNazNMHhw=="],
@@ -251,14 +142,6 @@
     "@vscode/tree-sitter-wasm": ["@vscode/tree-sitter-wasm@0.3.1", "", {}, "sha512-RJFoomET6FajjG511fmQxeBQfU6M24a0aFZPqpid+ttIxanWf1VGytBG0UmsGjt07qmIPJS8U31D+aecuCucsQ=="],
 
     "@vscode/vscode-languagedetection": ["@vscode/vscode-languagedetection@1.0.23", "", { "bin": { "vscode-languagedetection": "cli/index.js" } }, "sha512-Ywk6vXC81nUHvc9WX3uFJG/UHFLXDYJgNeUVirBLJGvmchXHdapsGeAYclNqO1thQLmykmJhSouIZV+JJS8o1A=="],
-
-    "@vswork/core": ["@vswork/core@workspace:core"],
-
-    "@vswork/editor": ["@vswork/editor@workspace:editor"],
-
-    "@vswork/platform": ["@vswork/platform@workspace:platform"],
-
-    "@vswork/workbench": ["@vswork/workbench@workspace:workbench"],
 
     "@webgpu/types": ["@webgpu/types@0.1.74", "", {}, "sha512-lgiI4hbuLcI9unnm2cL/tvCaQU45dp0xcLWJh5uB/9MBGvIA4F8XIk7nSiBeg+K4xWGYwgZKn80LmERI5CxoTA=="],
 
@@ -520,19 +403,13 @@
 
     "type-detect": ["type-detect@4.0.8", "", {}, "sha512-0fr/mIH1dlO+x7TlcMy+bIDqKPsw/70tVyeHW787goQjhmqaZe10uwLujubK9q9Lg6Fiho1KUKDYz0Z7k7g5/g=="],
 
-    "typescript": ["@typescript/typescript6@6.0.2", "", { "dependencies": { "@typescript/old": "npm:typescript@^6" }, "bin": { "tsc6": "bin/tsc6" } }, "sha512-mbCddXd+jm7hfx7w2YU64/Av4/NqqeG3GoRZgxPcgoTxYjhrcfJRw9ULch71SS4G+Q3bOXFhRvPqjguN0Hyp5w=="],
+    "typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
     "undici-types": ["undici-types@7.16.0", "", {}, "sha512-Zz+aZWSj8LE6zoxD+xrjh4VfkIG8Ya6LvYkZqtUQGJPZjYl53ypCaUwWqo7eI0x66KBGeRo+mlBEkMSeSZ38Nw=="],
 
-    "vscode-css-languageserver": ["vscode-css-languageserver@workspace:extensions/css-language-features/server"],
-
     "vscode-css-languageservice": ["vscode-css-languageservice@7.0.0-next.4", "", { "dependencies": { "@vscode/l10n": "^0.0.18", "vscode-languageserver-textdocument": "^1.0.16", "vscode-languageserver-types": "^3.18.5", "vscode-uri": "^3.2.0" } }, "sha512-deGlIqpIimwkRwlIKzFeHrRCYqRSZfJEVouz7T+Ca+sKIegAlXeJXNQJG+stdSYWpkVj0e3Vy+xzUo6A/aYXlQ=="],
 
-    "vscode-extensions": ["vscode-extensions@workspace:extensions"],
-
     "vscode-grammar-updater": ["vscode-grammar-updater@1.1.0", "", { "dependencies": { "cson-parser": "^4.0.9", "fast-plist": "0.1.2" }, "bin": { "vscode-grammar-updater": "bin.js" } }, "sha512-rWcJXyEFK27Mh9bxfBTLaul0KiGQk0GMXj2qTDH9cy3UZVx5MrF035B03os1w4oIXwl/QDhdLnsBK0j2SNiL1A=="],
-
-    "vscode-html-languageserver": ["vscode-html-languageserver@workspace:extensions/html-language-features/server"],
 
     "vscode-html-languageservice": ["vscode-html-languageservice@6.0.0-next.3", "", { "dependencies": { "@vscode/l10n": "^0.0.18", "vscode-languageserver-textdocument": "^1.0.13", "vscode-languageserver-types": "^3.18.5", "vscode-uri": "^3.2.0" } }, "sha512-vLraHzjYUN9hTreVDQHTR9bANU0VZMzYId19DmvHBZNpOXZqlwqIM7337mfnuk1OUnD8SRe6FEaxZvwENylcRg=="],
 
@@ -591,8 +468,6 @@
     "nise/@sinonjs/fake-timers": ["@sinonjs/fake-timers@11.3.1", "", { "dependencies": { "@sinonjs/commons": "^3.0.1" } }, "sha512-EVJO7nW5M/F5Tur0Rf2z/QoMo+1Ia963RiMtapiQrEWvY0iBUvADo8Beegwjpnle5BHkyHuoxSTW3jF43H1XRA=="],
 
     "sinon/supports-color": ["supports-color@7.2.0", "", { "dependencies": { "has-flag": "^4.0.0" } }, "sha512-qpCAvRl9stuOHveKsn7HncJRvv501qIacKzQlO/+Lwxc9+0q2wLyv4Dfvt80/DPn2pqOBsJdDiogXGR9+OvwRw=="],
-
-    "vscode-extensions/typescript": ["typescript@6.0.3", "", { "bin": { "tsc": "bin/tsc", "tsserver": "bin/tsserver" } }, "sha512-y2TvuxSZPDyQakkFRPZHKFm+KKVqIisdg9/CZwm9ftvKXLP8NRWj38/ODjNbr43SsoXqNuAisEf1GdCxqWcdBw=="],
 
     "@types/svgo/@types/node/undici-types": ["undici-types@8.9.0", "", {}, "sha512-KTDyRTYX8sWmKXAikPHHSyc63CRPETMctyjKFupcC6OBLXT3xsN0e9aF7m+mIXutFWpUXuedtowG7iLOzp0kQg=="],
   }

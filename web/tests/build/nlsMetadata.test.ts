@@ -9,7 +9,7 @@ import { afterEach, beforeEach, suite, test } from 'node:test';
 import { tmpdir } from 'os';
 import { join } from 'path';
 
-import { computeNLSMetadataHash } from '../../core/build/nls/nlsMetadata.ts';
+import { computeNLSMetadataHash } from '../../build/core/nls/nlsMetadata.ts';
 
 suite('NLS metadata identity', () => {
     let directory: string;

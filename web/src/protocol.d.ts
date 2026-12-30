@@ -121,6 +121,7 @@ export interface Workspace {
   terminal?: boolean;
   sessions?: boolean;
   compactReads?: boolean;
+  branchChoices?: boolean;
   gridcraft?: boolean;
   status: "running" | "idle";
 }
@@ -148,6 +149,7 @@ export interface GitRequest {
     | "history"
     | "blame"
     | "branches"
+    | "branchChoices"
     | "create"
     | "switch"
     | "deleteBranch"

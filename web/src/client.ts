@@ -1,7 +1,12 @@
 import { configurationDefaults, loadEngine, open, type Session } from './workbench';
 
+declare global {
+    const VSWORK_DEV: boolean;
+}
+
 export interface WorkspaceFrame extends HTMLIFrameElement {
     boot?: (start: (session: Session) => Promise<void>) => void;
+    reload?: () => void;
 }
 
 // Each workbench owns window-scoped services. Switching keeps those windows alive.
@@ -25,4 +30,5 @@ if (frame?.boot) {
     });
 } else {
     await import('./projects');
+    if (VSWORK_DEV) await import('./reload');
 }

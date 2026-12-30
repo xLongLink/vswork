@@ -6,10 +6,10 @@ typeAware = true
 ignorePatterns = [
 	"fixtures/", "pathCompletionFixtures/", "dist/", "out/",
 	"web/extensions/typescript-language-features/test-workspace/",
-	"web/core/src/browser/dompurify/", "web/core/src/common/lit-html/",
-	"web/core/src/common/signals-core/", "web/core/src/common/marked/",
-	"web/core/src/common/semver/", "web/core/src/common/jsonc-parser.js",
-	"web/core/src/common/yaml-parser.js",
+	"web/src/vs/base/browser/dompurify/", "web/src/vs/base/common/lit-html/",
+	"web/src/vs/base/common/signals-core/", "web/src/vs/base/common/marked/",
+	"web/src/vs/base/common/semver/", "web/src/vs/base/common/jsonc-parser.js",
+	"web/src/vs/base/common/yaml-parser.js",
 ]
 
 [lint.rules]
@@ -17,7 +17,7 @@ ignorePatterns = [
 "@typescript-eslint/no-floating-promises" = ["error", { allowForKnownSafeCalls = [{ from = "package", package = "node:test", name = ["suite", "test"] }] }]
 
 [[lint.overrides]]
-files = ["web/workbench/tests/services/keybinding/node/{linux,mac,win}_*.js"]
+files = ["web/tests/workbench/services/keybinding/node/{linux,mac,win}_*.js"]
 globals = { define = "readonly" }
 
 [[lint.overrides]]
@@ -39,22 +39,22 @@ ignorePatterns = [
 	"**/fixtures/**",
 	"**/typings/**",
 	"**/pathCompletionFixtures/**",
-	"web/core/src/browser/dompurify/**",
-	"web/core/src/common/marked/marked.js",
-	"web/core/src/common/semver/semver.js",
-	"web/core/src/common/jsonc-parser.js",
-	"web/core/src/common/yaml-parser.js",
+	"web/src/vs/base/browser/dompurify/**",
+	"web/src/vs/base/common/marked/marked.js",
+	"web/src/vs/base/common/semver/semver.js",
+	"web/src/vs/base/common/jsonc-parser.js",
+	"web/src/vs/base/common/yaml-parser.js",
 	"**/codicon/**",
-	"web/*/src/*/**/*.d.ts",
+	"web/src/vs/**/*.d.ts",
 	"web/src/protocol.d.ts",
 	"api/src/protocol.d.ts",
 	"api/*/src/*/**/*.d.ts",
-	"web/editor/src/monaco.d.ts",
-	"web/editor/src/common/standalone/standaloneEnums.ts",
-	"web/platform/src/extensions/common/extensionsApiProposals.ts",
-	"web/platform/src/endpoint/common/licenseAgreement.ts",
-	"web/core/src/common/lit-html/**",
-	"web/core/src/common/signals-core/**",
+	"web/src/vs/editor/monaco.d.ts",
+	"web/src/vs/editor/common/standalone/standaloneEnums.ts",
+	"web/src/vs/platform/extensions/common/extensionsApiProposals.ts",
+	"web/src/vs/platform/endpoint/common/licenseAgreement.ts",
+	"web/src/vs/base/common/lit-html/**",
+	"web/src/vs/base/common/signals-core/**",
 	"web/extensions/**/*.d.ts",
 	"web/extensions/**/dist/**",
 	"web/*/dist/**",

@@ -459,8 +459,8 @@
     }
   },
   "scripts": {
-    "compile": "bun run --cwd .. build emmet",
-    "watch": "bun run --cwd .. dev emmet",
+    "compile": "bun run --cwd ../.. extensions compile emmet",
+    "watch": "bun run --cwd ../.. extensions watch emmet",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "bun ./esbuild.browser.mts",
     "typecheck-web": "bun check --no-script -p tsconfig.browser.json --incremental",
