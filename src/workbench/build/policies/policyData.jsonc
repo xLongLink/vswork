@@ -51,10 +51,7 @@
             },
             "type": "object",
             "default": "*",
-            "included": true,
-            "agentHost": {
-                "status": "enforced"
-            }
+            "included": true
         },
         {
             "key": "extensions.autoUpdate",
@@ -83,10 +80,7 @@
                 "on",
                 "off"
             ],
-            "included": true,
-            "agentHost": {
-                "status": "enforced"
-            }
+            "included": true
         },
         {
             "key": "extensions.autoUpdateDelay",
@@ -101,10 +95,7 @@
             },
             "type": "number",
             "default": 12,
-            "included": true,
-            "agentHost": {
-                "status": "enforced"
-            }
+            "included": true
         },
         {
             "key": "extensions.gallery.authProvider",
@@ -133,10 +124,7 @@
                 "github",
                 "microsoft"
             ],
-            "included": false,
-            "agentHost": {
-                "status": "enforced"
-            }
+            "included": false
         },
         {
             "key": "extensions.gallery.serviceUrl",
@@ -151,10 +139,7 @@
             },
             "type": "string",
             "default": "",
-            "included": false,
-            "agentHost": {
-                "status": "enforced"
-            }
+            "included": false
         },
         {
             "key": "github.copilot.chat.reviewAgent.enabled",
@@ -169,10 +154,7 @@
             },
             "type": "boolean",
             "default": true,
-            "included": true,
-            "agentHost": {
-                "status": "notApplicable"
-            }
+            "included": true
         },
         {
             "key": "github.copilot.chat.reviewSelection.enabled",
@@ -187,10 +169,7 @@
             },
             "type": "boolean",
             "default": true,
-            "included": true,
-            "agentHost": {
-                "status": "notApplicable"
-            }
+            "included": true
         },
         {
             "key": "github.copilot.nextEditSuggestions.enabled",
@@ -205,10 +184,7 @@
             },
             "type": "boolean",
             "default": true,
-            "included": true,
-            "agentHost": {
-                "status": "notApplicable"
-            }
+            "included": true
         },
         {
             "key": "telemetry.feedback.enabled",
@@ -223,10 +199,7 @@
             },
             "type": "boolean",
             "default": true,
-            "included": true,
-            "agentHost": {
-                "status": "enforced"
-            }
+            "included": true
         },
         {
             "key": "telemetry.telemetryLevel",
@@ -265,10 +238,7 @@
                 "crash",
                 "off"
             ],
-            "included": true,
-            "agentHost": {
-                "status": "enforced"
-            }
+            "included": true
         },
         {
             "key": "update.mode",
@@ -307,10 +277,7 @@
                 "start",
                 "default"
             ],
-            "included": true,
-            "agentHost": {
-                "status": "enforced"
-            }
+            "included": true
         },
         {
             "key": "update.restartWhenIdle",
@@ -325,10 +292,7 @@
             },
             "type": "boolean",
             "default": false,
-            "included": true,
-            "agentHost": {
-                "status": "enforced"
-            }
+            "included": true
         }
     ]
 }

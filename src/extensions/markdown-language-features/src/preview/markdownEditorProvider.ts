@@ -689,7 +689,6 @@ export class MarkdownEditorProvider extends Disposable implements vscode.CustomT
                 }
             });
 
-        const comments = this.#wireComments(document, editorWebview, sync);
         // Workspace edits made by this panel's own handlers (rename, completions, media paste)
         const applyPanelEdit = async (
             edit: vscode.WorkspaceEdit,
@@ -880,8 +879,6 @@ export class MarkdownEditorProvider extends Disposable implements vscode.CustomT
                     openInModal
                 );
             },
-            addComment: comments.addComment,
-            deleteComment: comments.deleteComment,
             highlight: async ({ source, languageId }) =>
                 vscode.languages.computeFullSyntaxHighlighting(source, languageId)
         });
@@ -1025,7 +1022,6 @@ export class MarkdownEditorProvider extends Disposable implements vscode.CustomT
             onDocumentChange.dispose();
             highlight.dispose();
             quickDiff.dispose();
-            comments.dispose();
             onDidGrantWorkspaceTrust.dispose();
             onContributionsChanged.dispose();
             onDidChangeCodeBlockEditorProvider.dispose();
@@ -1424,7 +1420,7 @@ export class MarkdownEditorProvider extends Disposable implements vscode.CustomT
         editorWebview: AuthenticatedWebview,
         sync: TextDocumentSync
     ): vscode.Disposable {
-        const diffProvider = vscode.window.createSourceControlDiffInformation(document.uri, { includeChatEdits: true });
+        const diffProvider = vscode.window.createSourceControlDiffInformation(document.uri);
 
         const postMarkers = async () => {
             // Offsets into the editor text are document offsets once the editor's changes are written.
@@ -1502,84 +1498,6 @@ export class MarkdownEditorProvider extends Disposable implements vscode.CustomT
         });
 
         return vscode.Disposable.from(onReady, onDocumentChange);
-    }
-
-    /**
-     * Bridges the workbench's agent/session comments (the same store the code
-     * editor renders its comments from) to the webview: existing comments are
-     * forwarded for rendering, and comments the user adds in the Markdown editor
-     * are written back to the shared store so they appear in the code editor too.
-     * Comment ranges are converted between {@link vscode.Range} and offsets into
-     * the editor text.
-     */
-    #wireComments(
-        document: vscode.TextDocument,
-        editorWebview: AuthenticatedWebview,
-        sync: TextDocumentSync
-    ): vscode.Disposable & Pick<InterfaceHandlers<typeof markdownEditorHost>, 'addComment' | 'deleteComment'> {
-        const commentsProvider = vscode.window.createAgentEditorComments(document.uri);
-        let revealedCommentId: string | undefined;
-
-        const postComments = async () => {
-            await sync.drain();
-            const version = sync.version;
-            if (!editorWebview.ready || !version) {
-                return;
-            }
-            const comments = commentsProvider.comments.map((comment) => ({
-                id: comment.id,
-                start: document.offsetAt(comment.range.start),
-                endExclusive: document.offsetAt(comment.range.end),
-                body: comment.body,
-                author: comment.author
-            }));
-            editorWebview.renderer.comments({ version, comments, acceptsComments: commentsProvider.acceptsComments });
-        };
-        const publishComments = () => editorWebview.report('Publish comments', postComments());
-        const postReveal = () => {
-            if (editorWebview.ready && revealedCommentId) {
-                editorWebview.report('Reveal comment', editorWebview.renderer.revealComment({ id: revealedCommentId }));
-            }
-        };
-
-        const onChange = commentsProvider.onDidChange(publishComments);
-        const onDidRevealComment = commentsProvider.onDidRevealComment((id) => {
-            revealedCommentId = id;
-            postReveal();
-        });
-        const onReady = editorWebview.onReady(() => {
-            publishComments();
-            postReveal();
-        });
-
-        return {
-            addComment: async (message) => {
-                const start =
-                    message.start <= message.endExclusive
-                        ? sync.trackFromEditor(message.version, message.start)
-                        : undefined;
-                const end = start && sync.trackFromEditor(message.version, message.endExclusive);
-                try {
-                    if (!start || !end) {
-                        throw new Error(vscode.l10n.t('The document changed. Add the comment again.'));
-                    }
-                    await sync.drain();
-                    commentsProvider.addComment(
-                        new vscode.Range(document.positionAt(start.offset), document.positionAt(end.offset)),
-                        message.text
-                    );
-                } finally {
-                    start?.dispose();
-                    end?.dispose();
-                }
-            },
-            deleteComment: (message) => {
-                commentsProvider.deleteComment(message.id);
-            },
-            dispose: () => {
-                vscode.Disposable.from(commentsProvider, onChange, onDidRevealComment, onReady).dispose();
-            }
-        };
     }
 
     /**
