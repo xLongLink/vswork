@@ -2290,7 +2290,7 @@
     "typecheck-web": "bun check --no-script -p tsconfig.browser.json --incremental",
     "watch-web": "bun run --parallel watch-bundle-web watch-typecheck-web",
     "watch-bundle-web": "bun ./esbuild.browser.mts --watch",
-    "watch-typecheck-web": "bun ../../../build/watch.ts tsconfig.browser.json"
+    "watch-typecheck-web": "bun ../build/watch.mts tsconfig.browser.json"
   },
   "dependencies": {
     "@vscode/extension-telemetry": "^0.9.8",
@@ -2311,7 +2311,7 @@
   },
   "devDependencies": {
     "@types/lodash.throttle": "^4.1.9",
-    "@types/markdown-it": "^14.1.2",
+    "@types/markdown-it": "14.1.2",
     "@types/mocha": "^10.0.10",
     "@types/node": "24.x",
     "@types/picomatch": "^2.3.0",

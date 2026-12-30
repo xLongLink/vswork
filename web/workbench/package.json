@@ -11,6 +11,7 @@
   },
   "scripts": {
     "build": "bun ../core/build/compile.ts",
+    "test": "bun ../core/build/browserLibraries.ts && bun test ./tests/**/*.bun.test.ts",
     "clean": "bun ../core/build/clean.ts"
   },
   "dependencies": {

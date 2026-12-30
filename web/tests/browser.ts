@@ -10,6 +10,12 @@ try {
     try {
         // The workbench hides the app icon when the viewport fills the screen.
         const page = await browser.newPage({ colorScheme: 'dark', screen: { width: 1920, height: 1080 } });
+        const shutdownErrors: string[] = [];
+        page.on('console', message => {
+            if (message.type() === 'error' && /join\.(stopExtensionHosts|drainExtensionLocks)/.test(message.text())) {
+                shutdownErrors.push(message.text());
+            }
+        });
         await page.addInitScript(() => {
             window.showDirectoryPicker = async () => {
                 const root = await navigator.storage.getDirectory();
@@ -177,6 +183,7 @@ try {
         await first.getByRole('option', { name: /Manage Workspace Processes/ }).click();
         await first.getByRole('option', { name: /Attached.*PID/ }).waitFor();
         await page.keyboard.press('Escape');
+        if (shutdownErrors.length) throw new Error(shutdownErrors.join('\n'));
     } finally {
         await server.stop(true);
     }

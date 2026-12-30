@@ -25,3 +25,5 @@ export async function buildBrowserLibraries() {
         })
     );
 }
+
+if (import.meta.main) await buildBrowserLibraries();
