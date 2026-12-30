@@ -7,20 +7,14 @@ import { CancellationTokenSource } from '@vswork/core/common/cancellation.js';
 import { Emitter } from '@vswork/core/common/event.js';
 import { Disposable, DisposableMap, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { URI } from '@vswork/core/common/uri.js';
-import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IContextKey, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 
-import { IEditableData } from '../../../common/views.js';
-import { IViewsService } from '../../../services/views/common/viewsService.js';
 import {
     ITimelineService,
     Timeline,
     TimelineChangeEvent,
-    TimelineEditable,
-    TimelineItemIdentifier,
     TimelineOptions,
-    TimelinePaneId,
     TimelineProvider,
     TimelineProvidersChangeEvent,
     TimelineRequest,
@@ -40,17 +34,6 @@ export class TimelineService extends Disposable implements ITimelineService {
     private readonly _onDidChangeTimeline = this._register(new Emitter<TimelineChangeEvent>());
     readonly onDidChangeTimeline = this._onDidChangeTimeline.event;
 
-    private readonly _onDidChangeUri = this._register(new Emitter<URI | undefined>());
-    readonly onDidChangeUri = this._onDidChangeUri.event;
-
-    private readonly _onDidChangeEditable = this._register(new Emitter<void>());
-    readonly onDidChangeEditable = this._onDidChangeEditable.event;
-
-    private _editable: TimelineEditable | undefined;
-    get editable(): TimelineEditable | undefined {
-        return this._editable;
-    }
-
     private readonly hasProviderContext: IContextKey<boolean>;
     private readonly hasWorkspaceProviderContext: IContextKey<boolean>;
     private readonly providers = new Map<string, TimelineProvider>();
@@ -60,9 +43,6 @@ export class TimelineService extends Disposable implements ITimelineService {
 
     constructor(
         @ILogService private readonly logService: ILogService,
-        @IViewsService protected viewsService: IViewsService,
-        @IConfigurationService
-        protected configurationService: IConfigurationService,
         @IContextKeyService protected contextKeyService: IContextKeyService
     ) {
         super();
@@ -252,17 +232,6 @@ export class TimelineService extends Disposable implements ITimelineService {
         } else {
             this._onDidChangeProviders.fire({ removed: [id] });
         }
-    }
-
-    async setUri(uri: URI | undefined): Promise<void> {
-        // Wait for the view to be created and visible, otherwise it would miss the new uri or skip loading it
-        await this.viewsService.openView(TimelinePaneId, true);
-        this._onDidChangeUri.fire(uri);
-    }
-
-    setEditable(item: TimelineItemIdentifier, data: IEditableData | null): void {
-        this._editable = data ? { item, data } : undefined;
-        this._onDidChangeEditable.fire();
     }
 
     private updateHasProviderContext() {

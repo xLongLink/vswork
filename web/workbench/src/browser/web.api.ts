@@ -381,12 +381,6 @@ export interface IWorkbenchConstructionOptions {
     //#region Branding
 
     /**
-     * Optional welcome banner to appear above the workbench. Can be dismissed by the
-     * user.
-     */
-    readonly welcomeBanner?: IWelcomeBanner;
-
-    /**
      * Optional override for the product configuration properties.
      */
     readonly productConfiguration?: Partial<IProductConfiguration>;
@@ -676,44 +670,6 @@ export interface ICommand {
      * be exchanged across processes boundaries.
      */
     handler: (...args: unknown[]) => unknown;
-}
-
-export interface IWelcomeBanner {
-    /**
-     * Welcome banner message to appear as text.
-     */
-    message: string;
-
-    /**
-     * Optional icon for the banner. This is either the URL to an icon to use
-     * or the name of one of the existing icons from our Codicon icon set.
-     *
-     * If not provided a default icon will be used.
-     */
-    icon?: string | UriComponents;
-
-    /**
-     * Optional actions to appear as links after the welcome banner message.
-     */
-    actions?: IWelcomeLinkAction[];
-}
-
-export interface IWelcomeLinkAction {
-    /**
-     * The link to open when clicking. Supports command invocation when
-     * using the `command:<commandId>` value.
-     */
-    href: string;
-
-    /**
-     * The label to show for the action link.
-     */
-    label: string;
-
-    /**
-     * A tooltip that will appear while hovering over the action link.
-     */
-    title?: string;
 }
 
 export interface IWindowIndicator {

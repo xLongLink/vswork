@@ -12,27 +12,18 @@ import { URI, UriComponents } from '@vswork/core/common/uri.js';
 import { mock } from '@vswork/core/tests/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 import { NullLogService } from '@vswork/platform/log/common/log.js';
-import { TestConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
 import { MockContextKeyService } from '@vswork/platform/tests/keybinding/common/mockKeybindingService.js';
 
 import { MainThreadTimeline } from '../../../src/api/browser/mainThreadTimeline.js';
 import { ExtHostTimelineShape } from '../../../src/api/common/extHost.protocol.js';
 import { TimelineTriggerKind } from '../../../src/contrib/timeline/common/timeline.js';
 import { TimelineService } from '../../../src/contrib/timeline/common/timelineService.js';
-import { TestViewsService } from '../../browser/workbenchTestServices.js';
 import { SingleProxyRPCProtocol } from '../common/testRPCProtocol.js';
 
 suite('MainThreadTimeline', () => {
     const store = ensureNoDisposablesAreLeakedInTestSuite();
     function createCustomer() {
-        const service = store.add(
-            new TimelineService(
-                new NullLogService(),
-                new TestViewsService(),
-                new TestConfigurationService(),
-                new MockContextKeyService()
-            )
-        );
+        const service = store.add(new TimelineService(new NullLogService(), new MockContextKeyService()));
         const proxy = new (class extends mock<ExtHostTimelineShape>() {
             override $getTimeline(id: string, uri: UriComponents | undefined) {
                 return Promise.resolve({

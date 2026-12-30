@@ -19,7 +19,6 @@ const knownEditorIds: ReadonlySet<string> = new Set([
     'workbench.editor.processExplorer',
     'workbench.editor.agentSessions.emptyFile',
     'workbench.editor.agentSessions.sessionChanges',
-    'workbench.editors.gettingStartedInput',
     'workbench.editorinputs.searchEditorInput',
     'workbench.editorinputs.sidebysideEditorInput', // split JSON settings editor
     'workbench.input.issueReporter',

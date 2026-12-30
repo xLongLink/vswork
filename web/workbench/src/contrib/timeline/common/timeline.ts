@@ -14,13 +14,9 @@ import { IAccessibilityInformation } from '@vswork/platform/accessibility/common
 import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { createDecorator } from '@vswork/platform/instantiation/common/instantiation.js';
 
-import { IEditableData } from '../../../common/views.js';
-
 export function toKey(extension: ExtensionIdentifier | string, source: string) {
     return `${typeof extension === 'string' ? extension : ExtensionIdentifier.toKey(extension)}|${source}`;
 }
-
-export const TimelinePaneId = 'timeline';
 
 export interface TimelineItem {
     /**
@@ -187,29 +183,6 @@ export interface TimelineRequest {
 }
 
 /**
- * Identifies a timeline item across all timeline providers.
- */
-export interface TimelineItemIdentifier {
-    /**
-     * The identifier of the timeline provider the item is from.
-     */
-    readonly source: string;
-
-    /**
-     * The handle of the item, unique across the items of its provider.
-     */
-    readonly handle: string;
-}
-
-/**
- * A timeline item that is being edited inline in the Timeline view.
- */
-export interface TimelineEditable {
-    readonly item: TimelineItemIdentifier;
-    readonly data: IEditableData;
-}
-
-/**
  * Timelines are shown for a file or folder, or for the whole workspace. Throughout
  * the timeline APIs, a `uri` of `undefined` stands for the workspace timeline.
  */
@@ -218,21 +191,6 @@ export interface ITimelineService {
 
     readonly onDidChangeProviders: Event<TimelineProvidersChangeEvent>;
     readonly onDidChangeTimeline: Event<TimelineChangeEvent>;
-
-    /**
-     * Fires when a timeline is requested to be shown, with `undefined` for the workspace timeline.
-     */
-    readonly onDidChangeUri: Event<URI | undefined>;
-
-    /**
-     * Fires when a timeline item starts or stops being edited inline.
-     */
-    readonly onDidChangeEditable: Event<void>;
-
-    /**
-     * The timeline item that is being edited inline, if any.
-     */
-    readonly editable: TimelineEditable | undefined;
 
     registerTimelineProvider(provider: TimelineProvider): IDisposable;
     unregisterTimelineProvider(id: string): void;
@@ -256,16 +214,6 @@ export interface ITimelineService {
         options: TimelineOptions,
         tokenSource: CancellationTokenSource
     ): TimelineRequest | undefined;
-
-    /**
-     * Opens the Timeline view and pins it to the given file or folder, or to the workspace timeline when `uri` is `undefined`.
-     */
-    setUri(uri: URI | undefined): Promise<void>;
-
-    /**
-     * Starts editing the given timeline item inline in the Timeline view, or stops editing when `data` is `null`.
-     */
-    setEditable(item: TimelineItemIdentifier, data: IEditableData | null): void;
 }
 
 const TIMELINE_SERVICE_ID = 'timeline';

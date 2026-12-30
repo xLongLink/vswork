@@ -180,9 +180,9 @@ suite('SVG finishing', () => {
         const { outDir } = await createFixture(context);
         const sourceRoot = path.resolve(import.meta.dirname, '../..');
         const examples = [
-            'workbench/src/contrib/welcomeGettingStarted/common/media/git.svg',
-            'workbench/src/contrib/welcomeGettingStarted/common/media/openFolder.svg',
-            'workbench/src/contrib/welcomeGettingStarted/common/media/terminal.svg'
+            'workbench/src/browser/media/code-icon.svg',
+            'workbench/src/browser/parts/editor/media/letterpress-dark.svg',
+            'workbench/src/services/themes/media/theme-defaults/fileicons/images/folder-dark.svg'
         ];
         const inputs = await Promise.all(
             examples.map(async (file) => {

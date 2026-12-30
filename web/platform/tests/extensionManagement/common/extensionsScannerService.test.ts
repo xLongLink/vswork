@@ -1,3 +1,8 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
 import assert from 'assert';
 
 import { timeout } from '@vswork/core/common/async.js';
@@ -8,12 +13,9 @@ import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/comm
 import { runWithFakedTimers } from '@vswork/core/tests/common/virtualScheduling/index.js';
 
 import { INativeEnvironmentService } from '../../../src/environment/common/environment.js';
-/*---------------------------------------------------------------------------------------------
- *  Copyright (c) Microsoft Corporation. All rights reserved.
- *  Licensed under the MIT License. See License.txt in the project root for license information.
- *--------------------------------------------------------------------------------------------*/
 import { emptyExtensionMap } from '../../../src/extensionManagement/common/extensionManagementUtil.js';
 import {
+    AbstractExtensionsProfileScannerService,
     IExtensionsProfileScannerService,
     IProfileExtensionsScanOptions
 } from '../../../src/extensionManagement/common/extensionsProfileScannerService.js';
@@ -24,7 +26,6 @@ import {
     IScannedExtensionManifest,
     Translations
 } from '../../../src/extensionManagement/common/extensionsScannerService.js';
-import { ExtensionsProfileScannerService } from '../../../src/extensionManagement/node/extensionsProfileScannerService.js';
 import {
     ExtensionType,
     getManifestCacheFileName,
@@ -50,6 +51,8 @@ const ROOT = URI.file('/ROOT');
 
 // Comfortably longer than the throttle the scanner uses before it validates a cache hit
 const CACHE_VALIDATION_DELAY = 10_000;
+
+class ExtensionsProfileScannerService extends AbstractExtensionsProfileScannerService {}
 
 class ExtensionsScannerService extends AbstractExtensionsScannerService implements IExtensionsScannerService {
     constructor(
@@ -84,7 +87,7 @@ class ExtensionsScannerService extends AbstractExtensionsScannerService implemen
     }
 }
 
-suite('NativeExtensionsScanerService Test', () => {
+suite('ExtensionsScannerService', () => {
     const disposables = ensureNoDisposablesAreLeakedInTestSuite();
     let instantiationService: TestInstantiationService;
 
@@ -117,7 +120,7 @@ suite('NativeExtensionsScanerService Test', () => {
             IExtensionsProfileScannerService,
             disposables.add(
                 new ExtensionsProfileScannerService(
-                    environmentService,
+                    userExtensionsLocation,
                     fileService,
                     userDataProfilesService,
                     uriIdentityService,

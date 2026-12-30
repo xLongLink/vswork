@@ -28,7 +28,20 @@ try {
         await launcher.getByLabel('Access token').fill(token);
         await launcher.getByRole('button', { name: 'Connect', exact: true }).click();
         await launcher.getByRole('button', { name: /^project/ }).click();
-        await page.getByRole('treeitem', { name: 'example.txt' }).dblclick();
+        const example = page.getByRole('treeitem', { name: 'example.txt' });
+        await example.waitFor();
+        if (
+            await page
+                .locator('.part.sidebar .pane-header')
+                .filter({ hasText: /^(Outline|Timeline)$/i })
+                .count()
+        ) {
+            throw new Error('Explorer still contains Outline or Timeline.');
+        }
+        if (await page.getByRole('tab', { name: /^Welcome\b/ }).count()) {
+            throw new Error('Welcome opened when connecting to a project.');
+        }
+        await example.dblclick();
         const menu = page.locator('.part.titlebar .menubar');
         await menu.getByRole('menuitem').first().click();
         await page.locator('.monaco-menu').first().waitFor();

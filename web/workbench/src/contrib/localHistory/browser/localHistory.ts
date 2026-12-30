@@ -7,8 +7,6 @@ import { Codicon } from '@vswork/core/common/codicons.js';
 import { safeIntl } from '@vswork/core/common/date.js';
 import { language } from '@vswork/core/common/platform.js';
 import { localize } from '@vswork/core/nls.js';
-import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
-import { WorkbenchListMultiSelection } from '@vswork/platform/list/browser/listService.js';
 import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 
 interface ILocalHistoryDateFormatter {
@@ -33,22 +31,6 @@ export function getLocalHistoryDateFormatter(): ILocalHistoryDateFormatter {
     return localHistoryDateFormatter;
 }
 
-export const LOCAL_HISTORY_MENU_CONTEXT_VALUE = 'localHistory:item';
-export const LOCAL_HISTORY_MENU_CONTEXT_KEY = ContextKeyExpr.equals('timelineItem', LOCAL_HISTORY_MENU_CONTEXT_VALUE);
-
-/**
- * For commands on a single local history entry, which are hidden when multiple timeline items are selected.
- */
-export const LOCAL_HISTORY_SINGLE_ITEM_MENU_CONTEXT_KEY = ContextKeyExpr.and(
-    LOCAL_HISTORY_MENU_CONTEXT_KEY,
-    WorkbenchListMultiSelection.negate()
-);
-
-export const LOCAL_HISTORY_ICON_ENTRY = registerIcon(
-    'localHistory-icon',
-    Codicon.circleOutline,
-    localize('localHistoryIcon', 'Icon for a local history entry in the timeline view.')
-);
 export const LOCAL_HISTORY_ICON_RESTORE = registerIcon(
     'localHistory-restore',
     Codicon.check,

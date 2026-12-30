@@ -21,7 +21,6 @@ import { IExtensionResourceLoaderService } from '@vswork/platform/extensionResou
 import { FileIconThemeData, FileIconThemeLoader } from '../../../../src/services/themes/browser/fileIconThemeData.js';
 import { isThemeObject } from '../../../../src/services/themes/common/workbenchThemeService.js';
 import { mock } from '../../../common/workbenchTestServices.js';
-import '../../../../src/contrib/welcomeGettingStarted/browser/media/gettingStarted.css';
 
 declare const __readFileInTests: (path: string) => Promise<string>;
 
@@ -891,29 +890,6 @@ suite('FileIconThemeData', () => {
                 mask: [mask.maskSize.replace(/ auto$/, ''), mask.maskPosition]
             },
             { display: 'inline-block', size: ['12px', '12px'], image: ['12px', '50% 50%'], mask: ['12px', '50% 50%'] }
-        );
-    });
-
-    test('Welcome keeps only its product icon when the file theme provides a foreground layer', async () => {
-        const { container, label } = await renderTheme({
-            iconDefinitions: { mixed: { iconPath: './color.svg', iconMaskPath: './neutral.svg' } },
-            file: 'mixed',
-            showLanguageModeIcons: false
-        });
-        container.classList.add('file-icons-enabled');
-        append(container, $('.show-file-icons')).append(label.element);
-        label.setLabel('Welcome', undefined, {
-            extraClasses: ['file-icon', 'vscode_getting_started_page-name-file-icon']
-        });
-        const product = mainWindow.getComputedStyle(label.element, '::before');
-        assert.deepStrictEqual(
-            {
-                product: product.content !== 'none' && product.backgroundImage.includes('code-icon.svg'),
-                mask: product.maskImage,
-                layer: mainWindow.getComputedStyle(label.element.querySelector<HTMLElement>('.monaco-file-icon')!)
-                    .display
-            },
-            { product: true, mask: 'none', layer: 'none' }
         );
     });
 

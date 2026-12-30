@@ -26,11 +26,9 @@ const uiResources = [
     'vs/workbench/services/extensionManagement/common/media/*.{svg,png}'
 ];
 
-const editorResources = [...uiResources, 'vs/workbench/contrib/welcomeGettingStarted/common/media/**/*.{svg,png}'];
-
 export function getResourcePaths(srcDir: string): string[] {
     return fs
-        .globSync(editorResources, { cwd: srcDir, exclude: ['**/test/**', '**/*-dev.html'], withFileTypes: true })
+        .globSync(uiResources, { cwd: srcDir, exclude: ['**/test/**', '**/*-dev.html'], withFileTypes: true })
         .filter((file) => file.isFile())
         .map((file) => path.relative(srcDir, path.join(file.parentPath, file.name)).replaceAll('\\', '/'))
         .sort();
