@@ -14,7 +14,7 @@ import {
 } from '@vswork/platform/extensions/common/extensions.js';
 import { DEFAULT_LOG_LEVEL, LogLevel } from '@vswork/platform/log/common/log.js';
 import { TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
-import { TestTelemetryLoggerService } from '@vswork/platform/tests/telemetry/common/telemetryLogAppender.test.js';
+import { TestTelemetryLoggerService } from '@vswork/platform/tests/telemetry/common/testTelemetryLoggerService.js';
 import type { TelemetryLogger, TelemetryLoggerOptions, TelemetrySender } from 'vscode';
 
 import { IExtHostInitDataService } from '../../../src/api/common/extHostInitDataService.js';

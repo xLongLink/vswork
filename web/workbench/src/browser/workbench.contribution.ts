@@ -199,9 +199,7 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
                     'newTabButton',
                     'Controls whether the editor tab bar shows a button to open a new tab, such as a new untitled file.'
                 ),
-                default: false,
-                // The treatment keeps the name of the setting before its rename, so that existing assignments still apply
-                experiment: { mode: 'auto', name: 'config.workbench.editor.experimental.newTabButton' }
+                default: false
             },
             'workbench.editor.scrollToSwitchTabs': {
                 type: 'boolean',
@@ -351,7 +349,6 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
                 type: 'boolean',
                 default: true,
                 tags: ['experimental', 'onExp'],
-                experiment: { mode: 'auto' },
                 markdownDescription: localize(
                     'workbench.editor.experimental.emptyEditorHintActions',
                     'Controls whether the empty editor hint of new untitled files shows a list of actions instead of a single line. Only applies when `#workbench.editor.empty.hint#` is `text`.'
@@ -361,7 +358,6 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
                 type: 'boolean',
                 default: false,
                 tags: ['experimental', 'onExp'],
-                experiment: { mode: 'auto' },
                 markdownDescription: localize(
                     'workbench.editor.experimental.emptyEditorHintOpenInMarkdownEditor',
                     'Controls whether the single line empty editor hint of new untitled files also offers to open the file in the Markdown Editor. Only applies when `#workbench.editor.empty.hint#` is `text`. The list of actions of `#workbench.editor.experimental.emptyEditorHintActions#` takes precedence.'
@@ -770,8 +766,7 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
                     localize('useModal.all', 'All editors open in a centered modal overlay.')
                 ],
                 description: localize('useModal', 'Controls whether editors open in a modal overlay.'),
-                default: 'some',
-                experiment: { mode: 'startup' }
+                default: 'some'
             },
             'workbench.editor.openLinksInModalOnMiddleClick': {
                 type: 'boolean',
@@ -1201,8 +1196,7 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
                         'Show notifications in the top right corner, similar to OS-level notifications.'
                     )
                 ],
-                tags: ['experimental'],
-                experiment: { mode: 'auto' }
+                tags: ['experimental']
             },
             [NotificationsSettings.NOTIFICATIONS_BUTTON]: {
                 type: 'boolean',
@@ -1478,7 +1472,6 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
                 type: 'boolean',
                 default: false,
                 tags: ['experimental'],
-                experiment: { mode: 'auto' },
                 description: localize(
                     'appearanceCustomization.enabled',
                     'Controls whether session groups and terminals use combined color and icon customization controls, in place of their separate color and icon pickers.'
@@ -1498,8 +1491,7 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
                 description: localize(
                     'modernUI',
                     'Controls whether the Modern UI Update is enabled. When on, the side bars and bottom panel are shown as floating cards with rounded corners and gaps.'
-                ),
-                experiment: { mode: 'auto' }
+                )
             },
             [LayoutSettings.MODERN_UI_UPPERCASE_VIEW_HEADERS]: {
                 type: 'boolean',

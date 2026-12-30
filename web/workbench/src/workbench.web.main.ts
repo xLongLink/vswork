@@ -38,7 +38,6 @@ import './services/extensions/browser/extensionLockService.js';
 import './services/extensionManagement/browser/extensionsProfileScannerService.js';
 import './services/extensions/browser/extensionsScannerService.js';
 import './services/extensionManagement/common/extensionManagementServerService.js';
-import './services/telemetry/browser/telemetryService.js';
 import './services/url/browser/urlService.js';
 import './services/update/browser/updateService.js';
 import './services/workspaces/browser/workspacesService.js';
@@ -75,8 +74,11 @@ import { ExtensionTipsService } from '@vswork/platform/extensionManagement/commo
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { WebLanguagePacksService } from '@vswork/platform/languagePacks/browser/languagePacks.js';
 import { ILanguagePackService } from '@vswork/platform/languagePacks/common/languagePacks.js';
-import { ICustomEndpointTelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
-import { NullEndpointTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
+import { ICustomEndpointTelemetryService, ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
+import {
+    NullEndpointTelemetryService,
+    NullTelemetryServiceShape
+} from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import { UserDataAutoSyncService } from '@vswork/platform/userDataSync/common/userDataAutoSyncService.js';
 import {
     IUserDataAutoSyncService,
@@ -127,6 +129,7 @@ registerSingleton(
 registerSingleton(ITitleService, BrowserTitleService, InstantiationType.Eager);
 registerSingleton(IExtensionTipsService, ExtensionTipsService, InstantiationType.Delayed);
 registerSingleton(ITimerService, TimerService, InstantiationType.Delayed);
+registerSingleton(ITelemetryService, NullTelemetryServiceShape, InstantiationType.Delayed);
 registerSingleton(ICustomEndpointTelemetryService, NullEndpointTelemetryService, InstantiationType.Delayed);
 registerSingleton(IDiagnosticsService, NullDiagnosticsService, InstantiationType.Delayed);
 registerSingleton(ILanguagePackService, WebLanguagePacksService, InstantiationType.Delayed);

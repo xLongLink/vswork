@@ -268,32 +268,8 @@ export interface IConfigurationPropertySchema extends IJSONSchema {
      */
     managedDefaultDescription?: (managedSettings: ManagedSettingsData) => string | undefined;
 
-    /**
-     * When specified, this setting's default value can always be overwritten by
-     * an experiment.
-     */
-    experiment?: {
-        /**
-         * The mode of the experiment.
-         * - `startup`: The setting value is updated to the experiment value only on startup.
-         * - `auto`: The setting value is updated to the experiment value automatically (whenever the experiment value changes).
-         */
-        mode: 'startup' | 'auto';
-
-        /**
-         * The name of the experiment. By default, this is `config.${settingId}`
-         */
-        name?: string;
-
-        /**
-         * For object settings: when `true`, each key's default value is assigned by its own treatment,
-         * `${name}.${key}`, instead of the whole default value by one treatment, so that separate experiments
-         * can control separate keys. Treatments can't be enumerated, so a key's treatment is only resolved
-         * once the key has been requested, and the mode applies to each key separately. Values that users set
-         * for a key still win over its experiment value.
-         */
-        keyed?: boolean;
-    };
+    /** Include a hidden setting in the configuration model without exposing it in Settings. */
+    includeInDefaults?: boolean;
 
     /**
      * When specified, provides configuration overrides for the Agents window.
@@ -339,29 +315,6 @@ export interface IConfigurationNode {
 }
 
 export type ConfigurationDefaultSource = IExtensionInfo | string;
-
-/**
- * The treatment through which an experiment assigns the default value of an
- * experiment-controlled setting, see {@link IConfigurationPropertySchema.experiment}.
- */
-export function getConfigurationExperimentName(
-    key: string,
-    experiment: { readonly name?: string } | undefined
-): string {
-    return experiment?.name ?? `config.${key}`;
-}
-
-/**
- * The treatment through which an experiment assigns the default value of one key of a keyed
- * experiment-controlled object setting, see {@link IConfigurationPropertySchema.experiment}.
- */
-export function getConfigurationKeyExperimentName(
-    key: string,
-    experiment: { readonly name?: string } | undefined,
-    objectKey: string
-): string {
-    return `${getConfigurationExperimentName(key, experiment)}.${objectKey}`;
-}
 
 export function isConfigurationDefaultSourceEquals(
     a: ConfigurationDefaultSource | undefined,
@@ -454,7 +407,7 @@ class ConfigurationRegistry extends Disposable implements IConfigurationRegistry
     private readonly policyConfigurations: Map<PolicyName, string>;
     private readonly policyReferenceConfigurations: Map<PolicyName, Set<string>>;
     /**
-     * Experimental setting keys per node hidden with
+     * Keys retained in defaults per node hidden with
      * `included: false`. Registration deletes those keys from the node's
      * `properties`, so deregistration has no other way to find them.
      */
@@ -588,7 +541,7 @@ class ConfigurationRegistry extends Disposable implements IConfigurationRegistry
                     const excludedProperty = this.excludedConfigurationProperties[key];
                     const property =
                         this.configurationProperties[key] ??
-                        (excludedProperty?.experiment ? excludedProperty : undefined);
+                        (excludedProperty?.includeInDefaults ? excludedProperty : undefined);
                     if (property) {
                         this.updatePropertyDefaultValue(key, property);
                         if (property.included !== false) {
@@ -679,7 +632,7 @@ class ConfigurationRegistry extends Disposable implements IConfigurationRegistry
                     const excludedProperty = this.excludedConfigurationProperties[key];
                     const property =
                         this.configurationProperties[key] ??
-                        (excludedProperty?.experiment ? excludedProperty : undefined);
+                        (excludedProperty?.includeInDefaults ? excludedProperty : undefined);
                     if (property) {
                         this.updatePropertyDefaultValue(key, property);
                         if (property.included !== false) {
@@ -780,7 +733,8 @@ class ConfigurationRegistry extends Disposable implements IConfigurationRegistry
     ): IConfigurationDefaultOverrideValue | undefined {
         const excludedProperty = this.excludedConfigurationProperties[propertyKey];
         const property =
-            this.configurationProperties[propertyKey] ?? (excludedProperty?.experiment ? excludedProperty : undefined);
+            this.configurationProperties[propertyKey] ??
+            (excludedProperty?.includeInDefaults ? excludedProperty : undefined);
         const existingDefaultValue = existingDefaultOverride?.value ?? property?.defaultDefaultValue;
         let source: ConfigurationDefaultValueSource | undefined = valuesSource;
 
@@ -879,13 +833,13 @@ class ConfigurationRegistry extends Disposable implements IConfigurationRegistry
         const deregisterConfiguration = (configuration: IConfigurationNode) => {
             // Properties hidden with `included: false` are stripped from
             // `configuration.properties` at registration time, so the loop below
-            // cannot see them. Clean their experimental metadata
+            // cannot see them. Clean their default metadata
             // using the side table recorded when they were excluded.
             const excludedKeys = this.excludedConfigurationKeys.get(configuration);
             if (excludedKeys) {
                 for (const key of excludedKeys) {
                     bucket.add(key);
-                    if (this.excludedConfigurationProperties[key]?.experiment) {
+                    if (this.excludedConfigurationProperties[key]?.includeInDefaults) {
                         delete this.excludedConfigurationProperties[key];
                     }
                 }
@@ -962,18 +916,6 @@ class ConfigurationRegistry extends Disposable implements IConfigurationRegistry
                         : property.restricted;
                 }
 
-                if (property.experiment) {
-                    if (!property.tags?.some((tag) => tag.toLowerCase() === 'onexp')) {
-                        property.tags = property.tags ?? [];
-                        property.tags.push('onExP');
-                    }
-                } else if (property.tags?.some((tag) => tag.toLowerCase() === 'onexp')) {
-                    console.error(
-                        `Invalid tag 'onExP' found for property '${key}'. Please use 'experiment' property instead.`
-                    );
-                    property.experiment = { mode: 'startup' };
-                }
-
                 const excluded = Object.hasOwn(properties[key], 'included') && !properties[key].included;
                 const policyName = properties[key].policy?.name;
                 const policyReferenceName = properties[key].policyReference?.name;
@@ -987,7 +929,7 @@ class ConfigurationRegistry extends Disposable implements IConfigurationRegistry
                         this.addPolicyReferenceConfiguration(policyReferenceName, key);
                         bucket.add(key);
                     }
-                    if (property.experiment) {
+                    if (property.includeInDefaults) {
                         bucket.add(key);
                         let excludedKeys = this.excludedConfigurationKeys.get(configuration);
                         if (!excludedKeys) {

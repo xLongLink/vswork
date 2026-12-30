@@ -4556,8 +4556,7 @@ class EditorQuickSuggestions extends BaseEditorOption<
                 'quickSuggestions',
                 'Controls whether suggestions should automatically show up while typing. This can be controlled for typing in comments, strings, and other code. Quick suggestion can be configured to show as ghost text or with the suggest widget. Also be aware of the {0}-setting which controls if suggestions are triggered by special characters.',
                 '`#editor.suggestOnTriggerCharacters#`'
-            ),
-            experiment: { mode: 'auto' }
+            )
         });
         this.defaultValue = defaults;
     }
@@ -5460,8 +5459,7 @@ class InlineEditorSuggest extends BaseEditorOption<
                 description: nls.localize(
                     'inlineSuggest.suppressInlineSuggestions',
                     'Suppresses inline completions for specified extension IDs -- comma separated.'
-                ),
-                experiment: { mode: 'auto' }
+                )
             },
             'editor.inlineSuggest.experimental.emptyResponseInformation': {
                 type: 'boolean',
@@ -5470,8 +5468,7 @@ class InlineEditorSuggest extends BaseEditorOption<
                 description: nls.localize(
                     'inlineSuggest.emptyResponseInformation',
                     'Controls whether to send request information from the inline suggestion provider.'
-                ),
-                experiment: { mode: 'auto' }
+                )
             },
             'editor.inlineSuggest.triggerCommandOnProviderChange': {
                 type: 'boolean',
@@ -5480,8 +5477,7 @@ class InlineEditorSuggest extends BaseEditorOption<
                 description: nls.localize(
                     'inlineSuggest.triggerCommandOnProviderChange',
                     'Controls whether to trigger a command when the inline suggestion provider changes.'
-                ),
-                experiment: { mode: 'auto' }
+                )
             },
             'editor.inlineSuggest.experimental.showOnSuggestConflict': {
                 type: 'string',
@@ -5491,8 +5487,7 @@ class InlineEditorSuggest extends BaseEditorOption<
                 description: nls.localize(
                     'inlineSuggest.showOnSuggestConflict',
                     'Controls whether to show inline suggestions when there is a suggest conflict.'
-                ),
-                experiment: { mode: 'auto' }
+                )
             },
             'editor.inlineSuggest.fontFamily': {
                 type: 'string',
@@ -5531,8 +5526,7 @@ class InlineEditorSuggest extends BaseEditorOption<
                     'inlineSuggest.edits.longDistanceHintContextLineCount',
                     'Controls how many lines of surrounding context are shown above and below the target line in the long distance inline suggestion preview. Set to 0 to only show the target line.'
                 ),
-                tags: ['nextEditSuggestions', 'experimental'],
-                experiment: { mode: 'auto' }
+                tags: ['nextEditSuggestions', 'experimental']
             },
             'editor.inlineSuggest.edits.renderSideBySide': {
                 type: 'string',
@@ -8121,8 +8115,7 @@ export const EditorOptions = {
                 description: nls.localize(
                     'quickSuggestionsDelay',
                     'Controls the delay in milliseconds after which quick suggestions will show up.'
-                ),
-                experiment: { mode: 'auto' }
+                )
             }
         )
     ),

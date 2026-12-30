@@ -503,9 +503,6 @@ configurationExtPoint.setHandler((extensions, { added, removed }) => {
                         propertyConfiguration.policy = policyEntry;
                     }
                 }
-                if (propertyConfiguration.tags?.some((tag) => tag.toLowerCase() === 'onexp')) {
-                    propertyConfiguration.experiment = { mode: 'startup' };
-                }
                 if (
                     propertyConfiguration.agentsWindow &&
                     !isProposedApiEnabled(extension.description, 'agentsWindowConfiguration')

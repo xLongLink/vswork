@@ -128,7 +128,6 @@ export interface IConfigurationPropertyInformation {
         previewFeature?: string;
         defaultValue?: string | number;
     };
-    experiment?: { mode: 'startup' | 'auto'; name?: string };
     agentsWindow?: { default?: unknown; readOnly?: boolean };
     section?: { id?: string; title?: string; order?: number; extensionInfo?: { id: string; displayName?: string } };
     defaultDefaultValue?: unknown;

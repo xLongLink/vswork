@@ -51,8 +51,7 @@ export const terminalTypeAheadConfiguration: IStringDictionary<IConfigurationPro
             )
         ],
         default: 'off',
-        tags: ['preview'],
-        experiment: { mode: 'auto' }
+        tags: ['preview']
     },
     [TerminalTypeAheadSettingId.LocalEchoExcludePrograms]: {
         description: localize(

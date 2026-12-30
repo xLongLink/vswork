@@ -103,8 +103,7 @@ const editorConfiguration: IConfigurationNode = {
             description: nls.localize(
                 'wordBasedSuggestions',
                 'Controls whether completions should be computed based on words in the document and from which documents they are computed.'
-            ),
-            experiment: { mode: 'auto' }
+            )
         },
         'editor.semanticHighlighting.enabled': {
             enum: [true, false, 'configuredByTheme'],
@@ -146,8 +145,7 @@ const editorConfiguration: IConfigurationNode = {
                 'editor.textMateWebAssembly',
                 'Controls whether TextMate grammars are tokenized by the WebAssembly build of the Rust port of vscode-textmate instead of its JavaScript implementation. Requires a window reload.'
             ),
-            tags: ['experimental'],
-            experiment: { mode: 'startup' }
+            tags: ['experimental']
         },
         'editor.experimental.asyncTokenization': {
             type: 'boolean',
@@ -220,8 +218,7 @@ const editorConfiguration: IConfigurationNode = {
                 'editor.experimental.treeSitterTelemetry',
                 'Controls whether tree sitter parsing should be turned on and telemetry collected. Setting `#editor.experimental.preferTreeSitter#` for specific languages will take precedence.'
             ),
-            tags: ['experimental'],
-            experiment: { mode: 'auto' }
+            tags: ['experimental']
         },
         'editor.experimental.preferTreeSitter.css': {
             type: 'boolean',
@@ -230,8 +227,7 @@ const editorConfiguration: IConfigurationNode = {
                 'editor.experimental.preferTreeSitter.css',
                 'Controls whether tree sitter parsing should be turned on for css. This will take precedence over `#editor.experimental.treeSitterTelemetry#` for css.'
             ),
-            tags: ['experimental'],
-            experiment: { mode: 'auto' }
+            tags: ['experimental']
         },
         'editor.experimental.preferTreeSitter.typescript': {
             type: 'boolean',
@@ -240,8 +236,7 @@ const editorConfiguration: IConfigurationNode = {
                 'editor.experimental.preferTreeSitter.typescript',
                 'Controls whether tree sitter parsing should be turned on for typescript. This will take precedence over `#editor.experimental.treeSitterTelemetry#` for typescript.'
             ),
-            tags: ['experimental'],
-            experiment: { mode: 'auto' }
+            tags: ['experimental']
         },
         'editor.experimental.preferTreeSitter.ini': {
             type: 'boolean',
@@ -250,8 +245,7 @@ const editorConfiguration: IConfigurationNode = {
                 'editor.experimental.preferTreeSitter.ini',
                 'Controls whether tree sitter parsing should be turned on for ini. This will take precedence over `#editor.experimental.treeSitterTelemetry#` for ini.'
             ),
-            tags: ['experimental'],
-            experiment: { mode: 'auto' }
+            tags: ['experimental']
         },
         'editor.experimental.preferTreeSitter.regex': {
             type: 'boolean',
@@ -260,8 +254,7 @@ const editorConfiguration: IConfigurationNode = {
                 'editor.experimental.preferTreeSitter.regex',
                 'Controls whether tree sitter parsing should be turned on for regex. This will take precedence over `#editor.experimental.treeSitterTelemetry#` for regex.'
             ),
-            tags: ['experimental'],
-            experiment: { mode: 'auto' }
+            tags: ['experimental']
         },
         'editor.dirtyDiff.useDiffPackage': {
             type: 'boolean',
@@ -270,8 +263,7 @@ const editorConfiguration: IConfigurationNode = {
                 'editor.dirtyDiff.useDiffPackage',
                 'Controls whether Format Modified Lines finds the modified lines with the @vscode/diff package instead of the legacy diff algorithm.'
             ),
-            tags: ['experimental', 'advanced'],
-            experiment: { mode: 'auto' }
+            tags: ['experimental', 'advanced']
         },
         'editor.minimalEdits.useDiffPackage': {
             type: 'boolean',
@@ -280,8 +272,7 @@ const editorConfiguration: IConfigurationNode = {
                 'editor.minimalEdits.useDiffPackage',
                 'Controls whether formatting and other edits are reduced to minimal changes with the @vscode/diff package instead of the legacy character diff.'
             ),
-            tags: ['experimental', 'advanced'],
-            experiment: { mode: 'auto' }
+            tags: ['experimental', 'advanced']
         },
         'editor.language.brackets': {
             type: ['array', 'null'],
@@ -452,8 +443,7 @@ const editorConfiguration: IConfigurationNode = {
                     'diffAlgorithm.advancedWasm',
                     'Uses the advanced diffing algorithm from the external `@vscode/diff` package (WebAssembly).'
                 )
-            ],
-            experiment: { mode: 'startup' }
+            ]
         },
         'diffEditor.experimental.verifyDiffSampleRate': {
             type: 'number',
@@ -466,7 +456,7 @@ const editorConfiguration: IConfigurationNode = {
             ),
             included: false,
             tags: ['experimental'],
-            experiment: { mode: 'auto' }
+            includeInDefaults: true
         },
         'diffEditor.hideUnchangedRegions.enabled': {
             type: 'boolean',

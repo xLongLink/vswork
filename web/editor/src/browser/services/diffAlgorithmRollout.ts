@@ -4,14 +4,13 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { URI } from '@vswork/core/common/uri.js';
-import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
 import { ITelemetryService, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
 
 import { DiffCaller, IDiffAlgorithmOptions, IDiffTiming } from '../../common/services/diffTiming.js';
 import { ITextResourceConfigurationService } from '../../common/services/textResourceConfiguration.js';
 
 /**
- * Experiment-controlled settings that switch a caller from its old diff algorithm to `@vscode/diff`.
+ * Settings that switch a caller from its old diff algorithm to `@vscode/diff`.
  * Registered in `editorConfigurationSchema.ts`.
  */
 export const diffPackageSettingIds: Readonly<Record<DiffCaller, string>> = {
@@ -30,7 +29,7 @@ export interface IDiffTimingSamplingOptions {
 
 /**
  * `minimalEdits` runs on every format, bulk edit and chat edit, so it is sampled rarely.
- * `dirtyDiff` only runs for "Format Modified Lines". The same rates apply in every experiment arm.
+ * `dirtyDiff` only runs for "Format Modified Lines".
  */
 export const defaultDiffTimingSamplingOptions: IDiffTimingSamplingOptions = {
     sampleRate: { dirtyDiff: 0.2, minimalEdits: 0.01 },
@@ -168,7 +167,6 @@ export class DiffAlgorithmRollout {
 
     start(caller: DiffCaller, resource: URI): IDiffAlgorithmOptions {
         const settingId = diffPackageSettingIds[caller];
-        logSettingExperimentTrigger(this._telemetryService, settingId);
         const usePackage = this._configurationService.getValue<boolean>(resource, settingId) === true;
         // Without usage telemetry the event would be dropped, so do not measure.
         const measureId =

@@ -63,14 +63,9 @@ import {
 } from '../../../../src/contrib/preferences/browser/settingsTreeModels.js';
 import {
     AGENTS_WINDOW_SETTING_TAG,
-    EXP_ASSIGNMENT_SETTING_TAG,
     POLICY_SETTING_TAG
 } from '../../../../src/contrib/preferences/common/preferences.js';
 import { IWorkbenchConfigurationService } from '../../../../src/services/configuration/common/configuration.js';
-import {
-    ExperimentalSettingsService,
-    IExperimentalSettingsService
-} from '../../../../src/services/configuration/common/experimentalSettings.js';
 import {
     IManagedSettingsPresentationService,
     ManagedSettingsPresentationService
@@ -130,7 +125,6 @@ suite('SettingsTree managed default descriptions', () => {
         instantiationService.stub(IUserDataProfileService, new TestUserDataProfileService());
         instantiationService.stub(IProductService, TestProductService);
         instantiationService.stub(IWorkbenchEnvironmentService, { isSessionsWindow: false });
-        instantiationService.stub(IExperimentalSettingsService, store.add(new ExperimentalSettingsService()));
         instantiationService.stub(
             IManagedSettingsService,
             new (class extends NullManagedSettingsService {
@@ -233,7 +227,6 @@ suite('SettingsTree managed default descriptions', () => {
             instantiationService.stub(IUserDataProfileService, new TestUserDataProfileService());
             instantiationService.stub(IProductService, TestProductService);
             instantiationService.stub(IWorkbenchEnvironmentService, { isSessionsWindow: false });
-            instantiationService.stub(IExperimentalSettingsService, store.add(new ExperimentalSettingsService()));
             instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
             instantiationService.stub(
                 IManagedSettingsPresentationService,
@@ -336,7 +329,6 @@ suite('SettingsTree Agents Window density', () => {
         instantiationService.stub(IUserDataProfileService, new TestUserDataProfileService());
         instantiationService.stub(IProductService, TestProductService);
         instantiationService.stub(IWorkbenchEnvironmentService, { isSessionsWindow });
-        instantiationService.stub(IExperimentalSettingsService, store.add(new ExperimentalSettingsService()));
         instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
         instantiationService.stub(
             IManagedSettingsPresentationService,
@@ -449,7 +441,6 @@ suite('SettingsTree layout settings', () => {
         instantiationService.stub(IUserDataProfileService, new TestUserDataProfileService());
         instantiationService.stub(IProductService, TestProductService);
         instantiationService.stub(IWorkbenchEnvironmentService, { isSessionsWindow: false });
-        instantiationService.stub(IExperimentalSettingsService, store.add(new ExperimentalSettingsService()));
         instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
         instantiationService.stub(
             IManagedSettingsPresentationService,
@@ -538,7 +529,6 @@ suite('SettingsTree Agents window presentation', () => {
         instantiationService.stub(IUserDataProfileService, new TestUserDataProfileService());
         instantiationService.stub(IProductService, TestProductService);
         instantiationService.stub(IWorkbenchEnvironmentService, { isSessionsWindow });
-        instantiationService.stub(IExperimentalSettingsService, store.add(new ExperimentalSettingsService()));
         instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
         instantiationService.stub(
             IManagedSettingsPresentationService,
@@ -644,7 +634,6 @@ suite('SettingsTree managed sandbox', () => {
         instantiationService.stub(IUserDataProfileService, new TestUserDataProfileService());
         instantiationService.stub(IProductService, TestProductService);
         instantiationService.stub(IWorkbenchEnvironmentService, { isSessionsWindow: false });
-        instantiationService.stub(IExperimentalSettingsService, store.add(new ExperimentalSettingsService()));
         const viewState: ISettingsEditorViewState = { settingsTarget };
         const model = store.add(instantiationService.createInstance(SearchResultModel, viewState, null, true));
         const keys = settingKeys ?? [
@@ -945,177 +934,6 @@ suite('SettingsTree managed sandbox', () => {
     });
 });
 
-suite('SettingsTree ExP assignments', () => {
-    const store = ensureNoDisposablesAreLeakedInTestSuite();
-
-    function createModel() {
-        const instantiationService = store.add(new TestInstantiationService());
-        const configuration = new (class extends TestConfigurationService {
-            isSettingAppliedForAllProfiles(): boolean {
-                return false;
-            }
-        })({ 'test.modified': true });
-        store.add(configuration.onDidChangeConfigurationEmitter);
-        const assignments = store.add(new ExperimentalSettingsService());
-        instantiationService.stub(IWorkbenchConfigurationService, configuration);
-        instantiationService.stub(ILanguageService, { isRegisteredLanguageId: () => true });
-        instantiationService.stub(IUserDataProfileService, new TestUserDataProfileService());
-        instantiationService.stub(IProductService, TestProductService);
-        instantiationService.stub(IWorkbenchEnvironmentService, { isSessionsWindow: false });
-        instantiationService.stub(IExperimentalSettingsService, assignments);
-        instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
-        instantiationService.stub(
-            IManagedSettingsPresentationService,
-            store.add(instantiationService.createInstance(ManagedSettingsPresentationService))
-        );
-        const viewState: ISettingsEditorViewState = {
-            settingsTarget: ConfigurationTarget.USER_LOCAL,
-            tagFilters: new Set([EXP_ASSIGNMENT_SETTING_TAG])
-        };
-        const model = store.add(instantiationService.createInstance(SearchResultModel, viewState, null, true));
-        const settings = ['test.assigned', 'test.experimental', 'test.modified', 'test.spoofed'].map(
-            (key) =>
-                new (class extends mock<ISetting>() {
-                    override key = key;
-                    override type = 'boolean';
-                    override description = [];
-                    override scope = ConfigurationScope.RESOURCE;
-                    override tags =
-                        key === 'test.experimental'
-                            ? ['experimental']
-                            : key === 'test.spoofed'
-                              ? [EXP_ASSIGNMENT_SETTING_TAG]
-                              : [];
-                })()
-        );
-        model.setResult(SearchResultIdx.Local, {
-            filterMatches: settings.map((setting) => ({
-                setting,
-                matches: [],
-                matchType: SettingMatchType.None,
-                keyMatchScore: 0,
-                score: 0
-            })),
-            exactMatch: false
-        });
-        const read = () => ({
-            count: model.getUniqueResultsCount(),
-            settings: model.root.children
-                .filter((child): child is SettingsTreeSettingElement => child instanceof SettingsTreeSettingElement)
-                .map((child) => ({ key: child.setting.key, assigned: child.hasExPAssignment }))
-        });
-        return { assignments, model, viewState, configuration, read };
-    }
-
-    test('filters real assignments, not experimental or statically supplied tags', () => {
-        const { assignments, model, read } = createModel();
-        const empty = read();
-        assignments.setAssignment('test.assigned', true);
-        assignments.setAssignment('test.modified', true);
-        model.updateChildren();
-        const assigned = read();
-        assignments.setAssignment('test.assigned', false);
-        model.updateChildren();
-
-        assert.deepStrictEqual(
-            { empty, assigned, removed: read() },
-            {
-                empty: { count: 0, settings: [] },
-                assigned: {
-                    count: 2,
-                    settings: [
-                        { key: 'test.assigned', assigned: true },
-                        { key: 'test.modified', assigned: true }
-                    ]
-                },
-                removed: { count: 1, settings: [{ key: 'test.modified', assigned: true }] }
-            }
-        );
-    });
-
-    test('composes with modified and settings scope without changing assignment state', () => {
-        const { assignments, model, viewState, read } = createModel();
-        assignments.setAssignment('test.assigned', true);
-        assignments.setAssignment('test.modified', true);
-        viewState.tagFilters!.add('modified');
-        model.updateChildren();
-        const user = read();
-        viewState.settingsTarget = ConfigurationTarget.WORKSPACE;
-        model.updateChildren();
-        const workspace = read();
-        viewState.tagFilters!.delete('modified');
-        model.updateChildren();
-
-        assert.deepStrictEqual(
-            { user, workspace, assignedInWorkspace: read() },
-            {
-                user: { count: 1, settings: [{ key: 'test.modified', assigned: true }] },
-                workspace: { count: 0, settings: [] },
-                assignedInWorkspace: {
-                    count: 2,
-                    settings: [
-                        { key: 'test.assigned', assigned: true },
-                        { key: 'test.modified', assigned: true }
-                    ]
-                }
-            }
-        );
-    });
-
-    test('resetting a modified setting leaves its assignment intact', async () => {
-        const { assignments, model, viewState, configuration, read } = createModel();
-        assignments.setAssignment('test.modified', true);
-        viewState.tagFilters!.add('modified');
-        model.updateChildren();
-        const beforeReset = read();
-        await configuration.setUserConfiguration('test.modified', undefined);
-        model.updateChildren();
-        const afterReset = read();
-        viewState.tagFilters!.delete('modified');
-        model.updateChildren();
-
-        assert.deepStrictEqual(
-            { beforeReset, afterReset, assignmentOnly: read() },
-            {
-                beforeReset: { count: 1, settings: [{ key: 'test.modified', assigned: true }] },
-                afterReset: { count: 0, settings: [] },
-                assignmentOnly: { count: 1, settings: [{ key: 'test.modified', assigned: true }] }
-            }
-        );
-    });
-
-    test('policy values do not hide an assignment or mark it as user-modified', () => {
-        const { assignments, model, configuration } = createModel();
-        assignments.setAssignment('test.modified', true);
-        configuration.inspect = <T>(key: string) => ({
-            value: configuration.getValue<T>(key),
-            policyValue: configuration.getValue<T>(key)
-        });
-        model.updateChildren();
-        const element = model.getElementsByName('test.modified')![0];
-        assert.deepStrictEqual(
-            {
-                assigned: element.hasExPAssignment,
-                policy: element.hasPolicyValue,
-                modified: element.isConfigured,
-                matchesAssignment: element.matchesAllTags(new Set([EXP_ASSIGNMENT_SETTING_TAG]))
-            },
-            { assigned: true, policy: true, modified: false, matchesAssignment: true }
-        );
-    });
-
-    test('parses assignment and modified filters separately from free text', () => {
-        assert.deepStrictEqual(parseQuery('@modified @tag:expassigned font'), {
-            tags: [EXP_ASSIGNMENT_SETTING_TAG, 'modified'],
-            extensionFilters: [],
-            featureFilters: [],
-            idFilters: [],
-            languageFilter: undefined,
-            query: 'font'
-        });
-    });
-});
-
 suite('SettingsTree deprecation warnings', () => {
     const store = ensureNoDisposablesAreLeakedInTestSuite();
 
@@ -1133,7 +951,6 @@ suite('SettingsTree deprecation warnings', () => {
             instantiationService.stub(IUserDataProfileService, new TestUserDataProfileService());
             instantiationService.stub(IProductService, TestProductService);
             instantiationService.stub(IWorkbenchEnvironmentService, { isSessionsWindow: false });
-            instantiationService.stub(IExperimentalSettingsService, store.add(new ExperimentalSettingsService()));
             instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
             instantiationService.stub(
                 IManagedSettingsPresentationService,
@@ -1222,7 +1039,6 @@ suite('SettingsTree sandbox network search ordering', () => {
         instantiationService.stub(IUserDataProfileService, new TestUserDataProfileService());
         instantiationService.stub(IProductService, TestProductService);
         instantiationService.stub(IWorkbenchEnvironmentService, { isSessionsWindow: false });
-        instantiationService.stub(IExperimentalSettingsService, store.add(new ExperimentalSettingsService()));
         instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
         instantiationService.stub(
             IManagedSettingsPresentationService,
@@ -1287,7 +1103,6 @@ suite('SettingsTree search results', () => {
         instantiationService.stub(IUserDataProfileService, new TestUserDataProfileService());
         instantiationService.stub(IProductService, TestProductService);
         instantiationService.stub(IWorkbenchEnvironmentService, { isSessionsWindow: false });
-        instantiationService.stub(IExperimentalSettingsService, store.add(new ExperimentalSettingsService()));
         instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
         instantiationService.stub(
             IManagedSettingsPresentationService,

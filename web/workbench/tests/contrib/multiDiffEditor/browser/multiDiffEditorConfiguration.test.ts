@@ -53,8 +53,7 @@ suite('MultiDiffEditorConfiguration', () => {
                 enumDescriptions: property.enumDescriptions,
                 default: property.default,
                 scope: property.scope,
-                isExperimental: property.tags?.includes('experimental'),
-                experiment: property.experiment
+                isExperimental: property.tags?.includes('experimental')
             },
             {
                 type: 'string',
@@ -62,8 +61,7 @@ suite('MultiDiffEditorConfiguration', () => {
                 enumDescriptions: ['Use the compact card-based variant.', 'Use the compact variant without cards.'],
                 default: 'cards',
                 scope: ConfigurationScope.WINDOW,
-                isExperimental: true,
-                experiment: { mode: 'auto' }
+                isExperimental: true
             }
         );
         assert.strictEqual(defaultMultiDiffEditorExperimentalVariant, 'cards');

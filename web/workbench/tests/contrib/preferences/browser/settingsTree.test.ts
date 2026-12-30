@@ -56,10 +56,6 @@ import {
 } from '../../../../src/contrib/preferences/browser/settingsTreeModels.js';
 import { APPLY_ALL_PROFILES_SETTING } from '../../../../src/services/configuration/common/configuration.js';
 import {
-    ExperimentalSettingsService,
-    IExperimentalSettingsService
-} from '../../../../src/services/configuration/common/experimentalSettings.js';
-import {
     IManagedSettingsPresentationService,
     ManagedSettingsPresentationService
 } from '../../../../src/services/configuration/common/managedSettingsPresentation.js';
@@ -132,11 +128,6 @@ function createSettingElement(deprecationMessageSeverity: 'warning' | 'info'): S
         { currentProfile: { isDefault: true } } as never,
         new TestConfigurationService() as unknown as never,
         false,
-        new (class extends mock<IExperimentalSettingsService>() {
-            override hasAssignment() {
-                return false;
-            }
-        })(),
         new (class extends mock<IManagedSettingsPresentationService>() {
             override getValue() {
                 return undefined;
@@ -200,7 +191,6 @@ suite('SettingsTree renderer', () => {
                 IManagedSettingsPresentationService,
                 store.add(instantiationService.createInstance(ManagedSettingsPresentationService))
             );
-            instantiationService.stub(IExperimentalSettingsService, store.add(new ExperimentalSettingsService()));
             instantiationService.stub(IUserDataSyncEnablementService, { isEnabled: () => false });
             const contextMenuService = new (class extends TestContextMenuService {
                 delegate: Parameters<IContextMenuService['showContextMenu']>[0] | undefined;
@@ -355,7 +345,6 @@ suite('SettingsTree renderer', () => {
                     }
                 })()
             );
-            instantiationService.stub(IExperimentalSettingsService, store.add(new ExperimentalSettingsService()));
             instantiationService.stub(
                 IManagedSettingsPresentationService,
                 store.add(instantiationService.createInstance(ManagedSettingsPresentationService))
@@ -456,7 +445,6 @@ suite('SettingsTree renderer', () => {
                 IManagedSettingsPresentationService,
                 store.add(instantiationService.createInstance(ManagedSettingsPresentationService))
             );
-            instantiationService.stub(IExperimentalSettingsService, store.add(new ExperimentalSettingsService()));
             instantiationService.stub(IUserDataSyncEnablementService, { isEnabled: () => false });
             const model = store.add(
                 instantiationService.createInstance(

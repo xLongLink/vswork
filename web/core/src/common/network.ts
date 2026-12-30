@@ -36,7 +36,6 @@ export const Schemas = {
      * An embedded code snippet.
      */
     walkThroughSnippet: 'walkThroughSnippet',
-    vscodeOnboardingSample: 'vscode-onboarding-sample',
 
     http: 'http',
 

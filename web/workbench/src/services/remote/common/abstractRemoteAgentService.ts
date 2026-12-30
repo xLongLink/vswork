@@ -24,7 +24,6 @@ import {
 import { IRemoteAuthorityResolverService } from '@vswork/platform/remote/common/remoteAuthorityResolver.js';
 import { IRemoteSocketFactoryService } from '@vswork/platform/remote/common/remoteSocketFactoryService.js';
 import { ISignService } from '@vswork/platform/sign/common/sign.js';
-import { ITelemetryData, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
 
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { IUserDataProfileService } from '../../userDataProfile/common/userDataProfile.js';
@@ -120,27 +119,6 @@ export abstract class AbstractRemoteAgentService extends Disposable implements I
     getDiagnosticInfo(options: IDiagnosticInfoOptions): Promise<IDiagnosticInfo | undefined> {
         return this._withChannel(
             (channel) => RemoteExtensionEnvironmentChannelClient.getDiagnosticInfo(channel, options),
-            undefined
-        );
-    }
-
-    updateTelemetryLevel(telemetryLevel: TelemetryLevel): Promise<void> {
-        return this._withTelemetryChannel(
-            (channel) => RemoteExtensionEnvironmentChannelClient.updateTelemetryLevel(channel, telemetryLevel),
-            undefined
-        );
-    }
-
-    logTelemetry(eventName: string, data: ITelemetryData): Promise<void> {
-        return this._withTelemetryChannel(
-            (channel) => RemoteExtensionEnvironmentChannelClient.logTelemetry(channel, eventName, data),
-            undefined
-        );
-    }
-
-    flushTelemetry(): Promise<void> {
-        return this._withTelemetryChannel(
-            (channel) => RemoteExtensionEnvironmentChannelClient.flushTelemetry(channel),
             undefined
         );
     }

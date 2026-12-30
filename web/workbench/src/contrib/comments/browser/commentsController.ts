@@ -44,11 +44,8 @@ import { IInstantiationService } from '@vswork/platform/instantiation/common/ins
 import { IKeybindingService } from '@vswork/platform/keybinding/common/keybinding.js';
 import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IQuickInputService, IQuickPickItem, QuickPickInput } from '@vswork/platform/quickinput/common/quickInput.js';
-import { logUnconfiguredSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
-import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 
-import { IsSessionsWindowContext } from '../../../common/contextkeys.js';
 import { ACTIVE_GROUP, IEditorService, SIDE_GROUP } from '../../../services/editor/common/editorService.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { AccessibilityVerbositySettingId } from '../../accessibility/browser/accessibilityConfiguration.js';
@@ -743,7 +740,6 @@ export class CommentController extends Disposable implements IEditorContribution
         getOtherWidgets: (widget) => Array.from(this._floatingWidgets).filter((other) => other !== widget),
         getRoom: () => this._floatingWidgetRoom
     };
-    private readonly _isEditorWindow: boolean;
 
     constructor(
         editor: ICodeEditor,
@@ -766,11 +762,9 @@ export class CommentController extends Disposable implements IEditorContribution
         @INotificationService
         private readonly notificationService: INotificationService,
         @IUriIdentityService
-        private readonly uriIdentityService: IUriIdentityService,
-        @ITelemetryService private readonly telemetryService: ITelemetryService
+        private readonly uriIdentityService: IUriIdentityService
     ) {
         super();
-        this._isEditorWindow = !IsSessionsWindowContext.getValue(contextKeyService);
         this._commentInfos = [];
         this._commentWidgets = [];
         this._pendingNewCommentCache = {};
@@ -1576,7 +1570,6 @@ export class CommentController extends Disposable implements IEditorContribution
         const threadStyle = this.configurationService.getValue<CommentThreadStyle>(
             COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING
         );
-        this.logThreadStyleTrigger();
         const pending = pendingComment ?? continueOnCommentReply?.comment;
         const commentWidget: ICommentThreadEditorWidget =
             threadStyle === 'floating'
@@ -1636,21 +1629,6 @@ export class CommentController extends Disposable implements IEditorContribution
             widget.uniqueOwner,
             widget.commentThread.threadId
         ]);
-    }
-
-    /**
-     * Logs the experiment trigger of the thread style once an editor shows a comment thread, whose widget the style
-     * decides. Commenting ranges look the same in either style. The Agents window shows comment widgets only while another
-     * experiment-controlled setting opts in, so its windows don't log it.
-     */
-    private logThreadStyleTrigger(): void {
-        if (this._isEditorWindow) {
-            logUnconfiguredSettingExperimentTrigger(
-                this.telemetryService,
-                this.configurationService,
-                COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING
-            );
-        }
     }
 
     /**

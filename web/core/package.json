@@ -33,8 +33,7 @@
     "./build/dependencies.ts": "./build/dependencies.ts",
     "./build/nls/nlsMetadata.ts": "./build/nls/nlsMetadata.ts",
     "./build/glob.ts": "./build/glob.ts",
-    "./build/typescript.ts": "./build/typescript.ts",
-    "./build/nodeModules.ts": "./build/nodeModules.ts"
+    "./build/typescript.ts": "./build/typescript.ts"
   },
   "scripts": {
     "build": "bun ../core/build/compile.ts",

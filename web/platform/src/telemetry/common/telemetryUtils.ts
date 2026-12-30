@@ -13,7 +13,6 @@ import { IEnvironmentService } from '../../environment/common/environment.js';
 import { LoggerGroup } from '../../log/common/log.js';
 import { IProductService } from '../../product/common/productService.js';
 import { getRemoteName } from '../../remote/common/remoteHosts.js';
-import { verifyMicrosoftInternalDomain } from './commonProperties.js';
 import {
     ICustomEndpointTelemetryService,
     ITelemetryData,
@@ -50,7 +49,6 @@ export class NullTelemetryServiceShape implements ITelemetryService {
     publicLog2() {}
     publicLogError() {}
     publicLogError2() {}
-    setExperimentProperty() {}
     setCommonProperty() {}
 }
 
@@ -66,13 +64,6 @@ export class NullEndpointTelemetryService implements ICustomEndpointTelemetrySer
 
 export const telemetryLogId = 'telemetry';
 export const TelemetryLogGroup: LoggerGroup = { id: telemetryLogId, name: localize('telemetryLogName', 'Telemetry') };
-
-export interface ITelemetryAppender {
-    log(eventName: string, data: ITelemetryData): void;
-    flush(): Promise<void>;
-}
-
-export const NullAppender: ITelemetryAppender = { log: () => null, flush: () => Promise.resolve(undefined) };
 
 /* __GDPR__FRAGMENT__
 	"URIDescriptor" : {
@@ -262,18 +253,6 @@ function flatten(obj: unknown, result: Record<string, unknown>, order: number = 
             result[index] = value;
         }
     }
-}
-
-/**
- * Whether or not this is an internal user
- * @param productService The product service
- * @param configService The config servivce
- * @returns true if internal, false otherwise
- */
-export function isInternalTelemetry(productService: IProductService, configService: IConfigurationService) {
-    const msftInternalDomains = productService.msftInternalDomains || [];
-    const internalTesting = configService.getValue<boolean>('telemetry.internalTesting');
-    return verifyMicrosoftInternalDomain(msftInternalDomains) || internalTesting;
 }
 
 interface IPathEnvironment {

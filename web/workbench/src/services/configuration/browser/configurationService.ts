@@ -7,10 +7,10 @@ import { runWhenWindowIdle } from '@vswork/core/browser/dom.js';
 import { renderAsPlaintext } from '@vswork/core/browser/markdownRenderer.js';
 import { mainWindow } from '@vswork/core/browser/window.js';
 import { delta, distinct, equals as arrayEquals } from '@vswork/core/common/arrays.js';
-import { Barrier, Delayer, Promises, Queue, Throttler } from '@vswork/core/common/async.js';
+import { Barrier, Delayer, Promises, Queue } from '@vswork/core/common/async.js';
 import { IStringDictionary } from '@vswork/core/common/collections.js';
 import { toErrorMessage } from '@vswork/core/common/errorMessage.js';
-import { handleAsync, isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { handleAsync, onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { IJSONSchema, IJSONSchemaMap } from '@vswork/core/common/jsonSchema.js';
 import { Disposable, DisposableMap, DisposableStore, MutableDisposable } from '@vswork/core/common/lifecycle.js';
@@ -18,7 +18,6 @@ import { ResourceMap } from '@vswork/core/common/map.js';
 import { equals } from '@vswork/core/common/objects.js';
 import { mark } from '@vswork/core/common/performance.js';
 import { isEqual } from '@vswork/core/common/resources.js';
-import { isUndefined } from '@vswork/core/common/types.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
 import {
@@ -44,16 +43,11 @@ import {
     allSettings,
     applicationMachineSettings,
     applicationSettings,
-    ConfigurationDefaultSource,
     configurationDefaultsSchemaId,
     ConfigurationScope,
     Extensions,
-    getConfigurationExperimentName,
-    getConfigurationKeyExperimentName,
-    IConfigurationDefaults,
     IConfigurationPropertySchema,
     IConfigurationRegistry,
-    isConfigurationDefaultSourceEquals,
     keyFromOverrideIdentifiers,
     machineOverridableSettings,
     machineSettings,
@@ -112,7 +106,6 @@ import {
     registerWorkbenchContribution2,
     WorkbenchPhase
 } from '../../../common/contributions.js';
-import { IWorkbenchAssignmentService } from '../../assignment/common/assignmentService.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
 import { IWorkbenchEnvironmentService } from '../../environment/common/environmentService.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
@@ -147,7 +140,6 @@ import {
 } from '../common/configuration.js';
 import { ConfigurationEditing, EditableConfigurationTarget } from '../common/configurationEditing.js';
 import { Configuration, createLayoutConfigurationModel, toLayoutSettings } from '../common/configurationModels.js';
-import { IExperimentalSettingsService } from '../common/experimentalSettings.js';
 import { IJSONEditingService } from '../common/jsonEditing.js';
 import {
     ApplicationConfiguration,
@@ -2281,441 +2273,17 @@ class RegisterConfigurationSchemasContribution extends Disposable implements IWo
     }
 }
 
-/**
- * The per-key state of a keyed experiment-controlled object setting, see {@link IConfigurationPropertySchema.experiment}.
- */
-interface IKeyedExperimentalSetting {
-    /** The schema whose keys are resolved, to start over when the setting is replaced. */
-    readonly schema: IConfigurationPropertySchema;
-    /** Requested keys whose treatments were resolved or are resolving. */
-    readonly processed: Set<string>;
-    /** `startup` keys without a value yet, which are resolved again on each refetch until they have one. */
-    readonly pending: Set<string>;
-    /** Keys with a real ExP assignment. */
-    readonly assigned: Set<string>;
-    /** The latest read of each key, to ignore older reads that finish after newer ones. */
-    readonly requests: Map<string, object>;
-    /** The resolved experiment value of each key. */
-    readonly values: Map<string, unknown>;
-}
-
-export class ConfigurationDefaultOverridesContribution extends Disposable implements IWorkbenchContribution {
+class ConfigurationDefaultOverridesContribution implements IWorkbenchContribution {
     static readonly ID = 'workbench.contrib.configurationDefaultOverridesContribution';
 
-    private readonly processedExperimentalSettings = new Set<string>();
-    private readonly autoExperimentalSettings = new Set<string>();
-    private readonly pendingStartupExperimentalSettings = new Set<string>();
-    private readonly keyedExperimentalSettings = new Map<string, IKeyedExperimentalSetting>();
-    private readonly registeredExperimentalDefaults = new Map<string, IConfigurationDefaults>();
-    private readonly assignmentRequests = new Map<string, object>();
-    private readonly configurationRegistry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
-    private readonly throttler = this._register(new Throttler());
-
     constructor(
-        @IWorkbenchAssignmentService
-        private readonly workbenchAssignmentService: IWorkbenchAssignmentService,
-        @IExtensionService private readonly extensionService: IExtensionService,
-        @IConfigurationService
-        private readonly configurationService: WorkspaceService,
-        @IWorkbenchEnvironmentService
-        private readonly environmentService: IWorkbenchEnvironmentService,
-        @ILogService private readonly logService: ILogService,
-        @IExperimentalSettingsService
-        private readonly experimentalSettingsService: IExperimentalSettingsService
+        @IExtensionService extensions: IExtensionService,
+        @IConfigurationService configuration: WorkspaceService
     ) {
-        super();
-
-        this.throttler.queue(() => this.updateDefaults())?.catch(onUnexpectedError);
-        // Re-resolve `auto` settings and any still-pending `startup` settings on each refetch.
-        this._register(
-            workbenchAssignmentService.onDidRefetchAssignments(() =>
-                this.throttler.queue(() =>
-                    this.processExperimentalSettings(
-                        [...this.autoExperimentalSettings, ...this.pendingStartupExperimentalSettings],
-                        true
-                    )
-                )
-            )
-        );
-
-        // When configuration is updated make sure to apply experimental configuration overrides
-        this._register(
-            this.configurationRegistry.onDidUpdateConfiguration(({ properties }) =>
-                this.processExperimentalSettings(properties, false)
-            )
-        );
-
-        // Resolve the keys of keyed experiment settings as they are requested
-        this._register(
-            experimentalSettingsService.onDidRequestKeys((setting) =>
-                this.processExperimentalSettings([setting], false)
-            )
-        );
-    }
-
-    private async updateDefaults(): Promise<void> {
-        this.logService.trace('ConfigurationService#updateDefaults: begin');
-        try {
-            // Check for experiments
-            await this.processExperimentalSettings(
-                [
-                    ...Object.keys(this.configurationRegistry.getConfigurationProperties()),
-                    ...Object.keys(this.configurationRegistry.getExcludedConfigurationProperties())
-                ],
-                false
-            );
-        } finally {
-            // Invalidate defaults cache after extensions have registered
-            // and after the experiments have been resolved to prevent
-            // resetting the overrides too early.
-            await this.extensionService.whenInstalledExtensionsRegistered();
-            this.logService.trace('ConfigurationService#updateDefaults: resetting the defaults');
-            this.configurationService.reloadConfiguration(ConfigurationTarget.DEFAULT)?.catch(onUnexpectedError);
-        }
-    }
-
-    private async processExperimentalSettings(properties: Iterable<string>, autoRefetch: boolean): Promise<void> {
-        const removedDefaults: IConfigurationDefaults[] = [];
-        const addedDefaults: IConfigurationDefaults[] = [];
-        const assignmentUpdates: Promise<void>[] = [];
-        const allProperties = this.configurationRegistry.getConfigurationProperties();
-        const excludedProperties = this.configurationRegistry.getExcludedConfigurationProperties();
-        const defaultConfigurationsPreventingExperimentOverrides = this.configurationRegistry
-            .getRegisteredDefaultConfigurations()
-            .filter((configuration) => configuration.preventExperimentOverride);
-        for (const property of properties) {
-            const schema = allProperties[property] ?? excludedProperties[property];
-            if (!schema?.experiment) {
-                this.assignmentRequests.delete(property);
-                this.experimentalSettingsService.setAssignment(property, false);
-                const registeredDefault = this.registeredExperimentalDefaults.get(property);
-                if (registeredDefault) {
-                    this.registeredExperimentalDefaults.delete(property);
-                    removedDefaults.push(registeredDefault);
-                }
-                this.processedExperimentalSettings.delete(property);
-                this.autoExperimentalSettings.delete(property);
-                this.pendingStartupExperimentalSettings.delete(property);
-                this.keyedExperimentalSettings.delete(property);
-                continue;
-            }
-            const defaultValueSource: ConfigurationDefaultSource | undefined =
-                schema.defaultValueSource && !(schema.defaultValueSource instanceof Map)
-                    ? schema.defaultValueSource
-                    : undefined;
-            if (
-                defaultValueSource &&
-                defaultConfigurationsPreventingExperimentOverrides.some(
-                    (configuration) =>
-                        isConfigurationDefaultSourceEquals(configuration.source, defaultValueSource) &&
-                        configuration.overrides?.[property] !== undefined
-                )
-            ) {
-                this.assignmentRequests.delete(property);
-                this.experimentalSettingsService.setAssignment(property, false);
-                const registeredDefault = this.registeredExperimentalDefaults.get(property);
-                if (registeredDefault) {
-                    this.registeredExperimentalDefaults.delete(property);
-                    removedDefaults.push(registeredDefault);
-                }
-                this.processedExperimentalSettings.delete(property);
-                this.pendingStartupExperimentalSettings.delete(property);
-                this.keyedExperimentalSettings.delete(property);
-                continue;
-            }
-            if (schema.experiment.keyed) {
-                await this.processKeyedExperimentalSetting(
-                    property,
-                    schema,
-                    schema.experiment,
-                    autoRefetch,
-                    assignmentUpdates
-                );
-                continue;
-            }
-            this.keyedExperimentalSettings.delete(property);
-            const isAutoExperiment = schema.experiment.mode === 'auto';
-            if (
-                this.processedExperimentalSettings.has(property) &&
-                (!autoRefetch || (!isAutoExperiment && !this.pendingStartupExperimentalSettings.has(property)))
-            ) {
-                continue;
-            }
-            this.processedExperimentalSettings.add(property);
-            if (isAutoExperiment) {
-                this.autoExperimentalSettings.add(property);
-            }
-            const request = {};
-            this.assignmentRequests.set(property, request);
-            try {
-                const { value: treatmentValue, hasAssignment } =
-                    await this.workbenchAssignmentService.getTreatmentWithAssignment(
-                        getConfigurationExperimentName(property, schema.experiment)
-                    );
-                assignmentUpdates.push(
-                    hasAssignment.then(
-                        (assigned) => {
-                            if (
-                                !this._store.isDisposed &&
-                                this.assignmentRequests.get(property) === request &&
-                                (allProperties[property] ?? excludedProperties[property])?.experiment ===
-                                    schema.experiment
-                            ) {
-                                this.experimentalSettingsService.setAssignment(property, assigned);
-                            }
-                        },
-                        (error) => {
-                            if (!isCancellationError(error)) {
-                                this.logService.error(
-                                    'ConfigurationService#processExperimentalSettings: assignment',
-                                    property,
-                                    error
-                                );
-                            }
-                        }
-                    )
-                );
-                // The setting may have been removed or replaced while its treatment resolved.
-                if (
-                    this._store.isDisposed ||
-                    this.assignmentRequests.get(property) !== request ||
-                    (allProperties[property] ?? excludedProperties[property]) !== schema
-                ) {
-                    continue;
-                }
-                const value = this.parseExperimentalSettingValue(property, treatmentValue, schema);
-                // Latch a `startup` value once it first resolves; keep it pending until then so a
-                // later (sign-in gated) value can still be applied.
-                if (!isAutoExperiment) {
-                    if (isUndefined(value)) {
-                        this.pendingStartupExperimentalSettings.add(property);
-                    } else {
-                        this.pendingStartupExperimentalSettings.delete(property);
-                    }
-                }
-                const registeredDefault = this.registeredExperimentalDefaults.get(property);
-                if (registeredDefault && equals(registeredDefault.overrides[property], value)) {
-                    // Already applied: the registry mutated `schema.default` to this value, so re-checking drops it.
-                    continue;
-                }
-                if (this.shouldOverride(value, schema)) {
-                    if (registeredDefault) {
-                        removedDefaults.push(registeredDefault);
-                    }
-                    const nextDefault = {
-                        overrides: { [property]: value },
-                        source: 'experiments'
-                    } satisfies IConfigurationDefaults;
-                    this.registeredExperimentalDefaults.set(property, nextDefault);
-                    addedDefaults.push(nextDefault);
-                } else if (registeredDefault) {
-                    this.registeredExperimentalDefaults.delete(property);
-                    removedDefaults.push(registeredDefault);
-                }
-            } catch (error) {
-                if (isCancellationError(error)) {
-                    if (
-                        !isAutoExperiment &&
-                        !this._store.isDisposed &&
-                        this.assignmentRequests.get(property) === request
-                    ) {
-                        this.pendingStartupExperimentalSettings.add(property);
-                    }
-                } else {
-                    this.logService.error('ConfigurationService#processExperimentalSettings', property, error);
-                }
-            }
-        }
-        if (removedDefaults.length || addedDefaults.length) {
-            this.configurationRegistry.deltaConfiguration({
-                removedDefaults: removedDefaults.length ? removedDefaults : undefined,
-                addedDefaults: addedDefaults.length ? addedDefaults : undefined
-            });
-        }
-        await Promise.all(assignmentUpdates);
-    }
-
-    /**
-     * Resolves the requested keys of a keyed experiment setting from their own treatments, and registers the resolved
-     * values together as the setting's experiment default. Each key follows the mode on its own: a `startup` key latches
-     * its first value and stays pending until it has one, while an `auto` key follows every refetch.
-     */
-    private async processKeyedExperimentalSetting(
-        property: string,
-        schema: IConfigurationPropertySchema,
-        experiment: NonNullable<IConfigurationPropertySchema['experiment']>,
-        autoRefetch: boolean,
-        assignmentUpdates: Promise<void>[]
-    ): Promise<void> {
-        const isAutoExperiment = experiment.mode === 'auto';
-        let setting = this.keyedExperimentalSettings.get(property);
-        if (setting?.schema !== schema) {
-            setting = {
-                schema,
-                processed: new Set(),
-                pending: new Set(),
-                assigned: new Set(),
-                requests: new Map(),
-                values: new Map()
-            };
-            this.keyedExperimentalSettings.set(property, setting);
-        }
-        const current = setting;
-        if (isAutoExperiment) {
-            this.autoExperimentalSettings.add(property);
-        } else {
-            this.autoExperimentalSettings.delete(property);
-        }
-
-        const keys = [...this.experimentalSettingsService.getRequestedKeys(property)].filter(
-            (key) => !current.processed.has(key) || (autoRefetch && (isAutoExperiment || current.pending.has(key)))
-        );
-        if (keys.length) {
-            // An `auto` key can be read again while an earlier read, such as the first read of a key requested late, is still
-            // resolving outside the refetch throttler.
-            const requests = keys.map((key) => {
-                const request = {};
-                current.processed.add(key);
-                current.requests.set(key, request);
-                return request;
-            });
-            const treatments = await Promise.all(
-                keys.map(async (key) => {
-                    try {
-                        return await this.workbenchAssignmentService.getTreatmentWithAssignment<
-                            string | number | boolean
-                        >(getConfigurationKeyExperimentName(property, experiment, key));
-                    } catch (error) {
-                        if (!isCancellationError(error)) {
-                            this.logService.error(
-                                'ConfigurationService#processExperimentalSettings',
-                                property,
-                                key,
-                                error
-                            );
-                        }
-                        return undefined;
-                    }
-                })
-            );
-            // The setting may have been removed or replaced while its treatments resolved.
-            if (this._store.isDisposed || this.keyedExperimentalSettings.get(property) !== current) {
-                return;
-            }
-            keys.forEach((key, index) => {
-                const request = requests[index];
-                if (current.requests.get(key) !== request) {
-                    return;
-                }
-                const treatment = treatments[index];
-                if (treatment?.value !== undefined) {
-                    current.pending.delete(key);
-                    current.values.set(key, treatment.value);
-                } else if (!isAutoExperiment) {
-                    current.pending.add(key);
-                } else if (treatment) {
-                    // An `auto` key loses its value with its assignment, but keeps it when its treatment couldn't be read.
-                    current.values.delete(key);
-                }
-                if (treatment) {
-                    assignmentUpdates.push(
-                        treatment.hasAssignment.then(
-                            (assigned) => {
-                                if (
-                                    !this._store.isDisposed &&
-                                    this.keyedExperimentalSettings.get(property) === current &&
-                                    current.requests.get(key) === request
-                                ) {
-                                    if (assigned) {
-                                        current.assigned.add(key);
-                                    } else {
-                                        current.assigned.delete(key);
-                                    }
-                                    this.experimentalSettingsService.setAssignment(property, current.assigned.size > 0);
-                                }
-                            },
-                            (error) => {
-                                if (!isCancellationError(error)) {
-                                    this.logService.error(
-                                        'ConfigurationService#processExperimentalSettings: assignment',
-                                        property,
-                                        key,
-                                        error
-                                    );
-                                }
-                            }
-                        )
-                    );
-                }
-            });
-        }
-        if (current.pending.size) {
-            this.pendingStartupExperimentalSettings.add(property);
-        } else {
-            this.pendingStartupExperimentalSettings.delete(property);
-        }
-
-        // Registered right away, rather than with the other settings' defaults, so that concurrent resolutions of
-        // different keys always replace the latest registered default.
-        const value = Object.fromEntries(current.values);
-        const registeredDefault = this.registeredExperimentalDefaults.get(property);
-        if (registeredDefault ? equals(registeredDefault.overrides[property], value) : current.values.size === 0) {
-            return;
-        }
-        const nextDefault = current.values.size
-            ? ({ overrides: { [property]: value }, source: 'experiments' } satisfies IConfigurationDefaults)
-            : undefined;
-        if (nextDefault) {
-            this.registeredExperimentalDefaults.set(property, nextDefault);
-        } else {
-            this.registeredExperimentalDefaults.delete(property);
-        }
-        this.configurationRegistry.deltaConfiguration({
-            removedDefaults: registeredDefault ? [registeredDefault] : undefined,
-            addedDefaults: nextDefault ? [nextDefault] : undefined
-        });
-    }
-
-    /**
-     * TAS carries array settings as JSON strings; native arrays from developer overrides pass through. Settings that also
-     * accept other types, such as booleans, keep values of those types.
-     */
-    private parseExperimentalSettingValue(
-        property: string,
-        value: unknown,
-        schema: IConfigurationPropertySchema
-    ): unknown {
-        const types = Array.isArray(schema.type) ? schema.type : [schema.type];
-        const hasOtherType = (candidate: unknown) => types.some((type) => type === typeof candidate);
-        if (!types.includes('array') || isUndefined(value) || hasOtherType(value)) {
-            return value;
-        }
-        if (typeof value === 'string') {
-            try {
-                value = JSON.parse(value);
-            } catch {
-                value = undefined;
-            }
-        }
-        if (Array.isArray(value) || hasOtherType(value)) {
-            return value;
-        }
-        this.logService.error(
-            'ConfigurationService#processExperimentalSettings',
-            property,
-            'Expected an array or a JSON-encoded array treatment.'
-        );
-        return undefined;
-    }
-
-    private shouldOverride(value: unknown, schema: IConfigurationPropertySchema): boolean {
-        if (isUndefined(value)) {
-            return false;
-        }
-        if (this.environmentService.isSessionsWindow && schema.agentsWindow?.default !== undefined) {
-            return !equals(value, schema.agentsWindow?.default);
-        }
-        return !equals(value, schema.default);
+        extensions
+            .whenInstalledExtensionsRegistered()
+            .then(() => configuration.reloadConfiguration(ConfigurationTarget.DEFAULT))
+            .catch(onUnexpectedError);
     }
 }
 

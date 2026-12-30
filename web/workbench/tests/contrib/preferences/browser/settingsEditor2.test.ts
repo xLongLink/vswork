@@ -8,23 +8,21 @@ import assert from 'assert';
 import * as DOM from '@vswork/core/browser/dom.js';
 import { setARIAContainer } from '@vswork/core/browser/ui/aria/aria.js';
 import { SplitView } from '@vswork/core/browser/ui/splitview/splitview.js';
-import { ITreeElement, TreeVisibility } from '@vswork/core/browser/ui/tree/tree.js';
+import { ITreeElement } from '@vswork/core/browser/ui/tree/tree.js';
 import { asPromise, Delayer, timeout } from '@vswork/core/common/async.js';
-import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
-import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { toDisposable } from '@vswork/core/common/lifecycle.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { mock } from '@vswork/core/tests/common/mock.js';
 import { runWithFakedTimers } from '@vswork/core/tests/common/timeTravelScheduler.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
-import { ConfigurationTarget, IConfigurationChangeEvent } from '@vswork/platform/configuration/common/configuration.js';
+import { ConfigurationTarget } from '@vswork/platform/configuration/common/configuration.js';
 import {
     ConfigurationScope,
     Extensions,
     IConfigurationNode,
     IConfigurationRegistry
 } from '@vswork/platform/configuration/common/configurationRegistry.js';
-import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
 import {
     IExtensionGalleryService,
     IExtensionManagementService
@@ -56,30 +54,16 @@ import {
     isSettingsSearchUpToDate,
     SettingsEditor2
 } from '../../../../src/contrib/preferences/browser/settingsEditor2.js';
-import {
-    SettingsTree,
-    SettingsTreeFilter,
-    SettingTreeRenderers
-} from '../../../../src/contrib/preferences/browser/settingsTree.js';
+import { SettingsTree, SettingTreeRenderers } from '../../../../src/contrib/preferences/browser/settingsTree.js';
 import {
     parseQuery,
-    SearchResultIdx,
     SettingsTreeElement,
-    SettingsTreeGroupElement,
     SettingsTreeModel,
     SettingsTreeSettingElement
 } from '../../../../src/contrib/preferences/browser/settingsTreeModels.js';
 import { TOCTree, TOCTreeModel } from '../../../../src/contrib/preferences/browser/tocTree.js';
-import {
-    ADVANCED_SETTING_TAG,
-    IPreferencesSearchService,
-    POLICY_SETTING_TAG
-} from '../../../../src/contrib/preferences/common/preferences.js';
+import { IPreferencesSearchService } from '../../../../src/contrib/preferences/common/preferences.js';
 import { ILayoutSettings } from '../../../../src/services/configuration/common/configuration.js';
-import {
-    ExperimentalSettingsService,
-    IExperimentalSettingsService
-} from '../../../../src/services/configuration/common/experimentalSettings.js';
 import {
     IManagedSettingsPresentationService,
     ManagedSettingsPresentationService
@@ -89,7 +73,6 @@ import {
     IPreferencesService,
     ISetting,
     ISettingsGroup,
-    SettingMatchType,
     SettingValueType
 } from '../../../../src/services/preferences/common/preferences.js';
 import { Settings2EditorModel } from '../../../../src/services/preferences/common/preferencesModels.js';
@@ -170,11 +153,8 @@ suite('SettingsEditor2', () => {
 
     /* Access private editor state without widening the production API. */
     suite('Settings refresh', () => {
-        function createEditor(
-            query = '@tag:expassigned',
-            advanced = false,
-            settingKeys = ['test.assigned', 'test.unassigned']
-        ) {
+        function createEditor(settingKeys: string[]) {
+            const query = '@hasPolicy';
             const configuration = new (class extends TestConfigurationService {
                 readonly onDidChangeRestrictedSettings = Event.None;
                 readonly onDidChangeLayoutSettings = Event.None;
@@ -183,7 +163,6 @@ suite('SettingsEditor2', () => {
                 }
             })();
             store.add(configuration.onDidChangeConfigurationEmitter);
-            const assignments = store.add(new ExperimentalSettingsService());
             const managedSettingsChanged = store.add(new Emitter<void>());
             const managedSettings: Record<string, boolean | undefined> = {};
             const instantiationService = workbenchInstantiationService(
@@ -205,7 +184,6 @@ suite('SettingsEditor2', () => {
                         override done(): void {}
                     })()
             });
-            instantiationService.stub(IExperimentalSettingsService, assignments);
             instantiationService.stub(
                 IManagedSettingsService,
                 new (class extends mock<IManagedSettingsService>() {
@@ -238,7 +216,6 @@ suite('SettingsEditor2', () => {
             const input = DOM.append(root, DOM.$('input'));
             const splitView = DOM.append(root, DOM.$('.settings-body'));
             const tree = DOM.append(splitView, DOM.$('.settings-tree-container'));
-            const onDidRender = store.add(new Emitter<void>());
             let renderedKeys: string[] = [];
             editor['rootElement'] = root;
             editor['countElement'] = count;
@@ -288,7 +265,6 @@ suite('SettingsEditor2', () => {
                         }
                     };
                     render(children ?? []);
-                    onDidRender.fire();
                 }
             })();
             editor['settingRenderers'] = new (class extends mock<SettingTreeRenderers>() {
@@ -317,7 +293,7 @@ suite('SettingsEditor2', () => {
                         override type = 'boolean';
                         override description = ['Example setting'];
                         override scope = ConfigurationScope.RESOURCE;
-                        override tags = advanced ? [ADVANCED_SETTING_TAG] : [];
+                        override tags = [];
                     })()
             );
             editor['defaultSettingsEditorModel'] = new (class extends mock<Settings2EditorModel>() {
@@ -347,44 +323,11 @@ suite('SettingsEditor2', () => {
             editor['renderResultCountMessages']();
             editor['refreshTree']();
             const rebuild = sinon.spy(searchModel, 'updateChildren');
-            const read = () => ({
-                count: count.innerText,
-                noResults: root.classList.contains('no-results'),
-                visibility: splitView.style.visibility,
-                inputLabel: input.getAttribute('aria-label'),
-                announcement: [...root.querySelectorAll('.monaco-status')]
-                    .map((element) => element.textContent)
-                    .join(''),
-                tocCount: settingsModel.root.count,
-                renderedKeys
-            });
-            const changeConfiguration = (key: string) =>
-                configuration.onDidChangeConfigurationEmitter.fire(
-                    new (class extends mock<IConfigurationChangeEvent>() {
-                        override readonly affectedKeys = new Set([key]);
-                        override readonly source = ConfigurationTarget.USER;
-                        override affectsConfiguration(section: string): boolean {
-                            return section === key;
-                        }
-                    })()
-                );
             return {
-                editor,
-                assignments,
+                read: () => ({ keys: renderedKeys, count: count.innerText }),
                 managedSettings,
                 managedSettingsChanged,
-                searchModel,
-                settings,
-                rebuild,
-                read,
-                tree,
-                settingsModel,
-                treeFilter: instantiationService.createInstance(SettingsTreeFilter, viewState, false),
-                searchInput: input,
-                viewState,
-                changeConfiguration,
-                onDidRender: onDidRender.event,
-                contextViewService: instantiationService.get(IContextViewService)
+                rebuild
             };
         }
 
@@ -393,8 +336,8 @@ suite('SettingsEditor2', () => {
                 AgentSandboxSettingId.AgentSandboxEnabled,
                 AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands
             ];
-            const { managedSettings, managedSettingsChanged, read, rebuild } = createEditor('@hasPolicy', false, keys);
-            const initial = read().renderedKeys;
+            const { managedSettings, managedSettingsChanged, read, rebuild } = createEditor(keys);
+            const initial = read().keys;
             managedSettings[COPILOT_SANDBOX_ENABLED_KEY] = true;
             managedSettingsChanged.fire();
             const required = read();
@@ -402,23 +345,16 @@ suite('SettingsEditor2', () => {
             const unchangedRebuilds = rebuild.callCount;
             managedSettings[COPILOT_SANDBOX_ALLOW_BYPASS_KEY] = true;
             managedSettingsChanged.fire();
-            const bypassAllowed = read().renderedKeys;
+            const bypassAllowed = read().keys;
             managedSettings[COPILOT_SANDBOX_ALLOW_BYPASS_KEY] = false;
             managedSettingsChanged.fire();
-            const bypassDenied = read().renderedKeys;
+            const bypassDenied = read().keys;
             delete managedSettings[COPILOT_SANDBOX_ENABLED_KEY];
             delete managedSettings[COPILOT_SANDBOX_ALLOW_BYPASS_KEY];
             managedSettingsChanged.fire();
 
             assert.deepStrictEqual(
-                {
-                    initial,
-                    required: { keys: required.renderedKeys, count: required.count },
-                    unchangedRebuilds,
-                    bypassAllowed,
-                    bypassDenied,
-                    removed: read().renderedKeys
-                },
+                { initial, required, unchangedRebuilds, bypassAllowed, bypassDenied, removed: read().keys },
                 {
                     initial: [],
                     required: { keys, count: '2 Settings Found' },
@@ -432,8 +368,8 @@ suite('SettingsEditor2', () => {
 
         test('outbound policy changes refresh managed results independently of sandbox enablement', () => {
             const key = AgentSandboxSettingId.AgentSandboxAllowNetwork;
-            const { managedSettings, managedSettingsChanged, read, rebuild } = createEditor('@hasPolicy', false, [key]);
-            const initial = read().renderedKeys;
+            const { managedSettings, managedSettingsChanged, read, rebuild } = createEditor([key]);
+            const initial = read().keys;
             managedSettings[COPILOT_SANDBOX_ALLOW_OUTBOUND_KEY] = false;
             managedSettingsChanged.fire();
             const denied = read();
@@ -441,20 +377,14 @@ suite('SettingsEditor2', () => {
             const unchangedRebuilds = rebuild.callCount;
             managedSettings[COPILOT_SANDBOX_ALLOW_OUTBOUND_KEY] = true;
             managedSettingsChanged.fire();
-            const allowed = read().renderedKeys;
+            const allowed = read().keys;
             managedSettings[COPILOT_SANDBOX_ALLOW_OUTBOUND_KEY] = false;
             managedSettingsChanged.fire();
             delete managedSettings[COPILOT_SANDBOX_ALLOW_OUTBOUND_KEY];
             managedSettingsChanged.fire();
 
             assert.deepStrictEqual(
-                {
-                    initial,
-                    denied: { keys: denied.renderedKeys, count: denied.count },
-                    unchangedRebuilds,
-                    allowed,
-                    removed: read().renderedKeys
-                },
+                { initial, denied, unchangedRebuilds, allowed, removed: read().keys },
                 {
                     initial: [],
                     denied: { keys: [key], count: '1 Setting Found' },
@@ -473,10 +403,8 @@ suite('SettingsEditor2', () => {
             ['test.managedGeneric', 'test.genericPolicy', false]
         ] as const) {
             test(`${key} policy changes refresh managed results and unlock when not restricted`, () => {
-                const { managedSettings, managedSettingsChanged, read, rebuild } = createEditor('@hasPolicy', false, [
-                    key
-                ]);
-                const initial = read().renderedKeys;
+                const { managedSettings, managedSettingsChanged, read, rebuild } = createEditor([key]);
+                const initial = read().keys;
                 managedSettings[policyKey] = managedValue;
                 managedSettingsChanged.fire();
                 const required = read();
@@ -484,20 +412,14 @@ suite('SettingsEditor2', () => {
                 const unchangedRebuilds = rebuild.callCount;
                 managedSettings[policyKey] = !managedValue;
                 managedSettingsChanged.fire();
-                const optional = read().renderedKeys;
+                const optional = read().keys;
                 managedSettings[policyKey] = managedValue;
                 managedSettingsChanged.fire();
                 delete managedSettings[policyKey];
                 managedSettingsChanged.fire();
 
                 assert.deepStrictEqual(
-                    {
-                        initial,
-                        required: { keys: required.renderedKeys, count: required.count },
-                        unchangedRebuilds,
-                        optional,
-                        removed: read().renderedKeys
-                    },
+                    { initial, required, unchangedRebuilds, optional, removed: read().keys },
                     {
                         initial: [],
                         required: { keys: [key], count: '1 Setting Found' },
@@ -508,307 +430,6 @@ suite('SettingsEditor2', () => {
                 );
             });
         }
-
-        test('configuration changes do not rebuild assignment-filtered results', async () => {
-            const { assignments, changeConfiguration, rebuild, searchModel } = createEditor();
-            assignments.setAssignment('test.assigned', true);
-            await timeout(0);
-            rebuild.resetHistory();
-            const before = searchModel.root.children[0];
-            changeConfiguration('test.assigned');
-            changeConfiguration('editor.fontSize');
-            assert.deepStrictEqual(
-                { rebuilds: rebuild.callCount, sameRow: searchModel.root.children[0] === before },
-                { rebuilds: 0, sameRow: true }
-            );
-        });
-
-        test('assignment changes refresh counts, empty state and ARIA when no setting is focused', async () => {
-            const { assignments, read } = createEditor();
-            const initial = read();
-            assignments.setAssignment('test.assigned', true);
-            await timeout(0);
-            const assigned = read();
-            assignments.setAssignment('test.assigned', false);
-            await timeout(0);
-            assert.deepStrictEqual(
-                { initial, assigned, removed: read() },
-                {
-                    initial: {
-                        count: 'No Settings Found',
-                        noResults: true,
-                        visibility: 'hidden',
-                        inputLabel: 'Search settings. No Settings Found',
-                        announcement: 'No Settings Found',
-                        tocCount: 0,
-                        renderedKeys: []
-                    },
-                    assigned: {
-                        count: '1 Setting Found',
-                        noResults: false,
-                        visibility: 'visible',
-                        inputLabel: 'Search settings. 1 Setting Found',
-                        announcement: '1 Setting Found',
-                        tocCount: 1,
-                        renderedKeys: ['test.assigned']
-                    },
-                    removed: {
-                        count: 'No Settings Found',
-                        noResults: true,
-                        visibility: 'hidden',
-                        inputLabel: 'Search settings. No Settings Found',
-                        announcement: 'No Settings Found',
-                        tocCount: 0,
-                        renderedKeys: []
-                    }
-                }
-            );
-        });
-
-        for (const changedKey of ['test.assigned', 'test.unassigned']) {
-            test(`defers assignment refresh for ${changedKey} until the focused setting loses focus`, async () => {
-                const { assignments, read, tree, searchInput, searchModel, rebuild, changeConfiguration, onDidRender } =
-                    createEditor();
-                assignments.setAssignment('test.assigned', true);
-                await timeout(0);
-                rebuild.resetHistory();
-                const before = read();
-                const row = searchModel.root.children[0];
-                const input = tree.querySelector('input')!;
-                input.focus();
-                const assigned = changedKey === 'test.unassigned';
-                assignments.setAssignment(changedKey, assigned);
-                assignments.setAssignment(changedKey, !assigned);
-                assignments.setAssignment(changedKey, assigned);
-                await timeout(0);
-                changeConfiguration('editor.fontSize');
-                const during = {
-                    state: read(),
-                    focused: document.activeElement === input,
-                    sameRow: searchModel.root.children[0] === row,
-                    rebuilds: rebuild.callCount
-                };
-                const rendered = Event.toPromise(onDidRender, store.add(new DisposableStore()));
-                searchInput.focus();
-                // Hidden test windows change activeElement without dispatching native blur events.
-                input.dispatchEvent(new FocusEvent('blur', { relatedTarget: searchInput }));
-                await rendered;
-
-                assert.deepStrictEqual(
-                    {
-                        during,
-                        after: read(),
-                        rebuilds: rebuild.callCount,
-                        searchFocused: document.activeElement === searchInput
-                    },
-                    {
-                        during: { state: before, focused: true, sameRow: true, rebuilds: 0 },
-                        after: assigned
-                            ? {
-                                  count: '2 Settings Found',
-                                  noResults: false,
-                                  visibility: 'visible',
-                                  inputLabel: 'Search settings. 2 Settings Found',
-                                  announcement: '2 Settings Found',
-                                  tocCount: 2,
-                                  renderedKeys: ['test.assigned', 'test.unassigned']
-                              }
-                            : {
-                                  count: 'No Settings Found',
-                                  noResults: true,
-                                  visibility: 'hidden',
-                                  inputLabel: 'Search settings. No Settings Found',
-                                  announcement: 'No Settings Found',
-                                  tocCount: 0,
-                                  renderedKeys: []
-                              },
-                        rebuilds: 1,
-                        searchFocused: true
-                    }
-                );
-            });
-        }
-
-        test('defers assignment refresh while a context menu is focused', async () => {
-            const { assignments, read, searchInput, rebuild, onDidRender, contextViewService } = createEditor();
-            assignments.setAssignment('test.assigned', true);
-            await timeout(0);
-            rebuild.resetHistory();
-            const before = read();
-            const menuItem = DOM.$('button');
-            contextViewService.showContextView(
-                {
-                    getAnchor: () => searchInput,
-                    render: (container) => {
-                        DOM.append(container, menuItem);
-                        return toDisposable(() => menuItem.remove());
-                    }
-                },
-                document.body
-            );
-            store.add(toDisposable(() => contextViewService.hideContextView()));
-            menuItem.focus();
-            assignments.setAssignment('test.assigned', false);
-            await timeout(0);
-            const during = { state: read(), focused: document.activeElement === menuItem, rebuilds: rebuild.callCount };
-            const rendered = Event.toPromise(onDidRender, store.add(new DisposableStore()));
-            searchInput.focus();
-            menuItem.dispatchEvent(new FocusEvent('blur', { relatedTarget: searchInput }));
-            await rendered;
-
-            assert.deepStrictEqual(
-                { during, after: read(), rebuilds: rebuild.callCount },
-                {
-                    during: { state: before, focused: true, rebuilds: 0 },
-                    after: {
-                        count: 'No Settings Found',
-                        noResults: true,
-                        visibility: 'hidden',
-                        inputLabel: 'Search settings. No Settings Found',
-                        announcement: 'No Settings Found',
-                        tocCount: 0,
-                        renderedKeys: []
-                    },
-                    rebuilds: 1
-                }
-            );
-        });
-
-        test('assignment changes do not rebuild when the assignment filter is inactive', async () => {
-            const { assignments, rebuild } = createEditor('@modified');
-            assignments.setAssignment('test.assigned', true);
-            await timeout(0);
-            assert.strictEqual(rebuild.callCount, 0);
-        });
-
-        test('batches sequential assignment resolutions into one editor rebuild', async () => {
-            const { assignments, rebuild, read } = createEditor();
-            for (const key of ['test.assigned', 'test.unassigned']) {
-                await Promise.resolve();
-                assignments.setAssignment(key, true);
-            }
-            const beforeFlush = rebuild.callCount;
-            await timeout(0);
-            assert.deepStrictEqual(
-                { beforeFlush, rebuilds: rebuild.callCount, keys: read().renderedKeys, count: read().count },
-                { beforeFlush: 0, rebuilds: 1, keys: ['test.assigned', 'test.unassigned'], count: '2 Settings Found' }
-            );
-        });
-
-        test('advanced assigned settings survive editor filtering while unassigned settings do not', async () => {
-            const { assignments, searchModel, read } = createEditor('@tag:expassigned', true);
-            assignments.setAssignment('test.assigned', true);
-            await timeout(0);
-            assert.deepStrictEqual(
-                {
-                    keys: searchModel.root.children.map((element) => {
-                        assert.ok(element instanceof SettingsTreeSettingElement);
-                        return element.setting.key;
-                    }),
-                    count: read().count
-                },
-                { keys: ['test.assigned'], count: '1 Setting Found' }
-            );
-        });
-
-        test('assignment filter includes advanced settings in the resolved TOC and category filtering', async () => {
-            const settingKey = 'editor.minimap.enabled';
-            const { editor, assignments, settingsModel, viewState, treeFilter } = createEditor('', true, [
-                settingKey,
-                'editor.minimap.unassigned'
-            ]);
-            await editor['onConfigUpdate']();
-            const hiddenInitially = !settingsModel.getElementsByName(settingKey)?.length;
-            assignments.setAssignment(settingKey, true);
-            await timeout(0);
-
-            const changeQuery = async (query: string) => {
-                viewState.query = query;
-                await editor['triggerSearch'](query, true);
-            };
-            await changeQuery('@tag:expassigned');
-            const searchModel = editor['searchResultModel']!;
-            const assigned = searchModel.root.children[0];
-            assert.ok(assigned instanceof SettingsTreeSettingElement);
-            const textEditor = settingsModel.root.children.find(
-                (child): child is SettingsTreeGroupElement =>
-                    child instanceof SettingsTreeGroupElement && child.id === 'editor'
-            );
-            const minimap = textEditor?.children.find(
-                (child): child is SettingsTreeGroupElement =>
-                    child instanceof SettingsTreeGroupElement && child.id === 'editor/minimap'
-            );
-            assert.ok(minimap);
-            const categoryVisible = treeFilter.filter(minimap, TreeVisibility.Visible);
-            viewState.categoryFilter = minimap;
-            const categoryContainsAssignment = treeFilter.filter(assigned, TreeVisibility.Visible);
-            const active = {
-                inRoot: !!settingsModel.getElementsByName(settingKey)?.length,
-                resultCount: searchModel.getUniqueResultsCount(),
-                rootCount: settingsModel.root.count,
-                categoryCount: minimap.count,
-                categoryVisible,
-                categoryContainsAssignment
-            };
-            viewState.categoryFilter = undefined;
-            await changeQuery('');
-            const hiddenAfterRemovingFilter = !settingsModel.getElementsByName(settingKey)?.length;
-            await changeQuery('@tag:expassigned');
-            const restored = !!settingsModel.getElementsByName(settingKey)?.length;
-
-            assert.deepStrictEqual(
-                { hiddenInitially, active, hiddenAfterRemovingFilter, restored },
-                {
-                    hiddenInitially: true,
-                    active: {
-                        inRoot: true,
-                        resultCount: 1,
-                        rootCount: 1,
-                        categoryCount: 1,
-                        categoryVisible: true,
-                        categoryContainsAssignment: true
-                    },
-                    hiddenAfterRemovingFilter: true,
-                    restored: true
-                }
-            );
-        });
-
-        test('advanced assignment exemption applies to text search and preserves policy filtering', async () => {
-            const { editor, assignments, settings, viewState } = createEditor('@tag:expassigned example', true);
-            assignments.setAssignment('test.assigned', true);
-            await timeout(0);
-            await editor['searchWithProvider'](
-                SearchResultIdx.Local,
-                {
-                    searchModel: () =>
-                        asPromise(() => ({
-                            filterMatches: settings.map((setting) => ({
-                                setting,
-                                matches: [],
-                                matchType: SettingMatchType.DescriptionOrValueMatch,
-                                keyMatchScore: 0,
-                                score: 1
-                            })),
-                            exactMatch: false
-                        }))
-                },
-                'test',
-                CancellationToken.None
-            );
-            const assignedKeys = editor['searchResultModel']!.root.children.map((element) => {
-                assert.ok(element instanceof SettingsTreeSettingElement);
-                return element.setting.key;
-            });
-            viewState.query = '';
-            viewState.tagFilters = new Set();
-            const hiddenNormally = !editor['shouldShowSetting'](settings[0]);
-            viewState.tagFilters.add(POLICY_SETTING_TAG);
-            assert.deepStrictEqual(
-                { assignedKeys, hiddenNormally, policyVisible: editor['shouldShowSetting'](settings[0]) },
-                { assignedKeys: ['test.assigned'], hiddenNormally: true, policyVisible: true }
-            );
-        });
     });
 
     suite('Layout settings', () => {
@@ -845,7 +466,6 @@ suite('SettingsEditor2', () => {
                     onDidUninstallExtension: Event.None
                 });
                 instantiationService.stub(IExtensionGalleryService, { isEnabled: () => false });
-                instantiationService.stub(IExperimentalSettingsService, store.add(new ExperimentalSettingsService()));
                 instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
                 instantiationService.stub(
                     IManagedSettingsPresentationService,

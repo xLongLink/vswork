@@ -842,7 +842,7 @@ Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfigurat
             default: true,
             scope: ConfigurationScope.APPLICATION,
             included: false,
-            experiment: { mode: 'auto' },
+            includeInDefaults: true,
             description: localize(
                 'extensions.marketplaceDeprecation',
                 'Use deprecation details from the extension Marketplace, with existing deprecation details as a fallback.'

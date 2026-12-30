@@ -103,18 +103,6 @@ export class BrowserUpdateService extends Disposable implements IUpdateService {
             this.hostService.reload()?.catch(onUnexpectedError);
         });
     }
-
-    async _applySpecificUpdate(_packagePath: string): Promise<void> {
-        // noop
-    }
-
-    async setInternalOrg(_internalOrg: string | undefined): Promise<void> {
-        // noop - not applicable in browser
-    }
-
-    async setEarlyStagingDefault(_enabled: boolean): Promise<void> {
-        // noop - not applicable in browser
-    }
 }
 
 registerSingleton(IUpdateService, BrowserUpdateService, InstantiationType.Eager);

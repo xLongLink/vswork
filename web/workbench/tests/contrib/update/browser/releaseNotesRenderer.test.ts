@@ -147,8 +147,6 @@ Navigation End -->
                 instantiationService.createInstance(SimpleSettingRenderer),
                 'stable',
                 undefined,
-                undefined,
-                undefined,
                 mediaBaseUrl,
                 { enabled: true, onDidResolve: (available) => availability.push(available) }
             );
@@ -199,8 +197,6 @@ Navigation End -->
                 'stable',
                 undefined,
                 undefined,
-                undefined,
-                undefined,
                 { enabled }
             );
             const document = new mainWindow.DOMParser().parseFromString(html.toString(), 'text/html');
@@ -237,8 +233,6 @@ Navigation End -->
             languageService,
             instantiationService.createInstance(SimpleSettingRenderer),
             'stable',
-            undefined,
-            undefined,
             undefined,
             undefined,
             { enabled: false, onDidResolve: (available) => availability.push(available) }
@@ -279,8 +273,6 @@ Navigation End -->
                     languageService,
                     instantiationService.createInstance(SimpleSettingRenderer),
                     'stable',
-                    undefined,
-                    undefined,
                     undefined,
                     'https://code.visualstudio.com/assets/updates/',
                     { enabled, onDidResolve: (available) => availability.push(available), onInvalid: () => invalid++ }
@@ -334,8 +326,6 @@ Navigation End -->
                 'stable',
                 undefined,
                 undefined,
-                undefined,
-                undefined,
                 { enabled: true, onDidResolve: (value) => available.push(value), onInvalid: () => invalid++ }
             );
             assert.deepStrictEqual(
@@ -361,8 +351,6 @@ Navigation End -->
                     languageService,
                     instantiationService.createInstance(SimpleSettingRenderer),
                     'stable',
-                    undefined,
-                    undefined,
                     undefined,
                     undefined,
                     { enabled, onDidResolve: (available) => availability.push(available), onInvalid: () => invalid++ }
@@ -398,8 +386,6 @@ Navigation End -->
                 languageService,
                 instantiationService.createInstance(SimpleSettingRenderer),
                 'stable',
-                undefined,
-                undefined,
                 undefined,
                 undefined,
                 { enabled: true, onDidResolve: (value) => available.push(value), onInvalid: () => invalid++ }

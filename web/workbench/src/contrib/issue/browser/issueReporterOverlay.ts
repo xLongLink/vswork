@@ -109,12 +109,7 @@ type PendingAttachment = {
 };
 
 type DiagnosticOption =
-    | 'includeSystemInfo'
-    | 'includeProcessInfo'
-    | 'includeWorkspaceInfo'
-    | 'includeExtensions'
-    | 'includeExperiments'
-    | 'includeExtensionData';
+    'includeSystemInfo' | 'includeProcessInfo' | 'includeWorkspaceInfo' | 'includeExtensions' | 'includeExtensionData';
 
 /** How long a preview waits for a generated title before it takes the description's first line. */
 const MAX_FALLBACK_TITLE_LENGTH = 80;
@@ -312,7 +307,6 @@ export class IssueReporterOverlay {
                 includeWorkspaceInfo: true,
                 includeProcessInfo: true,
                 includeExtensions: true,
-                includeExperiments: true,
                 includeExtensionData: hasStandaloneExtensionData
             })
         );
@@ -1693,7 +1687,6 @@ export class IssueReporterOverlay {
             includeProcessInfo: true,
             includeWorkspaceInfo: true,
             includeExtensions: true,
-            includeExperiments: true,
             includeExtensionData:
                 !!this.model.getData().extensionData ||
                 this.selectedIssueSource === IssueSource.Extension ||
@@ -1794,17 +1787,6 @@ export class IssueReporterOverlay {
                 }
             });
         }
-
-        this.createDiagSection(diagContainer, {
-            option: 'includeExperiments',
-            label: localize('abExperiments', 'A/B Experiments'),
-            renderContent: (container) => {
-                const pre = append(container, $('pre.review-diag-pre'));
-                pre.textContent =
-                    modelData.experimentInfo ??
-                    localize('experimentDataUnavailable', 'No experiment data is available yet.');
-            }
-        });
 
         if (this.selectedIssueType === IssueType.PerformanceIssue && !modelData.fileOnMarketplace) {
             const performanceContainer = append(diagContainer, $('div.review-performance-data'));
@@ -1967,16 +1949,12 @@ export class IssueReporterOverlay {
         const options: DiagnosticOption[] = [
             'includeSystemInfo',
             'includeExtensions',
-            'includeExperiments',
             'includeExtensionData',
             'includeProcessInfo',
             'includeWorkspaceInfo'
         ];
         const section = append(parent, $('section.wizard-simple-diagnostics'));
-        const label = localize(
-            'includeDiagnostics',
-            'Include diagnostics: system information, extensions, and A/B experiments'
-        );
+        const label = localize('includeDiagnostics', 'Include diagnostics: system information and extensions');
         const checkbox = this.disposables.add(
             new Checkbox(
                 label,
@@ -2860,10 +2838,6 @@ export class IssueReporterOverlay {
 
         if (!modelData.fileOnExtension && !modelData.fileOnMarketplace && diagnosticOptions.includeExtensions) {
             sections.push(this.generateExtensionsMd());
-        }
-
-        if (diagnosticOptions.includeExperiments && modelData.experimentInfo) {
-            sections.push(this.createDetails('A/B Experiments', this.createCodeBlock(modelData.experimentInfo)));
         }
 
         if (this.selectedIssueType === IssueType.PerformanceIssue && !modelData.fileOnMarketplace) {

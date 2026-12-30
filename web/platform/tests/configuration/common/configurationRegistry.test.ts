@@ -332,20 +332,15 @@ suite('ConfigurationRegistry', () => {
             type: 'object',
             properties: {
                 'restore.overridden': { type: 'boolean', default: false },
-                'restore.hiddenExperiment': {
-                    type: 'boolean',
-                    default: false,
-                    included: false,
-                    experiment: { mode: 'auto' }
-                }
+                'restore.hiddenDefault': { type: 'boolean', default: false, included: false, includeInDefaults: true }
             }
         };
         configurationRegistry.registerConfiguration(node);
         configurationRegistry.registerDefaultConfigurations([{ overrides: { 'restore.overridden': true } }]);
         const state = () => ({
             overriddenDefault: configurationRegistry.getConfigurationProperties()['restore.overridden']?.default,
-            hiddenExperiment:
-                configurationRegistry.getExcludedConfigurationProperties()['restore.hiddenExperiment']?.experiment
+            hiddenDefault:
+                configurationRegistry.getExcludedConfigurationProperties()['restore.hiddenDefault']?.includeInDefaults
         });
         const registered = state();
 
@@ -360,7 +355,7 @@ suite('ConfigurationRegistry', () => {
         configurationRegistry.deregisterConfigurations([node]);
         const withoutNode = state();
 
-        const hidden = { hiddenExperiment: { mode: 'auto' } };
+        const hidden = { hiddenDefault: true };
         assert.deepStrictEqual(
             { registered, restored, withoutOverride, withoutNode },
             {
@@ -369,7 +364,7 @@ suite('ConfigurationRegistry', () => {
                 // The declared default, not the overridden one
                 withoutOverride: { overriddenDefault: false, ...hidden },
                 // The hidden settings belong to their node again
-                withoutNode: { overriddenDefault: undefined, hiddenExperiment: undefined }
+                withoutNode: { overriddenDefault: undefined, hiddenDefault: undefined }
             }
         );
     });

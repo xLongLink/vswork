@@ -25,10 +25,8 @@ import { IContextKeyService } from '@vswork/platform/contextkey/common/contextke
 import { IContextMenuMenuDelegate, IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
 import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
-import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { TestExperimentConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
 import { MockContextKeyService } from '@vswork/platform/tests/keybinding/common/mockKeybindingService.js';
-import { TestExperimentTriggerTelemetryService } from '@vswork/platform/tests/telemetry/common/experimentTriggerTestUtils.js';
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import sinon from 'sinon';
 
@@ -46,7 +44,6 @@ import {
 import { ReviewFloatingWidget } from '../../../../src/contrib/comments/browser/commentThreadFloatingWidget.js';
 import { ReviewZoneWidget } from '../../../../src/contrib/comments/browser/commentThreadZoneWidget.js';
 import { ICommentThreadChangedEvent } from '../../../../src/contrib/comments/common/commentModel.js';
-import { COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING } from '../../../../src/contrib/comments/common/commentsConfiguration.js';
 import { IEditorService } from '../../../../src/services/editor/common/editorService.js';
 import { IViewsService } from '../../../../src/services/views/common/viewsService.js';
 
@@ -84,7 +81,6 @@ suite('CommentController', () => {
         ) => Promise<void>,
         options?: {
             isAgentsWindow?: boolean;
-            telemetryService?: ITelemetryService;
             menuService?: IMenuService;
             contextMenuService?: IContextMenuService;
             assignedSettings?: Record<string, unknown>;
@@ -157,9 +153,6 @@ suite('CommentController', () => {
                 })()
             ]
         );
-        if (options?.telemetryService) {
-            services.set(ITelemetryService, options.telemetryService);
-        }
 
         await withAsyncTestCodeEditor(
             ['line 1', 'line 2', 'line 3'],
@@ -478,49 +471,6 @@ suite('CommentController', () => {
 
                 assert.deepStrictEqual(events, ['action:test:startThread:0', 'template:[2,1 -> 2,1]']);
             }
-        );
-    });
-
-    test('logs the thread style trigger once an editor window shows a thread, in either style, unless the user chose the style', async () => {
-        const triggers = async (
-            threads: readonly CommentThread<IRange>[],
-            options: {
-                isAgentsWindow?: boolean;
-                assignedSettings?: Record<string, unknown>;
-                userSettings?: Record<string, unknown>;
-            }
-        ) => {
-            const telemetryService = new TestExperimentTriggerTelemetryService();
-            await withCommentWidgets(
-                () => threads,
-                () => Promise.resolve(),
-                async () => {},
-                { ...options, telemetryService }
-            );
-            return telemetryService.triggers;
-        };
-        const trigger = [`config.${COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING}`];
-
-        assert.deepStrictEqual(
-            {
-                inline: await triggers([createThread(1)], {
-                    assignedSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'inline' }
-                }),
-                floating: await triggers([createThread(1)], {
-                    assignedSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'floating' }
-                }),
-                onlyCommentingRanges: await triggers([], {
-                    assignedSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'floating' }
-                }),
-                chosenByUser: await triggers([createThread(1)], {
-                    userSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'floating' }
-                }),
-                agentsWindow: await triggers([createThread(1)], {
-                    isAgentsWindow: true,
-                    assignedSettings: { [COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING]: 'floating' }
-                })
-            },
-            { inline: trigger, floating: trigger, onlyCommentingRanges: [], chosenByUser: [], agentsWindow: [] }
         );
     });
 });

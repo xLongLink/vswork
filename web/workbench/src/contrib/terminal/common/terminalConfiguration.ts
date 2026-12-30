@@ -816,8 +816,7 @@ export const terminalConfiguration: IStringDictionary<IConfigurationPropertySche
         ),
         type: 'boolean',
         default: true,
-        tags: ['advanced'],
-        experiment: { mode: 'auto' }
+        tags: ['advanced']
     },
     [TerminalSettingId.SplitCwd]: {
         description: localize(
@@ -997,8 +996,7 @@ export const terminalConfiguration: IStringDictionary<IConfigurationPropertySche
         ),
         type: 'boolean',
         default: false,
-        tags: ['experimental', 'advanced'],
-        experiment: { mode: 'auto' }
+        tags: ['experimental', 'advanced']
     },
     [TerminalSettingId.ShellIntegrationEnabled]: {
         restricted: true,

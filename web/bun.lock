@@ -5,8 +5,6 @@
     "": {
       "name": "vswork-web",
       "dependencies": {
-        "@microsoft/1ds-core-js": "^3.2.13",
-        "@microsoft/1ds-post-js": "^3.2.13",
         "@vscode/diff": "0.0.2-176",
         "@vscode/iconv-lite-umd": "0.7.1",
         "@vscode/tree-sitter-wasm": "^0.3.1",
@@ -23,7 +21,6 @@
         "jschardet": "3.1.4",
         "katex": "^0.16.47",
         "socket.io-client": "^4.8.4",
-        "tas-client": "0.4.6",
         "vscode-oniguruma": "1.7.0",
         "vscode-textmate": "^9.4.1",
       },
@@ -91,8 +88,6 @@
     "platform": {
       "name": "@vswork/platform",
       "dependencies": {
-        "@microsoft/1ds-core-js": "^3.2.13",
-        "@microsoft/1ds-post-js": "^3.2.13",
         "@vscode/iconv-lite-umd": "0.7.1",
         "@vswork/core": "workspace:*",
         "@xterm/addon-serialize": "^0.15.0-beta.331",
@@ -101,7 +96,6 @@
         "@xterm/xterm": "^6.1.0-beta.337",
         "minimist": "^1.2.8",
         "socket.io-client": "^4.8.4",
-        "tas-client": "0.4.6",
         "vscode-regexpp": "^3.1.0",
       },
       "devDependencies": {
@@ -131,7 +125,6 @@
         "jschardet": "3.1.4",
         "katex": "^0.16.47",
         "minimist": "^1.2.8",
-        "tas-client": "0.4.6",
         "vscode-oniguruma": "1.7.0",
         "vscode-regexpp": "^3.1.0",
         "vscode-textmate": "^9.4.1",
@@ -167,16 +160,6 @@
     "@azure/logger": ["@azure/logger@1.4.0", "", { "dependencies": { "@typespec/ts-http-runtime": "^0.3.0", "tslib": "^2.6.2" } }, "sha512-rbAE25KUfjU/s3XHUdJgceoCP5dEOpMx85J04kF+QMdta73XkuG9JGHHinch+XIoKpBdqljin+KqURpJriSzLA=="],
 
     "@isaacs/cliui": ["@isaacs/cliui@8.0.2", "", { "dependencies": { "string-width": "^5.1.2", "string-width-cjs": "npm:string-width@^4.2.0", "strip-ansi": "^7.0.1", "strip-ansi-cjs": "npm:strip-ansi@^6.0.1", "wrap-ansi": "^8.1.0", "wrap-ansi-cjs": "npm:wrap-ansi@^7.0.0" } }, "sha512-O8jcjabXaleOG9DQ0+ARXWZBTfnP4WNAqzuiJK7ll44AmxGKv/J2M4TPjxjY3znBCfvBXFzucm1twdyFybFqEA=="],
-
-    "@microsoft/1ds-core-js": ["@microsoft/1ds-core-js@3.2.18", "", { "dependencies": { "@microsoft/applicationinsights-core-js": "2.8.18", "@microsoft/applicationinsights-shims": "^2.0.2", "@microsoft/dynamicproto-js": "^1.1.11" } }, "sha512-ytlFv3dfb8OGqvbZP8tSIlNvn3QNYxdsF0k6ikRMWSr6CmBxBi1sliaxc2Q5KuYOuaeWkd8WRm25Rx/UtHcyMg=="],
-
-    "@microsoft/1ds-post-js": ["@microsoft/1ds-post-js@3.2.18", "", { "dependencies": { "@microsoft/1ds-core-js": "3.2.18", "@microsoft/applicationinsights-shims": "^2.0.2", "@microsoft/dynamicproto-js": "^1.1.11" } }, "sha512-Tzjcja4SMyws3UP58kD2edFPNb7BJtx5uCgwf/PWXwDyfbUY1/crsTQdEyR98wy/vorvLDZdQlcL++VMChfYnQ=="],
-
-    "@microsoft/applicationinsights-core-js": ["@microsoft/applicationinsights-core-js@2.8.18", "", { "dependencies": { "@microsoft/applicationinsights-shims": "2.0.2", "@microsoft/dynamicproto-js": "^1.1.11" }, "peerDependencies": { "tslib": "*" } }, "sha512-yPHRZFLpnEO0uSgFPM1BLMRRwjoten9YBbn4pJRbCT4PigLnj748knmWsMwXIdcehtkRTYz78kPYa/LWP7nvmA=="],
-
-    "@microsoft/applicationinsights-shims": ["@microsoft/applicationinsights-shims@2.0.2", "", {}, "sha512-PoHEgsnmcqruLNHZ/amACqdJ6YYQpED0KSRe6J7gIJTtpZC1FfFU9b1fmDKDKtFoUSrPzEh1qzO3kmRZP0betg=="],
-
-    "@microsoft/dynamicproto-js": ["@microsoft/dynamicproto-js@1.1.11", "", {}, "sha512-gNw9z9LbqLV+WadZ6/MMrWwO3e0LuoUH1wve/1iPsBNbgqeVCiB0EZFNNj2lysxS2gkqoF9hmyVaG3MoM1BkxA=="],
 
     "@pkgjs/parseargs": ["@pkgjs/parseargs@0.11.0", "", {}, "sha512-+1VkjdD0QBLPodGrJUeqarH8VAIvQODIbwh9XpP5Syisf7YoQgsJKPNFoqqLQlu+VQ/tVSshMR6loPMn8U+dPg=="],
 
@@ -547,8 +530,6 @@
     "supports-color": ["supports-color@8.1.1", "", { "dependencies": { "has-flag": "^4.0.0" } }, "sha512-MpUEN2OodtUzxvKQl72cUF7RQ5EiHsGvSsVG0ia9c5RbWGL2CI4C7EpPS8UTBIplnlzZiNuV56w+FuNxy3ty2Q=="],
 
     "svgo": ["svgo@2.8.4", "", { "dependencies": { "commander": "^7.2.0", "css-select": "^4.1.3", "css-tree": "^1.1.3", "csso": "^4.2.0", "picocolors": "^1.0.0", "sax": "^1.5.0", "stable": "^0.1.8" }, "bin": { "svgo": "bin/svgo" } }, "sha512-2GJ4h3rl13qYTdwllaK6QlL8tG+UrM8626V2Ylcd/yBUv2Y/EwLsYisVV6UDCRmlk+C74G8nMpxJCk0RWPdDCw=="],
-
-    "tas-client": ["tas-client@0.4.6", "", {}, "sha512-mmefC5nu8YZ5zGY4IyeXWnvK6YWv2YCz60/7q5banNU+R8JGZT2Q4lOS4g4xJyvnQIbqBFXzMFPsIitI8kVXqA=="],
 
     "to-regex-range": ["to-regex-range@5.0.1", "", { "dependencies": { "is-number": "^7.0.0" } }, "sha512-65P7iz6X5yEr1cwcgvQxbbIw7Uk3gOy5dIdtZ4rDveLqhrdJP+Li/Hx6tyK0NEb+2GCyneCMJiGqrADCSNk8sQ=="],
 
