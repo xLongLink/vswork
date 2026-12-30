@@ -233,6 +233,9 @@ import './contrib/logs/common/logs.contribution.js';
 // Quickaccess
 import './contrib/quickaccess/browser/quickAccess.contribution.js';
 
+// Chats
+import './contrib/chats/browser/chats.contribution.js';
+
 // Explorer
 import './contrib/files/browser/explorerViewlet.js';
 import './contrib/files/browser/fileActions.contribution.js';
