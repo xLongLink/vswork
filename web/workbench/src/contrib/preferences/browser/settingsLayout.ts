@@ -3,7 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { isWeb, isWindows } from '@vswork/core/common/platform.js';
+import { isWindows } from '@vswork/core/common/platform.js';
 import { localize } from '@vswork/core/nls.js';
 
 import { ISetting, ISettingsGroup } from '../../../services/preferences/common/preferences.js';
@@ -172,12 +172,6 @@ export const tocData: ITOCEntry<string> = {
                     id: 'features/mergeEditor',
                     label: localize('mergeEditor', 'Merge Editor'),
                     settings: ['mergeEditor.*']
-                },
-                {
-                    id: 'features/issueReporter',
-                    label: localize('issueReporter', 'Issue Reporter'),
-                    settings: ['issueReporter.*'],
-                    hide: !isWeb
                 }
             ]
         },

@@ -37,7 +37,6 @@ import { UndoRedoGroup, UndoRedoSource } from '@vswork/platform/undoRedo/common/
 
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { ILifecycleService, ShutdownReason } from '../../../services/lifecycle/common/lifecycle.js';
-import { IUnattendedRestartService } from '../../../services/lifecycle/common/unattendedRestart.js';
 import { IWorkingCopyService } from '../../../services/workingCopy/common/workingCopyService.js';
 import { BulkCellEdits, ResourceNotebookCellEdit } from './bulkCellEdits.js';
 import { BulkFileEdits } from './bulkFileEdits.js';
@@ -294,7 +293,6 @@ export class BulkEditService extends Disposable implements IBulkEditService {
 
     private readonly _activeUndoRedoGroups = new LinkedList<UndoRedoGroup>();
     private _previewHandler?: IBulkEditPreviewHandler;
-    private _performingEdits = 0;
 
     constructor(
         @IInstantiationService
@@ -306,18 +304,9 @@ export class BulkEditService extends Disposable implements IBulkEditService {
         @IWorkingCopyService
         private readonly _workingCopyService: IWorkingCopyService,
         @IConfigurationService
-        private readonly _configService: IConfigurationService,
-        @IUnattendedRestartService
-        unattendedRestartService: IUnattendedRestartService
+        private readonly _configService: IConfigurationService
     ) {
         super();
-
-        // Shutting down while edits are performed asks for confirmation
-        this._register(
-            unattendedRestartService.registerParticipant({
-                check: () => (this._performingEdits > 0 ? 'bulkEdit.inProgress' : undefined)
-            })
-        );
     }
 
     setPreviewHandler(handler: IBulkEditPreviewHandler): IDisposable {
@@ -398,7 +387,6 @@ export class BulkEditService extends Disposable implements IBulkEditService {
         );
 
         let listener: IDisposable | undefined;
-        this._performingEdits++;
         try {
             listener = this._lifecycleService.onBeforeShutdown((e) =>
                 e.veto(this._shouldVeto(label, e.reason), 'veto.blukEditService')
@@ -422,7 +410,6 @@ export class BulkEditService extends Disposable implements IBulkEditService {
             this._logService.error(toError(err));
             throw err;
         } finally {
-            this._performingEdits--;
             listener?.dispose();
             undoRedoGroupRemove();
         }
@@ -473,7 +460,6 @@ export class BulkEditService extends Disposable implements IBulkEditService {
         const label = options?.quotableLabel || options?.label || localize('workspaceEdit', 'Workspace Edit');
         const code = options?.code || 'undoredo.workspaceEdit';
 
-        this._performingEdits++;
         try {
             const sequence = this._instaService.createInstance(
                 BulkTextEditSequence,
@@ -493,8 +479,6 @@ export class BulkEditService extends Disposable implements IBulkEditService {
         } catch (err) {
             this._logService.error(toError(err));
             throw err;
-        } finally {
-            this._performingEdits--;
         }
     }
 

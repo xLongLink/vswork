@@ -19,7 +19,6 @@ import {
     GitHubRequestError,
     IGitHubCredentialProvider
 } from '../githubTypes.js';
-import { MissionControlClient, parseMissionControlOptions } from '../missionControl/missionControlClient.js';
 import { parseAuthorization } from './ipc.js';
 import { parseClientResponse } from './serialization.js';
 
@@ -66,12 +65,7 @@ export class RemoteGitHubCredentialProvider extends Disposable implements IGitHu
             throw new GitHubRequestError('GitHub credential callback returned mismatched endpoints', 'validation');
         }
 
-        return {
-            authorization: resolved,
-            apiBaseUri,
-            graphQlUri,
-            missionControl: MissionControlClient.normalizeOptions(options.missionControl)
-        };
+        return { authorization: resolved, apiBaseUri, graphQlUri };
     }
 
     async getToken(
@@ -129,8 +123,7 @@ export class RemoteGitHubCredentialProvider extends Disposable implements IGitHu
 const parseClientOptions = parse.object<GitHubClientOptions>({
     authorization: parseAuthorization,
     apiBaseUri: parse.nonEmptyString,
-    graphQlUri: parse.nonEmptyString,
-    missionControl: parse.optional(parseMissionControlOptions)
+    graphQlUri: parse.nonEmptyString
 });
 
 const parseCredentialChange = parse.object<GitHubCredentialChange>({

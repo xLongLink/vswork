@@ -351,10 +351,6 @@ export abstract class AbstractNativeEnvironmentService implements INativeEnviron
         return this.args.editSessionId;
     }
 
-    get exportPolicyData(): string | undefined {
-        return this.args['export-policy-data'];
-    }
-
     get exportDefaultKeybindings(): string | undefined {
         return this.args['export-default-keybindings'];
     }

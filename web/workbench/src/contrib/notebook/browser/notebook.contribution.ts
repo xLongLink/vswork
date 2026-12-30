@@ -123,7 +123,6 @@ import './contrib/kernelDetection/notebookKernelDetection.js';
 import './contrib/multicursor/notebookMulticursor.js';
 import './contrib/multicursor/notebookSelectionHighlight.js';
 import './contrib/notebookVariables/notebookInlineVariables.js';
-import './contrib/unattendedRestart/notebookUnattendedRestart.js';
 
 // Diff Editor Contribution
 import './diff/notebookDiffActions.js';

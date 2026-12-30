@@ -7,7 +7,6 @@ import { Promises } from '@vswork/core/common/async.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Event } from '@vswork/core/common/event.js';
 import { Disposable, MutableDisposable } from '@vswork/core/common/lifecycle.js';
-import { URI } from '@vswork/core/common/uri.js';
 import * as nls from '@vswork/core/nls.js';
 import { Action2, MenuId, MenuRegistry, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
@@ -19,9 +18,8 @@ import {
 } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IsWebContext } from '@vswork/platform/contextkey/common/contextkeys.js';
 import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
-import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { INotificationService, Severity } from '@vswork/platform/notification/common/notification.js';
-import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
 import { IUpdateService, State as UpdateState, StateType } from '@vswork/platform/update/common/update.js';
@@ -39,59 +37,8 @@ import { IBrowserWorkbenchEnvironmentService } from '../../../services/environme
 import { IHostService } from '../../../services/host/browser/host.js';
 import { IUserDataSyncWorkbenchService } from '../../../services/userDataSync/common/userDataSync.js';
 import { UpdateGlobalActivityBadgeVisibleContext } from '../common/update.js';
-import { IVersion, tryParseVersion } from '../common/updateUtils.js';
-import { ReleaseNotesManager } from './releaseNotesEditor.js';
 
 export const CONTEXT_UPDATE_STATE = new RawContextKey<string>('updateState', StateType.Uninitialized);
-export const MAJOR_MINOR_UPDATE_AVAILABLE = new RawContextKey<boolean>('majorMinorUpdateAvailable', false);
-
-let releaseNotesManager: ReleaseNotesManager | undefined = undefined;
-
-export function showReleaseNotesInEditor(
-    instantiationService: IInstantiationService,
-    version: string,
-    useCurrentFile: boolean
-) {
-    if (!releaseNotesManager) {
-        releaseNotesManager = instantiationService.createInstance(ReleaseNotesManager);
-    }
-
-    return releaseNotesManager.show(version, useCurrentFile);
-}
-
-async function openLatestReleaseNotesInBrowser(accessor: ServicesAccessor) {
-    const openerService = accessor.get(IOpenerService);
-    const productService = accessor.get(IProductService);
-
-    if (productService.releaseNotesUrl) {
-        const uri = URI.parse(productService.releaseNotesUrl);
-        await openerService.open(uri);
-    } else {
-        throw new Error(
-            nls.localize(
-                'update.noReleaseNotesOnline',
-                'This version of {0} does not have release notes online',
-                productService.nameLong
-            )
-        );
-    }
-}
-
-async function showReleaseNotes(accessor: ServicesAccessor, version: string) {
-    const instantiationService = accessor.get(IInstantiationService);
-    try {
-        await showReleaseNotesInEditor(instantiationService, version, false);
-    } catch (err) {
-        try {
-            await instantiationService.invokeFunction(openLatestReleaseNotesInBrowser);
-        } catch (err2) {
-            throw new Error(
-                `${err instanceof Error ? err.message : String(err)} and ${err2 instanceof Error ? err2.message : String(err2)}`,
-                { cause: err2 }
-            );
-        }
-    }
-}
 
 /**
  * Appends update-related menu items to the given menu. This registers menu items
@@ -166,22 +113,13 @@ export function appendUpdateMenuItems(menuId: MenuId, group: string): void {
     });
 }
 
-function isMajorMinorUpdate(before: IVersion, after: IVersion): boolean {
-    return before.major < after.major || before.minor < after.minor;
-}
-
 export class UpdateContribution extends Disposable implements IWorkbenchContribution {
     static readonly ID = 'workbench.contrib.update.status';
 
-    private state: UpdateState;
     private readonly badgeDisposable = this._register(new MutableDisposable());
     private updateStateContextKey: IContextKey<string>;
-    private majorMinorUpdateAvailableContextKey: IContextKey<boolean>;
 
     constructor(
-        @IStorageService storageService: IStorageService,
-        @IInstantiationService
-        private readonly instantiationService: IInstantiationService,
         @IDialogService private readonly dialogService: IDialogService,
         @IUpdateService private readonly updateService: IUpdateService,
         @IActivityService private readonly activityService: IActivityService,
@@ -190,9 +128,7 @@ export class UpdateContribution extends Disposable implements IWorkbenchContribu
         @IHostService private readonly hostService: IHostService
     ) {
         super();
-        this.state = updateService.state;
         this.updateStateContextKey = CONTEXT_UPDATE_STATE.bindTo(contextKeyService);
-        this.majorMinorUpdateAvailableContextKey = MAJOR_MINOR_UPDATE_AVAILABLE.bindTo(contextKeyService);
 
         this._register(updateService.onStateChange(this.onUpdateStateChange.bind(this)));
 
@@ -207,55 +143,23 @@ export class UpdateContribution extends Disposable implements IWorkbenchContribu
 
         this.onUpdateStateChange(this.updateService.state)?.catch(onUnexpectedError);
 
-        /*
-		The `update/lastKnownVersion` and `update/updateNotificationTime` storage keys are used in
-		combination to figure out when to show a message to the user that he should update.
-
-		This message should appear if the user has received an update notification but hasn't
-		updated since 5 days.
-		*/
-
-        const currentVersion = this.productService.commit;
-        const lastKnownVersion = storageService.get('update/lastKnownVersion', StorageScope.APPLICATION);
-
-        // if current version != stored version, clear both fields
-        if (currentVersion !== lastKnownVersion) {
-            storageService.remove('update/lastKnownVersion', StorageScope.APPLICATION);
-            storageService.remove('update/updateNotificationTime', StorageScope.APPLICATION);
-        }
-
         this.registerGlobalActivityActions();
     }
 
     private async onUpdateStateChange(state: UpdateState): Promise<void> {
         this.updateStateContextKey.set(state.type);
 
-        switch (state.type) {
-            case StateType.Idle:
-                // Themed dialog shown from the last focused window; the windowless macOS case is handled by the main process.
-                if (state.notAvailable && !state.error && (await this.hostService.hadLastFocus())) {
-                    this.dialogService
-                        .info(nls.localize('noUpdatesAvailable', 'There are currently no updates available.'))
-                        ?.catch(onUnexpectedError);
-                }
-                break;
-
-            case StateType.Ready: {
-                const productVersion = state.update.productVersion;
-                if (productVersion) {
-                    const currentVersion = tryParseVersion(this.productService.version);
-                    const nextVersion = tryParseVersion(productVersion);
-                    this.majorMinorUpdateAvailableContextKey.set(
-                        Boolean(currentVersion && nextVersion && isMajorMinorUpdate(currentVersion, nextVersion))
-                    );
-                }
-                break;
-            }
-        }
-
         this.updateBadge(state);
-
-        this.state = state;
+        if (
+            state.type === StateType.Idle &&
+            state.notAvailable &&
+            !state.error &&
+            (await this.hostService.hadLastFocus())
+        ) {
+            await this.dialogService.info(
+                nls.localize('noUpdatesAvailable', 'There are currently no updates available.')
+            );
+        }
     }
 
     private updateBadge(state: UpdateState): void {
@@ -301,35 +205,9 @@ export class UpdateContribution extends Disposable implements IWorkbenchContribu
         CommandsRegistry.registerCommand('update.updating', () => {});
         CommandsRegistry.registerCommand('update.cancelling', () => {});
         CommandsRegistry.registerCommand('update.restart', () => this.updateService.quitAndInstall());
-        CommandsRegistry.registerCommand('_update.state', () => {
-            return this.state;
-        });
+        CommandsRegistry.registerCommand('_update.state', () => this.updateService.state);
 
         appendUpdateMenuItems(MenuId.GlobalActivity, '7_update');
-
-        if (this.productService.quality === 'stable') {
-            CommandsRegistry.registerCommand('update.showUpdateReleaseNotes', () => {
-                if (this.updateService.state.type !== StateType.Ready) {
-                    return;
-                }
-
-                const productVersion = this.updateService.state.update.productVersion;
-                if (productVersion) {
-                    this.instantiationService
-                        .invokeFunction((accessor) => showReleaseNotes(accessor, productVersion))
-                        ?.catch(onUnexpectedError);
-                }
-            });
-            MenuRegistry.appendMenuItem(MenuId.GlobalActivity, {
-                group: '7_update',
-                order: 1,
-                command: {
-                    id: 'update.showUpdateReleaseNotes',
-                    title: nls.localize('showUpdateReleaseNotes', 'Show Update Release Notes')
-                },
-                when: ContextKeyExpr.and(CONTEXT_UPDATE_STATE.isEqualTo(StateType.Ready), MAJOR_MINOR_UPDATE_AVAILABLE)
-            });
-        }
     }
 }
 

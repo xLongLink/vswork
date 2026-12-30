@@ -269,7 +269,6 @@ suite('UpdateTooltip', () => {
             [
                 { className: 'copy-version-button', display: '', tabIndex: 0 },
                 { className: 'copy-version-button', display: '', tabIndex: 0 },
-                { className: 'release-notes-button', display: '', tabIndex: 0 },
                 { className: 'action-button', display: 'none', tabIndex: -1 }
             ]
         );

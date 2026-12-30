@@ -93,7 +93,6 @@ import {
     SYNC_VIEW_CONTAINER_ID,
     SYNC_VIEW_ICON
 } from '../../../services/userDataSync/common/userDataSync.js';
-import { IWorkbenchIssueService } from '../../issue/common/issue.js';
 import { ctxIsMergeResultEditor, ctxMergeBaseUri } from '../../mergeEditor/common/mergeEditor.js';
 import { UserDataSyncDataViews } from './userDataSyncViews.js';
 
@@ -181,9 +180,7 @@ export class UserDataSyncWorkbenchContribution extends Disposable implements IWo
         @IUserDataSyncStoreManagementService
         private readonly userDataSyncStoreManagementService: IUserDataSyncStoreManagementService,
         @IHostService private readonly hostService: IHostService,
-        @ICommandService private readonly commandService: ICommandService,
-        @IWorkbenchIssueService
-        private readonly workbenchIssueService: IWorkbenchIssueService
+        @ICommandService private readonly commandService: ICommandService
     ) {
         super();
 
@@ -475,7 +472,7 @@ export class UserDataSyncWorkbenchContribution extends Disposable implements IWo
                             toAction({
                                 id: 'Report Issue',
                                 label: localize('report issue', 'Report Issue'),
-                                run: () => this.workbenchIssueService.openReporter()
+                                run: () => this.commandService.executeCommand('workbench.action.openIssueReporter')
                             })
                         ]
                     }

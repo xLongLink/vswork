@@ -30,7 +30,6 @@ import {
     Updating
 } from '@vswork/platform/update/common/update.js';
 
-import { ShowCurrentReleaseNotesActionId } from '../common/update.js';
 import {
     computeDownloadSpeed,
     computeDownloadTimeRemaining,
@@ -77,11 +76,7 @@ export class UpdateTooltip extends Disposable {
     private readonly messageNode: HTMLElement;
 
     // Button bar
-    private readonly buttonBar: HTMLElement;
-    private readonly releaseNotesButton: HTMLButtonElement;
     private readonly actionButton: HTMLButtonElement;
-
-    private releaseNotesVersion: string | undefined;
 
     constructor(
         @IClipboardService private readonly clipboardService: IClipboardService,
@@ -140,20 +135,7 @@ export class UpdateTooltip extends Disposable {
         // State-specific message
         this.messageNode = dom.append(this.domNode, dom.$('.state-message'));
 
-        // Button bar
-        this.buttonBar = dom.append(this.domNode, dom.$('.button-bar'));
-
-        this.releaseNotesButton = dom.append(this.buttonBar, dom.$<HTMLButtonElement>('button.release-notes-button'));
-        this.releaseNotesButton.textContent = localize('updateTooltip.viewReleaseNotes', 'Release Notes');
-        this._register(
-            dom.addDisposableListener(this.releaseNotesButton, 'click', () => {
-                if (this.releaseNotesVersion) {
-                    this.runCommandAndClose(ShowCurrentReleaseNotesActionId, this.releaseNotesVersion);
-                }
-            })
-        );
-
-        this.actionButton = dom.append(this.buttonBar, dom.$<HTMLButtonElement>('button.action-button'));
+        this.actionButton = dom.append(this.domNode, dom.$<HTMLButtonElement>('button.action-button'));
         this._register(
             dom.addDisposableListener(this.actionButton, 'click', () => {
                 const commandId = this.actionButton.dataset.commandId;
@@ -199,7 +181,6 @@ export class UpdateTooltip extends Disposable {
         this.actionButton.style.display = 'none';
         this.actionButton.tabIndex = -1;
         this.actionButton.dataset.commandId = '';
-        this.releaseNotesButton.style.marginRight = '';
     }
 
     public renderState(state: State) {
@@ -487,13 +468,6 @@ export class UpdateTooltip extends Disposable {
         } else {
             this.releaseDateNode.style.display = 'none';
         }
-
-        // Release notes button
-        this.releaseNotesVersion = version ?? this.productService.version;
-        this.releaseNotesButton.style.display = this.releaseNotesVersion ? '' : 'none';
-        this.releaseNotesButton.tabIndex = this.releaseNotesVersion ? 0 : -1;
-        this.releaseNotesButton.style.marginRight = this.releaseNotesVersion ? 'auto' : '';
-        this.buttonBar.style.display = this.releaseNotesVersion ? '' : 'none';
     }
 
     private renderActionButton(label: string, commandId: string) {
@@ -544,8 +518,8 @@ export class UpdateTooltip extends Disposable {
         return { label, copyValue, copyButton };
     }
 
-    private runCommandAndClose(command: string, ...args: unknown[]) {
-        this.commandService.executeCommand(command, ...args)?.catch(onUnexpectedError);
+    private runCommandAndClose(command: string) {
+        this.commandService.executeCommand(command)?.catch(onUnexpectedError);
         this.hoverService.hideHover(true);
     }
 }

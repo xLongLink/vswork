@@ -5,6 +5,7 @@
 
 import { isString } from '@vswork/core/common/types.js';
 import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { localize } from '@vswork/core/nls.js';
 import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
 import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
@@ -30,12 +31,9 @@ CommandsRegistry.registerCommand(
     }
 );
 
-CommandsRegistry.registerCommand('_remoteCLI.getSystemStatus', function (accessor: ServicesAccessor): Promise<
-    string | undefined
-> {
-    const commandService = accessor.get(ICommandService);
-    return commandService.executeCommand<string>('_issues.getSystemStatus');
-});
+CommandsRegistry.registerCommand('_remoteCLI.getSystemStatus', () =>
+    localize('statusUnsupported', 'The --status argument is not yet supported in browsers.')
+);
 
 CommandsRegistry.registerCommand('_remoteCLI.setClipboard', function (accessor: ServicesAccessor, content: string) {
     return accessor.get(IClipboardService).writeText(content);

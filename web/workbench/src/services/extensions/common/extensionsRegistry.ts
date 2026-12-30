@@ -464,14 +464,6 @@ export const schema: IJSONSchema = {
                         )
                     },
                     {
-                        label: 'onIssueReporterOpened',
-                        body: 'onIssueReporterOpened',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onIssueReporterOpened',
-                            'An activation event emitted when the issue reporter is opened.'
-                        )
-                    },
-                    {
                         label: 'onTerminal',
                         body: 'onTerminal:{1:shellType}',
                         description: nls.localize(

@@ -8,19 +8,13 @@ import { Emitter, Event } from '@vswork/core/common/event.js';
 import { Disposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { scopesMatch } from '@vswork/core/common/oauth.js';
 import { localize } from '@vswork/core/nls.js';
-import { COPILOT_INTEGRATION_ID } from '@vswork/platform/endpoint/common/licenseAgreement.js';
-import {
-    deriveGitHubEndpoints,
-    GITHUB_DOT_COM_COPILOT_API_BASE_URI,
-    normalizeReadApiBaseUri
-} from '@vswork/platform/github/common/githubEndpoints.js';
+import { deriveGitHubEndpoints, normalizeReadApiBaseUri } from '@vswork/platform/github/common/githubEndpoints.js';
 import {
     GitHubAuthorizationContext,
     GitHubClientOptions,
     GitHubCredentialChange,
     GitHubRequestError
 } from '@vswork/platform/github/common/githubTypes.js';
-import { MissionControlClientOptions } from '@vswork/platform/github/common/missionControl/missionControlClient.js';
 import { IGitHubCredentialBroker } from '@vswork/platform/github/common/remote/ipc.js';
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 
@@ -156,8 +150,7 @@ export class WorkbenchGitHubCredentialProvider extends Disposable implements IGi
         return {
             authorization: toGitHubAuthorizationContext(authorization.providerId, session),
             apiBaseUri: endpoints.apiBaseUri,
-            graphQlUri: endpoints.graphQlUri,
-            missionControl: getWorkbenchMissionControlOptions(authorization.providerId, endpoints.enterpriseHost)
+            graphQlUri: endpoints.graphQlUri
         };
     }
 
@@ -192,20 +185,3 @@ function sessionGrant(session: AuthenticationSession): IGitHubSessionGrant {
 }
 
 registerSingleton(IGitHubCredentialBroker, WorkbenchGitHubCredentialProvider, InstantiationType.Delayed);
-
-export function getWorkbenchMissionControlOptions(
-    providerId: string,
-    enterpriseHost: string | undefined
-): MissionControlClientOptions | undefined {
-    return providerId === 'github' && enterpriseHost === undefined
-        ? {
-              endpoint: {
-                  apiBaseUri: `${GITHUB_DOT_COM_COPILOT_API_BASE_URI}/agents`,
-                  feedApiBaseUri: `${deriveGitHubEndpoints(undefined).apiBaseUri}/cmc_internal/api/agents`,
-                  identityApiBaseUri: `${deriveGitHubEndpoints(undefined).apiBaseUri}/cmc_internal/api/agents`,
-                  portsApiBaseUri: `${deriveGitHubEndpoints(undefined).apiBaseUri}/cmc_internal/api/agents`,
-                  integrationId: COPILOT_INTEGRATION_ID
-              }
-          }
-        : undefined;
-}

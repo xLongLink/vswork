@@ -49,10 +49,9 @@ import sinon from 'sinon';
 
 import { SASH_GRIPPERS_HIDDEN_ATTRIBUTE, SashGrippersController } from '../../../../src/contrib/sash/browser/sash.js';
 import { WebviewThemeDataProvider } from '../../../../src/contrib/webview/browser/themeing.js';
-import { IWebviewService, WebviewOptions } from '../../../../src/contrib/webview/browser/webview.js';
+import { WebviewOptions } from '../../../../src/contrib/webview/browser/webview.js';
 import { WebviewElement } from '../../../../src/contrib/webview/browser/webviewElement.js';
 import { FromWebviewMessage, ToWebviewMessage } from '../../../../src/contrib/webview/browser/webviewMessages.js';
-import { WebviewUnattendedRestartParticipant } from '../../../../src/contrib/webview/browser/webviewUnattendedRestart.js';
 import {
     asWebviewUri,
     WebviewMouseActivity,
@@ -60,7 +59,6 @@ import {
     webviewRootResourceAuthority
 } from '../../../../src/contrib/webview/common/webview.js';
 import { IWorkbenchEnvironmentService } from '../../../../src/services/environment/common/environmentService.js';
-import { UnattendedRestartService } from '../../../../src/services/lifecycle/common/unattendedRestart.js';
 import {
     IRemoteAgentConnection,
     IRemoteAgentService
@@ -87,30 +85,6 @@ suite('WebviewElement', () => {
             },
             { standard: false, delegated: true }
         );
-    });
-
-    test('restorable retained editors do not block unattended restarts but other retained webviews do', async () => {
-        const restorable = await createWebview(undefined, 'browser', true, mainWindow, undefined, {
-            retainContextWhenHidden: true,
-            canRestoreOnRestart: true
-        });
-        const retained = await createWebview(undefined, 'browser', true, mainWindow, undefined, {
-            retainContextWhenHidden: true
-        });
-        const regular = await createWebview();
-        const webviews = new Set([restorable.webview, regular.webview]);
-        const service = new UnattendedRestartService(store.add(new NullLogService()));
-        store.add(new WebviewUnattendedRestartParticipant(service, upcastPartial<IWebviewService>({ webviews })));
-        const results = [await service.canRestartUnattended()];
-        webviews.add(retained.webview);
-        results.push(await service.canRestartUnattended());
-        webviews.delete(retained.webview);
-        results.push(await service.canRestartUnattended());
-        assert.deepStrictEqual(results, [
-            { blockers: [] },
-            { blockers: ['webview.retainedContext'] },
-            { blockers: [] }
-        ]);
     });
 
     async function createWebview(

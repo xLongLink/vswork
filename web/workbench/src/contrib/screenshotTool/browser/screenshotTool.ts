@@ -28,7 +28,6 @@ export const IScreenshotToolService = createDecorator<IScreenshotToolService>('s
 /** A screenshot entry point, as reported in telemetry. */
 export const enum ScreenshotToolEntryPoint {
     ChatAddContext = 'chatAddContext',
-    IssueReporter = 'issueReporter',
     BrowserScreenshot = 'browserScreenshot',
     BrowserAreaScreenshot = 'browserAreaScreenshot',
     BrowserFullPageScreenshot = 'browserFullPageScreenshot',
@@ -43,8 +42,7 @@ export type ScreenshotToolOutcome = 'attached' | 'cancelled' | 'failed';
 
 /** Where an attached screenshot was edited, as reported in telemetry. */
 export const enum ScreenshotToolSurface {
-    Chat = 'chat',
-    IssueReporter = 'issueReporter'
+    Chat = 'chat'
 }
 
 export interface IScreenshotToolImage {

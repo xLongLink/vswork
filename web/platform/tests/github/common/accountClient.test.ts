@@ -73,14 +73,10 @@ suite('GitHub account client', () => {
                 domains: [
                     'actions',
                     'authorization',
-                    'automations',
                     'checks',
-                    'connectors',
                     'content',
-                    'environments',
                     'gist',
                     'issues',
-                    'missionControlModels',
                     'notifications',
                     'onDidChangeCredentials',
                     'onDidInvalidate',
@@ -89,7 +85,6 @@ suite('GitHub account client', () => {
                     'repositories',
                     'reviews',
                     'search',
-                    'tasks',
                     'users'
                 ],
                 runs: { total_count: 0, workflow_runs: [] },
@@ -131,13 +126,7 @@ suite('GitHub account client', () => {
         const client = store.add(
             new AccountClient(
                 authorization,
-                {
-                    rest: provider,
-                    graphql: provider,
-                    rawContent: provider,
-                    missionControl: provider,
-                    connectors: provider
-                },
+                { rest: provider, graphql: provider, rawContent: provider },
                 toDisposable(() => {})
             )
         );
@@ -146,7 +135,6 @@ suite('GitHub account client', () => {
         const operations = [
             { domain: 'actions', run: () => client.actions.listRuns(repository, cancellationToken(), options) },
             { domain: 'checks', run: () => client.checks.listRuns(repository, 'main', cancellationToken(), options) },
-            { domain: 'connectors', run: () => client.connectors.getCatalog(cancellationToken(), options) },
             {
                 domain: 'content',
                 run: () => client.content.resolveRef(repository, 'main', cancellationToken(), options)
@@ -163,10 +151,6 @@ suite('GitHub account client', () => {
             { domain: 'reviews', run: () => client.reviews.list(repository, 1, cancellationToken(), options) },
             { domain: 'search', run: () => client.search.repositories('query', cancellationToken(), options) },
             { domain: 'users', run: () => client.users.getAuthenticated(cancellationToken(), options) },
-            { domain: 'automations', run: () => client.automations.list(repository, cancellationToken(), options) },
-            { domain: 'environments', run: () => client.environments.list(cancellationToken(), options) },
-            { domain: 'models', run: () => client.missionControlModels.list(cancellationToken(), options) },
-            { domain: 'tasks', run: () => client.tasks.list(cancellationToken(), options) },
             { domain: 'reviews', run: () => client.reviews.listThreadSummaries('PR_1', cancellationToken(), options) },
             {
                 domain: 'content',
@@ -200,7 +184,7 @@ suite('GitHub account client', () => {
         const client = store.add(
             new AccountClient(
                 authorization,
-                { rest: provider, graphql: provider, rawContent: provider, missionControl: provider },
+                { rest: provider, graphql: provider, rawContent: provider },
                 toDisposable(() => {})
             )
         );
@@ -280,20 +264,6 @@ suite('GitHub account client', () => {
             dispatched
         );
         await assert.rejects(
-            client.tasks.list(cancellationToken(), {
-                ...options,
-                query: { page: 2, q: 'work', artifact_state: ['open', 'draft'] }
-            }),
-            dispatched
-        );
-        await assert.rejects(
-            client.environments.reconnect('environment', 'client', cancellationToken(), {
-                ...options,
-                query: { session_id: 'session' }
-            }),
-            dispatched
-        );
-        await assert.rejects(
             client.issues.createLabel(repository, { name: 'label' }, cancellationToken(), options),
             dispatched
         );
@@ -323,18 +293,12 @@ suite('GitHub account client', () => {
                 { path: '/', body: { pullRequestId: 'PR_1', first: 2, commentsFirst: 1 }, options },
                 { path: '/', body: { first: 2, after: 'next', query: 'is:pr repo:o/r assignee:@me' }, options },
                 { path: '/', body: { owner: 'o', repo: 'r' }, options },
-                { path: '/tasks?page=2&q=work&artifact_state=open&artifact_state=draft', body: undefined, options },
-                {
-                    path: '/environments/environment/reconnect?session_id=session&client_id=client',
-                    body: undefined,
-                    options
-                },
                 { path: '/repos/o/r/labels', body: { name: 'label' }, options }
             ]
         );
     });
 
-    test('single-page REST, GraphQL, and Mission Control reads preserve results and request options', async () => {
+    test('single-page REST and GraphQL reads preserve results and request options', async () => {
         const connection = { nodes: [null], pageInfo: { endCursor: null, hasNextPage: false } };
         const requestOptions: ApiRequestOptions = {
             caller: 'test.single-page',
@@ -351,27 +315,21 @@ suite('GitHub account client', () => {
                 ): Promise<ApiResponse<T | void>> =>
                     asPromise(() => {
                         requests.push(request);
-                        const data =
-                            request.path === '/'
-                                ? { data: { node: { reviewThreads: connection } } }
-                                : request.path === '/tasks'
-                                  ? '{"tasks":[]}'
-                                  : [];
+                        const data = request.path === '/' ? { data: { node: { reviewThreads: connection } } } : [];
                         return { data: parser?.(data), status: 200 };
                     })
             };
             const client = store.add(
                 new AccountClient(
                     authorization,
-                    { rest: provider, graphql: provider, missionControl: provider },
+                    { rest: provider, graphql: provider },
                     toDisposable(() => {})
                 )
             );
             const options = { ...requestOptions, maxPages };
             const results = [
                 await client.users.listEmails(cancellationToken(), options),
-                await client.reviews.listThreadSummaries('PR_1', cancellationToken(), options),
-                await client.tasks.list(cancellationToken(), options)
+                await client.reviews.listThreadSummaries('PR_1', cancellationToken(), options)
             ];
             assert.deepStrictEqual(
                 {
@@ -383,11 +341,10 @@ suite('GitHub account client', () => {
                     }))
                 },
                 {
-                    results: [[], connection, { data: { tasks: [] }, nextLink: undefined, serverDate: undefined }],
+                    results: [[], connection],
                     requests: [
                         { path: '/user/emails', domain: 'users', options: requestOptions },
-                        { path: '/', domain: 'reviews', options: requestOptions },
-                        { path: '/tasks', domain: 'tasks', options: requestOptions }
+                        { path: '/', domain: 'reviews', options: requestOptions }
                     ]
                 }
             );
@@ -405,7 +362,7 @@ suite('GitHub account client', () => {
         const client = store.add(
             new AccountClient(
                 authorization,
-                { rest: provider, graphql: provider, missionControl: provider },
+                { rest: provider, graphql: provider },
                 toDisposable(() => {})
             )
         );
@@ -415,7 +372,6 @@ suite('GitHub account client', () => {
             const expected = maxPages === undefined ? dispatched : { kind: 'validation' };
             await assert.rejects(client.users.listEmails(cancellationToken(), options), expected);
             await assert.rejects(client.reviews.listThreadSummaries('PR_1', cancellationToken(), options), expected);
-            await assert.rejects(client.tasks.list(cancellationToken(), options), expected);
         }
     });
 });

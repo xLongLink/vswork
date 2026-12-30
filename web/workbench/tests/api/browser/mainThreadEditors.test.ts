@@ -64,10 +64,6 @@ import { SerializableObjectWithBuffers } from '../../../src/services/extensions/
 import { IFilesConfigurationService } from '../../../src/services/filesConfiguration/common/filesConfigurationService.js';
 import { LabelService } from '../../../src/services/label/common/labelService.js';
 import { ILifecycleService } from '../../../src/services/lifecycle/common/lifecycle.js';
-import {
-    IUnattendedRestartService,
-    UnattendedRestartService
-} from '../../../src/services/lifecycle/common/unattendedRestart.js';
 import { IPaneCompositePartService } from '../../../src/services/panecomposite/browser/panecomposite.js';
 import { ITextFileService } from '../../../src/services/textfile/common/textfiles.js';
 import {
@@ -154,7 +150,6 @@ suite('MainThreadEditors', () => {
         services.set(ITreeSitterLibraryService, new TestTreeSitterLibraryService());
         services.set(IEditorService, disposables.add(new TestEditorService()));
         services.set(ILifecycleService, new TestLifecycleService());
-        services.set(IUnattendedRestartService, new UnattendedRestartService(new NullLogService()));
         services.set(IWorkingCopyService, new TestWorkingCopyService());
         services.set(IEditorGroupsService, new TestEditorGroupsService());
         services.set(IClipboardService, new TestClipboardService());

@@ -72,7 +72,6 @@ import { TerminalMainContribution } from './terminalMainContribution.js';
 import { setupTerminalMenus } from './terminalMenus.js';
 import { TerminalProfileService } from './terminalProfileService.js';
 import { TerminalService } from './terminalService.js';
-import { TerminalUnattendedRestartParticipant } from './terminalUnattendedRestart.js';
 import { TerminalViewPane } from './terminalView.js';
 
 // Register services
@@ -92,11 +91,6 @@ registerWorkbenchContribution2(TerminalMainContribution.ID, TerminalMainContribu
 registerWorkbenchContribution2(
     RemoteTerminalBackendContribution.ID,
     RemoteTerminalBackendContribution,
-    WorkbenchPhase.AfterRestored
-);
-registerWorkbenchContribution2(
-    TerminalUnattendedRestartParticipant.ID,
-    TerminalUnattendedRestartParticipant,
     WorkbenchPhase.AfterRestored
 );
 registerWorkbenchContribution2(

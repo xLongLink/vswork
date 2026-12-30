@@ -484,11 +484,9 @@ class IssueReporterItem extends HelpItemBase {
         );
     }
 
-    protected async takeAction(extensionDescription: IExtensionDescription, url: string): Promise<void> {
+    protected async takeAction(_extensionDescription: IExtensionDescription, url: string): Promise<void> {
         if (!url) {
-            await this.commandService.executeCommand('workbench.action.openIssueReporter', [
-                extensionDescription.identifier.value
-            ]);
+            await this.commandService.executeCommand('workbench.action.openIssueReporter');
         } else {
             await this.openerService.open(URI.parse(url));
         }

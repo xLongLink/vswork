@@ -28,11 +28,6 @@ import {
     GitHubRequestTimeoutError,
     GitHubResponseMetadata
 } from './githubTypes.js';
-import {
-    isRetryableMissionControlError,
-    missionControlRetryDelay,
-    parseMissionControlError
-} from './missionControl/missionControlError.js';
 import { IInFlightOperation, OperationWaiters } from './operationWaiters.js';
 import { RequestQueue, RequestQueueOptions } from './requestQueue.js';
 import { cancelResponseBody, parseResponseJson, readBoundedResponse } from './responseReader.js';
@@ -136,8 +131,6 @@ export interface GitHubRestRequest extends GitHubRequestOptions {
     /** Null omits the GitHub REST default for APIs with a different version contract. */
     readonly apiVersion?: string | null;
     readonly integrationId?: string;
-    /** Mission Control cooldowns are independent of GitHub REST quota buckets. */
-    readonly rateLimitResource?: 'agents' | 'agents:sandbox' | 'agents:token_mint';
     readonly representationVersion?: number;
     readonly etag?: boolean;
     readonly unconditional?: boolean;
@@ -458,10 +451,7 @@ export class GitHubTransport extends Disposable implements IGitHubTransport {
                 created.waiters.setBlockedUntil(
                     this._queue.isPending(controller.token)
                         ? this._scheduler.now() +
-                              this._rateLimits.getRequestDelay(
-                                  account,
-                                  request.rateLimitResource ?? getGitHubRestResource(finalUrl)
-                              )
+                              this._rateLimits.getRequestDelay(account, getGitHubRestResource(finalUrl))
                         : 0
                 );
             const cooldownListener =
@@ -1129,11 +1119,9 @@ export class GitHubTransport extends Disposable implements IGitHubTransport {
         const priority =
             request.priority ?? (request.method === 'GET' || request.method === 'HEAD' ? 'interactive' : 'mutation');
         const operation = `${request.method} ${formatRequestUrl(request.url)}`;
-        const resource =
-            request.rateLimitResource ??
-            getGitHubRestResource(
-                request.followRedirects === false ? request.url : (this._redirects.get(request.url) ?? request.url)
-            );
+        const resource = getGitHubRestResource(
+            request.followRedirects === false ? request.url : (this._redirects.get(request.url) ?? request.url)
+        );
         return this._logRequest('REST', operation, account, priority, cancellationToken, () =>
             this._enqueueWithRateLimit(
                 account,
@@ -1172,9 +1160,7 @@ export class GitHubTransport extends Disposable implements IGitHubTransport {
                             body: request.bodyText,
                             cancellationToken,
                             redirect: 'manual',
-                            ...(account.kind === 'anonymous' ||
-                            account.kind === 'bootstrap' ||
-                            request.rateLimitResource?.startsWith('agents')
+                            ...(account.kind === 'anonymous' || account.kind === 'bootstrap'
                                 ? ({ credentials: 'omit', referrerPolicy: 'no-referrer' } as const)
                                 : {})
                         },
@@ -1194,10 +1180,7 @@ export class GitHubTransport extends Disposable implements IGitHubTransport {
                     const metadata = this._responseMetadata(response);
                     const noStore = /\bno-store\b/i.test(response.headers.get('cache-control') ?? '');
                     const finalCacheKey = this._restCacheKey(account, request, finalUrl);
-                    this._logRateLimit(
-                        account,
-                        request.rateLimitResource ?? response.headers.get('x-ratelimit-resource') ?? resource
-                    );
+                    this._logRateLimit(account, response.headers.get('x-ratelimit-resource') ?? resource);
                     if (response.status === 304) {
                         if (!cached) {
                             throw new GitHubRequestError(
@@ -1370,7 +1353,7 @@ export class GitHubTransport extends Disposable implements IGitHubTransport {
                           account,
                           response,
                           init.cancellationToken,
-                          request.rateLimitResource ?? getGitHubRestResource(response.url || url),
+                          getGitHubRestResource(response.url || url),
                           request.maximumResponseBytes
                       )
             };
@@ -1378,7 +1361,7 @@ export class GitHubTransport extends Disposable implements IGitHubTransport {
         for (let redirectCount = 0; redirectCount <= maximumRedirects; redirectCount++) {
             const result = await this._fetchWithRetry(
                 account,
-                request.rateLimitResource ?? getGitHubRestResource(url),
+                getGitHubRestResource(url),
                 url,
                 init,
                 (request.method === 'GET' || request.method === 'HEAD') && request.retry !== false,
@@ -1399,7 +1382,7 @@ export class GitHubTransport extends Disposable implements IGitHubTransport {
                 }
                 const followed = await this._fetchWithRetry(
                     account,
-                    request.rateLimitResource ?? getGitHubRestResource(url),
+                    getGitHubRestResource(url),
                     url,
                     { ...init, headers, redirect: 'follow', credentials: 'omit', referrerPolicy: 'no-referrer' },
                     request.retry !== false,
@@ -1523,44 +1506,23 @@ export class GitHubTransport extends Disposable implements IGitHubTransport {
                     }
                     throw error;
                 }
-                const agents = resource.startsWith('agents');
-                if (!agents) {
-                    this._updateRateLimits(account, response, resource);
-                }
-                const result =
-                    agents && (response.status >= 500 || response.status === 408)
-                        ? await readResponse(response)
-                        : undefined;
-                const code = result ? parseMissionControlError(result.body).code : undefined;
-                if (result && !isRetryableMissionControlError(response.status, code)) {
-                    return result;
-                }
+                this._rateLimits.updateFromResponse(account, response, undefined, resource);
                 if (
                     retry &&
                     attempt === 0 &&
-                    (response.status >= 500 || (agents && response.status === 408)) &&
+                    response.status >= 500 &&
                     this._rateLimits.getRequestDelay(account, resource) === 0
                 ) {
-                    if (!result && response.body) {
+                    if (response.body) {
                         cancelResponseBody(response.body, this._logService);
                     }
                     this._logService?.debug(
                         `[GitHubTransport] Retrying ${formatRequestUrl(url)} after HTTP ${response.status}`
                     );
-                    await schedulerDelay(
-                        this._scheduler,
-                        agents
-                            ? missionControlRetryDelay(
-                                  code,
-                                  parseRetryAfter(response.headers.get('retry-after'), this._scheduler.now()),
-                                  1
-                              )
-                            : 100 + this._scheduler.jitter(200),
-                        init.cancellationToken
-                    );
+                    await schedulerDelay(this._scheduler, 100 + this._scheduler.jitter(200), init.cancellationToken);
                     continue;
                 }
-                return result ?? (await readResponse(response));
+                return await readResponse(response);
             } catch (error) {
                 if (init.cancellationToken.isCancellationRequested) {
                     throw new CancellationError();
@@ -1573,13 +1535,7 @@ export class GitHubTransport extends Disposable implements IGitHubTransport {
                     this._logService?.debug(
                         `[GitHubTransport] Retrying ${formatRequestUrl(url)} after a network failure`
                     );
-                    await schedulerDelay(
-                        this._scheduler,
-                        resource.startsWith('agents')
-                            ? missionControlRetryDelay(undefined, undefined, 1)
-                            : 100 + this._scheduler.jitter(200),
-                        init.cancellationToken
-                    );
+                    await schedulerDelay(this._scheduler, 100 + this._scheduler.jitter(200), init.cancellationToken);
                 } else {
                     break;
                 }
@@ -1604,18 +1560,13 @@ export class GitHubTransport extends Disposable implements IGitHubTransport {
             response,
             Math.min(maximumBytes, this._options.maximumResponseBytes),
             cancellationToken
-        ).catch((error) => {
-            if (resource.startsWith('agents')) {
-                this._updateRateLimits(account, response, resource);
-            }
-            throw error;
-        });
+        );
         CancellationToken.throwIfCanceled(cancellationToken);
         const body = new TextDecoder().decode(result.bytes);
         if (response.status === 403 && classifyHttpError(response, body) === 'rateLimit') {
             this._telemetry?.record('rateLimitedResponses');
         }
-        this._updateRateLimits(account, response, resource, body);
+        this._rateLimits.updateFromResponse(account, response, body, resource);
         if (result.truncated && response.ok) {
             throw new GitHubRequestError(
                 'GitHub response exceeded its byte limit',
@@ -1624,14 +1575,6 @@ export class GitHubTransport extends Disposable implements IGitHubTransport {
             );
         }
         return body;
-    }
-
-    private _updateRateLimits(account: RequestAccount, response: Response, resource: string, body?: string): void {
-        if (resource.startsWith('agents')) {
-            this._rateLimits.updateFromAgentsResponse(account, response, body);
-        } else {
-            this._rateLimits.updateFromResponse(account, response, body, resource);
-        }
     }
 
     private _deadline(options: RequestOptions, timeout = this._options.requestTimeout): number {
@@ -1660,7 +1603,6 @@ export class GitHubTransport extends Disposable implements IGitHubTransport {
             request.accept ?? 'application/vnd.github+json',
             request.apiVersion === null ? '' : (request.apiVersion ?? defaultApiVersion),
             request.integrationId ?? '',
-            request.rateLimitResource ?? '',
             request.responseBody ?? 'json',
             request.representationVersion ?? 1,
             request.maximumResponseBytes ?? this._options.maximumResponseBytes
@@ -1796,7 +1738,6 @@ function isRepositoryRead(request: GitHubRestTextRequest): boolean {
         request.bodyText === undefined &&
         request.followRedirects !== false &&
         request.onDidDispatch === undefined &&
-        !request.rateLimitResource?.startsWith('agents') &&
         /^\/(?:api\/v3\/)?(?:repos\/[^/]+\/[^/]+|repositories\/[0-9]+)(?:\/|$)/.test(new URL(request.url).pathname)
     );
 }
