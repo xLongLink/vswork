@@ -18,6 +18,7 @@
 		"lib": [
 			"ES2024",
 			"ESNext.Disposable",
+			"ESNext.TypedArrays",
 			"DOM",
 			"DOM.Iterable",
 			"WebWorker.ImportScripts"

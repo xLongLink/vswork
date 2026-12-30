@@ -8,12 +8,10 @@ import * as fs from 'fs';
 import { tmpdir } from 'os';
 
 import { createCancelablePromise } from '../../../src/common/async.js';
-import { VSBuffer } from '../../../src/common/buffer.js';
 import { CancellationTokenSource } from '../../../src/common/cancellation.js';
 import { isCancellationError } from '../../../src/common/errors.js';
 import { FileAccess } from '../../../src/common/network.js';
 import * as path from '../../../src/common/path.js';
-import { createZip } from '../../../src/common/zip.js';
 import { Promises } from '../../../src/node/pfs.js';
 import { buffer, extract, validateZip, zip } from '../../../src/node/zip.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '../../common/utils.js';
@@ -26,28 +24,17 @@ suite('Zip', () => {
         const testDir = getRandomTestPath(tmpdir(), 'vsctests', 'zip');
         await fs.promises.mkdir(testDir, { recursive: true });
         try {
-            const files = [
-                {
-                    path: 'generated-image-1.png',
-                    contents: VSBuffer.wrap(Uint8Array.from({ length: 256 }, (_, index) => index))
-                },
-                { path: 'images/\u00e9.jpeg', contents: VSBuffer.fromString('original image bytes') },
-                { path: 'empty.webp', contents: VSBuffer.alloc(0) }
-            ];
-            const archive = path.join(testDir, 'images.zip');
-            const output = path.join(testDir, 'extracted');
-            await fs.promises.writeFile(archive, createZip(files).buffer);
-            await createCancelablePromise((token) => extract(archive, output, {}, token));
-            const extracted = await Promise.all(
-                files.map(async (file) => ({
-                    path: file.path,
-                    contents: [...(await fs.promises.readFile(path.join(output, file.path)))]
-                }))
-            );
+            const archive = FileAccess.asFileUri('vs/base/test/node/zip/fixtures/images.zip').fsPath;
+            await createCancelablePromise((token) => extract(archive, testDir, {}, token));
             assert.deepStrictEqual(
-                extracted,
-                files.map((file) => ({ path: file.path, contents: [...file.contents.buffer] }))
+                await fs.promises.readFile(path.join(testDir, 'generated-image-1.png')),
+                Buffer.from(Array.from({ length: 256 }, (_, index) => index))
             );
+            assert.strictEqual(
+                await fs.promises.readFile(path.join(testDir, 'images/é.jpeg'), 'utf8'),
+                'original image bytes'
+            );
+            assert.strictEqual((await fs.promises.readFile(path.join(testDir, 'empty.webp'))).length, 0);
         } finally {
             await Promises.rm(testDir);
         }
