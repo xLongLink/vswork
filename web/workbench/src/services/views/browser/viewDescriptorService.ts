@@ -1124,10 +1124,12 @@ export class ViewDescriptorService extends Disposable implements IViewDescriptor
                                     menu: [
                                         {
                                             id: ViewsSubMenu,
-                                            when: ContextKeyExpr.equals(
-                                                'viewContainer',
-                                                viewContainerModel.viewContainer.id
-                                            ),
+                                            when: viewDescriptor.hideFromViewsMenu
+                                                ? ContextKeyExpr.false()
+                                                : ContextKeyExpr.equals(
+                                                      'viewContainer',
+                                                      viewContainerModel.viewContainer.id
+                                                  ),
                                             order: index
                                         },
                                         {
