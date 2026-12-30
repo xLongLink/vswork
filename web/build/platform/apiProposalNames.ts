@@ -7,28 +7,23 @@ import fs from 'fs';
 import os from 'os';
 import path from 'path';
 
-export const apiDeclarations = 'web/src/vs/workbench/api/vscode-dts';
-const apiProposalNamesSource = `${apiDeclarations}/**`;
+const root = path.resolve(import.meta.dirname, '../../src/vs');
+const apiDeclarations = path.join(root, 'workbench/api/vscode-dts');
+const registry = path.join(root, 'platform/extensions/common/extensionsApiProposals.ts');
 
 function getApiProposalName(filePath: string): string | undefined {
     return /vscode\.proposed\.(?<name>[a-zA-Z\d]+)\.d\.ts$/.exec(path.basename(filePath))?.groups?.name;
 }
 
-export function generateApiProposalNames(filePaths: Iterable<string>, eol: string): string {
-    const proposals = new Map<string, { proposal: string }>();
-
-    for (const filePath of filePaths) {
+function generateApiProposalNames(eol: string): string {
+    const proposals = new Set<string>();
+    for (const filePath of fs.globSync('**/*.d.ts', { cwd: apiDeclarations })) {
         const proposalName = getApiProposalName(filePath);
-        if (proposalName === undefined) {
-            continue;
-        }
-
-        proposals.set(proposalName, {
-            proposal: `https://raw.githubusercontent.com/microsoft/vscode/main/src/vscode-dts/vscode.proposed.${proposalName}.d.ts`
-        });
+        if (!proposalName) continue;
+        fs.accessSync(path.join(apiDeclarations, filePath), fs.constants.R_OK);
+        proposals.add(proposalName);
     }
-
-    const names = [...proposals.keys()].sort();
+    if (!proposals.size) throw new Error(`No API proposal declarations found in ${apiDeclarations}.`);
     return [
         '/*---------------------------------------------------------------------------------------------',
         ' *  Copyright (c) Microsoft Corporation. All rights reserved.',
@@ -38,12 +33,12 @@ export function generateApiProposalNames(filePaths: Iterable<string>, eol: strin
         '// THIS IS A GENERATED FILE. DO NOT EDIT DIRECTLY.',
         '',
         'const _allApiProposals = {',
-        `${names
-            .map((proposalName) => {
-                const proposal = proposals.get(proposalName)!;
-                return `\t${proposalName}: {${eol}\t\tproposal: '${proposal.proposal}',${eol}\t}`;
+        [...proposals].sort()
+            .map((name) => {
+                const url = `https://raw.githubusercontent.com/microsoft/vscode/main/src/vscode-dts/vscode.proposed.${name}.d.ts`;
+                return `\t${name}: {${eol}\t\tproposal: '${url}',${eol}\t}`;
             })
-            .join(`,${eol}`)}`,
+            .join(`,${eol}`),
         '};',
         'export const allApiProposals = Object.freeze<{ [proposalName: string]: Readonly<{ proposal: string }> }>(_allApiProposals);',
         'export type ApiProposalName = keyof typeof _allApiProposals;',
@@ -51,49 +46,14 @@ export function generateApiProposalNames(filePaths: Iterable<string>, eol: strin
     ].join(eol);
 }
 
-const registry = 'web/src/vs/platform/extensions/common/extensionsApiProposals.ts';
-
-export function writeApiProposalNames(): void {
+if (import.meta.main) {
     const existing = fs.existsSync(registry) ? fs.readFileSync(registry, 'utf8') : '';
-    const contents = generateApiProposalNames(
-        fs.globSync(apiProposalNamesSource),
-        existing.match(/\r?\n/)?.[0] ?? os.EOL
-    );
+    const contents = generateApiProposalNames(existing.match(/\r?\n/)?.[0] ?? os.EOL);
     if (contents !== existing) {
+        if (process.argv.includes('--check')) {
+            throw new Error('API proposal registry is out of date. Run "bun web/build/platform/apiProposalNames.ts" from the repository root.');
+        }
         fs.mkdirSync(path.dirname(registry), { recursive: true });
         fs.writeFileSync(registry, contents);
-    }
-}
-
-export function checkApiProposalNames(repoRoot: string): void {
-    const declarationsPath = path.join(repoRoot, apiDeclarations);
-    // Globs allow missing directories, but validation must not silently accept missing inputs.
-    fs.readdirSync(declarationsPath);
-    const proposalFiles = fs
-        .globSync(apiProposalNamesSource, { cwd: repoRoot })
-        .map((file) => path.resolve(repoRoot, file))
-        .filter((filePath) => getApiProposalName(filePath) !== undefined)
-        .sort();
-
-    if (proposalFiles.length === 0) {
-        throw new Error(`No API proposal declarations found in ${declarationsPath}.`);
-    }
-
-    for (const filePath of proposalFiles) {
-        fs.readFileSync(filePath);
-    }
-
-    const registryPath = path.join(repoRoot, registry);
-    const updateMessage =
-        'Run "bun run update-api-proposals" from the repository root and include the updated registry with your change.';
-    let existing: string;
-    try {
-        existing = fs.readFileSync(registryPath, 'utf8');
-    } catch (error) {
-        throw new Error(`Cannot read API proposal registry ${registryPath}. ${updateMessage}`, { cause: error });
-    }
-
-    if (existing.replace(/\r\n/g, '\n') !== generateApiProposalNames(proposalFiles, '\n')) {
-        throw new Error(`API proposal registry ${registryPath} is out of date. ${updateMessage}`);
     }
 }

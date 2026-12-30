@@ -175,14 +175,9 @@ const server = Bun.serve<Client['data']>({
                 } else if (client.data.terminal) {
                     const terminal = client.data.pty;
                     if (terminal && terminalInput(value)) {
-                        if ('input' in value) {
-                            terminal.write(value.input);
-                            return;
-                        }
-                        if (value.columns > 0 && value.rows > 0 && value.columns <= 1000 && value.rows <= 1000) {
-                            terminal.resize(value.columns, value.rows);
-                            return;
-                        }
+                        if ('input' in value) terminal.write(value.input);
+                        else terminal.resize(value.columns, value.rows);
+                        return;
                     }
                 } else if (!client.data.pending && operation(value)) {
                     void send(client, value);
