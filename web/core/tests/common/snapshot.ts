@@ -44,7 +44,6 @@ export class SnapshotContext {
             throw new Error(`currentTest.file is not set, please open an issue with the test you're trying to run`);
         }
 
-        const src = URI.joinPath(FileAccess.appRoot, 'src');
         const parts = test.file.split(/[/\\]/g);
         if (parts[0] === 'vs') {
             const name = parts[1] === 'base' ? 'core' : parts[1] === 'code' ? 'desktop' : parts[1];
@@ -52,15 +51,12 @@ export class SnapshotContext {
             if (testIndex >= 0) {
                 parts.splice(testIndex, 1);
             }
-            if (name === 'platform' && parts[2] === 'agentHost') {
-                parts.splice(0, 3, 'agents', 'tests');
-            } else {
-                parts.splice(0, 2, name, 'tests');
-            }
+            parts.splice(0, 2, name, 'tests');
         }
 
         this.namePrefix = sanitizeName(test.fullTitle()) + '.';
-        this.snapshotsDir = URI.joinPath(src, ...[...parts.slice(0, -1), '__snapshots__']);
+        const app = parts[0] === 'server' ? 'api' : 'web';
+        this.snapshotsDir = URI.joinPath(FileAccess.appRoot, app, ...parts.slice(0, -1), '__snapshots__');
     }
 
     public async assert(value: unknown, options?: ISnapshotOptions) {
