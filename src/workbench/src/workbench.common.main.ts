@@ -11,9 +11,6 @@ import './api/browser/extensionHost.contribution.js';
 import './browser/workbench.contribution.js';
 import './browser/workbench.zenMode.contribution.js';
 
-import './common/agentsColors.js';
-import './common/agentsSizes.js';
-
 //#endregion
 
 //#region --- workbench actions
@@ -56,7 +53,6 @@ import './browser/parts/titlebar/menubar.contribution.js';
 
 import '@vswork/platform/actions/common/actions.contribution.js';
 import '@vswork/platform/undoRedo/common/undoRedoService.js';
-import '@vswork/platform/mcp/common/mcpResourceScannerService.js';
 import './services/workspaces/common/editSessionIdentityService.js';
 import './services/workspaces/common/workspaceFolderLocationService.js';
 import './services/extensions/browser/extensionUrlHandler.js';
@@ -70,9 +66,6 @@ import './services/configuration/common/jsonEditingService.js';
 import './services/textmodelResolver/common/textModelResolverService.js';
 import './services/editor/browser/editorService.js';
 import './services/editor/browser/editorResolverService.js';
-import './services/aiEmbeddingVector/common/aiEmbeddingVectorService.js';
-import './services/aiRelatedInformation/common/aiRelatedInformationService.js';
-import './services/aiSettingsSearch/common/aiSettingsSearchService.js';
 import './services/history/browser/historyService.js';
 import './services/activity/browser/activityService.js';
 import './services/keybinding/browser/keybindingService.js';
@@ -112,9 +105,6 @@ import './services/authentication/browser/authenticationService.js';
 import './services/authentication/browser/authenticationExtensionsService.js';
 import './services/authentication/browser/authenticationUsageService.js';
 import './services/authentication/browser/authenticationAccessService.js';
-import './services/authentication/browser/authenticationMcpUsageService.js';
-import './services/authentication/browser/authenticationMcpAccessService.js';
-import './services/authentication/browser/authenticationMcpService.js';
 import './services/authentication/browser/dynamicAuthenticationProviderStorageService.js';
 import './services/authentication/browser/authenticationQueryService.js';
 import '@vswork/platform/hover/browser/hoverService.js';
@@ -135,29 +125,18 @@ import './services/editor/browser/editorPaneService.js';
 import './services/editor/common/customEditorLabelService.js';
 import './services/dataChannel/browser/dataChannelService.js';
 import './services/github/browser/githubService.js';
-import './services/inlineCompletions/common/inlineCompletionsUnification.js';
-import './services/chat/common/chatEntitlementService.js';
 import {
     AgentNetworkFilterService,
     IAgentNetworkFilterService
 } from '@vswork/platform/networkFilter/common/networkFilterService.js';
-registerSingleton(IAgentNetworkFilterService, AgentNetworkFilterService, InstantiationType.Delayed);
-import './services/agentHost/common/agentHostResourceService.js';
 import './services/log/common/defaultLogLevels.js';
+registerSingleton(IAgentNetworkFilterService, AgentNetworkFilterService, InstantiationType.Delayed);
 
-import {
-    AgentHostMcpOAuthMetadataService,
-    IAgentHostMcpOAuthMetadataService
-} from '@vswork/agents/common/agentHostMcpOAuthMetadataService.js';
 import { OpenerService } from '@vswork/editor/browser/services/openerService.js';
 import { IMarkerDecorationsService } from '@vswork/editor/common/services/markerDecorations.js';
 import { MarkerDecorationsService } from '@vswork/editor/common/services/markerDecorationsService.js';
 import { ITextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfiguration.js';
 import { TextResourceConfigurationService } from '@vswork/editor/common/services/textResourceConfigurationService.js';
-import {
-    ArtifactIntegrationRegistry,
-    IArtifactIntegrationRegistry
-} from '@vswork/platform/artifactIntegrations/common/artifactIntegrationRegistry.js';
 import { ContextKeyService } from '@vswork/platform/contextkey/browser/contextKeyService.js';
 import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IContextViewService } from '@vswork/platform/contextview/browser/contextView.js';
@@ -178,9 +157,6 @@ import { InstantiationType, registerSingleton } from '@vswork/platform/instantia
 import { IListService, ListService } from '@vswork/platform/list/browser/listService.js';
 import { IMarkerService } from '@vswork/platform/markers/common/markers.js';
 import { MarkerService } from '@vswork/platform/markers/common/markerService.js';
-import { AllowedMcpServersService } from '@vswork/platform/mcp/common/allowedMcpServersService.js';
-import { McpGalleryService } from '@vswork/platform/mcp/common/mcpGalleryService.js';
-import { IAllowedMcpServersService, IMcpGalleryService } from '@vswork/platform/mcp/common/mcpManagement.js';
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import {
     IgnoredExtensionsManagementService,
@@ -192,7 +168,6 @@ import { IWebWorkerService } from '@vswork/platform/webWorker/browser/webWorkerS
 import { WebWorkerService } from '@vswork/platform/webWorker/browser/webWorkerServiceImpl.js';
 
 registerSingleton(IUserDataSyncLogService, UserDataSyncLogService, InstantiationType.Delayed);
-registerSingleton(IArtifactIntegrationRegistry, ArtifactIntegrationRegistry, InstantiationType.Delayed);
 registerSingleton(IAllowedExtensionsService, AllowedExtensionsService, InstantiationType.Delayed);
 registerSingleton(IIgnoredExtensionsManagementService, IgnoredExtensionsManagementService, InstantiationType.Delayed);
 registerSingleton(IGlobalExtensionEnablementService, GlobalExtensionEnablementService, InstantiationType.Delayed);
@@ -206,9 +181,6 @@ registerSingleton(ITextResourceConfigurationService, TextResourceConfigurationSe
 registerSingleton(IDownloadService, DownloadService, InstantiationType.Delayed);
 registerSingleton(IOpenerService, OpenerService, InstantiationType.Delayed);
 registerSingleton(IWebWorkerService, WebWorkerService, InstantiationType.Delayed);
-registerSingleton(IMcpGalleryService, McpGalleryService, InstantiationType.Delayed);
-registerSingleton(IAllowedMcpServersService, AllowedMcpServersService, InstantiationType.Delayed);
-registerSingleton(IAgentHostMcpOAuthMetadataService, AgentHostMcpOAuthMetadataService, InstantiationType.Delayed);
 
 //#endregion
 
@@ -219,7 +191,6 @@ import './services/accounts/browser/defaultAccount.js';
 
 // Account Policy Gate
 import './services/policies/browser/accountPolicyGate.contribution.js';
-import './services/policies/browser/managedSettingsUpdate.contribution.js';
 
 // Policy Telemetry
 import './services/policies/browser/policyTelemetry.contribution.js';
@@ -243,7 +214,6 @@ import './contrib/speech/browser/speech.contribution.js';
 
 // Services used by the workbench and extension host
 
-import './contrib/mcp/browser/mcpServices.js';
 import './contrib/imageCarousel/browser/imageCarousel.contribution.js';
 
 // Screenshot Tool
@@ -487,7 +457,6 @@ import './contrib/inlineCompletions/browser/inlineCompletions.contribution.js';
 import './contrib/dropOrPasteInto/browser/dropOrPasteInto.contribution.js';
 
 // Edit Telemetry
-import './contrib/editTelemetry/browser/editTelemetry.contribution.js';
 
 // Opener
 import './contrib/opener/browser/opener.contribution.js';

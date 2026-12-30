@@ -88,7 +88,7 @@ export const enum SearchProviderType {
 }
 
 export interface ISearchResultProvider {
-    getAIName(): Promise<string | undefined>;
+    getAIName?(): Promise<string | undefined>;
     textSearch(
         query: ITextQuery,
         onProgress?: (p: ISearchProgressItem) => void,

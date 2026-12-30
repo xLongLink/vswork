@@ -38,12 +38,8 @@ import { registerIcon } from '@vswork/platform/theme/common/iconRegistry.js';
 import { TitlebarStyle } from '@vswork/platform/window/common/window.js';
 
 import {
-    AuxiliaryBarMaximizedContext,
     AuxiliaryBarVisibleContext,
-    ChatPartVisibleContext,
     CustomMenuBarVisibleContext,
-    EditorAreaHiddenByChatContext,
-    EditorPartMultipleEditorGroupsContext,
     FocusedViewContext,
     InEditorZenModeContext,
     IsAuxiliaryWindowContext,
@@ -428,8 +424,6 @@ MenuRegistry.appendMenuItem(MenuId.MenubarAppearanceMenu, {
 
 // --- Toggle Editor Visibility
 
-const EDITOR_AREA_CHAT_CASE = ContextKeyExpr.or(ChatPartVisibleContext, EditorAreaHiddenByChatContext);
-
 class ToggleEditorVisibilityAction extends Action2 {
     static readonly ID = 'workbench.action.toggleEditorVisibility';
 
@@ -448,74 +442,18 @@ class ToggleEditorVisibilityAction extends Action2 {
             toggled: MainEditorAreaVisibleContext,
             precondition: ContextKeyExpr.and(
                 IsAuxiliaryWindowFocusedContext.toNegated(),
-                ContextKeyExpr.or(
-                    EDITOR_AREA_CHAT_CASE,
-                    // the workbench grid currently prevents us from supporting panel maximization with non-center panel alignment
-                    ContextKeyExpr.or(
-                        PanelAlignmentContext.isEqualTo('center'),
-                        PanelPositionContext.notEqualsTo('bottom')
-                    )
-                )
-            ),
-            menu: {
-                id: MenuId.MenubarAppearanceMenu,
-                group: '2_workbench_layout',
-                order: 6,
-                when: ContextKeyExpr.and(EDITOR_AREA_CHAT_CASE, IsSessionsWindowContext.negate())
-            }
+                // the workbench grid currently prevents us from supporting panel maximization with non-center panel alignment
+                ContextKeyExpr.or(PanelAlignmentContext.isEqualTo('center'), PanelPositionContext.notEqualsTo('bottom'))
+            )
         });
     }
 
     run(accessor: ServicesAccessor): void {
         const layoutService = accessor.get(IWorkbenchLayoutService);
-        if (layoutService.isEditorHiddenByChat() || layoutService.isVisible(Parts.CHAT_PART)) {
-            layoutService.setEditorHiddenByChat(!layoutService.isEditorHiddenByChat());
-        } else {
-            layoutService.toggleMaximizedPanel();
-        }
+        layoutService.toggleMaximizedPanel();
     }
 }
 registerAction2(ToggleEditorVisibilityAction);
-
-/**
- * Hides the editor area while the chat part shows, from the toolbar of the watermark of its only editor group once that group
- * is empty: the group's own toolbar does not show while it is the only one.
- */
-registerAction2(
-    class HideEditorAreaForChatAction extends Action2 {
-        static readonly ID = 'workbench.action.hideEditorAreaForChat';
-
-        constructor() {
-            super({
-                id: HideEditorAreaForChatAction.ID,
-                title: localize2('hideEditorAreaForChat', 'Hide Editor Area'),
-                icon: Codicon.close,
-                f1: false,
-                precondition: ChatPartVisibleContext,
-                menu: {
-                    id: MenuId.EditorGroupWatermarkToolbar,
-                    group: 'navigation',
-                    order: 10,
-                    // Not while the secondary side bar is maximized, over the editor area
-                    when: ContextKeyExpr.and(
-                        ChatPartVisibleContext,
-                        IsSessionsWindowContext.negate(),
-                        IsAuxiliaryWindowContext.negate(),
-                        EditorPartMultipleEditorGroupsContext.negate(),
-                        AuxiliaryBarMaximizedContext.negate()
-                    )
-                }
-            });
-        }
-
-        run(accessor: ServicesAccessor): void {
-            const layoutService = accessor.get(IWorkbenchLayoutService);
-            if (layoutService.isVisible(Parts.CHAT_PART)) {
-                layoutService.setEditorHiddenByChat(true);
-            }
-        }
-    }
-);
 
 MenuRegistry.appendMenuItem(MenuId.MenubarViewMenu, {
     group: '2_appearance',

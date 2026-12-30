@@ -32,7 +32,6 @@ import {
     RawContextKey
 } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
-import { CustomizationMarketplaceConfiguration } from '@vswork/platform/customizationMarketplace/common/customizationMarketplaceSources.js';
 import { extractEditorsAndFilesDropData } from '@vswork/platform/dnd/browser/dnd.js';
 import {
     ExtensionGalleryManifestStatus,
@@ -79,7 +78,6 @@ import {
     ViewContainerLocation
 } from '../../../common/views.js';
 import { IActivityService, IBadge, NumberBadge, WarningBadge } from '../../../services/activity/common/activity.js';
-import { IChatEntitlementService } from '../../../services/chat/common/chatEntitlementService.js';
 import { IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import {
     IExtensionManagementServer,
@@ -92,7 +90,6 @@ import { IWorkbenchLayoutService } from '../../../services/layout/browser/layout
 import { IPaneCompositePartService } from '../../../services/panecomposite/browser/panecomposite.js';
 import { IPreferencesService } from '../../../services/preferences/common/preferences.js';
 import { SuggestEnabledInput } from '../../codeEditor/browser/suggestEnabledInput/suggestEnabledInput.js';
-import { McpCommandIds } from '../../mcp/common/mcpCommandIds.js';
 import { Query } from '../common/extensionQuery.js';
 import {
     AutoCheckUpdatesConfigurationKey,
@@ -103,13 +100,10 @@ import {
     DefaultViewsContext,
     ExtensionRuntimeActionType,
     extensionsSearchActionsMenu,
-    IExtensionsNotification,
     IExtensionsViewPaneContainer,
     IExtensionsWorkbenchService,
     INSTALL_EXTENSION_FROM_VSIX_COMMAND_ID,
     OUTDATED_EXTENSIONS_VIEW_ID,
-    SearchAgentPluginsContext,
-    SearchMcpServersContext,
     VIEWLET_ID,
     WORKSPACE_RECOMMENDATIONS_VIEW_ID
 } from '../common/extensions.js';
@@ -670,8 +664,6 @@ export class ExtensionsViewPaneContainer
     private readonly defaultViewsContextKey: IContextKey<boolean>;
     private readonly sortByContextKey: IContextKey<string>;
     private readonly searchMarketplaceExtensionsContextKey: IContextKey<boolean>;
-    private readonly searchMcpServersContextKey: IContextKey<boolean>;
-    private readonly searchAgentPluginsContextKey: IContextKey<boolean>;
     private readonly searchHasTextContextKey: IContextKey<boolean>;
     private readonly sortByUpdateDateContextKey: IContextKey<boolean>;
     private readonly installedExtensionsContextKey: IContextKey<boolean>;
@@ -696,7 +688,6 @@ export class ExtensionsViewPaneContainer
     private notificationContainer: HTMLElement | undefined;
     private readonly searchViewletState: IExtensionsViewletState;
     private extensionGalleryManifest: IExtensionGalleryManifest | null = null;
-    private mcpSearchNotificationDismissed = false;
 
     constructor(
         @IWorkbenchLayoutService layoutService: IWorkbenchLayoutService,
@@ -726,9 +717,7 @@ export class ExtensionsViewPaneContainer
         @IPreferencesService
         private readonly preferencesService: IPreferencesService,
         @ICommandService private readonly commandService: ICommandService,
-        @ILogService logService: ILogService,
-        @IChatEntitlementService
-        private readonly chatEntitlementService: IChatEntitlementService
+        @ILogService logService: ILogService
     ) {
         super(
             VIEWLET_ID,
@@ -751,8 +740,6 @@ export class ExtensionsViewPaneContainer
         this.defaultViewsContextKey = DefaultViewsContext.bindTo(contextKeyService);
         this.sortByContextKey = ExtensionsSortByContext.bindTo(contextKeyService);
         this.searchMarketplaceExtensionsContextKey = SearchMarketplaceExtensionsContext.bindTo(contextKeyService);
-        this.searchMcpServersContextKey = SearchMcpServersContext.bindTo(contextKeyService);
-        this.searchAgentPluginsContextKey = SearchAgentPluginsContext.bindTo(contextKeyService);
         this.searchHasTextContextKey = SearchHasTextContext.bindTo(contextKeyService);
         this.sortByUpdateDateContextKey = SortByUpdateDateContext.bindTo(contextKeyService);
         this.installedExtensionsContextKey = InstalledExtensionsContext.bindTo(contextKeyService);
@@ -780,16 +767,7 @@ export class ExtensionsViewPaneContainer
             }, this)
         );
         this._register(extensionsWorkbenchService.onReset(() => this.refresh()));
-        this._register(
-            configurationService.onDidChangeConfiguration((e) => {
-                if (e.affectsConfiguration(CustomizationMarketplaceConfiguration.MarketplaceEnabled)) {
-                    this.renderNotificaiton();
-                }
-            })
-        );
-        this._register(this.chatEntitlementService.onDidChangeSentiment(() => this.renderNotificaiton()));
         this.searchViewletState = this.getMemento(StorageScope.WORKSPACE, StorageTarget.MACHINE);
-
         extensionGalleryManifestService
             .getExtensionGalleryManifest()
             .then((galleryManifest) => {
@@ -998,11 +976,6 @@ export class ExtensionsViewPaneContainer
         }
 
         this.notification.clear();
-        const isMcpSearchNotificationEligible = this.isMcpSearchNotificationEligible();
-        if (!isMcpSearchNotificationEligible) {
-            this.mcpSearchNotificationDismissed = false;
-        }
-
         const extensionsStatus = this.extensionsWorkbenchService.getExtensionsNotification();
         const extensionsStatusQuery =
             extensionsStatus?.query ??
@@ -1010,9 +983,7 @@ export class ExtensionsViewPaneContainer
         const isExtensionsStatusRelevant =
             extensionsStatus &&
             (extensionsStatusQuery === this.searchBox?.getValue() || !this.searchMarketplaceExtensionsContextKey.get());
-        const status = isExtensionsStatusRelevant
-            ? extensionsStatus
-            : this.getMcpSearchNotification(isMcpSearchNotificationEligible);
+        const status = isExtensionsStatusRelevant ? extensionsStatus : undefined;
         const query = status === extensionsStatus ? extensionsStatusQuery : undefined;
         if (status) {
             const messagePlainText = isMarkdownString(status.message)
@@ -1047,40 +1018,6 @@ export class ExtensionsViewPaneContainer
         if (this._dimension) {
             this.layout(this._dimension);
         }
-    }
-
-    private isMcpSearchNotificationEligible(): boolean {
-        return (
-            this.searchMarketplaceExtensionsContextKey.get() === true &&
-            Query.parse(this.searchBox?.getValue() ?? '').containsMcpTerm() &&
-            this.configurationService.getValue<boolean>(CustomizationMarketplaceConfiguration.MarketplaceEnabled) ===
-                true &&
-            !this.chatEntitlementService.sentiment.hidden &&
-            !this.chatEntitlementService.sentiment.disabledInWorkspace
-        );
-    }
-
-    private getMcpSearchNotification(isEligible: boolean): IExtensionsNotification | undefined {
-        if (!isEligible || this.mcpSearchNotificationDismissed) {
-            return undefined;
-        }
-
-        return {
-            message: localize(
-                'mcpSearchNotification',
-                "Showing extension results containing 'mcp'. Browse and install MCP servers from the Customizations marketplace."
-            ),
-            severity: Severity.Info,
-            extensions: [],
-            action: {
-                label: localize('browseMcpServers', 'Browse MCP Servers'),
-                run: handleAsync(() => this.commandService.executeCommand(McpCommandIds.Browse))
-            },
-            dismiss: () => {
-                this.mcpSearchNotificationDismissed = true;
-                this.renderNotificaiton();
-            }
-        };
     }
 
     private async updateInstalledExtensionsContexts(): Promise<void> {
@@ -1151,14 +1088,8 @@ export class ExtensionsViewPaneContainer
             this.searchRestartRequiredExtensionsContextKey.set(ExtensionsListView.isRestartRequiredQuery(value));
             this.builtInExtensionsContextKey.set(ExtensionsListView.isBuiltInExtensionsQuery(value));
             this.recommendedExtensionsContextKey.set(isRecommendedExtensionsQuery);
-            this.searchMcpServersContextKey.set(!!value && /@mcp\s?.*/i.test(value));
-            this.searchAgentPluginsContextKey.set(!!value && /@agentPlugins\s?.*/i.test(value));
             this.searchMarketplaceExtensionsContextKey.set(
-                !!value &&
-                    !ExtensionsListView.isLocalExtensionsQuery(value) &&
-                    !isRecommendedExtensionsQuery &&
-                    !this.searchMcpServersContextKey.get() &&
-                    !this.searchAgentPluginsContextKey.get()
+                !!value && !ExtensionsListView.isLocalExtensionsQuery(value) && !isRecommendedExtensionsQuery
             );
             this.sortByUpdateDateContextKey.set(ExtensionsListView.isSortUpdateDateQuery(value));
             this.defaultViewsContextKey.set(!value || ExtensionsListView.isSortInstalledExtensionsQuery(value));

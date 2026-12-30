@@ -57,7 +57,6 @@ import { MainThreadTextEditor } from '../../../src/api/browser/mainThreadEditor.
 import { IMainThreadEditorLocator, MainThreadTextEditors } from '../../../src/api/browser/mainThreadEditors.js';
 import { IWorkspaceTextEditDto } from '../../../src/api/common/extHost.protocol.js';
 import { BulkEditService } from '../../../src/contrib/bulkEdit/browser/bulkEditService.js';
-import { IAgentsModeService, NullAgentsModeService } from '../../../src/services/agentsMode/common/agentsMode.js';
 import { IEditorGroupsService } from '../../../src/services/editor/common/editorGroupsService.js';
 import { IEditorService } from '../../../src/services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../src/services/environment/common/environmentService.js';
@@ -130,7 +129,6 @@ suite('MainThreadEditors', () => {
         const services = new ServiceCollection();
         services.set(IBulkEditService, new SyncDescriptor(BulkEditService));
         services.set(ILabelService, new SyncDescriptor(LabelService));
-        services.set(IAgentsModeService, new NullAgentsModeService());
         services.set(ILogService, new NullLogService());
         services.set(IWorkspaceContextService, new TestContextService());
         services.set(IEnvironmentService, TestEnvironmentService);

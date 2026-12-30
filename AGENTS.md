@@ -1,8 +1,7 @@
 # VSWork
 
 VSWork extends Code - OSS into a unified workspace for code, documents,
-spreadsheets, presentations, design, and media, with native support
-for multiple AI agents.
+spreadsheets, presentations, design, and media.
 
 **`main` is locked.** Never commit, merge, or push directly to `main`, even locally. Use a feature branch and a pull request.
 
@@ -30,7 +29,6 @@ vswork/                # Repository root
 │   ├── docker/        # Container image for VSWork Server
 │   └── runtimes/      # Isolated Node.js dependencies for server and web packages
 ├── src/               # Product source and assets
-│   ├── agents/        # Agent Host services and provider integration
 │   ├── artcraft/      # Rust editing engines and browser bindings
 │   ├── cli/           # Rust command-line client and remote tunnels
 │   ├── core/          # Shared utilities, bootstrap and localization
@@ -41,7 +39,7 @@ vswork/                # Repository root
 │   │   └── resources/ # Desktop icons, launchers, completions and README image
 │   ├── editor/        # Code editor and Monaco
 │   ├── extensions/    # Built-in extensions, themes, and language support
-│   ├── platform/      # Platform services and shared Agent Host contracts
+│   ├── platform/      # Platform services
 │   ├── server/        # Remote server and server CLI
 │   │   └── resources/ # Server launchers and CLI helpers
 │   ├── web/           # Browser entry points
@@ -117,12 +115,6 @@ and Node tests. `bun run test:build` runs only build tooling tests.
 - DO get approval before making unavoidable user-visible changes during cleanup.
 - DO preserve appearance, keyboard shortcuts, focus, accessibility, and pointer behavior.
 - DO consider only actively maintained replacement libraries with at least 1,000 GitHub stars.
-
-## Support multiple AI agents
-
-- DO integrate agents through the native Agent Host.
-- DO keep shared features provider-independent.
-- DON'T make Copilot a requirement for other agents.
 
 ## Integrate ArtCraft editors
 

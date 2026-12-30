@@ -44,7 +44,6 @@ import {
     ITerminalChildProcess,
     type ITerminalProcessOptions,
     ITerminalProfile,
-    PosixShellType,
     ProcessPropertyType,
     remoteResolverTerminal,
     TitleEventSource
@@ -732,37 +731,6 @@ suite('Workbench - TerminalInstance', () => {
             deepStrictEqual(labels, expected);
         });
 
-        test('should preserve agent shell type detected from sequence until the parent shell returns', async () => {
-            const service = store.add(new TestTerminalInstanceService());
-            const instance = await createTerminalInstance(service, undefined, { executable: 'node' });
-            await service.started.promise;
-            await instance.rename(undefined);
-            const handleShellTypeChange = (value: GeneralShellType | PosixShellType | undefined) =>
-                service.child.property.fire({ type: ProcessPropertyType.ShellType, value });
-
-            strictEqual(instance.shellType, undefined);
-            await writeP(instance.xterm!.raw, '\x1b]2;Claude Code\x07');
-            strictEqual(instance.shellType, GeneralShellType.Claude);
-
-            handleShellTypeChange(GeneralShellType.Node);
-            strictEqual(instance.shellType, GeneralShellType.Claude);
-
-            handleShellTypeChange(undefined);
-            strictEqual(instance.shellType, GeneralShellType.Claude);
-
-            handleShellTypeChange(PosixShellType.Zsh);
-            strictEqual(instance.shellType, PosixShellType.Zsh);
-        });
-
-        test('should detect Command Code agent shell type from its OSC title', async () => {
-            const instance = await createTerminalInstance();
-            await instance.rename(undefined);
-
-            strictEqual(instance.shellType, undefined);
-            await writeP(instance.xterm!.raw, '\x1b]2;\u2733 Command Code \u00b7 my-project\x07');
-            strictEqual(instance.shellType, GeneralShellType.CommandCode);
-        });
-
         test('runCommand should wait for prompt input when command detection already exists', async () => {
             const instance = await createTerminalInstance();
             await writeP(instance.xterm!.raw, '\x1b]633;A\x07');
@@ -1445,19 +1413,19 @@ suite('Workbench - TerminalInstance', () => {
             strictEqual(terminalLabelComputer.title, 'my-sequence');
             strictEqual(terminalLabelComputer.description, 'cwd');
         });
-        test('uses the configured terminal title even for agent CLIs', () => {
+        test('uses the configured terminal title over the OSC sequence', () => {
             const terminalLabelComputer = createLabelComputer({
                 terminal: { integrated: { tabs: { separator: ' - ', title: '${process}', description: '${cwd}' } } }
             });
             terminalLabelComputer.refreshLabel(
                 createInstance({
                     capabilities,
-                    shellType: GeneralShellType.Copilot,
-                    sequence: 'Copilot Agent',
-                    processName: 'copilot'
+                    shellType: GeneralShellType.Node,
+                    sequence: 'Running task',
+                    processName: 'node'
                 })
             );
-            strictEqual(terminalLabelComputer.title, 'copilot');
+            strictEqual(terminalLabelComputer.title, 'node');
         });
         test('should provide cwdFolder for all cwds only when in multi-root', () => {
             const terminalLabelComputer = createLabelComputer({

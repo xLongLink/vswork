@@ -35,7 +35,6 @@
 	"include": [
 		"../../src/core/src/**/*.ts",
 		"../../src/platform/src/**/*.ts",
-		"../../src/agents/src/**/*.ts",
 		"../../src/editor/src/**/*.ts",
 		"../../src/workbench/src/**/*.ts",
 		"../../src/server/src/**/*.ts",

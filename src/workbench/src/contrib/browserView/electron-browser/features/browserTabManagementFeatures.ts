@@ -1242,7 +1242,7 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
             experiment: { mode: 'startup' },
             markdownDescription: localize(
                 { comment: ['This is the description for a setting.'], key: 'browser.openLocalhostLinks' },
-                'When enabled, localhost links (`localhost`, `127.0.0.1`, `[::1]`) and all-interfaces links (`0.0.0.0`, `[0:0:0:0:0:0:0:0]`, `[::]`) from the terminal, chat, and other sources will open in the Integrated Browser instead of the system browser.'
+                'When enabled, localhost links (`localhost`, `127.0.0.1`, `[::1]`) and all-interfaces links (`0.0.0.0`, `[0:0:0:0:0:0:0:0]`, `[::]`) from the terminal and other sources will open in the Integrated Browser instead of the system browser.'
             ),
             agentsWindow: { default: true }
         },

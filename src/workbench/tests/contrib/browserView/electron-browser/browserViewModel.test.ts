@@ -5,7 +5,6 @@
 
 import assert from 'assert';
 
-import { asPromise } from '@vswork/core/common/async.js';
 import { Event } from '@vswork/core/common/event.js';
 import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { upcastPartial } from '@vswork/core/tests/common/mock.js';
@@ -16,18 +15,13 @@ import {
     IBrowserViewService,
     IBrowserViewState
 } from '@vswork/platform/browserView/common/browserView.js';
-import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { NullLogService } from '@vswork/platform/log/common/log.js';
-import { AgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
-import { AgentNetworkDomainSettingId } from '@vswork/platform/networkFilter/common/settings.js';
 import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
-import { TestConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
 
 import {
     BrowserViewModel,
-    createBrowserViewEventEmitters,
-    IBrowserViewWorkbenchService
+    createBrowserViewEventEmitters
 } from '../../../../src/contrib/browserView/common/browserView.js';
 import { IBrowserZoomService } from '../../../../src/contrib/browserView/common/browserZoomService.js';
 
@@ -57,63 +51,6 @@ suite('BrowserViewModel', () => {
         audiences: []
     };
 
-    test('blocks sharing reported parser-differential authorities with the agent', async () => {
-        const configService = new TestConfigurationService();
-        void configService.setUserConfiguration(AgentNetworkDomainSettingId.NetworkFilter, true);
-        void configService.setUserConfiguration(AgentNetworkDomainSettingId.AllowedNetworkDomains, []);
-        void configService.setUserConfiguration(AgentNetworkDomainSettingId.DeniedNetworkDomains, []);
-        const networkFilterService = disposables.add(new AgentNetworkFilterService(configService));
-        const browserViewService = upcastPartial<IBrowserViewService>({ destroyBrowserView: async () => {} });
-        const browserViewWorkbenchService = upcastPartial<IBrowserViewWorkbenchService>({
-            isSharingAvailable: true,
-            onDidChangeSharingAvailable: Event.None
-        });
-        let infoCalls = 0;
-        const dialogService = upcastPartial<IDialogService>({
-            info: () =>
-                asPromise(() => {
-                    infoCalls++;
-                })
-        });
-        const zoomService = upcastPartial<IBrowserZoomService>({
-            onDidChangeZoom: Event.None,
-            getEffectiveZoomIndex: () => browserZoomDefaultIndex
-        });
-        const urls = [
-            'http://a@b@127.0.0.1:3000/private',
-            'http://a%40b@127.0.0.1:3000/private',
-            'http://[::1]:3000/private',
-            'http://[::ffff:127.0.0.1]:3000/private',
-            'https://evil.com%2fx/',
-            'https://evil.com%5c/'
-        ];
-        const results = await Promise.all(
-            urls.map((url, index) => {
-                const model = disposables.add(
-                    new BrowserViewModel(
-                        `page-${index}`,
-                        { windowId: 1 },
-                        { type: 'user' },
-                        undefined,
-                        { ...initialState, url },
-                        browserViewService,
-                        createBrowserViewEventEmitters(disposables.add(new DisposableStore())),
-                        browserViewWorkbenchService,
-                        NullTelemetryService,
-                        dialogService,
-                        upcastPartial<IStorageService>({}),
-                        zoomService,
-                        networkFilterService,
-                        new NullLogService()
-                    )
-                );
-                return model.setSharedWithAgent(true);
-            })
-        );
-
-        assert.deepStrictEqual({ results, infoCalls }, { results: urls.map(() => undefined), infoCalls: urls.length });
-    });
-
     test('reflects main-process favicon state after navigation and renderer recreation', () => {
         const url = 'http://127.0.0.1:8123/';
         const favicon = 'data:image/svg+xml;base64,original';
@@ -133,18 +70,12 @@ suite('BrowserViewModel', () => {
                         setBrowserZoomIndex: async () => {}
                     }),
                     events,
-                    upcastPartial<IBrowserViewWorkbenchService>({
-                        isSharingAvailable: true,
-                        onDidChangeSharingAvailable: Event.None
-                    }),
                     NullTelemetryService,
-                    upcastPartial<IDialogService>({}),
                     upcastPartial<IStorageService>({}),
                     upcastPartial<IBrowserZoomService>({
                         onDidChangeZoom: Event.None,
                         getEffectiveZoomIndex: () => browserZoomDefaultIndex
                     }),
-                    disposables.add(new AgentNetworkFilterService(new TestConfigurationService())),
                     new NullLogService()
                 )
             );

@@ -14,7 +14,6 @@ import { IExtHostBrowserTunnelProxy } from '../common/extHostBrowserTunnelProxy.
 import { IExtHostDebugService } from '../common/extHostDebugService.js';
 import { IExtHostExtensionService } from '../common/extHostExtensionService.js';
 import { ExtHostLogService } from '../common/extHostLogService.js';
-import { IExtHostMpcService } from '../common/extHostMcp.js';
 import { IExtHostSearch } from '../common/extHostSearch.js';
 import { IExtensionStoragePaths } from '../common/extHostStoragePaths.js';
 import { IExtHostTask } from '../common/extHostTask.js';
@@ -27,7 +26,6 @@ import { NodeExtHostBrowserTunnelProxy } from './extHostBrowserTunnelProxy.js';
 import { ExtHostDebugService } from './extHostDebugService.js';
 import { ExtHostExtensionService } from './extHostExtensionService.js';
 import { ExtHostLoggerService } from './extHostLoggerService.js';
-import { NodeExtHostMpcService } from './extHostMcpNode.js';
 import { NativeExtHostSearch } from './extHostSearch.js';
 import { ExtensionStoragePaths } from './extHostStoragePaths.js';
 import { ExtHostTask } from './extHostTask.js';
@@ -59,5 +57,4 @@ registerSingleton(
     NodeExtHostVariableResolverProviderService,
     InstantiationType.Eager
 );
-registerSingleton(IExtHostMpcService, NodeExtHostMpcService, InstantiationType.Eager);
 registerSingleton(IExtHostBrowserTunnelProxy, NodeExtHostBrowserTunnelProxy, InstantiationType.Eager);

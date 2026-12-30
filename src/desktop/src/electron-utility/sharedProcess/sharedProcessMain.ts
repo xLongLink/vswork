@@ -24,7 +24,6 @@ import {
     Server as UtilityProcessMessagePortServer
 } from '@vswork/core/parts/ipc/node/ipc.mp.js';
 import { MessageEvent, MessagePortMain } from '@vswork/core/parts/sandbox/node/electronTypes.js';
-import { PlaywrightChannel } from '@vswork/platform/browserView/node/playwrightChannel.js';
 import { IChecksumService } from '@vswork/platform/checksum/common/checksumService.js';
 import { ChecksumService } from '@vswork/platform/checksum/node/checksumService.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
@@ -103,21 +102,6 @@ import {
 } from '@vswork/platform/log/common/log.js';
 import { LoggerChannelClient } from '@vswork/platform/log/common/logIpc.js';
 import { LogService } from '@vswork/platform/log/common/logService.js';
-import { AllowedMcpServersService } from '@vswork/platform/mcp/common/allowedMcpServersService.js';
-import { IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
-import { McpGalleryManifestIPCService } from '@vswork/platform/mcp/common/mcpGalleryManifestServiceIpc.js';
-import { McpGalleryService } from '@vswork/platform/mcp/common/mcpGalleryService.js';
-import {
-    IAllowedMcpServersService,
-    IMcpGalleryService,
-    IMcpManagementService
-} from '@vswork/platform/mcp/common/mcpManagement.js';
-import { McpManagementChannel } from '@vswork/platform/mcp/common/mcpManagementIpc.js';
-import {
-    IMcpResourceScannerService,
-    McpResourceScannerService
-} from '@vswork/platform/mcp/common/mcpResourceScannerService.js';
-import { McpManagementService } from '@vswork/platform/mcp/node/mcpManagementService.js';
 import { IMeteredConnectionService } from '@vswork/platform/meteredConnection/common/meteredConnection.js';
 import {
     METERED_CONNECTION_CHANNEL,
@@ -125,7 +109,6 @@ import {
 } from '@vswork/platform/meteredConnection/common/meteredConnectionIpc.js';
 import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { NativeHostService } from '@vswork/platform/native/common/nativeHostService.js';
-import { AgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
 import { IPolicyService, NullPolicyService } from '@vswork/platform/policy/common/policy.js';
 import { PolicyChannelClient } from '@vswork/platform/policy/common/policyIpc.js';
 import product from '@vswork/platform/product/common/product.js';
@@ -572,13 +555,6 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
             new SyncDescriptor(ExtensionManagementService, undefined, true)
         );
 
-        // MCP Management
-        services.set(IAllowedMcpServersService, new SyncDescriptor(AllowedMcpServersService, undefined, true));
-        services.set(IMcpGalleryManifestService, new McpGalleryManifestIPCService(this.server));
-        services.set(IMcpGalleryService, new SyncDescriptor(McpGalleryService, undefined, true));
-        services.set(IMcpResourceScannerService, new SyncDescriptor(McpResourceScannerService, undefined, true));
-        services.set(IMcpManagementService, new SyncDescriptor(McpManagementService, undefined, true));
-
         // Extension Gallery
         services.set(
             IExtensionGalleryManifestService,
@@ -688,10 +664,6 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
         const channel = new ExtensionManagementChannel(accessor.get(IExtensionManagementService), () => null);
         this.server.registerChannel('extensions', channel);
 
-        // Mcp Management
-        const mcpManagementChannel = new McpManagementChannel(accessor.get(IMcpManagementService), () => null);
-        this.server.registerChannel('mcpManagement', mcpManagementChannel);
-
         // Language Packs
         const languagePacksChannel = ProxyChannel.fromService(accessor.get(ILanguagePackService), this._store);
         this.server.registerChannel('languagePacks', languagePacksChannel);
@@ -770,21 +742,6 @@ class SharedProcessMain extends Disposable implements IClientConnectionFilter {
             this._store
         );
         this.server.registerChannel('sharedWebContentExtractor', webContentExtractorChannel);
-
-        // Playwright
-        const agentNetworkFilterService = this._register(
-            new AgentNetworkFilterService(accessor.get(IConfigurationService))
-        );
-        const playwrightChannel = this._register(
-            new PlaywrightChannel(
-                this.server,
-                accessor.get(IMainProcessService),
-                accessor.get(ILogService),
-                agentNetworkFilterService,
-                accessor.get(ITelemetryService)
-            )
-        );
-        this.server.registerChannel('playwright', playwrightChannel);
 
         // Local Git
         const localGitChannel = ProxyChannel.fromService(accessor.get(ILocalGitService), this._store);

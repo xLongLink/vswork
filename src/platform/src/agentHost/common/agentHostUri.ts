@@ -3,16 +3,10 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { decodeBase64, encodeBase64, encodeHex, VSBuffer } from '@vswork/core/common/buffer.js';
+import { decodeBase64, encodeBase64, VSBuffer } from '@vswork/core/common/buffer.js';
 import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { Schemas } from '@vswork/core/common/network.js';
-import { isEqualAuthority } from '@vswork/core/common/resources.js';
-import { escapeRegExpCharacters } from '@vswork/core/common/strings.js';
 import { URI } from '@vswork/core/common/uri.js';
-import { createURITransformer } from '@vswork/core/common/uriTransformer.js';
-
-import type { ResourceLabelFormatter } from '../../label/common/label.js';
-import { PathStyle } from './state/protocol/common/commands.js';
 
 /**
  * The URI scheme for accessing files on a remote agent host.
@@ -133,7 +127,7 @@ export function getLocalAgentHostWindowSchemes(): readonly string[] {
 }
 
 function wrapAgentHostUri(originalUri: URI, connectionAuthority: string, contentRef: boolean, fileUri?: URI): URI {
-    if (connectionAuthority === LOCAL_AGENT_HOST_AUTHORITY && localWindowSchemes.has(originalUri.scheme)) {
+    if (connectionAuthority === 'local' && localWindowSchemes.has(originalUri.scheme)) {
         return originalUri;
     }
 
@@ -229,131 +223,4 @@ export function fromAgentHostUri(agentHostUri: URI): URI {
         query: meta.query || '',
         fragment: agentHostUri.fragment
     });
-}
-
-export function createAgentHostResourceUriMapper(connectionAuthority: string): IAgentHostResourceUriMapper {
-    return {
-        connectionAuthority,
-        fromAgentHost: (resource) => toAgentHostUri(resource, connectionAuthority),
-        toAgentHost: (resource) => unwrapOwnAgentHostUri(resource, connectionAuthority)
-    };
-}
-
-/** Unwraps resources of this connection only; another connection's wrapped resources name files on that host, not this one. */
-function unwrapOwnAgentHostUri(resource: URI, connectionAuthority: string): URI {
-    return resource.scheme === AGENT_HOST_SCHEME && !isEqualAuthority(resource.authority, connectionAuthority)
-        ? resource
-        : fromAgentHostUri(resource);
-}
-
-/**
- * Maps the editor's remote filesystem to host-local files while retaining the window's workspace identities.
- */
-export function createEditorRemoteAgentHostResourceUriMapper(
-    remoteAuthority: string,
-    connectionAuthority: string
-): IAgentHostResourceUriMapper {
-    const transformer = createURITransformer(remoteAuthority);
-    return {
-        connectionAuthority,
-        toAgentHost: (resource) =>
-            resource.scheme === Schemas.vscodeRemote && isEqualAuthority(resource.authority, remoteAuthority)
-                ? URI.revive(transformer.transformIncoming(resource))
-                : unwrapOwnAgentHostUri(resource, connectionAuthority),
-        fromAgentHost: (resource) => {
-            if (resource.scheme === Schemas.file) {
-                return URI.revive(transformer.transformOutgoing(resource));
-            }
-            return resource.scheme === Schemas.vscodeRemote ? resource : toAgentHostUri(resource, connectionAuthority);
-        }
-    };
-}
-
-/**
- * Strips the redundant `ws://` scheme from an address. The transport layer
- * already defaults to `ws://`, so only `wss://` needs to be preserved.
- */
-export function normalizeRemoteAgentHostAddress(address: string): string {
-    if (address.startsWith('ws://')) {
-        return address.slice('ws://'.length);
-    }
-    return address;
-}
-
-const REMOTE_LOCAL_AGENT_HOST_AUTHORITY = 'remote_local';
-const HEX_AGENT_HOST_AUTHORITY_PREFIX = 'hex-';
-
-/**
- * Encode a remote address into an identifier that is safe for use in
- * both URI schemes and case-insensitive URI authorities without collisions.
- *
- * The reserved `local` name becomes `remote_local`; lowercase alphanumeric
- * addresses pass through; lowercase host-like addresses replace `:` with `__`;
- * all other values use lowercase hex with a reserved `hex-` prefix.
- */
-export function agentHostAuthority(address: string): string {
-    const normalized = normalizeRemoteAgentHostAddress(address);
-    if (normalized === 'local') {
-        return REMOTE_LOCAL_AGENT_HOST_AUTHORITY;
-    }
-    if (/^[a-z0-9]+$/.test(normalized)) {
-        return normalized;
-    }
-    if (/^[a-z0-9.:-]+$/.test(normalized) && !/^hex-/i.test(normalized)) {
-        return normalized.replaceAll(':', '__');
-    }
-    return `${HEX_AGENT_HOST_AUTHORITY_PREFIX}${encodeHex(VSBuffer.fromString(normalized))}`;
-}
-
-/**
- * A regular expression source that matches the start of the {@link agentHostAuthority} of every address starting with
- * `addressPrefix`, and of no other address. The prefix is a scheme-like one, such as `tunnel:`; `ws://` and the reserved
- * `local` address are rewritten before they are encoded, so they can't be matched by their prefix.
- */
-export function agentHostAuthorityPrefixPattern(addressPrefix: string): string {
-    const forms = [`${HEX_AGENT_HOST_AUTHORITY_PREFIX}${encodeHex(VSBuffer.fromString(addressPrefix))}`];
-    if (/^[a-z0-9.:-]+$/.test(addressPrefix) && !/^hex-/i.test(addressPrefix)) {
-        forms.push(addressPrefix.replaceAll(':', '__'));
-    }
-    return `(?:${forms.map(escapeRegExpCharacters).join('|')})`;
-}
-
-/**
- * Authority of the in-process agent host.
- */
-export const LOCAL_AGENT_HOST_AUTHORITY = 'local';
-
-/**
- * Fallback label formatter for {@link AGENT_HOST_SCHEME} URIs of hosts
- * whose path style is unknown. The URI path is already the original
- * resource path, so the label is the path verbatim.
- *
- * Deliberately lossless: without knowing the host's path style,
- * neither `\` separators nor drive letter normalization can be applied
- * safely, since `/c:/repo/a.ts` is a valid POSIX path too and rendering it
- * as `C:/repo/a.ts` would name a different resource. Hosts whose path style
- * is known get {@link agentHostLabelFormatter} instead.
- */
-export const AGENT_HOST_LABEL_FORMATTER: ResourceLabelFormatter = {
-    scheme: AGENT_HOST_SCHEME,
-    formatting: { label: '${path}', separator: '/' }
-};
-
-/**
- * Label formatter for {@link AGENT_HOST_SCHEME} URIs of an agent host whose
- * path style is known, so its paths render the way they do natively
- * on that host (`C:\a\b` instead of `/c:/a/b`). This matters because such
- * URIs are shown side by side with plain `file:` URIs — for example as the
- * original side of a diff — which are always rendered natively.
- *
- * Registered per authority since the path style cannot be derived
- * from the client: a Windows client may be connected to a POSIX host.
- */
-export function agentHostLabelFormatter(authority: string, pathStyle: PathStyle): ResourceLabelFormatter {
-    const isWindows = pathStyle === PathStyle.Windows;
-    return {
-        scheme: AGENT_HOST_SCHEME,
-        authority,
-        formatting: { label: '${path}', separator: isWindows ? '\\' : '/', normalizeDriveLetter: isWindows }
-    };
 }

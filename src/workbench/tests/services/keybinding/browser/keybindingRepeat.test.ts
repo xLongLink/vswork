@@ -188,7 +188,7 @@ suite('Keybinding repeat', () => {
         );
     });
 
-    test('the last key of a chord repeats it in an editor, but not in the terminal, nor while a question carousel has focus or suggestions, inline suggestions or parameter hints show', () => {
+    test('the last key of a chord repeats it in an editor except in the terminal or while suggestions, inline suggestions or parameter hints show', () => {
         const holds = (keys: string[]) => {
             const context = disposables.add(new ContextKeyService(new TestConfigurationService()));
             keys.forEach((key) => context.createKey(key, true));
@@ -199,12 +199,11 @@ suite('Keybinding repeat', () => {
                 [],
                 ['inputFocus', 'textInputFocus'],
                 ['terminalFocus'],
-                ['inChatQuestionCarousel'],
                 ['suggestWidgetVisible'],
                 ['inlineSuggestionVisible'],
                 ['parameterHintsVisible']
             ].map(holds),
-            [true, true, false, false, false, false, false]
+            [true, true, false, false, false, false]
         );
     });
 });

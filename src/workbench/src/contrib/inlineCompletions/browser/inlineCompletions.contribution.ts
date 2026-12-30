@@ -12,7 +12,6 @@ import {
     providerIdSchemaUri
 } from '@vswork/editor/contrib/inlineCompletions/browser/controller/commands.js';
 import { Extensions, IJSONContributionRegistry } from '@vswork/platform/jsonschemas/common/jsonContributionRegistry.js';
-import { wrapInHotClass1 } from '@vswork/platform/observable/common/wrapInHotClass.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
 
 import {
@@ -20,13 +19,6 @@ import {
     registerWorkbenchContribution2,
     WorkbenchPhase
 } from '../../../common/contributions.js';
-import { InlineCompletionLanguageStatusBarContribution } from './inlineCompletionLanguageStatusBarContribution.js';
-
-registerWorkbenchContribution2(
-    InlineCompletionLanguageStatusBarContribution.Id,
-    wrapInHotClass1(InlineCompletionLanguageStatusBarContribution.hot),
-    WorkbenchPhase.Eventually
-);
 
 export class InlineCompletionSchemaContribution extends Disposable implements IWorkbenchContribution {
     public static Id = 'vs.contrib.InlineCompletionSchemaContribution';

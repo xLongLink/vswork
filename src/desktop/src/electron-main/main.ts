@@ -293,8 +293,7 @@ class CodeMain {
             uriIdentityService,
             environmentMainService,
             fileService,
-            logService,
-            productService
+            logService
         );
         services.set(IUserDataProfilesMainService, userDataProfilesMainService);
 

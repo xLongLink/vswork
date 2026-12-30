@@ -2307,27 +2307,6 @@ export class SearchView extends ViewPane {
         }
     }
 
-    private appendSearchWithAIButton(messageEl: HTMLElement) {
-        const searchWithAIButtonTooltip = this.keybindingService.appendKeybinding(
-            nls.localize('triggerAISearch.tooltip', 'Search with AI.'),
-            Constants.SearchCommandIds.SearchWithAIActionId
-        );
-        const searchWithAIButtonText = nls.localize('searchWithAIButtonTooltip', 'Search with AI');
-        const searchWithAIButton = this.messageDisposables.add(
-            new SearchLinkButton(
-                searchWithAIButtonText,
-                () => {
-                    this.commandService
-                        .executeCommand(Constants.SearchCommandIds.SearchWithAIActionId)
-                        ?.catch(errors.onUnexpectedError);
-                },
-                this.hoverService,
-                searchWithAIButtonTooltip
-            )
-        );
-        dom.append(messageEl, searchWithAIButton.element);
-    }
-
     private async onSearchComplete(
         progressComplete: () => void,
         excludePatternText?: string,
@@ -2429,11 +2408,6 @@ export class SearchView extends ViewPane {
 
             const messageEl = this.clearMessage();
             dom.append(messageEl, message);
-
-            if (this.shouldShowAIResults()) {
-                this.appendSearchWithAIButton(messageEl);
-                dom.append(messageEl, $('span', undefined, ' - '));
-            }
 
             // Other features offer what else to do with the query
             const query = this.searchWidget.searchInput?.getValue();
@@ -2802,11 +2776,6 @@ export class SearchView extends ViewPane {
                 )
             );
             dom.append(messageEl, openInEditorButton.element);
-
-            if (this.shouldShowAIResults()) {
-                dom.append(messageEl, ' - ');
-                this.appendSearchWithAIButton(messageEl);
-            }
 
             this.reLayout();
         } else if (!msgWasHidden) {

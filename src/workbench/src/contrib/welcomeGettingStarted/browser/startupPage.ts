@@ -30,7 +30,6 @@ import {
 
 import { AuxiliaryBarMaximizedContext } from '../../../common/contextkeys.js';
 import { IWorkbenchContribution } from '../../../common/contributions.js';
-import { IAgentsModeService } from '../../../services/agentsMode/common/agentsMode.js';
 import {
     IEditorResolverService,
     RegisteredEditorPriority
@@ -106,8 +105,7 @@ export class StartupPageRunnerContribution extends Disposable implements IWorkbe
         @IStorageService private readonly storageService: IStorageService,
         @INotificationService
         private readonly notificationService: INotificationService,
-        @IContextKeyService private readonly contextKeyService: IContextKeyService,
-        @IAgentsModeService private readonly agentsModeService: IAgentsModeService
+        @IContextKeyService private readonly contextKeyService: IContextKeyService
     ) {
         super();
 
@@ -125,11 +123,6 @@ export class StartupPageRunnerContribution extends Disposable implements IWorkbe
     private async run() {
         // Wait for resolving startup editor until we are restored to reduce startup pressure
         await this.lifecycleService.when(LifecyclePhase.Restored);
-
-        // Agents mode shows no startup editor; it closes the Welcome pages the window restored in the mode itself
-        if (this.agentsModeService.isActive) {
-            return;
-        }
 
         if (AuxiliaryBarMaximizedContext.getValue(this.contextKeyService)) {
             // If the auxiliary bar is maximized, we do not show the welcome page.

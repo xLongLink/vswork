@@ -5,7 +5,7 @@
 
 import { getActiveWindow } from '@vswork/core/browser/dom.js';
 import { Direction } from '@vswork/core/browser/ui/grid/grid.js';
-import { isAuxiliaryWindow, mainWindow } from '@vswork/core/browser/window.js';
+import { isAuxiliaryWindow } from '@vswork/core/browser/window.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
@@ -81,9 +81,7 @@ abstract class BaseNavigationAction extends Action2 {
         const editorGroupService = accessor.get(IEditorGroupsService);
         const paneCompositeService = accessor.get(IPaneCompositePartService);
 
-        // The chat part shows editors too: focus in it is not focus in the editor area
-        const isChatFocus = layoutService.hasFocus(Parts.CHAT_PART);
-        const isEditorFocus = !isChatFocus && layoutService.hasFocus(Parts.EDITOR_PART);
+        const isEditorFocus = layoutService.hasFocus(Parts.EDITOR_PART);
         const isPanelFocus = layoutService.hasFocus(Parts.PANEL_PART);
         const isSidebarFocus = layoutService.hasFocus(Parts.SIDEBAR_PART);
         const isAuxiliaryBarFocus = layoutService.hasFocus(Parts.AUXILIARYBAR_PART);
@@ -101,10 +99,6 @@ abstract class BaseNavigationAction extends Action2 {
             neighborPart = layoutService.getVisibleNeighborPart(Parts.EDITOR_PART, this.direction);
         }
 
-        if (isChatFocus) {
-            neighborPart = layoutService.getVisibleNeighborPart(Parts.CHAT_PART, this.direction);
-        }
-
         if (isPanelFocus) {
             neighborPart = layoutService.getVisibleNeighborPart(Parts.PANEL_PART, this.direction);
         }
@@ -117,10 +111,7 @@ abstract class BaseNavigationAction extends Action2 {
             neighborPart = layoutService.getVisibleNeighborPart(Parts.AUXILIARYBAR_PART, this.direction);
         }
 
-        if (neighborPart === Parts.EDITOR_PART && isChatFocus) {
-            // The last active editor group can be one of the chat part's: the editor area is the main one
-            layoutService.focusPart(Parts.EDITOR_PART, mainWindow);
-        } else if (neighborPart === Parts.EDITOR_PART) {
+        if (neighborPart === Parts.EDITOR_PART) {
             if (!this.navigateBackToEditorGroup(this.toGroupDirection(this.direction), editorGroupService)) {
                 this.navigateToEditorGroup(
                     this.direction === Direction.Right ? GroupLocation.FIRST : GroupLocation.LAST,
@@ -133,8 +124,6 @@ abstract class BaseNavigationAction extends Action2 {
             this.navigateToPanel(layoutService, paneCompositeService)?.catch(onUnexpectedError);
         } else if (neighborPart === Parts.AUXILIARYBAR_PART) {
             this.navigateToAuxiliaryBar(layoutService, paneCompositeService)?.catch(onUnexpectedError);
-        } else if (neighborPart === Parts.CHAT_PART) {
-            layoutService.focusPart(Parts.CHAT_PART);
         }
     }
 
@@ -376,10 +365,7 @@ abstract class BaseFocusAction extends Action2 {
         } else {
             switch (part) {
                 case Parts.EDITOR_PART:
-                    neighbour = next ? Parts.PANEL_PART : Parts.CHAT_PART;
-                    break;
-                case Parts.CHAT_PART:
-                    neighbour = next ? Parts.EDITOR_PART : Parts.SIDEBAR_PART;
+                    neighbour = next ? Parts.PANEL_PART : Parts.SIDEBAR_PART;
                     break;
                 case Parts.PANEL_PART:
                     neighbour = next ? Parts.AUXILIARYBAR_PART : Parts.EDITOR_PART;
@@ -394,7 +380,7 @@ abstract class BaseFocusAction extends Action2 {
                     neighbour = next ? Parts.SIDEBAR_PART : Parts.STATUSBAR_PART;
                     break;
                 case Parts.SIDEBAR_PART:
-                    neighbour = next ? Parts.CHAT_PART : Parts.ACTIVITYBAR_PART;
+                    neighbour = next ? Parts.EDITOR_PART : Parts.ACTIVITYBAR_PART;
                     break;
                 default:
                     neighbour = Parts.EDITOR_PART;
@@ -414,10 +400,7 @@ abstract class BaseFocusAction extends Action2 {
         next: boolean
     ): void {
         let currentlyFocusedPart: Parts | undefined;
-        // The chat part shows editors too: focus in it is not focus in the editor area
-        if (layoutService.hasFocus(Parts.CHAT_PART)) {
-            currentlyFocusedPart = Parts.CHAT_PART;
-        } else if (editorService.activeEditorPane?.hasFocus() || layoutService.hasFocus(Parts.EDITOR_PART)) {
+        if (editorService.activeEditorPane?.hasFocus() || layoutService.hasFocus(Parts.EDITOR_PART)) {
             currentlyFocusedPart = Parts.EDITOR_PART;
         } else if (layoutService.hasFocus(Parts.ACTIVITYBAR_PART)) {
             currentlyFocusedPart = Parts.ACTIVITYBAR_PART;

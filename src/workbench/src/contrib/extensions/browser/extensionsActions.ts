@@ -46,9 +46,8 @@ import {
     MenuRegistry,
     SubmenuItemAction
 } from '@vswork/platform/actions/common/actions.js';
-import { ChatAIDisabledSettingId } from '@vswork/platform/chat/common/chatSettings.js';
 import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
-import { ConfigurationTarget, IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { IDialogService, IPromptButton } from '@vswork/platform/dialogs/common/dialogs.js';
@@ -1943,8 +1942,7 @@ export class ManageExtensionAction extends DropDownExtensionAction {
     constructor(
         @IInstantiationService instantiationService: IInstantiationService,
         @IExtensionService private readonly extensionService: IExtensionService,
-        @IContextKeyService private readonly contextKeyService: IContextKeyService,
-        @IProductService private readonly productService: IProductService
+        @IContextKeyService private readonly contextKeyService: IContextKeyService
     ) {
         super(ManageExtensionAction.ID, '', '', true, instantiationService);
 
@@ -1980,31 +1978,14 @@ export class ManageExtensionAction extends DropDownExtensionAction {
             groups.push(themeActions);
         }
 
-        const isChatExtension =
-            this.extension &&
-            ExtensionIdentifier.equals(
-                this.extension.identifier.id,
-                this.productService.defaultChatAgent?.chatExtensionId
-            );
-        if (isChatExtension) {
-            groups.push([
-                this.instantiationService.createInstance(EnableAIFeaturesGloballyAction),
-                this.instantiationService.createInstance(EnableAIFeaturesInWorkspaceAction)
-            ]);
-            groups.push([
-                this.instantiationService.createInstance(DisableAIFeaturesGloballyAction),
-                this.instantiationService.createInstance(DisableAIFeaturesInWorkspaceAction)
-            ]);
-        } else {
-            groups.push([
-                this.instantiationService.createInstance(EnableGloballyAction),
-                this.instantiationService.createInstance(EnableForWorkspaceAction)
-            ]);
-            groups.push([
-                this.instantiationService.createInstance(DisableGloballyAction),
-                this.instantiationService.createInstance(DisableForWorkspaceAction)
-            ]);
-        }
+        groups.push([
+            this.instantiationService.createInstance(EnableGloballyAction),
+            this.instantiationService.createInstance(EnableForWorkspaceAction)
+        ]);
+        groups.push([
+            this.instantiationService.createInstance(DisableGloballyAction),
+            this.instantiationService.createInstance(DisableForWorkspaceAction)
+        ]);
         if (updateActions.length) {
             groups.push(updateActions);
         }
@@ -2360,8 +2341,7 @@ export class EnableForWorkspaceAction extends ExtensionAction {
         @IExtensionsWorkbenchService
         private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
         @IWorkbenchExtensionEnablementService
-        private readonly extensionEnablementService: IWorkbenchExtensionEnablementService,
-        @IProductService private readonly productService: IProductService
+        private readonly extensionEnablementService: IWorkbenchExtensionEnablementService
     ) {
         super(EnableForWorkspaceAction.ID, EnableForWorkspaceAction.LABEL, ExtensionAction.LABEL_ACTION_CLASS);
         this.tooltip = localize('enableForWorkspaceActionToolTip', 'Enable this extension only in this workspace');
@@ -2371,14 +2351,6 @@ export class EnableForWorkspaceAction extends ExtensionAction {
     update(): void {
         this.enabled = false;
         if (this.extension && this.extension.local && !this.extension.isWorkspaceScoped) {
-            if (
-                ExtensionIdentifier.equals(
-                    this.extension.identifier.id,
-                    this.productService.defaultChatAgent?.chatExtensionId
-                )
-            ) {
-                return;
-            }
             this.enabled =
                 this.extension.state === ExtensionState.Installed &&
                 !this.extensionEnablementService.isEnabled(this.extension.local) &&
@@ -2402,8 +2374,7 @@ export class EnableGloballyAction extends ExtensionAction {
         @IExtensionsWorkbenchService
         private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
         @IWorkbenchExtensionEnablementService
-        private readonly extensionEnablementService: IWorkbenchExtensionEnablementService,
-        @IProductService private readonly productService: IProductService
+        private readonly extensionEnablementService: IWorkbenchExtensionEnablementService
     ) {
         super(EnableGloballyAction.ID, EnableGloballyAction.LABEL, ExtensionAction.LABEL_ACTION_CLASS);
         this.tooltip = localize('enableGloballyActionToolTip', 'Enable this extension');
@@ -2413,14 +2384,6 @@ export class EnableGloballyAction extends ExtensionAction {
     update(): void {
         this.enabled = false;
         if (this.extension && this.extension.local && !this.extension.isWorkspaceScoped) {
-            if (
-                ExtensionIdentifier.equals(
-                    this.extension.identifier.id,
-                    this.productService.defaultChatAgent?.chatExtensionId
-                )
-            ) {
-                return;
-            }
             this.enabled =
                 this.extension.state === ExtensionState.Installed &&
                 this.extensionEnablementService.isDisabledGlobally(this.extension.local) &&
@@ -2447,8 +2410,7 @@ export class DisableForWorkspaceAction extends ExtensionAction {
         private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
         @IWorkbenchExtensionEnablementService
         private readonly extensionEnablementService: IWorkbenchExtensionEnablementService,
-        @IExtensionService private readonly extensionService: IExtensionService,
-        @IProductService private readonly productService: IProductService
+        @IExtensionService private readonly extensionService: IExtensionService
     ) {
         super(DisableForWorkspaceAction.ID, DisableForWorkspaceAction.LABEL, ExtensionAction.LABEL_ACTION_CLASS);
         this.tooltip = localize('disableForWorkspaceActionToolTip', 'Disable this extension only in this workspace');
@@ -2468,14 +2430,6 @@ export class DisableForWorkspaceAction extends ExtensionAction {
                     this.workspaceContextService.getWorkbenchState() !== WorkbenchState.EMPTY
             )
         ) {
-            if (
-                ExtensionIdentifier.equals(
-                    this.extension.identifier.id,
-                    this.productService.defaultChatAgent?.chatExtensionId
-                )
-            ) {
-                return;
-            }
             this.enabled =
                 this.extension.state === ExtensionState.Installed &&
                 (this.extension.enablementState === EnablementState.EnabledGlobally ||
@@ -2501,8 +2455,7 @@ export class DisableGloballyAction extends ExtensionAction {
         private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
         @IWorkbenchExtensionEnablementService
         private readonly extensionEnablementService: IWorkbenchExtensionEnablementService,
-        @IExtensionService private readonly extensionService: IExtensionService,
-        @IProductService private readonly productService: IProductService
+        @IExtensionService private readonly extensionService: IExtensionService
     ) {
         super(DisableGloballyAction.ID, DisableGloballyAction.LABEL, ExtensionAction.LABEL_ACTION_CLASS);
         this.tooltip = localize('disableGloballyActionToolTip', 'Disable this extension');
@@ -2520,14 +2473,6 @@ export class DisableGloballyAction extends ExtensionAction {
                 areSameExtensions({ id: e.identifier.value, uuid: e.uuid }, this.extension!.identifier)
             )
         ) {
-            if (
-                ExtensionIdentifier.equals(
-                    this.extension.identifier.id,
-                    this.productService.defaultChatAgent?.chatExtensionId
-                )
-            ) {
-                return;
-            }
             this.enabled =
                 this.extension.state === ExtensionState.Installed &&
                 (this.extension.enablementState === EnablementState.EnabledGlobally ||
@@ -2544,243 +2489,12 @@ export class DisableGloballyAction extends ExtensionAction {
     }
 }
 
-class EnableAIFeaturesGloballyAction extends ExtensionAction {
-    static readonly ID = 'extensions.enableAIGlobally';
-    static readonly LABEL = localize('enableAIGloballyAction', 'Enable AI Features');
-
-    constructor(
-        @IProductService private readonly productService: IProductService,
-        @IConfigurationService
-        private readonly configurationService: IConfigurationService
-    ) {
-        super(
-            EnableAIFeaturesGloballyAction.ID,
-            EnableAIFeaturesGloballyAction.LABEL,
-            ExtensionAction.LABEL_ACTION_CLASS
-        );
-        this.tooltip = localize('enableAIGloballyActionToolTip', 'Enable AI features');
-        this.update();
-        this._register(
-            this.configurationService.onDidChangeConfiguration((e) => {
-                if (e.affectsConfiguration(ChatAIDisabledSettingId)) {
-                    this.update();
-                }
-            })
-        );
-    }
-
-    update(): void {
-        this.enabled = false;
-        if (!this.extension?.local) {
-            return;
-        }
-        if (
-            !ExtensionIdentifier.equals(
-                this.extension.identifier.id,
-                this.productService.defaultChatAgent?.chatExtensionId
-            )
-        ) {
-            return;
-        }
-        if (this.extension.enablementState === EnablementState.DisabledWorkspace) {
-            return;
-        }
-        if (this.extension.enablementState === EnablementState.EnabledWorkspace) {
-            return;
-        }
-        const inspect = this.configurationService.inspect(ChatAIDisabledSettingId);
-        if (inspect?.workspaceValue === true) {
-            return;
-        }
-        this.enabled = inspect.value === true;
-    }
-
-    override async run(): Promise<void> {
-        await this.configurationService.updateValue(ChatAIDisabledSettingId, false);
-    }
-}
-
-export class EnableAIFeaturesInWorkspaceAction extends ExtensionAction {
-    static readonly ID = 'extensions.enableAIInWorkspace';
-    static readonly LABEL = localize('enableAIInWorkspaceAction', 'Enable AI Features (Workspace)');
-
-    constructor(
-        @IProductService private readonly productService: IProductService,
-        @IExtensionsWorkbenchService
-        private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
-        @IConfigurationService
-        private readonly configurationService: IConfigurationService,
-        @IWorkbenchExtensionEnablementService
-        private readonly extensionEnablementService: IWorkbenchExtensionEnablementService
-    ) {
-        super(
-            EnableAIFeaturesInWorkspaceAction.ID,
-            EnableAIFeaturesInWorkspaceAction.LABEL,
-            ExtensionAction.LABEL_ACTION_CLASS
-        );
-        this.tooltip = localize('enableAIInWorkspaceActionToolTip', 'Enable AI features in this workspace');
-        this.update();
-        this._register(
-            this.configurationService.onDidChangeConfiguration((e) => {
-                if (e.affectsConfiguration(ChatAIDisabledSettingId)) {
-                    this.update();
-                }
-            })
-        );
-    }
-
-    update(): void {
-        this.enabled = false;
-        if (!this.extension?.local) {
-            return;
-        }
-        if (
-            !ExtensionIdentifier.equals(
-                this.extension.identifier.id,
-                this.productService.defaultChatAgent?.chatExtensionId
-            )
-        ) {
-            return;
-        }
-        if (!this.extensionEnablementService.canChangeWorkspaceEnablement(this.extension.local)) {
-            return;
-        }
-        if (this.extension.enablementState === EnablementState.DisabledWorkspace) {
-            this.enabled = true;
-            return;
-        }
-        const inspect = this.configurationService.inspect(ChatAIDisabledSettingId);
-        if (inspect.value === false) {
-            return;
-        }
-        if (inspect?.workspaceValue === true) {
-            this.enabled = true;
-            return;
-        }
-        if (this.extension.enablementState === EnablementState.EnabledWorkspace) {
-            return;
-        }
-        this.enabled = true;
-    }
-
-    override async run(): Promise<void> {
-        if (!this.extension) {
-            return;
-        }
-        await this.extensionsWorkbenchService.setEnablement(this.extension, EnablementState.EnabledWorkspace);
-        if (this.configurationService.getValue<boolean>(ChatAIDisabledSettingId) === true) {
-            await this.configurationService.updateValue(ChatAIDisabledSettingId, false, ConfigurationTarget.WORKSPACE);
-        }
-    }
-}
-
-class DisableAIFeaturesGloballyAction extends ExtensionAction {
-    static readonly ID = 'extensions.disableAIGlobally';
-    static readonly LABEL = localize('disableAIGloballyAction', 'Disable AI Features');
-
-    constructor(
-        @IProductService private readonly productService: IProductService,
-        @IConfigurationService
-        private readonly configurationService: IConfigurationService
-    ) {
-        super(
-            DisableAIFeaturesGloballyAction.ID,
-            DisableAIFeaturesGloballyAction.LABEL,
-            ExtensionAction.LABEL_ACTION_CLASS
-        );
-        this.tooltip = localize('disableAIGloballyActionToolTip', 'Disable AI features');
-        this.update();
-        this._register(
-            this.configurationService.onDidChangeConfiguration((e) => {
-                if (e.affectsConfiguration(ChatAIDisabledSettingId)) {
-                    this.update();
-                }
-            })
-        );
-    }
-
-    update(): void {
-        this.enabled = false;
-        if (
-            this.extension &&
-            ExtensionIdentifier.equals(
-                this.extension.identifier.id,
-                this.productService.defaultChatAgent?.chatExtensionId
-            )
-        ) {
-            this.enabled =
-                this.extension.state === ExtensionState.Installed &&
-                this.configurationService.getValue<boolean>(ChatAIDisabledSettingId) !== true &&
-                this.extension.enablementState !== EnablementState.DisabledWorkspace;
-        }
-    }
-
-    override async run(): Promise<void> {
-        await this.configurationService.updateValue(ChatAIDisabledSettingId, true);
-    }
-}
-
-class DisableAIFeaturesInWorkspaceAction extends ExtensionAction {
-    static readonly ID = 'extensions.disableAIInWorkspace';
-    static readonly LABEL = localize('disableAIInWorkspaceAction', 'Disable AI Features (Workspace)');
-
-    constructor(
-        @IProductService private readonly productService: IProductService,
-        @IExtensionsWorkbenchService
-        private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
-        @IWorkbenchExtensionEnablementService
-        private readonly extensionEnablementService: IWorkbenchExtensionEnablementService,
-        @IExtensionService private readonly extensionService: IExtensionService
-    ) {
-        super(
-            DisableAIFeaturesInWorkspaceAction.ID,
-            DisableAIFeaturesInWorkspaceAction.LABEL,
-            ExtensionAction.LABEL_ACTION_CLASS
-        );
-        this.tooltip = localize('disableAIInWorkspaceActionToolTip', 'Disable AI features in this workspace');
-        this.update();
-        this._register(this.extensionService.onDidChangeExtensions(() => this.update()));
-    }
-
-    update(): void {
-        this.enabled = false;
-        if (
-            this.extension &&
-            this.extension.local &&
-            ExtensionIdentifier.equals(
-                this.extension.identifier.id,
-                this.productService.defaultChatAgent?.chatExtensionId
-            )
-        ) {
-            this.enabled =
-                this.extension.state === ExtensionState.Installed &&
-                (this.extension.enablementState === EnablementState.EnabledGlobally ||
-                    this.extension.enablementState === EnablementState.EnabledWorkspace) &&
-                this.extensionEnablementService.canChangeWorkspaceEnablement(this.extension.local);
-        }
-    }
-
-    override async run(): Promise<void> {
-        if (!this.extension) {
-            return;
-        }
-        await this.extensionsWorkbenchService.setEnablement(this.extension, EnablementState.DisabledWorkspace);
-        await this.extensionsWorkbenchService.updateRunningExtensions(
-            localize('restartExtensionHost.reason.disable', 'Disabling AI features')
-        );
-    }
-}
-
 export class EnableDropDownAction extends ButtonWithDropDownExtensionAction {
     constructor(@IInstantiationService instantiationService: IInstantiationService) {
         super('extensions.enable', ExtensionAction.LABEL_ACTION_CLASS, [
             [
                 instantiationService.createInstance(EnableGloballyAction),
                 instantiationService.createInstance(EnableForWorkspaceAction)
-            ],
-            [
-                instantiationService.createInstance(EnableAIFeaturesGloballyAction),
-                instantiationService.createInstance(EnableAIFeaturesInWorkspaceAction)
             ]
         ]);
     }
@@ -2792,10 +2506,6 @@ export class DisableDropDownAction extends ButtonWithDropDownExtensionAction {
             [
                 instantiationService.createInstance(DisableGloballyAction),
                 instantiationService.createInstance(DisableForWorkspaceAction)
-            ],
-            [
-                instantiationService.createInstance(DisableAIFeaturesGloballyAction),
-                instantiationService.createInstance(DisableAIFeaturesInWorkspaceAction)
             ]
         ]);
     }
@@ -4136,24 +3846,6 @@ export class ExtensionStatusAction extends ExtensionAction {
                 );
                 return;
             }
-        }
-
-        // Unification
-        if (this.extension.enablementState === EnablementState.DisabledByUnification) {
-            this.updateStatus(
-                {
-                    icon: infoIcon,
-                    message: new MarkdownString(
-                        localize(
-                            'extension disabled because of unification',
-                            'All GitHub Copilot functionality is now being served from the GitHub Copilot Chat extension. To temporarily opt out of this extension unification, toggle the {0} setting.',
-                            '`chat.extensionUnification.enabled`'
-                        )
-                    )
-                },
-                true
-            );
-            return;
         }
 
         if (

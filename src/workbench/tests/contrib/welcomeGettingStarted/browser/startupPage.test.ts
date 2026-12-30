@@ -28,17 +28,16 @@ import {
     restoreWalkthroughsConfigurationKey,
     StartupPageRunnerContribution
 } from '../../../../src/contrib/welcomeGettingStarted/browser/startupPage.js';
-import { IAgentsModeService } from '../../../../src/services/agentsMode/common/agentsMode.js';
 import { IEditorService } from '../../../../src/services/editor/common/editorService.js';
 import { IWorkbenchEnvironmentService } from '../../../../src/services/environment/common/environmentService.js';
 import { IWorkbenchLayoutService } from '../../../../src/services/layout/browser/layoutService.js';
 import { ILifecycleService, LifecyclePhase } from '../../../../src/services/lifecycle/common/lifecycle.js';
 import { TestLifecycleService, TestStorageService } from '../../../common/workbenchTestServices.js';
 
-suite('StartupPageRunnerContribution in Agents mode', () => {
+suite('StartupPageRunnerContribution', () => {
     const store = ensureNoDisposablesAreLeakedInTestSuite();
 
-    async function opened(isAgentsMode: boolean): Promise<number> {
+    async function opened(): Promise<number> {
         let opens = 0;
         const storageService = store.add(new TestStorageService());
         // A walkthrough to restore in this window, which opens whatever the startup editor setting is
@@ -69,7 +68,6 @@ suite('StartupPageRunnerContribution in Agents mode', () => {
         instantiationService.stub(IStorageService, storageService);
         instantiationService.stub(INotificationService, {});
         instantiationService.stub(IContextKeyService, new MockContextKeyService());
-        instantiationService.stub(IAgentsModeService, { isSupported: true, isActive: isAgentsMode });
 
         store.add(instantiationService.createInstance(StartupPageRunnerContribution));
         lifecycleService.phase = LifecyclePhase.Restored;
@@ -77,10 +75,7 @@ suite('StartupPageRunnerContribution in Agents mode', () => {
         return opens;
     }
 
-    test('opens no startup editor in the mode, where it would outside it', async () => {
-        assert.deepStrictEqual(
-            { inMode: await opened(true), outsideMode: await opened(false) },
-            { inMode: 0, outsideMode: 1 }
-        );
+    test('opens the startup editor after restore', async () => {
+        assert.strictEqual(await opened(), 1);
     });
 });

@@ -10,7 +10,6 @@ import { IStringDictionary } from '@vswork/core/common/collections.js';
 import { IDefaultAccountAuthenticationProvider } from '@vswork/core/common/defaultAccount.js';
 import { handleAsync } from '@vswork/core/common/errors.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
-import { Lazy } from '@vswork/core/common/lazy.js';
 import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { Schemas } from '@vswork/core/common/network.js';
 import { ValidationStatus } from '@vswork/core/common/parsers.js';
@@ -92,11 +91,6 @@ import * as sinon from 'sinon';
 import { ExtensionEnablementWorkspaceTrustTransitionParticipant } from '../../../../src/contrib/extensions/browser/extensionEnablementWorkspaceTrustTransitionParticipant.js';
 import { parse, TaskConfigSource } from '../../../../src/contrib/tasks/common/taskConfiguration.js';
 import { ShellExecutionSupportedContext } from '../../../../src/contrib/tasks/common/taskService.js';
-import { IAgentsModeService, NullAgentsModeService } from '../../../../src/services/agentsMode/common/agentsMode.js';
-import {
-    ChatEntitlementContext,
-    IChatEntitlementService
-} from '../../../../src/services/chat/common/chatEntitlementService.js';
 import { IWorkbenchEnvironmentService } from '../../../../src/services/environment/common/environmentService.js';
 import { IExtensionBisectService } from '../../../../src/services/extensionManagement/browser/extensionBisect.js';
 import { ExtensionEnablementService } from '../../../../src/services/extensionManagement/browser/extensionEnablementService.js';
@@ -129,9 +123,7 @@ import {
     WorkspaceTrustManagementService
 } from '../../../../src/services/workspaces/common/workspaceTrust.js';
 import { TestLifecycleService } from '../../../browser/workbenchTestServices.js';
-import { testChatAgent } from '../../../common/testChatAgent.js';
 import {
-    TestChatEntitlementService,
     TestContextService,
     TestProductService,
     TestWorkspaceTrustEnablementService,
@@ -157,7 +149,7 @@ function createStorageService(
 }
 
 export class TestExtensionEnablementService extends ExtensionEnablementService {
-    constructor(instantiationService: TestInstantiationService, chatEntitlementService?: IChatEntitlementService) {
+    constructor(instantiationService: TestInstantiationService) {
         const disposables = new DisposableStore();
         const storageService = createStorageService(instantiationService, disposables);
         const extensionManagementServerService =
@@ -259,10 +251,8 @@ export class TestExtensionEnablementService extends ExtensionEnablementService {
                         )
                     )
                 ),
-            chatEntitlementService ?? new TestChatEntitlementService(),
             instantiationService,
-            new NullLogService(),
-            instantiationService.get(IProductService)
+            new NullLogService()
         );
         this._register(disposables);
     }
@@ -309,7 +299,6 @@ suite('ExtensionEnablementService Test', () => {
         void testConfigurationService.setUserConfiguration(AllowedExtensionsConfigKey, { '*': true, unallowed: false });
         instantiationService.stub(IConfigurationService, testConfigurationService);
         instantiationService.stub(IWorkspaceContextService, new TestContextService());
-        instantiationService.stub(IAgentsModeService, new NullAgentsModeService());
         instantiationService.stub(
             IExtensionManagementServerService,
             anExtensionManagementServerService(
@@ -2121,53 +2110,6 @@ suite('ExtensionEnablementService Test', () => {
         assert.strictEqual(testObject.getEnablementState(extension), EnablementState.DisabledGlobally);
         assert.strictEqual(target.args[0][0].length, 1);
         assert.deepStrictEqual(target.args[0][0][0].identifier, { id: 'pub.a' });
-    });
-
-    test('test chat extension is disabled on profile switch when setup is not completed', async () => {
-        instantiationService.stub(IProductService, { ...TestProductService, defaultChatAgent: testChatAgent });
-        const chatExtensionId = testChatAgent.chatExtensionId;
-        const chatExtension = aLocalExtension(chatExtensionId, undefined, ExtensionType.System);
-        installed.push(chatExtension);
-
-        // Clear migration flag set by the setup() instance so the migration runs fresh
-        let storageService = instantiationService.get(IStorageService);
-        storageService.store(
-            'builtinChatExtensionEnablementMigration',
-            false,
-            StorageScope.PROFILE,
-            StorageTarget.MACHINE
-        );
-
-        // Create a chat entitlement service with context where setup is not completed
-        const chatEntitlementService = new TestChatEntitlementService();
-        chatEntitlementService.context = new Lazy(() => ({
-            state: { completed: false },
-            onDidChange: Event.None
-        })) as unknown as Lazy<ChatEntitlementContext>;
-
-        testObject = disposableStore.add(
-            new TestExtensionEnablementService(instantiationService, chatEntitlementService)
-        );
-        await testObject.waitUntilInitialized();
-
-        // Chat extension should be disabled after initial setup
-        assert.strictEqual(testObject.getEnablementState(chatExtension), EnablementState.DisabledGlobally);
-
-        // Enable the chat extension to simulate it being enabled in a previous profile
-        await testObject.setEnablement([chatExtension], EnablementState.EnabledGlobally);
-        assert.strictEqual(testObject.getEnablementState(chatExtension), EnablementState.EnabledGlobally);
-
-        // Simulate switching to a fresh profile by clearing the migration flag
-        storageService = instantiationService.get(IStorageService);
-        storageService.store(
-            'builtinChatExtensionEnablementMigration',
-            false,
-            StorageScope.PROFILE,
-            StorageTarget.MACHINE
-        );
-
-        // Chat extension should be disabled again after computing enablement state
-        assert.strictEqual(testObject.getEnablementState(chatExtension), EnablementState.DisabledGlobally);
     });
 
     test('test extension is disabled by allowed list', () => {

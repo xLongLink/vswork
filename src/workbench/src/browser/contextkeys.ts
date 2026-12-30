@@ -49,10 +49,7 @@ import {
     AuxiliaryBarMaximizedContext,
     AuxiliaryBarMaximizeHiddenContext,
     AuxiliaryBarVisibleContext,
-    ChatPartEnabledContext,
-    ChatPartVisibleContext,
     DirtyWorkingCopiesContext,
-    EditorAreaHiddenByChatContext,
     EditorsVisibleContext,
     EditorTabsVisibleContext,
     EmbedderIdentifierContext,
@@ -131,9 +128,6 @@ export class WorkbenchContextKeysHandler extends Disposable {
     private isMainEditorCenteredLayoutContext: IContextKey<boolean>;
     private sideBarVisibleContext: IContextKey<boolean>;
     private mainEditorAreaVisibleContext: IContextKey<boolean>;
-    private chatPartEnabledContext: IContextKey<boolean>;
-    private chatPartVisibleContext: IContextKey<boolean>;
-    private editorAreaHiddenByChatContext: IContextKey<boolean>;
     private panelPositionContext: IContextKey<string>;
     private panelVisibleContext: IContextKey<boolean>;
     private panelAlignmentContext: IContextKey<string>;
@@ -280,14 +274,7 @@ export class WorkbenchContextKeysHandler extends Disposable {
 
         // Editor Area
         this.mainEditorAreaVisibleContext = MainEditorAreaVisibleContext.bindTo(this.contextKeyService);
-        // The chat part joins the layout when the window is created, which can happen after this handler
-        this.chatPartEnabledContext = ChatPartEnabledContext.bindTo(this.contextKeyService);
-        this.chatPartVisibleContext = ChatPartVisibleContext.bindTo(this.contextKeyService);
-        this.editorAreaHiddenByChatContext = EditorAreaHiddenByChatContext.bindTo(this.contextKeyService);
         this.mainEditorAreaVisibleContext.set(this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow));
-        this.chatPartEnabledContext.set(this.layoutService.hasChatPart());
-        this.chatPartVisibleContext.set(this.layoutService.isVisible(Parts.CHAT_PART));
-        this.editorAreaHiddenByChatContext.set(this.layoutService.isEditorHiddenByChat());
         this.editorTabsVisibleContext = EditorTabsVisibleContext.bindTo(this.contextKeyService);
 
         // Sidebar
@@ -386,24 +373,15 @@ export class WorkbenchContextKeysHandler extends Disposable {
             this.layoutService.onDidChangePanelAlignment((alignment) => this.panelAlignmentContext.set(alignment))
         );
 
-        // The layout reads whether the chat part shows from its stored state while it is created, which fires no visibility event
         this.layoutService.whenRestored
             .then(() => {
                 this.mainEditorAreaVisibleContext.set(this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow));
-                this.chatPartEnabledContext.set(this.layoutService.hasChatPart());
-                this.chatPartVisibleContext.set(this.layoutService.isVisible(Parts.CHAT_PART));
-                this.editorAreaHiddenByChatContext.set(this.layoutService.isEditorHiddenByChat());
             })
             .catch(onUnexpectedError);
 
         this._register(
-            this.layoutService.onDidChangeChatPartVisibility((visible) => this.chatPartVisibleContext.set(visible))
-        );
-
-        this._register(
             this.layoutService.onDidChangePartVisibility(() => {
                 this.mainEditorAreaVisibleContext.set(this.layoutService.isVisible(Parts.EDITOR_PART, mainWindow));
-                this.editorAreaHiddenByChatContext.set(this.layoutService.isEditorHiddenByChat());
                 this.panelVisibleContext.set(this.layoutService.isVisible(Parts.PANEL_PART));
                 this.panelMaximizedContext.set(this.layoutService.isPanelMaximized());
                 this.auxiliaryBarVisibleContext.set(this.layoutService.isVisible(Parts.AUXILIARYBAR_PART));

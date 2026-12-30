@@ -383,10 +383,6 @@ suite('ExtensionsViews Tests', () => {
         assert.strictEqual(ExtensionsListView.isLocalExtensionsQuery('@disabled searchText'), true);
         assert.strictEqual(ExtensionsListView.isLocalExtensionsQuery('@outdated searchText'), true);
         assert.strictEqual(ExtensionsListView.isLocalExtensionsQuery('@updates searchText'), true);
-        assert.strictEqual(ExtensionsListView.isLocalExtensionsQuery('@agentPlugins @installed'), false);
-        assert.strictEqual(ExtensionsListView.isLocalExtensionsQuery('@agentPlugins @installed searchText'), false);
-        assert.strictEqual(ExtensionsListView.isLocalExtensionsQuery('@mcp @installed'), false);
-        assert.strictEqual(ExtensionsListView.isLocalExtensionsQuery('@mcp @installed searchText'), false);
     });
 
     async function galleryQueryFor(search: string): Promise<IQueryOptions> {

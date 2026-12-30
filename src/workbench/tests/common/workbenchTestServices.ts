@@ -9,11 +9,9 @@ import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { IMarkdownString } from '@vswork/core/common/htmlContent.js';
 import { Iterable } from '@vswork/core/common/iterator.js';
-import { Lazy } from '@vswork/core/common/lazy.js';
 import { Disposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { ResourceMap, ResourceSet } from '@vswork/core/common/map.js';
 import { Schemas } from '@vswork/core/common/network.js';
-import { observableValue } from '@vswork/core/common/observable.js';
 import { join } from '@vswork/core/common/path.js';
 import { isLinux, isMacintosh } from '@vswork/core/common/platform.js';
 import { basename, isEqual, isEqualAuthority, isEqualOrParent } from '@vswork/core/common/resources.js';
@@ -88,11 +86,6 @@ import {
 import { GroupIdentifier, IRevertOptions, ISaveOptions, SaveReason } from '../../src/common/editor.js';
 import { EditorInput } from '../../src/common/editor/editorInput.js';
 import { IActivity, IActivityService, IViewTitleBadge } from '../../src/services/activity/common/activity.js';
-import {
-    ChatEntitlement,
-    ChatEntitlementContext,
-    IChatEntitlementService
-} from '../../src/services/chat/common/chatEntitlementService.js';
 import { NullExtensionService } from '../../src/services/extensions/common/extensions.js';
 import {
     IAutoSaveConfiguration,
@@ -1090,47 +1083,6 @@ export class InMemoryTestFileService extends TestFileService {
 
         return super.exists(resource);
     }
-}
-
-export class TestChatEntitlementService implements IChatEntitlementService {
-    _serviceBrand: undefined;
-
-    context: Lazy<ChatEntitlementContext> | undefined;
-
-    readonly organisations: undefined;
-    readonly isInternal: boolean = false;
-    readonly sku = undefined;
-    readonly copilotTrackingId = undefined;
-
-    readonly onDidChangeQuotaExceeded = Event.None;
-    readonly onDidChangeQuotaRemaining = Event.None;
-    readonly onDidChangeUsageBasedBilling = Event.None;
-    readonly quotas = {};
-
-    update(_token: CancellationToken): Promise<void> {
-        throw new Error('Method not implemented.');
-    }
-
-    readonly onDidChangeSentiment = Event.None;
-    readonly sentimentObs = observableValue({}, {});
-    readonly sentiment = {};
-
-    readonly onDidChangeEntitlement: IChatEntitlementService['onDidChangeEntitlement'] = Event.None;
-    entitlement: ChatEntitlement = ChatEntitlement.Unknown;
-    readonly entitlementObs = observableValue({}, ChatEntitlement.Unknown);
-
-    readonly anonymous = false;
-    onDidChangeAnonymous = Event.None;
-    readonly anonymousObs = observableValue({}, false);
-
-    acceptQuotas(): void {}
-    clearQuotas(): void {}
-    markAnonymousRateLimited(): void {}
-    markSetupCompleted(): void {}
-    setForceHidden(_hidden: boolean): void {}
-
-    readonly clientByokEnabled = false;
-    readonly hasByokModels = false;
 }
 
 export class TestLifecycleService extends Disposable implements ILifecycleService {

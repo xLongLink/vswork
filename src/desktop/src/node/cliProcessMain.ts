@@ -72,21 +72,6 @@ import {
 } from '@vswork/platform/log/common/log.js';
 import { LogService } from '@vswork/platform/log/common/logService.js';
 import { LoggerService } from '@vswork/platform/log/node/loggerService.js';
-import { AllowedMcpServersService } from '@vswork/platform/mcp/common/allowedMcpServersService.js';
-import { IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
-import { McpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifestService.js';
-import { McpGalleryService } from '@vswork/platform/mcp/common/mcpGalleryService.js';
-import {
-    IAllowedMcpServersService,
-    IMcpGalleryService,
-    IMcpManagementService
-} from '@vswork/platform/mcp/common/mcpManagement.js';
-import { McpManagementCli } from '@vswork/platform/mcp/common/mcpManagementCli.js';
-import {
-    IMcpResourceScannerService,
-    McpResourceScannerService
-} from '@vswork/platform/mcp/common/mcpResourceScannerService.js';
-import { McpManagementService } from '@vswork/platform/mcp/node/mcpManagementService.js';
 import { FilePolicyService } from '@vswork/platform/policy/common/filePolicyService.js';
 import { IPolicyService, NullPolicyService } from '@vswork/platform/policy/common/policy.js';
 import { NativePolicyService } from '@vswork/platform/policy/node/nativePolicyService.js';
@@ -311,13 +296,6 @@ class CliMain extends Disposable {
         // Localizations
         services.set(ILanguagePackService, new SyncDescriptor(NativeLanguagePackService, undefined, false));
 
-        // MCP
-        services.set(IAllowedMcpServersService, new SyncDescriptor(AllowedMcpServersService, undefined, true));
-        services.set(IMcpResourceScannerService, new SyncDescriptor(McpResourceScannerService, undefined, true));
-        services.set(IMcpGalleryManifestService, new SyncDescriptor(McpGalleryManifestService, undefined, true));
-        services.set(IMcpGalleryService, new SyncDescriptor(McpGalleryService, undefined, true));
-        services.set(IMcpManagementService, new SyncDescriptor(McpManagementService, undefined, true));
-
         // Telemetry
         const appenders: ITelemetryAppender[] = [];
         const isInternal = isInternalTelemetry(productService, configurationService);
@@ -452,13 +430,6 @@ class CliMain extends Disposable {
             return instantiationService
                 .createInstance(ExtensionManagementCLI, [], new ConsoleLogger(LogLevel.Info, false))
                 .locateExtension(this.argv['locate-extension']);
-        }
-
-        // Install MCP server
-        else if (this.argv['add-mcp']) {
-            return instantiationService
-                .createInstance(McpManagementCli, new ConsoleLogger(LogLevel.Info, false))
-                .addMcpDefinitions(this.argv['add-mcp']);
         }
 
         // Telemetry

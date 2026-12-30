@@ -45,7 +45,6 @@ import { EditorInput } from '../../../common/editor/editorInput.js';
 import { TAB_ACTIVE_FOREGROUND } from '../../../common/theme.js';
 import {
     BrowserViewEditorId,
-    BrowserViewSharingState,
     IBrowserEditorViewState,
     IBrowserViewModel,
     IBrowserViewSessionRequest,
@@ -272,13 +271,6 @@ export class BrowserEditorInput extends EditorInput {
      */
     get isDefaultLinkOpen(): boolean {
         return !!this._initialData.isDefaultLinkOpen;
-    }
-
-    get isSharingAvailable(): boolean {
-        return this._model
-            ? this._model.sharingState === BrowserViewSharingState.Shared ||
-                  this._model.sharingState === BrowserViewSharingState.Available
-            : this.browserViewWorkbenchService.isSharingAvailable;
     }
 
     navigate(url: string, options?: INavigateOptions): void {

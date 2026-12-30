@@ -198,16 +198,6 @@ export class WindowsShellHelper extends Disposable implements IWindowsShellHelpe
                 return GeneralShellType.NuShell;
             case 'xonsh.exe':
                 return GeneralShellType.Xonsh;
-            case 'claude.exe':
-                return GeneralShellType.Claude;
-            case 'codex.exe':
-                return GeneralShellType.Codex;
-            case 'commandcode.exe':
-                return GeneralShellType.CommandCode;
-            case 'copilot.exe':
-                return GeneralShellType.Copilot;
-            case 'gemini.exe':
-                return GeneralShellType.Gemini;
             case 'wsl.exe':
             case 'ubuntu.exe':
             case 'ubuntu1804.exe':

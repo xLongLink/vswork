@@ -30,11 +30,9 @@ import { BrowserViewUri } from '@vswork/platform/browserView/common/browserViewU
 import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IEditorOptions, IResourceEditorInput } from '@vswork/platform/editor/common/editor.js';
-import { ICopilotHomeService } from '@vswork/platform/environment/common/copilotHome.js';
 import { IMainProcessService } from '@vswork/platform/ipc/common/mainProcessService.js';
 import { IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
 import { TestConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
-import { TestCopilotHomeService } from '@vswork/platform/tests/environment/common/testCopilotHomeService.js';
 import { ITunnelProxyInfo } from '@vswork/platform/tunnel/common/tunnelProxy.js';
 import { IWorkspaceContextService } from '@vswork/platform/workspace/common/workspace.js';
 import {
@@ -146,7 +144,6 @@ suite('BrowserViewWorkbenchService', () => {
             INativeWorkbenchEnvironmentService,
             upcastPartial<INativeWorkbenchEnvironmentService>({ userHome: URI.file('/home/test'), remoteAuthority })
         );
-        instantiationService.stub(ICopilotHomeService, new TestCopilotHomeService(URI.file('/home/test')));
         instantiationService.stub(
             IWorkspaceTrustEnablementService,
             upcastPartial<IWorkspaceTrustEnablementService>({ isWorkspaceTrustEnabled: () => false })
@@ -1307,7 +1304,6 @@ suite('BrowserViewWorkbenchService', () => {
                     }
                 },
                 trustedLocalFileRoots: [
-                    URI.file('/home/test/.copilot').fsPath,
                     instantiationService.get(IWorkspaceContextService).getWorkspace().folders[0].uri.fsPath,
                     URI.file('/local').fsPath
                 ],

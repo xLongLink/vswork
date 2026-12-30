@@ -1,5 +1,4 @@
 import './projects.css';
-import { sshAuthorityString } from '@vswork/agents/common/remoteAgentHostAuthority.js';
 import { $, append, getActiveDocument } from '@vswork/core/browser/dom.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
@@ -16,6 +15,7 @@ import { ServicesAccessor } from '@vswork/platform/instantiation/common/instanti
 import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { INativeHostService } from '@vswork/platform/native/common/native.js';
 import { IQuickInputService } from '@vswork/platform/quickinput/common/quickInput.js';
+import { sshAuthorityString } from '@vswork/platform/remote/common/sshAuthority.js';
 import {
     isEmptyWorkspaceIdentifier,
     isSingleFolderWorkspaceIdentifier

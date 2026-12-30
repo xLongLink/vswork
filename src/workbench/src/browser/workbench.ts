@@ -394,7 +394,6 @@ export class Workbench extends Layout {
                 classes: ['sidebar', this.getSideBarPosition() === Position.LEFT ? 'left' : 'right']
             },
             // A chat part only where a feature registered one as the window started
-            ...(this.hasPart(Parts.CHAT_PART) ? [{ id: Parts.CHAT_PART, role: 'none', classes: ['chat'] }] : []),
             {
                 id: Parts.EDITOR_PART,
                 role: 'main',

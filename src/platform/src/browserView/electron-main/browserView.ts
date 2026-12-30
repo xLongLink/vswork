@@ -271,8 +271,7 @@ export class BrowserView extends Disposable {
                 this.presentation,
                 details.url,
                 this.hasRecentUserGesture(),
-                this.session.network !== undefined,
-                !this._ownerWindow.config?.isSessionsWindow
+                this.session.network !== undefined
             );
             if (action !== 'integrated') {
                 if (consumeUserGesture) {

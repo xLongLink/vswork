@@ -52,22 +52,12 @@ import { TestLayoutService, workbenchInstantiationService } from './workbenchTes
 suite('Workbench Context Keys', () => {
     const disposables = ensureNoDisposablesAreLeakedInTestSuite();
 
-    class ChatLayoutService extends TestLayoutService {
+    class RestoredLayoutService extends TestLayoutService {
         readonly emitter = disposables.add(new Emitter<IPartVisibilityChangeEvent>());
         override readonly onDidChangePartVisibility = this.emitter.event;
-        readonly chatEmitter = disposables.add(new Emitter<boolean>());
-        override readonly onDidChangeChatPartVisibility = this.chatEmitter.event;
-        hasChat = false;
-        override hasChatPart(): boolean {
-            return this.hasChat;
-        }
-        chatVisible = true;
         editorHidden = false;
         override isVisible(part: Parts): boolean {
-            return part === Parts.CHAT_PART ? this.chatVisible : part === Parts.EDITOR_PART ? !this.editorHidden : true;
-        }
-        override isEditorHiddenByChat(): boolean {
-            return this.editorHidden;
+            return part === Parts.EDITOR_PART ? !this.editorHidden : true;
         }
     }
 
@@ -75,7 +65,7 @@ suite('Workbench Context Keys', () => {
     const virtualFolder = toWorkspaceFolder(URI.parse('test-vfs://provider/virtual'));
 
     // The handler sets a global context key constant, so a window can construct it only once: a single test covers it.
-    function create(layoutService: ChatLayoutService) {
+    function create(layoutService: RestoredLayoutService) {
         const instantiationService = workbenchInstantiationService(undefined, disposables);
         const contextKeyService = disposables.add(new ContextKeyService(new TestConfigurationService()));
         const onDidChangeWorkspaceFolders = disposables.add(new Emitter<IWorkspaceFoldersChangeEvent>());
@@ -122,19 +112,15 @@ suite('Workbench Context Keys', () => {
         );
 
     const snapshot = (contextKeyService: ContextKeyService) => ({
-        chatPartEnabled: contextKeyService.getContextKeyValue('chatPartEnabled'),
-        chatPartVisible: contextKeyService.getContextKeyValue('chatPartVisible'),
-        editorAreaHiddenByChat: contextKeyService.getContextKeyValue('editorAreaHiddenByChat'),
         mainEditorAreaVisible: contextKeyService.getContextKeyValue('mainEditorAreaVisible')
     });
 
-    test('the keys follow a chat part that the layout creates visible, without an event, once the window restored, and then follow it, and the virtual workspace keys follow folder changes', async () => {
-        const layoutService = new ChatLayoutService();
+    test('editor visibility follows layout restoration and virtual workspace keys follow folder changes', async () => {
+        const layoutService = new RestoredLayoutService();
         let restored!: () => void;
         layoutService.whenRestored = new Promise<void>((resolve) => {
             restored = resolve;
         });
-        layoutService.chatVisible = false;
         layoutService.editorHidden = true;
         const { contextKeyService, setFolders, setScope, setMode } = create(layoutService);
         const scopes = [WorkbenchScopeContext.getValue(contextKeyService)];
@@ -159,10 +145,6 @@ suite('Workbench Context Keys', () => {
             maximizeActionShown: maximizeActionShown(contextKeyService)
         };
 
-        // The layout creates the chat part from its stored state, visible, and fires no visibility event
-        // and normalizes a stale hidden editor area to visible, also without an event
-        layoutService.hasChat = true;
-        layoutService.chatVisible = true;
         layoutService.editorHidden = false;
         restored();
         await layoutService.whenRestored;
@@ -175,13 +157,7 @@ suite('Workbench Context Keys', () => {
             'workbench.action.toggleEditorVisibility'
         )?.precondition?.evaluate(contextKeyService.getContext(null));
 
-        layoutService.chatVisible = false;
-        layoutService.chatEmitter.fire(false);
-        const hiddenChat = snapshot(contextKeyService);
-
-        layoutService.chatVisible = true;
         layoutService.editorHidden = true;
-        layoutService.chatEmitter.fire(true);
         layoutService.emitter.fire({ partId: Parts.EDITOR_PART, visible: false });
 
         setFolders([localFolder], { added: [], removed: [virtualFolder], changed: [] });
@@ -197,52 +173,19 @@ suite('Workbench Context Keys', () => {
             }
         );
         assert.deepStrictEqual(
-            { atConstruction, restoredKeys, paletteEnabled, hiddenChat, editorHidden: snapshot(contextKeyService) },
+            { atConstruction, restoredKeys, paletteEnabled, editorHidden: snapshot(contextKeyService) },
             {
-                atConstruction: {
-                    chatPartEnabled: false,
-                    chatPartVisible: false,
-                    editorAreaHiddenByChat: true,
-                    mainEditorAreaVisible: false,
-                    maximizeActionShown: true
-                },
-                restoredKeys: {
-                    chatPartEnabled: true,
-                    chatPartVisible: true,
-                    editorAreaHiddenByChat: false,
-                    mainEditorAreaVisible: true,
-                    maximizeActionShown: false
-                },
+                atConstruction: { mainEditorAreaVisible: false, maximizeActionShown: true },
+                restoredKeys: { mainEditorAreaVisible: true, maximizeActionShown: true },
                 paletteEnabled: true,
-                hiddenChat: {
-                    chatPartEnabled: true,
-                    chatPartVisible: false,
-                    editorAreaHiddenByChat: false,
-                    mainEditorAreaVisible: true
-                },
-                editorHidden: {
-                    chatPartEnabled: true,
-                    chatPartVisible: true,
-                    editorAreaHiddenByChat: true,
-                    mainEditorAreaVisible: false
-                }
+                editorHidden: { mainEditorAreaVisible: false }
             }
         );
     });
 
     test('the editor area toggle follows the layout', async () => {
         const calls: string[] = [];
-        const state = { chatVisible: false, editorHidden: false };
         const layoutService = new (class extends TestLayoutService {
-            override isVisible(part: Parts): boolean {
-                return part === Parts.CHAT_PART ? state.chatVisible : true;
-            }
-            override isEditorHiddenByChat(): boolean {
-                return state.editorHidden;
-            }
-            override setEditorHiddenByChat(hidden: boolean): void {
-                calls.push(`setEditorHiddenByChat(${hidden})`);
-            }
             override toggleMaximizedPanel(): void {
                 calls.push('toggleMaximizedPanel');
             }
@@ -251,79 +194,7 @@ suite('Workbench Context Keys', () => {
         const run = (id: string) => CommandsRegistry.getCommand(id)!.handler(accessor);
 
         await run('workbench.action.toggleEditorVisibility');
-        state.chatVisible = true;
-        await run('workbench.action.toggleEditorVisibility');
-        state.editorHidden = true;
-        await run('workbench.action.toggleEditorVisibility');
-
-        assert.deepStrictEqual(calls, [
-            'toggleMaximizedPanel',
-            'setEditorHiddenByChat(true)',
-            'setEditorHiddenByChat(false)'
-        ]);
-    });
-
-    test('the watermark of the empty editor group offers to hide the editor area only while the chat part shows, with that group alone, in the main window of an editor window, and not while the secondary side bar is maximized over it', () => {
-        const shown = (keys: {
-            chatPartVisible?: boolean;
-            isSessionsWindow?: boolean;
-            isAuxiliaryWindow?: boolean;
-            editorPartMultipleEditorGroups?: boolean;
-            auxiliaryBarMaximized?: boolean;
-        }) => {
-            const contextKeyService = disposables.add(new ContextKeyService(new TestConfigurationService()));
-            for (const [key, value] of Object.entries(keys)) {
-                contextKeyService.createKey(key, value);
-            }
-            return MenuRegistry.getMenuItems(MenuId.EditorGroupWatermarkToolbar)
-                .filter(isIMenuItem)
-                .filter(
-                    (item) =>
-                        item.command.id === 'workbench.action.hideEditorAreaForChat' &&
-                        (!item.when || item.when.evaluate(contextKeyService.getContext(null)))
-                )
-                .map((item) => ({
-                    title: item.command.title,
-                    icon: (item.command.icon as { id: string } | undefined)?.id,
-                    group: item.group
-                }));
-        };
-        const steps: string[] = [];
-        const layoutService = new (class extends TestLayoutService {
-            override isVisible(part: Parts): boolean {
-                return part === Parts.CHAT_PART;
-            }
-            override setEditorHiddenByChat(hidden: boolean): void {
-                steps.push(`setEditorHiddenByChat(${hidden})`);
-            }
-        })();
-        CommandsRegistry.getCommand('workbench.action.hideEditorAreaForChat')!.handler({
-            get: () => layoutService
-        } as unknown as ServicesAccessor);
-
-        const offered = [
-            { title: { value: 'Hide Editor Area', original: 'Hide Editor Area' }, icon: 'close', group: 'navigation' }
-        ];
-        assert.deepStrictEqual(
-            {
-                chatShows: shown({ chatPartVisible: true }),
-                chatHidden: shown({ chatPartVisible: false }),
-                agentsWindow: shown({ chatPartVisible: true, isSessionsWindow: true }),
-                auxiliaryWindow: shown({ chatPartVisible: true, isAuxiliaryWindow: true }),
-                otherGroups: shown({ chatPartVisible: true, editorPartMultipleEditorGroups: true }),
-                secondarySideBarMaximized: shown({ chatPartVisible: true, auxiliaryBarMaximized: true }),
-                steps
-            },
-            {
-                chatShows: offered,
-                chatHidden: [],
-                agentsWindow: [],
-                auxiliaryWindow: [],
-                otherGroups: [],
-                secondarySideBarMaximized: [],
-                steps: ['setEditorHiddenByChat(true)']
-            }
-        );
+        assert.deepStrictEqual(calls, ['toggleMaximizedPanel']);
     });
 
     test('canSwitchUntitledEditor distinguishes text-backed editors from binary custom editors', () => {

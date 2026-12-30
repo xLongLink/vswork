@@ -28,20 +28,6 @@ globals = { define = "readonly" }
 files = ["test/unit/electron/renderer.js"]
 globals = { Mocha = "readonly" }
 
-# Upstream protocol generation retains documentation imports and empty message interfaces.
-[[lint.overrides]]
-files = ["src/platform/src/agentHost/common/state/protocol/{channels-*,common}/*.ts"]
-[lint.overrides.rules]
-"@typescript-eslint/no-unused-vars" = "off"
-"@typescript-eslint/no-empty-object-type" = "off"
-
-# Keep the two upstream MCP schemas compatible with their published declarations.
-[[lint.overrides]]
-files = ["src/platform/src/mcp/common/modelContextProtocol{,Apps}.ts"]
-[lint.overrides.rules]
-"@typescript-eslint/no-namespace" = "off"
-"@typescript-eslint/no-empty-object-type" = "off"
-"@typescript-eslint/no-redundant-type-constituents" = "off"
 
 [[lint.overrides]]
 files = ["src/{core,editor,extensions,platform,workbench}/**/*"]
@@ -73,8 +59,6 @@ ignorePatterns = [
 	"src/editor/src/monaco.d.ts",
 	"src/editor/src/common/standalone/standaloneEnums.ts",
 	"src/platform/src/extensions/common/extensionsApiProposals.ts",
-	"src/platform/src/agentHost/common/state/protocol/**",
-	"src/platform/src/agentHost/common/meta/copilotd/generated/**",
 	"src/platform/src/endpoint/common/licenseAgreement.ts",
 	"src/core/src/common/lit-html/**",
 	"src/core/src/common/signals-core/**",

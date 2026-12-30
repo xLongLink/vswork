@@ -33,13 +33,6 @@ export interface ISCMHistoryProvider {
         token?: CancellationToken
     ): Promise<ISCMHistoryItemChange[] | undefined>;
     resolveHistoryItem(historyItemId: string, token?: CancellationToken): Promise<ISCMHistoryItem | undefined>;
-    resolveHistoryItemChatContext(historyItemId: string, token?: CancellationToken): Promise<string | undefined>;
-    resolveHistoryItemChangeRangeChatContext(
-        historyItemId: string,
-        historyItemParentId: string,
-        path: string,
-        token?: CancellationToken
-    ): Promise<string | undefined>;
     resolveHistoryItemRefsCommonAncestor(
         historyItemRefs: string[],
         token?: CancellationToken

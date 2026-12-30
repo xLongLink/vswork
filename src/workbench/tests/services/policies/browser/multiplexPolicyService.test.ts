@@ -37,7 +37,6 @@ import { createInMemoryFileService } from '@vswork/platform/tests/files/common/i
 
 import { DefaultAccountService } from '../../../../src/services/accounts/browser/defaultAccount.js';
 import { AccountPolicyService } from '../../../../src/services/policies/common/accountPolicyService.js';
-import { TestProductService } from '../../../common/workbenchTestServices.js';
 
 const BASE_DEFAULT_ACCOUNT: IDefaultAccount = {
     authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false },
@@ -205,7 +204,7 @@ suite('MultiplexPolicyService', () => {
 
         fileService = createInMemoryFileService(disposables, policyFile.scheme);
 
-        defaultAccountService = disposables.add(new DefaultAccountService(TestProductService));
+        defaultAccountService = disposables.add(new DefaultAccountService());
         policyService = disposables.add(
             new MultiplexPolicyService(
                 [

@@ -23,7 +23,6 @@ import { ExtHostGitExtensionService, IExtHostGitExtensionService } from './extHo
 import { ExtHostLocalizationService, IExtHostLocalizationService } from './extHostLocalizationService.js';
 import { ExtHostLoggerService } from './extHostLoggerService.js';
 import { ExtHostManagedSockets, IExtHostManagedSockets } from './extHostManagedSockets.js';
-import { ExtHostMcpService, IExtHostMpcService } from './extHostMcp.js';
 import { ExtHostMeteredConnection, IExtHostMeteredConnection } from './extHostMeteredConnection.js';
 import { ExtHostOutputService, IExtHostOutputService } from './extHostOutput.js';
 import { ExtHostPower, IExtHostPower } from './extHostPower.js';
@@ -76,7 +75,6 @@ registerSingleton(IExtHostSecretState, ExtHostSecretState, InstantiationType.Eag
 registerSingleton(IExtHostExtensionLocks, ExtHostExtensionLocks, InstantiationType.Delayed);
 registerSingleton(IExtHostEditorTabs, ExtHostEditorTabs, InstantiationType.Eager);
 registerSingleton(IExtHostVariableResolverProvider, ExtHostVariableResolverProviderService, InstantiationType.Eager);
-registerSingleton(IExtHostMpcService, ExtHostMcpService, InstantiationType.Eager);
 registerSingleton(IExtHostDataChannels, ExtHostDataChannels, InstantiationType.Eager);
 registerSingleton(IExtHostMeteredConnection, ExtHostMeteredConnection, InstantiationType.Eager);
 registerSingleton(IExtHostGitExtensionService, ExtHostGitExtensionService, InstantiationType.Delayed);
