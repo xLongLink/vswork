@@ -68,16 +68,6 @@ MenuRegistry.appendMenuItem(MenuId.MenubarMainMenu, {
 });
 
 MenuRegistry.appendMenuItem(MenuId.MenubarMainMenu, {
-    submenu: MenuId.MenubarHelpMenu,
-    title: {
-        value: 'Help',
-        original: 'Help',
-        mnemonicTitle: localize({ key: 'mHelp', comment: ['&& denotes a mnemonic'] }, '&&Help')
-    },
-    order: 8
-});
-
-MenuRegistry.appendMenuItem(MenuId.MenubarMainMenu, {
     submenu: MenuId.MenubarPreferencesMenu,
     title: {
         value: 'Preferences',
