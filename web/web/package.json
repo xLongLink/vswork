@@ -1,0 +1,28 @@
+{
+	"name": "@vswork/web",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./*.js": "./src/*.ts",
+		"./*": "./src/*"
+	},
+	"scripts": {
+		"build": "bun ../core/build/compile.ts",
+		"check": "bun check --no-script -p tsconfig.json",
+		"lint": "bun run --cwd ../.. lint web/web",
+		"clean": "bun ../core/build/clean.ts",
+		"dev": "bun ../core/build/compile.ts assemble && bun build/dev.mts",
+		"bundle": "bun run --cwd ../.. web/workbench/build/bundle.ts web",
+		"package": "bun run --cwd ../.. build:client"
+	},
+	"dependencies": {
+		"@vswork/core": "workspace:*",
+		"@vswork/platform": "workspace:*",
+		"@vswork/workbench": "workspace:*"
+	},
+	"devDependencies": {
+		"@vscode/test-web": "^0.0.81",
+		"open": "^10.1.2",
+		"vscode-extensions": "workspace:*"
+	}
+}

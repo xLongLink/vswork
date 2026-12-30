@@ -5,18 +5,18 @@
 
 import path from 'node:path';
 
-import { copyCodicons } from '../src/core/build/codicons.ts';
-import { watchClientSources } from '../src/core/build/transpile.ts';
-import { runTypeScript } from '../src/core/build/typescript.ts';
-import { watchBuild } from '../src/core/build/watchBuild.ts';
-import { MonacoGenerator } from '../src/editor/build/monacoGenerator.ts';
-import { apiDeclarations, writeApiProposalNames } from '../src/platform/build/apiProposalNames.ts';
-import { writeExtensionPointNames } from '../src/workbench/build/extractExtensionPoints.ts';
+import { copyCodicons } from '../web/core/build/codicons.ts';
+import { watchClientSources } from '../web/core/build/transpile.ts';
+import { runTypeScript } from '../web/core/build/typescript.ts';
+import { watchBuild } from '../web/core/build/watchBuild.ts';
+import { MonacoGenerator } from '../web/editor/build/monacoGenerator.ts';
+import { apiDeclarations, writeApiProposalNames } from '../web/platform/build/apiProposalNames.ts';
+import { writeExtensionPointNames } from '../web/workbench/build/extractExtensionPoints.ts';
 
 const watchProposals = () => watchBuild(apiDeclarations, () => writeApiProposalNames());
 const watchExtensionPoints = () =>
     watchBuild(
-        'src/workbench/src',
+        'web/workbench/src',
         () => writeExtensionPointNames(),
         (file) => file.endsWith('.ts')
     );

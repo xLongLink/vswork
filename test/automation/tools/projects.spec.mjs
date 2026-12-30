@@ -3,7 +3,7 @@ import { resolve } from 'node:path';
 
 import { _electron, expect, test } from '@playwright/test';
 
-import { electronExecutable } from '../../../src/desktop/build/electronVersion.ts';
+import { electronExecutable } from '../../../web/desktop/build/electronVersion.ts';
 
 async function launch(info, restore = false) {
     const root = info.outputPath('profile');

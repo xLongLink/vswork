@@ -11,10 +11,10 @@ import * as path from 'path';
 
 import { type RawSourceMap, SourceMapConsumer } from 'source-map';
 
-import { analyzeLocalizeCalls } from '../../../src/core/build/nls/nls-analysis.ts';
-import { createNLSCollector, finalizeNLS, nlsPlugin, postProcessNLS } from '../../../src/workbench/build/nls-plugin.ts';
-import { adjustSourceMap } from '../../../src/workbench/build/private-to-property.ts';
-import { compileLocalizedScripts } from '../../../src/workbench/build/standalone.ts';
+import { analyzeLocalizeCalls } from '../../../web/core/build/nls/nls-analysis.ts';
+import { createNLSCollector, finalizeNLS, nlsPlugin, postProcessNLS } from '../../../web/workbench/build/nls-plugin.ts';
+import { adjustSourceMap } from '../../../web/workbench/build/private-to-property.ts';
+import { compileLocalizedScripts } from '../../../web/workbench/build/standalone.ts';
 import { parseSourceMap } from './fixture.ts';
 
 // analyzeLocalizeCalls requires the import path to end with `/nls`

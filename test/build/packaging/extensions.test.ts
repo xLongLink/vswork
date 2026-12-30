@@ -13,7 +13,7 @@ import {
     copySharedDependency,
     createVscodeignoreFilter,
     isPackagedTypeScriptFile
-} from '../../../src/extensions/build/extensions.mts';
+} from '../../../web/extensions/build/extensions.mts';
 
 suite('isPackagedTypeScriptFile', () => {
     test('keeps package.json and lib, without the compiler, typescriptServices and most declarations', () => {

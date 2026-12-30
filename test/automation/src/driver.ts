@@ -1,1 +1,1 @@
-export type * from '../../../src/workbench/src/services/driver/common/driver';
+export type * from '../../../web/workbench/src/services/driver/common/driver';

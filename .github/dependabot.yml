@@ -10,7 +10,7 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-  # src/extensions/markdown-language-features is a member of
+  # web/extensions/markdown-language-features is a member of
   # the root bun workspace, so point Dependabot at the workspace's root: it then updates the
   # member's package.json together with bun.lock. `allow` keeps it to the Markdown editor.
   - package-ecosystem: "bun"

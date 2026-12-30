@@ -13,9 +13,9 @@ import * as vm from 'vm';
 
 import { type RawSourceMap, SourceMapConsumer } from 'source-map';
 
-import { applyIncrementalClientChanges, copyFile } from '../../../src/core/build/transpile.ts';
-import { type BuildTarget, copyResources, getResourcePaths } from '../../../src/workbench/build/resources.ts';
-import { optimizeSvgFiles } from '../../../src/workbench/build/svg.ts';
+import { applyIncrementalClientChanges, copyFile } from '../../../web/core/build/transpile.ts';
+import { type BuildTarget, copyResources, getResourcePaths } from '../../../web/workbench/build/resources.ts';
+import { optimizeSvgFiles } from '../../../web/workbench/build/svg.ts';
 import { parseSourceMap, stageSources } from './fixture.ts';
 
 const sources = stageSources('resources');
@@ -126,7 +126,9 @@ suite('production resources', () => {
         await writeFile(srcDir, serviceWorkerPath, source);
         await copyResources(srcDir, outDir, 'desktop', false, sourceMapBaseUrl);
         await copyFile(path.join(srcDir, serviceWorkerPath), path.join(root, 'transpile', serviceWorkerPath));
-        await applyIncrementalClientChanges(root, 'watch', [`src/${serviceWorkerPath}`]);
+        const worker = serviceWorkerPath.replace('vs/workbench/', 'web/workbench/src/');
+        await writeFile(root, worker, source);
+        await applyIncrementalClientChanges(root, 'watch', [worker]);
 
         const contents = await Promise.all(
             ['out', 'transpile', 'watch'].map((dir) => fs.promises.readFile(path.join(root, dir, serviceWorkerPath)))

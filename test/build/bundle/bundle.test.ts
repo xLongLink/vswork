@@ -10,8 +10,8 @@ import * as path from 'path';
 import { SourceMapConsumer } from 'source-map';
 import ts from 'typescript';
 
-import { compileLocalizedScripts, compileWorkbench } from '../../../src/workbench/build/standalone.ts';
-import { assertOneByteStartupBundle, desktopWorkbenchEntryPoint } from '../../../src/workbench/build/startup.ts';
+import { compileLocalizedScripts, compileWorkbench } from '../../../web/workbench/build/standalone.ts';
+import { assertOneByteStartupBundle, desktopWorkbenchEntryPoint } from '../../../web/workbench/build/startup.ts';
 import { parseSourceMap, stageSources } from './fixture.ts';
 
 const repoRoot = path.resolve(import.meta.dirname, '..', '..', '..');
@@ -106,7 +106,7 @@ suite('production bundle helpers', () => {
 
                 test('emits scoped helpers for service parameter decorators and field initialization', async () => {
                     const source = `
-						import { createDecorator, _util } from './src/platform/src/instantiation/common/instantiation.js';
+						import { createDecorator, _util } from './web/platform/src/instantiation/common/instantiation.js';
 						const IService = createDecorator<{ value: number }>('fixtureService');
 						class Consumer {
 							doubled = this.service.value * 2;

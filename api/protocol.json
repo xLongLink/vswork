@@ -29,6 +29,7 @@
       "required": ["name", "status"],
       "properties": {
         "name": { "type": "string" }, "terminal": { "type": "boolean" },
+        "gridcraft": { "type": "boolean" },
         "status": { "enum": ["running", "idle", "stopped"] }
       }
     },
@@ -62,7 +63,7 @@
           "type": "object", "additionalProperties": false,
           "required": ["op", "path"],
           "properties": {
-            "op": { "enum": ["stat", "bytes", "mkdir", "delete"] },
+            "op": { "enum": ["stat", "bytes", "mkdir", "delete", "importSpreadsheet"] },
             "path": { "type": "string" }
           }
         },

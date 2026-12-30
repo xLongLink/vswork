@@ -1,0 +1,30 @@
+{
+	"name": "@vswork/editor",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./tests/*.js": "./tests/*.ts",
+		"./*.js": "./src/*.ts",
+		"./*.css": "./src/*.css"
+	},
+	"scripts": {
+		"build": "bun ../core/build/compile.ts",
+		"check": "bun check --no-script -p tsconfig.json",
+		"test": "bun ../../test/unit/component.mts node",
+		"lint": "bun run --cwd ../.. lint web/editor",
+		"test:electron": "bun ../../test/unit/component.mts electron",
+		"clean": "bun ../core/build/clean.ts",
+		"package": "bun run --cwd ../.. web/editor/build/monaco.ts",
+		"check:monaco": "bun check --no-script -p tsconfig.monaco.json"
+	},
+	"dependencies": {
+		"@vscode/diff": "0.0.2-176",
+		"@vscode/tree-sitter-wasm": "^0.3.1",
+		"@vswork/core": "workspace:*",
+		"@vswork/platform": "workspace:*"
+	},
+	"devDependencies": {
+		"sinon": "^12.0.1",
+		"typescript": "npm:@typescript/typescript6@^6.0.2"
+	}
+}

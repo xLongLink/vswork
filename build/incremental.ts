@@ -8,12 +8,12 @@ import path from 'node:path';
 
 import { $, SHA256 } from 'bun';
 
-import { isClientSource, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS } from '../src/core/build/transpile.ts';
-import { extensionNames } from '../src/extensions/build/extensionProjects.mts';
+import { isClientSource, mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS } from '../web/core/build/transpile.ts';
+import { extensionNames } from '../web/extensions/build/extensionProjects.mts';
 
 const STATE_SCHEMA = 2;
 const BUILD_RECIPE = 6;
-const BUILD_SCOPES = ['src', 'build', 'package.json', 'bun.lock', 'bunfig.toml'];
+const BUILD_SCOPES = ['web', 'api', 'build', 'package.json', 'bun.lock', 'bunfig.toml'];
 type Fingerprint = string | null;
 type LaneMode = 'skip' | 'incremental' | 'full';
 type BuildLane = 'client' | 'extensions';
@@ -274,8 +274,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 function isGlobalBuildInput(filePath: string): boolean {
     return (
         filePath.startsWith('build/') ||
-        /^src\/[^/]+\/build\//.test(filePath) ||
-        /^src\/[^/]+\/(?:package|tsconfig)\.json$/.test(filePath) ||
+        /^(?:web|api)\/[^/]+\/build\//.test(filePath) ||
+        /^(?:web|api)\/[^/]+\/(?:package|tsconfig)\.json$/.test(filePath) ||
         filePath === 'package.json' ||
         filePath === 'bun.lock' ||
         filePath === 'bunfig.toml'
@@ -290,6 +290,6 @@ function affectsLane(filePath: string, lane: BuildLane): boolean {
         case 'client':
             return isClientSource(filePath);
         case 'extensions':
-            return filePath.startsWith('src/extensions/');
+            return filePath.startsWith('web/extensions/');
     }
 }

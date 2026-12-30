@@ -8,7 +8,7 @@ import path from 'node:path';
 
 import { $ } from 'bun';
 
-import { clientOutput, moduleRoots, productOutput } from '../src/core/build/layout.ts';
+import { clientOutput, componentPath, moduleRoots, productOutput } from '../web/core/build/layout.ts';
 
 const root = path.dirname(import.meta.dirname);
 const outputs = [
@@ -26,8 +26,8 @@ const outputs = [
 ];
 
 for (const name of moduleRoots.keys()) {
-    outputs.push(`src/${name}/dist`);
+    outputs.push(`${componentPath(name)}/dist`);
 }
-await $`bun run --cwd src/extensions clean`.cwd(root);
+await $`bun run --cwd web/extensions clean`.cwd(root);
 await Promise.all(outputs.map((dir) => rm(path.join(root, dir), { recursive: true, force: true, maxRetries: 5 })));
 console.log('Removed client, extension and bundle outputs.');

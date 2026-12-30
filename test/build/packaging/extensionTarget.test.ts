@@ -6,7 +6,7 @@
 import assert from 'assert';
 import { suite, test } from 'node:test';
 
-import { getExtensionTarget, getPlatformSpecificAssetName } from '../../../src/extensions/build/extensionTarget.mts';
+import { getExtensionTarget, getPlatformSpecificAssetName } from '../../../web/extensions/build/extensionTarget.mts';
 
 suite('extensionTarget', () => {
     test('getExtensionTarget resolves marketplace target platforms', () => {

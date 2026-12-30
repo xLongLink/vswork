@@ -6,7 +6,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 
-import { BuildLifecycle } from '../../../src/extensions/build/buildEvents.mts';
+import { BuildLifecycle } from '../../../web/extensions/build/buildEvents.mts';
 
 test('overlapping builds retain failures, finish once, and recover next cycle', (t) => {
     const messages: unknown[] = [];

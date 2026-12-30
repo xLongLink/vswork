@@ -16,8 +16,6 @@ export interface NativeBuildConfig {
     readonly disturl: string;
     /** Build native modules from source instead of downloading prebuilt binaries (`npm_config_build_from_source`). */
     readonly buildFromSource?: boolean;
-    /** Give node-gyp the Clang settings from `process.config` for macOS server builds. */
-    readonly forceProcessConfig?: boolean;
 }
 
 const nativeBuildFields: Readonly<Record<keyof NativeBuildConfig, 'string' | 'boolean' | 'array'>> = {
@@ -25,8 +23,7 @@ const nativeBuildFields: Readonly<Record<keyof NativeBuildConfig, 'string' | 'bo
     runtime: 'string',
     target: 'string',
     disturl: 'string',
-    buildFromSource: 'boolean',
-    forceProcessConfig: 'boolean'
+    buildFromSource: 'boolean'
 };
 
 /**
@@ -87,12 +84,11 @@ export function getNativeBuildEnv(config?: NativeBuildConfig): NodeJS.ProcessEnv
         npm_config_target: config?.target,
         npm_config_runtime: config?.runtime,
         npm_config_build_from_source: config?.buildFromSource?.toString(),
-        npm_config_force_process_config:
-            config?.forceProcessConfig && process.platform === 'darwin' ? 'true' : undefined
+        npm_config_force_process_config: undefined
     };
 }
 
-export const headerOverlayDir = path.resolve(import.meta.dirname, '../../src/desktop/build/headers');
+export const headerOverlayDir = path.resolve(import.meta.dirname, '../../web/desktop/build/headers');
 
 export function nodeGypArgs(root: string): string[] {
     const local = path.join(root, 'node_modules/node-gyp/bin/node-gyp.js');

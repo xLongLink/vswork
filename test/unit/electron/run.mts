@@ -3,7 +3,7 @@
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-import { electronExecutable, shouldDownloadElectron } from '../../../src/desktop/build/electronVersion.ts';
+import { electronExecutable, shouldDownloadElectron } from '../../../web/desktop/build/electronVersion.ts';
 
 const root = resolve(import.meta.dirname, '../../..');
 

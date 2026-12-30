@@ -6,12 +6,12 @@ import path from 'node:path';
 import { $, file, Glob, write } from 'bun';
 
 import product from '../../product.json' with { type: 'json' };
-import { removeOutput } from '../../src/core/build/buildFiles.ts';
-import { getProductionDependencies, toFlatProductionDependencies } from '../../src/core/build/dependencies.ts';
-import { createGlobFilter } from '../../src/core/build/glob.ts';
-import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from '../../src/core/build/transpile.ts';
-import { prepareDistribution, webAssets } from '../../src/web/build/distribution.ts';
-import { webDependencies } from '../../src/web/build/runtime.ts';
+import { removeOutput } from '../../web/core/build/buildFiles.ts';
+import { getProductionDependencies, toFlatProductionDependencies } from '../../web/core/build/dependencies.ts';
+import { createGlobFilter } from '../../web/core/build/glob.ts';
+import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from '../../web/core/build/transpile.ts';
+import { prepareDistribution, webAssets } from '../../web/web/build/distribution.ts';
+import { webDependencies } from '../../web/web/build/runtime.ts';
 import serverRuntime from '../runtimes/package.json' with { type: 'json' };
 
 const root = path.resolve(import.meta.dirname, '../..');
@@ -74,9 +74,9 @@ async function packageWeb() {
         }
     }
     for (const name of webAssets) {
-        files.set(name, path.join(root, 'src/web/resources/server', name));
+        files.set(name, path.join(root, 'web/web/resources/server', name));
     }
-    files.set('index.html', path.join(root, 'src/web/src/index.html'));
+    files.set('index.html', path.join(root, 'web/web/src/index.html'));
     files.set(product.licenseFileName, path.join(root, product.licenseFileName));
 
     const manifest = { name: product.nameShort, version, private: true, dependencies, type: 'module' };

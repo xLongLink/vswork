@@ -298,7 +298,7 @@ async function runEachTestFileAlone() {
     } else {
         try {
             const found = await findTestFiles(args, outputPath);
-            files = found.files.map((file) => `src/${file.replace(/\.js$/, '.ts')}`);
+            files = found.files.map((file) => path.join(outputPath, file));
         } catch (error) {
             console.error(error);
             return 1;

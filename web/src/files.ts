@@ -124,6 +124,14 @@ export function workspaceFiles(engine: Engine, root: Resource, session: () => Co
                 return [entry.name, entry.directory ? files.directory : files.file];
             });
         },
+        async importSpreadsheet(this: void, uri: Resource) {
+            const path = relative(uri);
+            const reply = await request({ op: 'importSpreadsheet', path });
+            if (!('data' in reply) || !reply.data || reply.revision !== revisions.get(path)) {
+                throw new Error('Spreadsheet changed during import. Reopen the file.');
+            }
+            return Uint8Array.fromBase64(reply.data);
+        },
         async readFile(uri: Resource) {
             const path = relative(uri);
             const reply = await request({ op: 'bytes', path });

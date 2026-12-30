@@ -1,0 +1,65 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+import * as path from 'path';
+
+import { ensureNpmPackage, type EnsureNpmPackageOptions } from '@vswork/core/build/npmPackage.ts';
+
+// The musl variants are never selected as a target, but must be listed so they are excluded from packaging.
+export const osProxyResolverPlatforms = [
+    'darwin-arm64',
+    'darwin-x64',
+    'linux-arm-gnueabihf',
+    'linux-arm64-gnu',
+    'linux-arm64-musl',
+    'linux-x64-gnu',
+    'linux-x64-musl',
+    'win32-arm64-msvc',
+    'win32-x64-msvc'
+];
+
+function toOSProxyResolverPlatform(platform: string, arch: string): string | undefined {
+    if (platform !== 'linux') return undefined;
+    switch (arch) {
+        case 'arm':
+        case 'armhf':
+            return 'linux-arm-gnueabihf';
+        case 'arm64':
+            return 'linux-arm64-gnu';
+        case 'x64':
+            return 'linux-x64-gnu';
+    }
+}
+
+export function getOSProxyResolverPlatformFiles(
+    platform: string,
+    arch: string,
+    nodeModulesRoot = 'node_modules'
+): string[] {
+    const target = toOSProxyResolverPlatform(platform, arch);
+    return target ? [path.posix.join(nodeModulesRoot, '@vscode', `os-proxy-resolver-${target}`, '**')] : [];
+}
+
+export function getOSProxyResolverExcludeFilter(platform: string, arch: string): string[] {
+    const target = toOSProxyResolverPlatform(platform, arch);
+    return [
+        '**',
+        ...osProxyResolverPlatforms
+            .filter((candidate) => candidate !== target)
+            .map((candidate) => `!**/node_modules/@vscode/os-proxy-resolver-${candidate}/**`)
+    ];
+}
+
+export async function ensureOSProxyResolverPlatformPackage(
+    platform: string,
+    arch: string,
+    nodeModulesRoot = 'node_modules',
+    options: EnsureNpmPackageOptions = {}
+): Promise<void> {
+    const target = toOSProxyResolverPlatform(platform, arch);
+    if (target) {
+        await ensureNpmPackage(`@vscode/os-proxy-resolver-${target}`, nodeModulesRoot, options);
+    }
+}

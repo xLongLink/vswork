@@ -585,7 +585,7 @@ function createTestFileClaims({ workerId, workerDir }: { workerId: string; worke
             unrecorded.forEach((file) => recorded.add(file));
             fs.appendFileSync(
                 path.join(workerDir, `worker-${workerId}.files`),
-                unrecorded.map((file) => `src/${file}.ts\n`).join('')
+                unrecorded.map((file) => `${file}.ts\n`).join('')
             );
         }
     };

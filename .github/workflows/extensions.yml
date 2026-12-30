@@ -17,10 +17,10 @@ jobs:
           persist-credentials: false
       - uses: ./.github/actions/setup
       - run: bun run transpile-client
-      - run: bun run --cwd src/extensions build
+      - run: bun run --cwd web/extensions build
       - run: bun run electron
       - name: Run extension host suites
         env:
           TMPDIR: ${{ runner.temp }}
           INTEGRATION_TEST_PARALLEL: '3'
-        run: xvfb-run -a bun run --cwd src/extensions test
+        run: xvfb-run -a bun run --cwd web/extensions test

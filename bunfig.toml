@@ -5,14 +5,14 @@ bun = true
 typeAware = true
 ignorePatterns = [
 	"fixtures/", "colorize-fixtures/", "pathCompletionFixtures/", "dist/", "out/",
-	"src/extensions/typescript-language-features/test-workspace/",
-	"src/extensions/vscode-api-tests/testWorkspace*/",
-	"src/extensions/terminal-suggest/src/completions/upstream/",
-	"src/extensions/terminal-suggest/src/shell/*BuiltinsCache.ts",
-	"src/core/src/browser/dompurify/", "src/core/src/common/lit-html/",
-	"src/core/src/common/signals-core/", "src/core/src/common/marked/",
-	"src/core/src/common/semver/", "src/core/src/common/jsonc-parser.js",
-	"src/core/src/common/yaml-parser.js",
+	"web/extensions/typescript-language-features/test-workspace/",
+	"web/extensions/vscode-api-tests/testWorkspace*/",
+	"web/extensions/terminal-suggest/src/completions/upstream/",
+	"web/extensions/terminal-suggest/src/shell/*BuiltinsCache.ts",
+	"web/core/src/browser/dompurify/", "web/core/src/common/lit-html/",
+	"web/core/src/common/signals-core/", "web/core/src/common/marked/",
+	"web/core/src/common/semver/", "web/core/src/common/jsonc-parser.js",
+	"web/core/src/common/yaml-parser.js",
 	"test/unit/assert.js",
 ]
 
@@ -21,7 +21,7 @@ ignorePatterns = [
 "@typescript-eslint/no-floating-promises" = ["error", { allowForKnownSafeCalls = [{ from = "package", package = "node:test", name = ["suite", "test"] }] }]
 
 [[lint.overrides]]
-files = ["src/workbench/tests/services/keybinding/node/{linux,mac,win}_*.js"]
+files = ["web/workbench/tests/services/keybinding/node/{linux,mac,win}_*.js"]
 globals = { define = "readonly" }
 
 [[lint.overrides]]
@@ -30,7 +30,7 @@ globals = { Mocha = "readonly" }
 
 
 [[lint.overrides]]
-files = ["src/{core,editor,extensions,platform,workbench}/**/*"]
+files = ["web/{core,editor,extensions,platform,workbench}/**/*"]
 [lint.overrides.rules]
 "@typescript-eslint/unbound-method" = "error"
 "@typescript-eslint/restrict-template-expressions" = "error"
@@ -48,36 +48,40 @@ ignorePatterns = [
 	"**/fixtures/**",
 	"**/typings/**",
 	"**/pathCompletionFixtures/**",
-	"src/core/src/browser/dompurify/**",
-	"src/core/src/common/marked/marked.js",
-	"src/core/src/common/semver/semver.js",
-	"src/core/src/common/jsonc-parser.js",
-	"src/core/src/common/yaml-parser.js",
+	"web/core/src/browser/dompurify/**",
+	"web/core/src/common/marked/marked.js",
+	"web/core/src/common/semver/semver.js",
+	"web/core/src/common/jsonc-parser.js",
+	"web/core/src/common/yaml-parser.js",
 	"test/unit/assert.js",
 	"**/codicon/**",
-	"src/*/src/*/**/*.d.ts",
-	"src/editor/src/monaco.d.ts",
-	"src/editor/src/common/standalone/standaloneEnums.ts",
-	"src/platform/src/extensions/common/extensionsApiProposals.ts",
-	"src/platform/src/endpoint/common/licenseAgreement.ts",
-	"src/core/src/common/lit-html/**",
-	"src/core/src/common/signals-core/**",
-	"src/extensions/**/*.d.ts",
-	"src/extensions/**/colorize-fixtures/**",
-	"src/extensions/**/dist/**",
-	"src/*/dist/**",
-	"src/extensions/**/out*/**",
-	"src/extensions/**/*-out/**",
-	"src/extensions/configuration-editing/build/inline-allOf.ts",
-	"src/extensions/terminal-suggest/src/completions/upstream/**",
-	"src/extensions/terminal-suggest/src/shell/fishBuiltinsCache.ts",
-	"src/extensions/terminal-suggest/src/shell/zshBuiltinsCache.ts",
-	"src/extensions/typescript-language-features/test-workspace/**",
-	"src/extensions/typescript-language-features/resources/walkthroughs/**",
-	"src/extensions/typescript-language-features/package-manager/node-maintainer/**",
-	"src/extensions/vscode-api-tests/testWorkspace/**",
-	"src/extensions/vscode-api-tests/testWorkspace2/**",
-	"src/extensions/html-language-features/server/src/modes/typescript/**",
+	"web/*/src/*/**/*.d.ts",
+	"web/src/protocol.d.ts",
+	"api/src/protocol.d.ts",
+	"api/*/src/*/**/*.d.ts",
+	"web/editor/src/monaco.d.ts",
+	"web/editor/src/common/standalone/standaloneEnums.ts",
+	"web/platform/src/extensions/common/extensionsApiProposals.ts",
+	"web/platform/src/endpoint/common/licenseAgreement.ts",
+	"web/core/src/common/lit-html/**",
+	"web/core/src/common/signals-core/**",
+	"web/extensions/**/*.d.ts",
+	"web/extensions/**/colorize-fixtures/**",
+	"web/extensions/**/dist/**",
+	"web/*/dist/**",
+	"api/*/dist/**",
+	"web/extensions/**/out*/**",
+	"web/extensions/**/*-out/**",
+	"web/extensions/configuration-editing/build/inline-allOf.ts",
+	"web/extensions/terminal-suggest/src/completions/upstream/**",
+	"web/extensions/terminal-suggest/src/shell/fishBuiltinsCache.ts",
+	"web/extensions/terminal-suggest/src/shell/zshBuiltinsCache.ts",
+	"web/extensions/typescript-language-features/test-workspace/**",
+	"web/extensions/typescript-language-features/resources/walkthroughs/**",
+	"web/extensions/typescript-language-features/package-manager/node-maintainer/**",
+	"web/extensions/vscode-api-tests/testWorkspace/**",
+	"web/extensions/vscode-api-tests/testWorkspace2/**",
+	"web/extensions/html-language-features/server/src/modes/typescript/**",
 	"test/**/out/**",
 ]
 

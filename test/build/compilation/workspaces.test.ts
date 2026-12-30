@@ -8,20 +8,19 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 
-import { moduleRoots, runtimePath, workspaceDependencies, workspaceManifest } from '../../../src/core/build/layout.ts';
-import { clientFiles } from '../../../src/core/build/transpile.ts';
+import { moduleRoots, runtimePath, workspaceDependencies, workspaceManifest } from '../../../web/core/build/layout.ts';
+import { clientFiles } from '../../../web/core/build/transpile.ts';
 
 const root = path.resolve(import.meta.dirname, '../../..');
-const src = path.join(root, 'src');
 
 test('components can build from declared dependencies without a production cycle', () => {
-    const components = workspaceDependencies(src, [...moduleRoots.keys()]);
-    const manifests = new Map(components.map((name) => [name, workspaceManifest(src, name)]));
+    const components = workspaceDependencies(root, [...moduleRoots.keys()]);
+    const manifests = new Map(components.map((name) => [name, workspaceManifest(root, name)]));
 
     const scanner = new Bun.Transpiler({ loader: 'ts' });
     const outputs = new Map<string, string>();
-    for (const file of clientFiles([], src).sources) {
-        const source = path.relative(src, file).replaceAll('\\', '/');
+    for (const file of clientFiles([], root).sources) {
+        const source = path.relative(root, file).split(path.sep).slice(1).join('/').replaceAll('\\', '/');
         const output = runtimePath(source);
         assert.ok(!outputs.has(output), `Both ${outputs.get(output)} and ${source} emit ${output}`);
         outputs.set(output, source);
@@ -47,9 +46,9 @@ test('components can build from declared dependencies without a production cycle
 });
 
 test('headless staging includes the extension host without pulling in the browser shell or Electron', () => {
-    const production = workspaceDependencies(src, ['server']);
+    const production = workspaceDependencies(root, ['server']);
     assert.ok(production.includes('workbench'));
     assert.ok(!production.includes('web'));
     assert.ok(!production.includes('desktop'));
-    assert.ok(workspaceDependencies(src, ['server'], true).includes('web'));
+    assert.ok(workspaceDependencies(root, ['server'], true).includes('web'));
 });

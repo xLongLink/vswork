@@ -11,7 +11,7 @@ const language = process.argv[2];
 if (language !== 'css' && language !== 'html') {
     throw new Error('Expected css or html');
 }
-const cwd = join(import.meta.dirname, '../../src/extensions', `${language}-language-features/server`);
+const cwd = join(import.meta.dirname, '../../web/extensions', `${language}-language-features/server`);
 const args = ['test', '--timeout', '60000', './out/test/'];
 if (process.env.MOCHA_GREP) {
     args.push('--test-name-pattern', process.env.MOCHA_GREP);

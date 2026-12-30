@@ -8,7 +8,7 @@ import http from 'http';
 import type { AddressInfo } from 'net';
 import { suite, test } from 'node:test';
 
-import { fetchGithub, fetchUrl } from '../../../src/core/build/fetch.ts';
+import { fetchGithub, fetchUrl } from '../../../web/core/build/fetch.ts';
 
 async function withServer<T>(handler: http.RequestListener, callback: (url: string) => Promise<T>): Promise<T> {
     const server = http.createServer(handler);

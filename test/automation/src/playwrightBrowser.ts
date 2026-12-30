@@ -100,7 +100,7 @@ async function launchServer(options: LaunchOptions) {
         logger.log(`Starting built server from '${serverLocation}'`);
     } else {
         serverLocation = 'bun';
-        args.unshift(join(root, 'src/server/build/dev.mts'));
+        args.unshift(join(root, 'api/server/build/dev.mts'));
     }
 
     logger.log(`Storing log files into '${serverLogsPath}'`);

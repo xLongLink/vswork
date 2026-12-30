@@ -6,7 +6,7 @@
 import assert from 'assert';
 import { suite, test } from 'node:test';
 
-import { applyMonacoConditionals } from '../../../src/editor/build/monacoConditionals.ts';
+import { applyMonacoConditionals } from '../../../web/editor/build/monacoConditionals.ts';
 
 suite('applyMonacoConditionals', () => {
     test('swaps the commented branches and keeps the line count', () => {

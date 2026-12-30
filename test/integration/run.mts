@@ -5,13 +5,13 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-import { electronExecutable } from '../../src/desktop/build/electronVersion.ts';
-import { prepareLaunch } from '../../src/desktop/build/launch.ts';
+import { electronExecutable } from '../../web/desktop/build/electronVersion.ts';
+import { prepareLaunch } from '../../web/desktop/build/launch.ts';
 import { ensureElectron } from '../unit/electron/run.mts';
 import { baseArgs, runExtensions } from './extensions.mts';
 
 const root = resolve(import.meta.dirname, '../..');
-const extensions = join(root, 'src/extensions');
+const extensions = join(root, 'web/extensions');
 const bun = process.execPath;
 const remote = process.argv[2] === '--remote';
 const args = process.argv.slice(remote ? 3 : 2);
@@ -183,7 +183,7 @@ async function runSuite(suite: Suite, temp: string) {
         const uri = workspace ? target : authority + pathToFileURL(target).pathname;
         location = `--${name === 'api-workspace' ? 'file' : 'folder'}-uri=${uri}`;
     } else if (extension === api) launch.push(proposed);
-    const cmd = built ? [built] : [bun, 'src/desktop/build/dev.ts'];
+    const cmd = built ? [built] : [bun, 'web/desktop/build/dev.ts'];
     return run(
         [...cmd, location, `--extensionDevelopmentPath=${dev}`, `--extensionTestsPath=${dev}/out/${tests}`, ...launch],
         env
@@ -197,7 +197,7 @@ async function main() {
         if (code || onlyNode || fileFilter) return code;
     }
     if (remote && !positional.length) {
-        const code = await run([bun, 'run', '--cwd', 'src/server', 'node']);
+        const code = await run([bun, 'run', '--cwd', 'api/server', 'node']);
         if (code) return code;
     }
     if (!built && (parallel || (!remote && selected.some((s) => s.cli)))) {

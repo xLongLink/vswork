@@ -31,7 +31,7 @@ export type Operation =
       ignore?: boolean;
     }
   | {
-      op: "stat" | "bytes" | "mkdir" | "delete";
+      op: "stat" | "bytes" | "mkdir" | "delete" | "importSpreadsheet";
       path: string;
     }
   | {
@@ -106,6 +106,7 @@ export interface FileChange {
 export interface Workspace {
   name: string;
   terminal?: boolean;
+  gridcraft?: boolean;
   status: "running" | "idle" | "stopped";
 }
 export interface Credentials {

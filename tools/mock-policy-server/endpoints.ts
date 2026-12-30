@@ -5,7 +5,7 @@
 
 /**
  * Shared definition of the Copilot "policy" endpoints that
- * `DefaultAccountService` (src/workbench/src/services/accounts/browser/defaultAccount.ts)
+ * `DefaultAccountService` (web/workbench/src/services/accounts/browser/defaultAccount.ts)
  * calls, together with sample response bodies.
  *
  * For the default (github.com) provider these URLs are read verbatim from

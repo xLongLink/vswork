@@ -9,7 +9,7 @@ import { afterEach, beforeEach, suite, test } from 'node:test';
 import * as os from 'os';
 import * as path from 'path';
 
-import { validateNodeCompileCache } from '../../../src/desktop/build/nodeCompileCache.ts';
+import { validateNodeCompileCache } from '../../../web/desktop/build/nodeCompileCache.ts';
 
 const kinds = ['main', 'extension-host', 'shared-process', 'pty-host'];
 const tag = `v24.22.1-${process.arch}-7034790f`;

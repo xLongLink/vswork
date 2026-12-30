@@ -8,15 +8,17 @@ let dir: string;
 let url: string;
 let server: Bun.Subprocess;
 
-async function start(lifecycle = 'persistent', terminal = false) {
+async function start(lifecycle = 'persistent', terminal = false, gridcraft?: string) {
     dir = mkdtempSync(join(import.meta.dir, 'fixture-'));
     mkdirSync(join(dir, 'project'));
     writeFileSync(join(dir, 'project/note.txt'), 'original');
     const child = Bun.spawn([process.execPath, join(import.meta.dir, '../src/server.ts'), join(dir, 'project')], {
         env: {
             PATH: Bun.env.PATH,
+            TMPDIR: dir,
             PORT: '0',
             VSWORK_TOKEN: token,
+            VSWORK_GRIDCRAFT: gridcraft,
             IDLE_MS: '300',
             LIFECYCLE: lifecycle,
             VSWORK_TERMINAL: terminal ? '1' : '0'
@@ -73,6 +75,20 @@ async function state() {
     const result: unknown = await response.json();
     return result;
 }
+
+test('spreadsheet import converts an isolated copy without altering the original', async () => {
+    const engine = join(import.meta.dir, 'gridcraft-fixture.sh');
+    await start('persistent', false, engine);
+    const ws = await open();
+    const csv = 'Item,Price\nTea,17\n';
+    writeFileSync(join(dir, 'project/data.csv'), csv);
+    expect(await send(ws, { op: 'importSpreadsheet', path: 'data.csv' })).toEqual({
+        revision: Bun.SHA256.hash(csv, 'hex'),
+        data: Buffer.from('converted').toString('base64')
+    });
+    expect(readFileSync(join(dir, 'project/data.csv'), 'utf8')).toBe(csv);
+    expect(await send(ws, { op: 'importSpreadsheet', path: 'note.txt' })).toHaveProperty('error');
+});
 
 test('discovery and opening require credentials and an allowed origin', async () => {
     await start();

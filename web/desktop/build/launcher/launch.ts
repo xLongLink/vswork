@@ -1,0 +1,599 @@
+/*---------------------------------------------------------------------------------------------
+ *  Copyright (c) Microsoft Corporation. All rights reserved.
+ *  Licensed under the MIT License. See License.txt in the project root for license information.
+ *--------------------------------------------------------------------------------------------*/
+
+// Launches Code OSS (VS Code from sources) with an isolated copy of a user-data-dir and unique
+// debugger ports. Prints exactly one JSON line to stdout once the renderer's CDP endpoint is
+// ready; all diagnostics go to stderr. With --wait the launcher owns the application's lifetime.
+
+import { spawn } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { closeSync, existsSync, openSync, promises as fs, readFileSync } from 'node:fs';
+import * as net from 'node:net';
+import * as os from 'node:os';
+import * as path from 'node:path';
+
+import { isRecord, isStringArray, readArguments } from './lib/json.ts';
+import { writeStderr, writeStdout } from './lib/output.ts';
+import {
+    type ExtensionSelection,
+    isExcludedFromProfileCopy,
+    type ITreeManifest,
+    syncExtensions,
+    syncTree,
+    UnknownExtensionsError,
+    validateExtensionSelection
+} from './lib/profileCopy.ts';
+import {
+    claimReuseRunDir,
+    collectGarbage,
+    createFreshRunDir,
+    getRunRoot,
+    getTempRunRoot,
+    releaseClaim,
+    stopCodeProcesses,
+    writeState
+} from './lib/runDirs.ts';
+import { updateLaunchSettings } from './lib/settings.ts';
+import { waitForCdp } from './waitForCdp.ts';
+
+const CDP_TIMEOUT_MS = 90_000;
+
+interface ILaunchOptions {
+    readonly sessionTitle: string;
+    readonly sourceUserDataDir: string | undefined;
+    readonly repo: string | undefined;
+    /** `undefined` starts with an empty extensions folder */
+    readonly extensions: ExtensionSelection | undefined;
+    readonly full: boolean;
+    readonly skipPreLaunch: boolean;
+    readonly disableWorkspaceTrust: boolean;
+    readonly reuse: boolean;
+    readonly wait: boolean;
+    readonly extraArgs: readonly string[];
+}
+
+/**
+ * What a reused run directory remembers about its copies, to sync them on the next launch.
+ */
+interface IReuseManifest {
+    readonly version: 1;
+    readonly profile?: ITreeManifest;
+    readonly extensionFolders?: readonly string[];
+}
+
+class UsageError extends Error {}
+
+function log(message: string): void {
+    writeStderr(`[launch] ${message}\n`);
+}
+
+function parseArguments(args: readonly string[], fromPowerShell: boolean): ILaunchOptions {
+    let sessionTitle = '';
+    let sourceUserDataDir: string | undefined;
+    let repo: string | undefined;
+    let extensions: ExtensionSelection | undefined;
+    let full = false;
+    let skipPreLaunch = false;
+    let disableWorkspaceTrust = false;
+    let reuse = process.env.CODE_OSS_DEV_REUSE === '1';
+    let wait = false;
+    let extraArgs: string[] = [];
+
+    const value = (index: number, name: string) => {
+        if (index + 1 >= args.length || args[index + 1].startsWith('--')) {
+            throw new UsageError(`Missing value for ${name}.`);
+        }
+        return args[index + 1];
+    };
+    for (let index = 0; index < args.length; index++) {
+        const argument = args[index];
+        const [name, inlineValue] =
+            argument.startsWith('--') && argument.includes('=')
+                ? [argument.slice(0, argument.indexOf('=')), argument.slice(argument.indexOf('=') + 1)]
+                : [argument, undefined];
+        switch (name) {
+            case '--help':
+                writeStdout(
+                    'Usage: bun web/desktop/build/launcher/launch.ts --repo <root> [--wait] [--skip-prelaunch] [--session-title <title>] [--source-user-data-dir <profile>] [--copy-extensions[=<id,...>]] [--full] [--reuse|--fresh] [--disable-workspace-trust] -- <Code OSS arguments>\n'
+                );
+                process.exit(0);
+            case '--session-title':
+                sessionTitle = inlineValue ?? value(index++, name);
+                break;
+            case '--source-user-data-dir':
+                sourceUserDataDir = inlineValue ?? value(index++, name);
+                break;
+            case '--repo':
+                repo = inlineValue ?? value(index++, name);
+                break;
+            case '--clone-extensions':
+            case '--copy-extensions': {
+                if (inlineValue === undefined) {
+                    extensions = { kind: 'all' };
+                    break;
+                }
+                // Commas or spaces: PowerShell turns an unquoted `a,b` argument into `a b`
+                const ids = inlineValue.split(/[\s,]+/).filter((id) => id.length > 0);
+                if (ids.length === 0) {
+                    throw new UsageError(`Missing extension IDs for ${name}=<id,...>.`);
+                }
+                extensions = { kind: 'ids', ids };
+                break;
+            }
+            case '--full':
+                full = true;
+                break;
+            case '--skip-prelaunch':
+                skipPreLaunch = true;
+                break;
+            case '--disable-workspace-trust':
+                disableWorkspaceTrust = true;
+                break;
+            case '--reuse':
+                reuse = true;
+                break;
+            case '--fresh':
+                reuse = false;
+                break;
+            case '--wait':
+                wait = true;
+                break;
+            case '--':
+                extraArgs = args.slice(index + 1);
+                index = args.length;
+                break;
+            default:
+                // PowerShell drops an unquoted `--`, so a workspace path also starts the arguments for Code
+                if (!argument.startsWith('-')) {
+                    extraArgs = args.slice(index);
+                    index = args.length;
+                    break;
+                }
+                throw new UsageError(
+                    `Unknown arg: ${argument}${fromPowerShell ? `. To pass it to Code OSS, put it after '--', quoted: PowerShell drops an unquoted --.` : ''}`
+                );
+        }
+    }
+    for (const argument of extraArgs) {
+        if (
+            /^--(?:user-data-dir|extensions-dir|shared-data-dir|remote-debugging-port|inspect(?:-extensions|-agenthost)?)(?:=|$)/.test(
+                argument
+            )
+        ) {
+            throw new UsageError(`The launcher owns ${argument.split('=')[0]}; it cannot be overridden.`);
+        }
+    }
+    return {
+        sessionTitle,
+        sourceUserDataDir,
+        repo,
+        extensions,
+        full,
+        skipPreLaunch,
+        disableWorkspaceTrust,
+        reuse,
+        wait,
+        extraArgs
+    };
+}
+
+async function main(): Promise<number> {
+    const startedAt = performance.now();
+    const { args, fromPowerShell } = readArguments();
+    const options = parseArguments(args, fromPowerShell);
+
+    const repo = path.resolve(options.repo ?? process.cwd());
+    const script = 'code.sh';
+    const codeScript = existsSync(path.join(repo, 'web/desktop/build', script))
+        ? path.join(repo, 'web/desktop/build', script)
+        : path.join(repo, 'scripts', script);
+    if (!existsSync(codeScript)) {
+        throw new UsageError(
+            options.repo
+                ? `Could not find a Code OSS launcher at ${codeScript}. Pass --repo <vscode-repo-root>.`
+                : `Could not find a vscode checkout in ${repo}. Pass --repo <vscode-repo-root>.`
+        );
+    }
+
+    const sourceUserDataDir = path.resolve(
+        options.sourceUserDataDir ??
+            process.env.CODE_OSS_DEV_AUTHED_USER_DATA_DIR ??
+            path.join(os.homedir(), '.vscode-oss-dev')
+    );
+    const sourceProfileExists = await isDirectory(sourceUserDataDir);
+    if (!sourceProfileExists) {
+        log(
+            `no source profile at ${sourceUserDataDir}; launching with an empty isolated profile so the user can sign in.`
+        );
+    }
+    const [cdpPort, extHostPort, mainPort] = await allocatePorts(3);
+    if (options.extensions?.kind === 'ids' && sourceProfileExists && !options.full) {
+        await validateExtensionSelection(path.join(sourceUserDataDir, 'extensions'), options.extensions.ids);
+    }
+
+    const { runDir, reused } = await createRunDir(sourceUserDataDir, options);
+    let codePid: number | undefined;
+    let disposeSignalHandlers: (() => void) | undefined;
+    let receivedSignal: NodeJS.Signals | undefined;
+    try {
+        const userDataDir = path.join(runDir, 'user-data');
+        const extensionsDir = path.join(userDataDir, 'extensions');
+        const sharedDataDir = path.join(runDir, 'shared-data');
+        const logFile = path.join(runDir, 'code.log');
+        await fs.writeFile(logFile, '');
+        log(`${reused ? 'reusing' : 'created'} run directory ${runDir}`);
+
+        const preLaunch = options.skipPreLaunch ? undefined : runPreLaunch(repo, logFile);
+        await prepareProfile(
+            sourceUserDataDir,
+            sourceProfileExists,
+            runDir,
+            userDataDir,
+            extensionsDir,
+            sharedDataDir,
+            reused,
+            options
+        );
+        const profileReadyAt = performance.now();
+
+        if (preLaunch) {
+            if (!(await preLaunch)) {
+                log('pre-launch FAILED. Log tail:');
+                writeLogTail(logFile);
+                return 1;
+            }
+        } else {
+            log('skipping pre-launch by request');
+        }
+        const preLaunchReadyAt = performance.now();
+
+        const launchArgs = [
+            `--user-data-dir=${userDataDir}`,
+            `--extensions-dir=${extensionsDir}`,
+            `--shared-data-dir=${sharedDataDir}`,
+            `--remote-debugging-port=${cdpPort}`,
+            `--inspect-extensions=${extHostPort}`,
+            `--inspect=${mainPort}`,
+            ...(options.disableWorkspaceTrust ? ['--disable-workspace-trust'] : []),
+            ...options.extraArgs
+        ];
+        log(`logs: ${logFile}`);
+        const code = await startCode(repo, codeScript, launchArgs, logFile, options.wait);
+        const pid = code.pid;
+        codePid = pid;
+        if (options.wait) {
+            const onSignal = (signal: NodeJS.Signals) => {
+                receivedSignal = signal;
+                stopCodeProcesses(runDir, pid);
+            };
+            process.on('SIGINT', onSignal);
+            process.on('SIGTERM', onSignal);
+            disposeSignalHandlers = () => {
+                process.off('SIGINT', onSignal);
+                process.off('SIGTERM', onSignal);
+            };
+        }
+        await writeState(runDir, { kind: reused ? 'reuse' : 'fresh', codePid: pid, lastUsedAt: Date.now() });
+
+        log(`waiting for CDP on port ${cdpPort} (timeout ${CDP_TIMEOUT_MS / 1000}s)...`);
+        const ready = await waitForCdp(pid, cdpPort, CDP_TIMEOUT_MS);
+        if (ready.status !== 'ready') {
+            log(
+                ready.status === 'timeout'
+                    ? `timed out waiting for CDP on port ${cdpPort}. Log tail:`
+                    : `Code OSS (PID ${pid}) exited before CDP came up. Log tail:`
+            );
+            writeLogTail(logFile);
+            stopCodeProcesses(runDir, pid);
+            if (options.wait) {
+                await code.exited;
+            }
+            return 1;
+        }
+        log(`CDP ready after ${ready.elapsedMs}ms`);
+        if (!sourceProfileExists) {
+            log(
+                `WARNING: source profile ${sourceUserDataDir} has no stored GitHub session; the launched instance will prompt you to sign in.`
+            );
+            log(
+                'Sign in to your source Code OSS profile before launching to seed authentication. Credentials are copied locally, never printed.'
+            );
+        }
+        await collectGarbage(path.dirname(runDir));
+
+        const finishedAt = performance.now();
+        writeStdout(
+            JSON.stringify({
+                pid,
+                cdpPort,
+                extHostPort,
+                mainPort,
+                userDataDir,
+                extensionsDir,
+                sharedDataDir,
+                runDir,
+                logFile,
+                repo,
+                reused,
+                timings: {
+                    profileMs: Math.round(profileReadyAt - startedAt),
+                    preLaunchMs: Math.round(preLaunchReadyAt - profileReadyAt),
+                    cdpReadyMs: Math.round(finishedAt - preLaunchReadyAt),
+                    totalMs: Math.round(finishedAt - startedAt)
+                }
+            }) + '\n'
+        );
+        if (options.wait) {
+            const result = await code.exited;
+            if (receivedSignal) {
+                return receivedSignal === 'SIGINT' ? 130 : 143;
+            }
+            if (result.signal) {
+                throw new Error(`Code OSS exited with signal ${result.signal}.`);
+            }
+            return result.code ?? 1;
+        }
+        return 0;
+    } catch (error) {
+        if (codePid !== undefined) {
+            stopCodeProcesses(runDir, codePid);
+        }
+        throw error;
+    } finally {
+        disposeSignalHandlers?.();
+        if (reused) {
+            await releaseClaim(runDir);
+        }
+    }
+}
+
+async function createRunDir(
+    sourceUserDataDir: string,
+    options: ILaunchOptions
+): Promise<{ runDir: string; reused: boolean }> {
+    const root = getRunRoot();
+    if (options.reuse) {
+        // One reused run directory per source profile and copy selection, as their contents differ
+        const extensionsKey = !options.extensions
+            ? 'none'
+            : options.extensions.kind === 'all'
+              ? 'all'
+              : options.extensions.ids
+                    .map((id) => id.toLowerCase())
+                    .sort()
+                    .join(',');
+        const key = createHash('sha256')
+            .update(JSON.stringify([sourceUserDataDir, options.full, extensionsKey]))
+            .digest('hex')
+            .slice(0, 8);
+        const runDir = await claimReuseRunDir(root, key);
+        if (runDir) {
+            await writeState(runDir, { kind: 'reuse', launcherPid: process.pid, lastUsedAt: Date.now() });
+            return { runDir, reused: true };
+        }
+        log('the reused run directory is in use by another launch or Code OSS; using a fresh one');
+    }
+    try {
+        return { runDir: await createFreshRunDir(root), reused: false };
+    } catch (error) {
+        const fallbackRoot = getTempRunRoot();
+        if (fallbackRoot === root) {
+            throw error;
+        }
+        log(`cannot create a run directory in ${root} (${(error as Error).message}); using ${fallbackRoot}`);
+        return { runDir: await createFreshRunDir(fallbackRoot), reused: false };
+    }
+}
+
+/**
+ * Copies or syncs the profile and extensions, and prepares settings.
+ */
+async function prepareProfile(
+    sourceUserDataDir: string,
+    sourceProfileExists: boolean,
+    runDir: string,
+    userDataDir: string,
+    extensionsDir: string,
+    sharedDataDir: string,
+    reused: boolean,
+    options: ILaunchOptions
+): Promise<void> {
+    const manifestFile = path.join(runDir, 'launch-manifest.json');
+    const previous: IReuseManifest = reused ? await readReuseManifest(manifestFile) : { version: 1 };
+    await fs.mkdir(userDataDir, { recursive: true });
+
+    await fs.mkdir(sharedDataDir, { recursive: true });
+    const profileSync = sourceProfileExists
+        ? syncTree(
+              sourceUserDataDir,
+              userDataDir,
+              previous.profile,
+              options.full ? undefined : isExcludedFromProfileCopy
+          )
+        : Promise.resolve(undefined);
+    const copiesExtensions = !options.full && options.extensions !== undefined && sourceProfileExists;
+    const extensionsSync = copiesExtensions
+        ? syncExtensions(
+              path.join(sourceUserDataDir, 'extensions'),
+              extensionsDir,
+              options.extensions,
+              previous.extensionFolders
+          )
+        : fs.mkdir(extensionsDir, { recursive: true }).then(() => undefined);
+    log(
+        `${sourceProfileExists ? `${options.full ? 'full' : 'slim'} ${reused ? 'sync' : 'copy'}: ${sourceUserDataDir}` : 'empty profile'} -> ${userDataDir}`
+    );
+    if (copiesExtensions) {
+        log(
+            `${reused ? 'syncing' : 'copying'} extensions ${options.extensions.kind === 'all' ? '(all)' : options.extensions.ids.join(', ')} -> ${extensionsDir}`
+        );
+    }
+    const [profile, extensionFolders] = await Promise.all([profileSync, extensionsSync]);
+    if (reused) {
+        log(`synced: ${profile?.copiedFiles ?? 0} files copied, ${profile?.deletedFiles ?? 0} deleted`);
+        const manifest: IReuseManifest = {
+            version: 1,
+            profile: profile?.manifest,
+            extensionFolders: extensionFolders ?? undefined
+        };
+        await fs.writeFile(manifestFile, JSON.stringify(manifest));
+    }
+
+    const settingsFile = path.join(userDataDir, 'User', 'settings.json');
+    await fs.mkdir(path.dirname(settingsFile), { recursive: true });
+    updateLaunchSettings(settingsFile, options.sessionTitle, path.join(sourceUserDataDir, 'User', 'settings.json'));
+    log(`ensured files.simpleDialog.enable=true in ${settingsFile}`);
+    if (options.sessionTitle) {
+        log(`set window.title for session: ${options.sessionTitle}`);
+    }
+}
+
+/**
+ * Ensures Electron, compiled output and built-in extensions are available.
+ */
+function runPreLaunch(repo: string, logFile: string): Promise<boolean> {
+    log('running pre-launch (ensures electron + compiled output + built-ins)...');
+    const logFd = openSync(logFile, 'a');
+    return new Promise<boolean>((resolve) => {
+        const child = spawn(process.execPath, ['web/desktop/build/launch.ts'], {
+            cwd: repo,
+            stdio: ['ignore', logFd, logFd]
+        });
+        child.on('error', () => resolve(false));
+        child.on('exit', (code) => resolve(code === 0));
+    }).finally(() => closeSync(logFd));
+}
+
+/**
+ * Starts Code OSS detached by default, or in the caller's process tree when waiting.
+ */
+async function startCode(
+    repo: string,
+    codeScript: string,
+    launchArgs: readonly string[],
+    logFile: string,
+    wait: boolean
+) {
+    const env: NodeJS.ProcessEnv = { ...process.env, VSCODE_SKIP_PRELAUNCH: '1' };
+    // Host-only configuration, commonly inherited from VS Code's integrated terminal and agent runtimes
+    for (const name of [
+        'ELECTRON_RUN_AS_NODE',
+        'GIT_CONFIG_COUNT',
+        'GIT_CONFIG_PARAMETERS',
+        'CODE_OSS_DEV_REFS_VOLUMES',
+        'UV_THREADPOOL_SIZE'
+    ]) {
+        delete env[name];
+    }
+
+    const command = codeScript;
+    const args = [...launchArgs];
+    log(`launching: ${command} ${args.join(' ')}`);
+
+    const logFd = openSync(logFile, 'a');
+    try {
+        const child = spawn(command, args, { cwd: repo, env, detached: true, stdio: ['ignore', logFd, logFd] });
+        const exited = new Promise<{ code: number | null; signal: NodeJS.Signals | null }>((resolve) => {
+            child.once('exit', (code, signal) => resolve({ code, signal }));
+        });
+        await new Promise<void>((resolve, reject) => {
+            child.once('spawn', resolve);
+            child.once('error', reject);
+        });
+        if (!wait) {
+            child.unref();
+        }
+        return { pid: child.pid!, exited };
+    } finally {
+        closeSync(logFd);
+    }
+}
+
+async function allocatePorts(count: number): Promise<number[]> {
+    const servers = Array.from({ length: count }, () => net.createServer());
+    try {
+        await Promise.all(
+            servers.map(
+                (server) =>
+                    new Promise<void>((resolve, reject) => {
+                        server.once('error', reject);
+                        server.listen(0, '127.0.0.1', resolve);
+                    })
+            )
+        );
+        return servers.map((server) => (server.address() as net.AddressInfo).port);
+    } finally {
+        await Promise.all(
+            servers.map(
+                (server) =>
+                    new Promise<void>((resolve) => {
+                        server.close(() => resolve());
+                    })
+            )
+        );
+    }
+}
+
+function writeLogTail(logFile: string): void {
+    try {
+        writeStderr(readFileSync(logFile, 'utf8').split(/\r?\n/).slice(-80).join('\n') + '\n');
+    } catch {
+        // No log yet
+    }
+}
+
+async function isDirectory(directory: string): Promise<boolean> {
+    return fs.stat(directory).then(
+        (stat) => stat.isDirectory(),
+        () => false
+    );
+}
+
+function isTreeManifest(value: unknown): value is ITreeManifest {
+    return (
+        isRecord(value) &&
+        isStringArray(value.directories) &&
+        isRecord(value.files) &&
+        Object.values(value.files).every(
+            (pair) =>
+                Array.isArray(pair) && pair.length === 2 && typeof pair[0] === 'number' && typeof pair[1] === 'number'
+        )
+    );
+}
+
+async function readReuseManifest(file: string): Promise<IReuseManifest> {
+    let manifest: unknown;
+    try {
+        manifest = JSON.parse(await fs.readFile(file, 'utf8'));
+    } catch {
+        return { version: 1 };
+    }
+    if (!isRecord(manifest) || manifest.version !== 1) {
+        return { version: 1 };
+    }
+    const { profile, extensionFolders } = manifest;
+    return {
+        version: 1,
+        profile: isTreeManifest(profile) ? profile : undefined,
+        extensionFolders: isStringArray(extensionFolders) ? extensionFolders : undefined
+    };
+}
+
+try {
+    process.exitCode = await main();
+} catch (error) {
+    if (error instanceof UsageError) {
+        writeStderr(`${error.message}\n`);
+        process.exitCode = 2;
+    } else if (error instanceof UnknownExtensionsError) {
+        writeStderr(
+            `Extensions not installed: ${error.unknownIds.join(', ')}\nInstalled: ${error.installedIds.join(', ')}\n`
+        );
+        process.exitCode = 2;
+    } else {
+        log(error instanceof Error ? error.message : String(error));
+        process.exitCode = 1;
+    }
+}

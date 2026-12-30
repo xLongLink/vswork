@@ -1,0 +1,40 @@
+{
+	"name": "@vswork/server",
+	"private": true,
+	"type": "module",
+	"exports": {
+		"./tests/*.js": "./tests/*.ts",
+		"./tests/*": "./tests/*",
+		"./*.js": "./src/*.ts",
+		"./*": "./src/*"
+	},
+	"scripts": {
+		"build": "bun ../../web/core/build/compile.ts",
+		"check": "bun check --no-script -p tsconfig.json",
+		"test": "bun ../../test/unit/component.mts node",
+		"lint": "bun run --cwd ../.. lint api/server",
+		"test:electron": "bun ../../test/unit/component.mts electron",
+		"clean": "bun ../../web/core/build/clean.ts",
+		"dev": "bun build/dev.mts",
+		"bundle": "bun run --cwd ../.. web/workbench/build/bundle.ts server",
+		"bundle:web": "bun run --cwd ../.. web/workbench/build/bundle.ts server-web",
+		"package": "bun run --cwd ../.. build:server",
+		"package:web": "bun run --cwd ../.. build:server:web",
+		"node": "bun build/node.ts"
+	},
+	"dependencies": {
+		"@vswork/core": "workspace:*",
+		"@vswork/platform": "workspace:*",
+		"@vswork/workbench": "workspace:*",
+		"engine.io": "^6.6.13",
+		"minimist": "^1.2.8",
+		"socket.io": "^4.8.4"
+	},
+	"devDependencies": {
+		"@vswork/desktop": "workspace:*",
+		"@vswork/web": "workspace:*",
+		"cookie": "^0.7.2",
+		"open": "^10.1.2",
+		"socket.io-client": "^4.8.4"
+	}
+}

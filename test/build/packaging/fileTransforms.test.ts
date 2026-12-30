@@ -11,8 +11,8 @@ import { suite, test } from 'node:test';
 import path from 'path';
 import { Readable } from 'stream';
 
-import { BuildFile, readFiles, writeFiles } from '../../../src/core/build/buildFiles.ts';
-import { filter, rename } from '../../../src/core/build/fileTransforms.ts';
+import { BuildFile, readFiles, writeFiles } from '../../../web/core/build/buildFiles.ts';
+import { filter, rename } from '../../../web/core/build/fileTransforms.ts';
 
 function filterPaths(paths: readonly string[], pattern: string[], options?: { dot?: boolean }): Promise<string[]> {
     const cwd = process.cwd();

@@ -1,0 +1,39 @@
+{
+	"extends": "../../build/config/tsconfig.base.json",
+	"compilerOptions": {
+		"noEmit": true,
+		"types": [
+			"@webgpu/types",
+			"trusted-types",
+			"wicg-file-system-access"
+		],
+		"module": "nodenext",
+		"moduleResolution": "nodenext",
+		"removeComments": false,
+		"preserveConstEnums": true,
+		"target": "ES2024",
+		"sourceMap": false,
+		"declaration": true,
+		"skipLibCheck": true
+	},
+	"include": [
+		"../../web/core/src/browser/css.d.ts",
+		"../../web/core/src/common/bootstrap.d.ts",
+		"../../web/core/src/browser/editContext.d.ts",
+		"../../web/editor/src/monaco.d.ts",
+		"../../web/editor/src/*",
+		"../../web/core/src/common/*",
+		"../../web/core/src/browser/*",
+		"../../web/platform/src/*/common/*",
+		"../../web/platform/src/*/browser/*"
+	],
+	"exclude": [
+		"node_modules/*",
+		"../../web/platform/src/files/browser/htmlFileSystemProvider.ts",
+		"../../web/platform/src/files/browser/webFileSystemAccess.ts",
+		"../../web/platform/src/telemetry/*",
+		"../../web/platform/src/assignment/*",
+		"../../web/platform/src/terminal/*",
+		"../../web/platform/src/externalTerminal/*"
+	]
+}

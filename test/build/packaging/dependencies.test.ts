@@ -10,15 +10,15 @@ import os from 'os';
 import path from 'path';
 import { Readable } from 'stream';
 
-import { BuildFile } from '../../../src/core/build/buildFiles.ts';
+import { BuildFile } from '../../../web/core/build/buildFiles.ts';
 import {
     getProductionDependencies,
     toFlatProductionDependencies,
     toPackagedLayout
-} from '../../../src/core/build/dependencies.ts';
-import { createGlobFilter } from '../../../src/core/build/glob.ts';
-import { nodeModuleGlobs } from '../../../src/core/build/nodeModules.ts';
-import { mapStreamSync } from '../../../src/core/build/streams.ts';
+} from '../../../web/core/build/dependencies.ts';
+import { createGlobFilter } from '../../../web/core/build/glob.ts';
+import { nodeModuleGlobs } from '../../../web/core/build/nodeModules.ts';
+import { mapStreamSync } from '../../../web/core/build/streams.ts';
 import { collectStream } from './collectStream.ts';
 
 suite('dependencies', () => {

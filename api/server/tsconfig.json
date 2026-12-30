@@ -1,0 +1,10 @@
+{
+	"extends": "../../build/config/tsconfig.json",
+	"compilerOptions": { "noEmit": true },
+	"include": [
+		"src/**/*.ts",
+		"tests/**/*.ts",
+		"../../web/workbench/src/api/vscode-dts/vscode*.d.ts",
+		"../../web/editor/src/monaco.d.ts"
+	]
+}

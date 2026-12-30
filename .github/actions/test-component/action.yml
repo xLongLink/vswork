@@ -2,17 +2,17 @@ name: Check and test component
 description: Run the component check and unit tests
 inputs:
   component:
-    description: Component directory name under src
+    description: Component directory name
     required: true
 runs:
   using: composite
   steps:
     - shell: bash
-      run: bun run --cwd "src/$COMPONENT" check
+      run: bun run --cwd "$COMPONENT" check
       env:
-        COMPONENT: ${{ inputs.component }}
+        COMPONENT: ${{ inputs.component == 'server' && 'api/server' || format('web/{0}', inputs.component) }}
     - shell: bash
-      run: bun run --cwd "src/$COMPONENT" test --workers 4
+      run: bun run --cwd "$COMPONENT" test --workers 4
       env:
-        COMPONENT: ${{ inputs.component }}
+        COMPONENT: ${{ inputs.component == 'server' && 'api/server' || format('web/{0}', inputs.component) }}
         TMPDIR: ${{ runner.temp }}

@@ -34,6 +34,7 @@ export async function discover(address: string, token: string): Promise<Workspac
             (item): item is Record<string, unknown> & Workspace =>
                 typeof item?.name === 'string' &&
                 (item.terminal === undefined || typeof item.terminal === 'boolean') &&
+                (item.gridcraft === undefined || typeof item.gridcraft === 'boolean') &&
                 typeof item.status === 'string' &&
                 ['stopped', 'idle', 'running'].includes(item.status)
         )

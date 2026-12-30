@@ -1,7 +1,7 @@
 {
 	"extends": "./tsconfig.base.json",
 	"compilerOptions": {
-		"rootDir": "../../src",
+		"rootDir": "../..",
 		"esModuleInterop": true,
 		"removeComments": false,
 		"preserveConstEnums": true,
@@ -28,21 +28,22 @@
 	},
 	"files": [
 		"../../node_modules/@types/node/index.d.ts",
-		"../../src/core/src/common/bootstrap.d.ts",
-		"../../src/core/src/browser/css.d.ts",
-		"../../src/core/src/browser/editContext.d.ts"
+		"../../web/core/src/common/bootstrap.d.ts",
+		"../../web/core/src/browser/css.d.ts",
+		"../../web/core/src/browser/editContext.d.ts"
 	],
 	"include": [
-		"../../src/core/src/**/*.ts",
-		"../../src/platform/src/**/*.ts",
-		"../../src/editor/src/**/*.ts",
-		"../../src/workbench/src/**/*.ts",
-		"../../src/server/src/**/*.ts",
-		"../../src/desktop/src/**/*.ts",
-		"../../src/web/src/**/*.ts",
-		"../../src/*/tests/**/*.ts"
+		"../../web/core/src/**/*.ts",
+		"../../web/platform/src/**/*.ts",
+		"../../web/editor/src/**/*.ts",
+		"../../web/workbench/src/**/*.ts",
+		"../../api/server/src/**/*.ts",
+		"../../web/desktop/src/**/*.ts",
+		"../../web/web/src/**/*.ts",
+		"../../web/*/tests/**/*.ts",
+		"../../api/*/tests/**/*.ts"
 	],
 	"exclude": [
-		"../../src/workbench/src/contrib/webview/browser/pre/service-worker.js"
+		"../../web/workbench/src/contrib/webview/browser/pre/service-worker.js"
 	]
 }

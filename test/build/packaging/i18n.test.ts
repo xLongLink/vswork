@@ -10,9 +10,9 @@ import { tmpdir } from 'os';
 import { basename, join } from 'path';
 import { runInNewContext } from 'vm';
 
-import { BuildFile as File } from '../../../src/core/build/buildFiles.ts';
-import log from '../../../src/core/build/log.ts';
-import * as i18n from '../../../src/core/build/nls/i18n.ts';
+import { BuildFile as File } from '../../../web/core/build/buildFiles.ts';
+import log from '../../../web/core/build/log.ts';
+import * as i18n from '../../../web/core/build/nls/i18n.ts';
 import { collectStream } from './collectStream.ts';
 
 suite('XLF Parser Tests', () => {

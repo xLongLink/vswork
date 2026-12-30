@@ -16,14 +16,14 @@ import {
     renderMacOSPolicy,
     renderProfileManifest,
     renderProfileString
-} from '../../../src/workbench/build/policies/render.ts';
+} from '../../../web/workbench/build/policies/render.ts';
 import {
     type Category,
     type LanguageTranslations,
     type NlsString,
     type Policy,
     PolicyType
-} from '../../../src/workbench/build/policies/types.ts';
+} from '../../../web/workbench/build/policies/types.ts';
 
 suite('Render Functions', () => {
     suite('escapeXml', () => {

@@ -1,7 +1,7 @@
 {
 	"extends": "./tsconfig.vscode-dts.json",
 	"include": [
-		"../../src/workbench/src/api/vscode-dts/vscode.d.ts",
-		"../../src/workbench/src/api/vscode-dts/vscode.proposed.*.d.ts",
+		"../../web/workbench/src/api/vscode-dts/vscode.d.ts",
+		"../../web/workbench/src/api/vscode-dts/vscode.proposed.*.d.ts",
 	]
 }
