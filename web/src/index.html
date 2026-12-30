@@ -5,14 +5,17 @@
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>VSWork</title>
     <style>
-        :root { color-scheme: light dark; --bg: light-dark(#f5f7fb, #181818); --panel: light-dark(white, #242424); --text: light-dark(#222b40, #e8e8e8); --line: light-dark(#ced6e4, #484848); --muted: light-dark(#536076, #b2b2b2); --accent: light-dark(#3358d9, #93b5ff); --hover: light-dark(#e9efff, #303a50); }
+        .monaco-workbench > .projects-view { position: absolute; inset: 0; overflow: auto; }
+        .monaco-workbench:has(> .projects-view:not([hidden])) > .monaco-grid-view :is(.part:not(.titlebar, .banner), .monaco-sash) { visibility: hidden; interactivity: inert; }
+    </style>
+    <style id="project-styles">
+        :root, :host { color-scheme: light dark; --bg: light-dark(#f5f7fb, #181818); --panel: light-dark(white, #242424); --text: light-dark(#222b40, #e8e8e8); --line: light-dark(#ced6e4, #484848); --muted: light-dark(#536076, #b2b2b2); --accent: light-dark(#3358d9, #93b5ff); --hover: light-dark(#e9efff, #303a50); }
         * { box-sizing: border-box; }
         [hidden] { display: none !important; }
-        body { margin: 0; font: 14px system-ui, sans-serif; color: var(--text); background: var(--bg); }
-        header { display: flex; align-items: center; gap: 10px; padding: 0 22px; border-bottom: 1px solid var(--line); background: var(--panel); height: 58px; }
-        strong { font-size: 17px; letter-spacing: -.5px; }
+        body, :host { margin: 0; font: 14px system-ui, sans-serif; color: var(--text); background: var(--bg); }
+        #connection { position: absolute; top: 16px; right: 20px; display: flex; align-items: center; gap: 12px; }
         #status { margin-left: auto; font-size: 13px; color: var(--muted); }
-        main { min-height: calc(100dvh - 58px); display: grid; place-items: center; padding: 16px; }
+        main { height: 100%; overflow: auto; display: grid; place-items: center; padding: 16px; }
         form { background: var(--panel); width: min(420px, 92vw); padding: 32px; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 28px #2736550a; }
         h1 { font-size: 23px; letter-spacing: -.7px; margin: 0 0 24px; }
         label { display: block; font-weight: 500; margin-bottom: 18px; }
@@ -35,16 +38,11 @@
     <script type="module" src="./client.ts"></script>
 </head>
 <body>
-    <header>
-        <svg width="28" height="26" viewBox="0 0 28 26" aria-hidden="true">
-            <path d="M0 5L7 2L14 17L21 2L28 5L17 25H11Z" fill="#385fea"/>
-            <path d="M7 2L14 6L21 2L14 17Z" fill="#99b3ff"/>
-        </svg>
-        <strong>VSWork</strong>
-        <span id="status" role="status"></span>
-        <button id="disconnect" hidden>Disconnect</button>
-    </header>
-    <main>
+    <main hidden>
+        <div id="connection">
+            <span id="status" role="status"></span>
+            <button id="disconnect" hidden>Disconnect</button>
+        </div>
         <form id="connect" hidden>
             <h1>Connect to a server</h1>
             <label>API address<input id="address" type="url" value="http://127.0.0.1:8787" required></label>

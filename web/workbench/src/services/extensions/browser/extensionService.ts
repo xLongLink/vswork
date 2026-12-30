@@ -115,7 +115,9 @@ export class ExtensionService extends AbstractExtensionService implements IExten
     ) {
         const extensionsProposedApi = instantiationService.createInstance(ExtensionsProposedApi);
         const extensionHostFactory =
-            _browserEnvironmentService.options?.workspaceFileSystem || _browserEnvironmentService.options?.localFolder
+            _browserEnvironmentService.options?.workspaceFileSystem ||
+            _browserEnvironmentService.options?.projectsView ||
+            _browserEnvironmentService.options?.localFolder
                 ? { createExtensionHost: () => null }
                 : new BrowserExtensionHostFactory(
                       extensionsProposedApi,
@@ -172,6 +174,7 @@ export class ExtensionService extends AbstractExtensionService implements IExten
     private _scanWebExtensions(): Promise<IExtensionDescription[]> {
         if (
             this._browserEnvironmentService.options?.workspaceFileSystem ||
+            this._browserEnvironmentService.options?.projectsView ||
             this._browserEnvironmentService.options?.localFolder
         ) {
             return Promise.resolve([]);
