@@ -22,8 +22,7 @@ const media = [
     ['markdown-language-features/esbuild.markdownEditor.mts', 'markdown-language-features/markdown-editor-src'],
     ['markdown-math/esbuild.notebook.mts', 'markdown-math/notebook'],
     ['mermaid-markdown-features/esbuild.webview.mts', 'mermaid-markdown-features/preview-src'],
-    ['notebook-renderers/esbuild.notebook.mts', 'notebook-renderers'],
-    ['simple-browser/esbuild.webview.mts', 'simple-browser/preview-src']
+    ['notebook-renderers/esbuild.notebook.mts', 'notebook-renderers']
 ];
 
 export async function buildExtensionMedia(watch: boolean) {

@@ -377,6 +377,7 @@ import './contrib/callHierarchy/browser/callHierarchy.contribution.js';
 
 // Type Hierarchy
 import './contrib/typeHierarchy/browser/typeHierarchy.contribution.js';
+import './contrib/references/browser/references.contribution.js';
 
 // Outline
 import './contrib/codeEditor/browser/outline/documentSymbolsOutline.js';
