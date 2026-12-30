@@ -68,7 +68,6 @@ export class CapturingTelemetryService<TData = unknown> implements ITelemetrySer
     declare readonly _serviceBrand: undefined;
     readonly events: ICapturingTelemetryEvent<TData>[] = [];
     readonly errorEvents: ICapturingTelemetryEvent<TData>[] = [];
-    readonly experimentProperties: Record<string, string> = {};
     readonly commonProperties: Record<string, string | boolean> = {};
     readonly commonPropertyUpdates: { readonly name: string; readonly value: string | boolean | undefined }[] = [];
     telemetryLevel: TelemetryLevel;
@@ -112,10 +111,6 @@ export class CapturingTelemetryService<TData = unknown> implements ITelemetrySer
         if (this.options.captureErrors) {
             this.recordEvent(eventName, data, 'error');
         }
-    }
-
-    setExperimentProperty(name?: string, value?: string): void {
-        this.experimentProperties[name ?? ''] = value ?? '';
     }
 
     setCommonProperty(name?: string, value?: string | boolean): void {

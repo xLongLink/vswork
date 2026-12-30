@@ -10,7 +10,6 @@ import { safeSetInnerHtml } from '@vswork/core/browser/domSanitize.js';
 import { mainWindow } from '@vswork/core/browser/window.js';
 import { asPromise, DeferredPromise, timeout } from '@vswork/core/common/async.js';
 import { bufferToStream, VSBuffer } from '@vswork/core/common/buffer.js';
-import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { UILabelProvider } from '@vswork/core/common/keybindingLabels.js';
 import { toDisposable } from '@vswork/core/common/lifecycle.js';
@@ -50,19 +49,11 @@ import {
     MockKeybindingService
 } from '@vswork/platform/tests/keybinding/common/mockKeybindingService.js';
 import { TestNotificationService } from '@vswork/platform/tests/notification/common/testNotificationService.js';
-import { TestExperimentTriggerTelemetryService } from '@vswork/platform/tests/telemetry/common/experimentTriggerTestUtils.js';
 import { TestThemeService } from '@vswork/platform/tests/theme/common/testThemeService.js';
 import { SinonStub, spy, stub } from 'sinon';
 
 import { AccessibilityVerbositySettingId } from '../../../../src/contrib/accessibility/browser/accessibilityConfiguration.js';
 import { SimpleSettingRenderer } from '../../../../src/contrib/markdown/browser/markdownSettingRenderer.js';
-import {
-    createOnboardingTryoutUri,
-    IOnboardingTryoutService,
-    OnboardingTryoutAvailability,
-    OnboardingTryoutResult,
-    RUN_ONBOARDING_TRYOUT_COMMAND_ID
-} from '../../../../src/contrib/onboarding/common/onboardingTryout.js';
 import { ReleaseNotesAccessibilityHelp } from '../../../../src/contrib/update/browser/releaseNotesAccessibilityHelp.js';
 import {
     applyReleaseNotesTokenization,
@@ -83,17 +74,13 @@ import { ILifecycleService } from '../../../../src/services/lifecycle/common/lif
 import { loadReleaseNotesScript } from './releaseNotesScript.js';
 import { releaseNotesWithHighlightsVideo } from './releaseNotesTestUtils.js';
 
-suite('Release notes editor Try This integration', () => {
+suite('Release notes editor', () => {
     const store = ensureNoDisposablesAreLeakedInTestSuite();
-    const uri = createOnboardingTryoutUri('sample');
     let markdown: string;
     let html: string[];
     let messages: object[];
-    let changes: Emitter<void>;
     let onMessage: Emitter<WebviewMessageReceivedEvent>;
     let onClick: Emitter<string>;
-    let availability: OnboardingTryoutAvailability;
-    let run: IOnboardingTryoutService['run'];
     let whenExtensionsRegistered: () => Promise<boolean>;
     let instantiationService: TestInstantiationService;
     let manager: ReleaseNotesManager;
@@ -105,16 +92,13 @@ suite('Release notes editor Try This integration', () => {
     let open: SinonStub<Parameters<IOpenerService['open']>, Promise<boolean>>;
 
     setup(() => {
-        markdown = `# Release Notes\n[Try](${String(uri)})`;
+        markdown = `# Release Notes\n[Documentation](https://example.com)`;
         html = [];
         messages = [];
         focused = true;
         focusCount = 0;
         allowFullscreen = undefined;
-        availability = { kind: 'ready' };
-        run = () => Promise.resolve({ kind: 'opened' });
         whenExtensionsRegistered = () => Promise.resolve(true);
-        changes = store.add(new Emitter<void>());
         onMessage = store.add(new Emitter<WebviewMessageReceivedEvent>());
         onClick = store.add(new Emitter<string>());
         const onDispose = store.add(new Emitter<void>());
@@ -184,20 +168,6 @@ suite('Release notes editor Try This integration', () => {
                     }
                 })()
         });
-        instantiationService.stub(IOnboardingTryoutService, {
-            onDidChange: changes.event,
-            getTryout: (id) =>
-                id === 'sample'
-                    ? {
-                          id,
-                          trigger: { kind: 'command', commandId: RUN_ONBOARDING_TRYOUT_COMMAND_ID },
-                          presentation: { kind: 'test', payload: {} },
-                          tryout: { title: 'Example', description: 'Description.' }
-                      }
-                    : undefined,
-            getAvailability: () => availability,
-            run: (id, token) => run(id, token)
-        });
         instantiationService.stub(ICommandService, { executeCommand: stub().resolves(undefined) });
         instantiationService.stub(INotificationService, new TestNotificationService());
         instantiationService.stub(IAccessibilityService, new TestAccessibilityService());
@@ -226,18 +196,11 @@ suite('Release notes editor Try This integration', () => {
         return /const documentId = "(?<id>[^"]+)"/.exec(html[html.length - 1])!.groups!.id;
     }
 
-    function createVideoManager(enabled: boolean, explicit = false, sessionsWindow = false) {
+    function createVideoManager(enabled: boolean) {
         manager.dispose();
-        const telemetry = new TestExperimentTriggerTelemetryService();
         const configuration = new TestConfigurationService({
             update: { showReleaseNotes: true, showReleaseHighlightsVideo: enabled }
         });
-        const inspect = stub(configuration, 'inspect').callsFake(() => ({
-            value: enabled,
-            defaultValue: enabled,
-            ...(explicit ? { userValue: enabled } : {})
-        }));
-        store.add(toDisposable(() => inspect.restore()));
         const request = stub().callsFake(() =>
             asPromise(() => ({
                 res: { statusCode: 200, headers: {} },
@@ -245,9 +208,8 @@ suite('Release notes editor Try This integration', () => {
             }))
         );
         instantiationService.stub(IConfigurationService, configuration);
-        instantiationService.stub(ITelemetryService, telemetry);
         instantiationService.stub(IRequestService, { request });
-        instantiationService.stub(IWorkbenchEnvironmentService, { isBuilt: false, isSessionsWindow: sessionsWindow });
+        instantiationService.stub(IWorkbenchEnvironmentService, { isBuilt: false, isSessionsWindow: false });
         instantiationService.stub(IEditorService, {
             get activeEditor() {
                 return activeEditor;
@@ -257,54 +219,8 @@ suite('Release notes editor Try This integration', () => {
             onDidVisibleEditorsChange: Event.None
         });
         manager = store.add(instantiationService.createInstance(ReleaseNotesManager));
-        return { telemetry, configuration, request };
+        return { configuration, request };
     }
-
-    test('video eligibility triggers in both arms once, excluding explicit choices and unsupported windows', async () => {
-        const results: {
-            enabled: boolean;
-            explicit: boolean;
-            sessionsWindow: boolean;
-            triggers: string[];
-            video: boolean;
-        }[] = [];
-        markdown = releaseNotesWithHighlightsVideo;
-        for (const enabled of [false, true]) {
-            for (const [explicit, sessionsWindow] of [
-                [false, false],
-                [true, false],
-                [false, true]
-            ]) {
-                const { telemetry } = createVideoManager(enabled, explicit, sessionsWindow);
-                await manager.show('1.147.0', false);
-                await manager.show('1.147.0', false);
-                results.push({
-                    enabled,
-                    explicit,
-                    sessionsWindow,
-                    triggers: telemetry.triggers,
-                    video: html.at(-1)!.includes('<video')
-                });
-            }
-        }
-        assert.deepStrictEqual(
-            results,
-            [false, true].flatMap((enabled) =>
-                [
-                    [false, false],
-                    [true, false],
-                    [false, true]
-                ].map(([explicit, sessionsWindow]) => ({
-                    enabled,
-                    explicit,
-                    sessionsWindow,
-                    triggers:
-                        !isWeb && !explicit && !sessionsWindow ? ['config.update.showReleaseHighlightsVideo'] : [],
-                    video: !isWeb && !sessionsWindow && enabled
-                }))
-            )
-        );
-    });
 
     test('missing videos stay cached until a fresh manager fetches the later revision', async () => {
         markdown = '# Notes\n\nNo video yet.';
@@ -312,36 +228,18 @@ suite('Release notes editor Try This integration', () => {
         await manager.show('1.147.0', false);
         markdown = releaseNotesWithHighlightsVideo;
         await manager.show('1.147.0', false);
-        const cached = {
-            requests: first.request.callCount,
-            triggers: [...first.telemetry.triggers],
-            video: html.at(-1)!.includes('<video')
-        };
+        const cached = { requests: first.request.callCount, video: html.at(-1)!.includes('<video') };
         const fresh = createVideoManager(true);
         await manager.show('1.147.0', false);
         assert.deepStrictEqual(
-            {
-                cached,
-                fresh: {
-                    requests: fresh.request.callCount,
-                    triggers: fresh.telemetry.triggers,
-                    video: html.at(-1)!.includes('<video')
-                }
-            },
-            {
-                cached: { requests: 1, triggers: [], video: false },
-                fresh: {
-                    requests: 1,
-                    triggers: isWeb ? [] : ['config.update.showReleaseHighlightsVideo'],
-                    video: !isWeb
-                }
-            }
+            { cached, fresh: { requests: fresh.request.callCount, video: html.at(-1)!.includes('<video') } },
+            { cached: { requests: 1, video: false }, fresh: { requests: 1, video: !isWeb } }
         );
     });
 
     test('preference changes apply on the next opening without rewriting the existing document', async () => {
         markdown = releaseNotesWithHighlightsVideo;
-        const { configuration } = createVideoManager(false, true);
+        const { configuration } = createVideoManager(false);
         await manager.show('1.147.0', true);
         const before = html.length;
         await configuration.setUserConfiguration('update.showReleaseHighlightsVideo', true);
@@ -359,16 +257,6 @@ suite('Release notes editor Try This integration', () => {
         );
     });
 
-    test('current-file video previews never trigger the experiment', async () => {
-        markdown = releaseNotesWithHighlightsVideo;
-        const { telemetry } = createVideoManager(true);
-        await manager.show('1.147.0', true);
-        assert.deepStrictEqual(
-            { triggers: telemetry.triggers, productionTelemetry: html.at(-1)!.includes('releaseNotesTelemetrySample') },
-            { triggers: [], productionTelemetry: false }
-        );
-    });
-
     test('sizes the highlights player beside the bulleted list while keeping the introduction full-width', async () => {
         await manager.show('1.100.0', true);
         const content = releaseNotesWithHighlightsVideo
@@ -380,8 +268,6 @@ suite('Release notes editor Try This integration', () => {
             instantiationService.get(ILanguageService),
             instantiationService.createInstance(SimpleSettingRenderer),
             'stable',
-            undefined,
-            undefined,
             undefined,
             undefined,
             { enabled: true }
@@ -529,7 +415,7 @@ suite('Release notes editor Try This integration', () => {
         );
     });
 
-    test('preserves the CSP and only extends the existing command allowlist with the dispatcher', async () => {
+    test('preserves the CSP and restricts commands to settings and summarization', async () => {
         markdown += '\n<script>untrustedScript()</script>';
         await manager.show('1.100.0', true);
         for (const command of ['workbench.action.openSettings', 'summarize.release.notes', 'not.allowed']) {
@@ -547,14 +433,10 @@ suite('Release notes editor Try This integration', () => {
             {
                 csp: true,
                 allowFullscreen: true,
-                scripts: 2,
+                scripts: 1,
                 untrustedScript: false,
                 options: Array.from({ length: 3 }, () => ({
-                    allowCommands: [
-                        'workbench.action.openSettings',
-                        'summarize.release.notes',
-                        RUN_ONBOARDING_TRYOUT_COMMAND_ID
-                    ]
+                    allowCommands: ['workbench.action.openSettings', 'summarize.release.notes']
                 }))
             }
         );
@@ -628,41 +510,7 @@ suite('Release notes editor Try This integration', () => {
         );
     });
 
-    test('context changes update states instead of replacing the webview HTML', async () => {
-        await manager.show('1.100.0', true);
-        onMessage.fire({ message: { type: 'releaseNotesTryoutsReady', documentId: documentId() } });
-        messages.length = 0;
-        availability = { kind: 'hidden' };
-        changes.fire();
-        changes.fire();
-        assert.deepStrictEqual(
-            { htmlWrites: html.length, messages },
-            {
-                htmlWrites: 1,
-                messages: [
-                    {
-                        type: 'releaseNotesTryouts',
-                        documentId: documentId(),
-                        states: [
-                            {
-                                id: 'sample',
-                                index: 0,
-                                kind: 'hidden',
-                                label: '',
-                                ariaLabel: '',
-                                href: '',
-                                message: '',
-                                setupLabel: '',
-                                setupAriaLabel: ''
-                            }
-                        ]
-                    }
-                ]
-            }
-        );
-    });
-
-    test('retokenizes code metadata on a theme change without replacing the document or cancelling a tryout', async () => {
+    test('retokenizes code metadata on a theme change without replacing the document', async () => {
         const languageService = instantiationService.get(ILanguageService);
         const language = 'release-notes-theme-test';
         store.add(languageService.registerLanguage({ id: language }));
@@ -698,8 +546,7 @@ suite('Release notes editor Try This integration', () => {
         container.style.height = '100px';
         container.style.overflow = 'auto';
         safeSetInnerHtml(container, html[0], {
-            allowedLinkProtocols: { override: [Schemas.command] },
-            allowedTags: { augment: ['button'] },
+            allowedLinkProtocols: { override: [Schemas.https] },
             allowedAttributes: { augment: ['class', 'id', 'hidden'] }
         });
         container.appendChild($('style', { id: 'release-notes-tokenization' }));
@@ -715,23 +562,8 @@ suite('Release notes editor Try This integration', () => {
         })();
         const code = container.querySelector('pre code')!;
         const initialClass = code.querySelector('span')?.className;
-        const link = container.querySelector<HTMLAnchorElement>('.release-notes-tryout-link')!;
+        const link = container.querySelector<HTMLAnchorElement>('a')!;
         link.focus({ preventScroll: true });
-        const pending = new DeferredPromise<OnboardingTryoutResult>();
-        let token: CancellationToken | undefined;
-        run = async (_id, sourceToken) => {
-            token = sourceToken;
-            return pending.p;
-        };
-        onMessage.fire({
-            message: {
-                type: 'releaseNotesTryout',
-                documentId: originalDocumentId,
-                id: 'sample',
-                index: 0,
-                action: 'run'
-            }
-        });
         messages.length = 0;
 
         theme = TokenTheme.createFromRawTokenTheme(
@@ -766,8 +598,7 @@ suite('Release notes editor Try This integration', () => {
                 sameDocument: update.documentId === originalDocumentId,
                 sameLink: container.querySelector('a') === link,
                 focused: mainWindow.document.activeElement === link,
-                scrollTop: container.scrollTop,
-                cancelled: token?.isCancellationRequested
+                scrollTop: container.scrollTop
             },
             {
                 initialClass: 'mtk3',
@@ -779,44 +610,8 @@ suite('Release notes editor Try This integration', () => {
                 sameDocument: true,
                 sameLink: true,
                 focused: true,
-                scrollTop,
-                cancelled: false
+                scrollTop
             }
-        );
-        await pending.complete({ kind: 'opened' });
-        await timeout(0);
-    });
-
-    test('reusing the webview cancels the old document and ignores its late result', async () => {
-        await manager.show('1.100.0', true);
-        const oldDocument = documentId();
-        const pending = new DeferredPromise<OnboardingTryoutResult>();
-        let token: CancellationToken | undefined;
-        let runs = 0;
-        run = async (_id, sourceToken) => {
-            runs++;
-            token = sourceToken;
-            return pending.p;
-        };
-        onMessage.fire({
-            message: { type: 'releaseNotesTryout', documentId: oldDocument, id: 'sample', index: 0, action: 'run' }
-        });
-        await manager.show('1.101.0', true);
-        messages.length = 0;
-        onMessage.fire({
-            message: { type: 'releaseNotesTryout', documentId: oldDocument, id: 'sample', index: 0, action: 'run' }
-        });
-        await pending.complete({ kind: 'cancelled' });
-        await timeout(0);
-        assert.deepStrictEqual(
-            {
-                runs,
-                cancelled: token?.isCancellationRequested,
-                changedDocument: documentId() !== oldDocument,
-                messages,
-                focusCount
-            },
-            { runs: 1, cancelled: true, changedDocument: true, messages: [], focusCount: 0 }
         );
     });
 
@@ -858,10 +653,6 @@ suite('Release notes editor Try This integration', () => {
                 other: matches('otherWebview', false),
                 id: provider.id,
                 verbosity: provider.verbositySettingKey,
-                unsentChat: provider.provideContent().includes('do not send it automatically'),
-                otherWindow: provider.provideContent().includes('another editor or window'),
-                explicitSetup: provider.provideContent().includes('Setup does not automatically run the example'),
-                customLabels: provider.provideContent().includes('custom labels'),
                 currentSection: provider.provideContent().includes('does not move keyboard focus'),
                 videoControls: provider
                     .provideContent()
@@ -880,10 +671,6 @@ suite('Release notes editor Try This integration', () => {
                 other: false,
                 id: AccessibleViewProviderId.ReleaseNotes,
                 verbosity: AccessibilityVerbositySettingId.ReleaseNotes,
-                unsentChat: true,
-                otherWindow: true,
-                explicitSetup: true,
-                customLabels: true,
                 currentSection: true,
                 videoControls: true,
                 noDisclosureControl: true,

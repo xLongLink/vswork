@@ -43,8 +43,6 @@
     "workbench"
   ],
   "dependencies": {
-    "@microsoft/1ds-core-js": "^3.2.13",
-    "@microsoft/1ds-post-js": "^3.2.13",
     "@vscode/diff": "0.0.2-176",
     "@vscode/iconv-lite-umd": "0.7.1",
     "@vscode/tree-sitter-wasm": "^0.3.1",
@@ -61,7 +59,6 @@
     "jschardet": "3.1.4",
     "katex": "^0.16.47",
     "socket.io-client": "^4.8.4",
-    "tas-client": "0.4.6",
     "vscode-oniguruma": "1.7.0",
     "vscode-textmate": "^9.4.1"
   },

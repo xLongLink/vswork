@@ -37,7 +37,6 @@ import {
     REMOTE_MACHINE_SCOPES,
     WORKSPACE_SCOPES
 } from '../../../services/configuration/common/configuration.js';
-import { IExperimentalSettingsService } from '../../../services/configuration/common/experimentalSettings.js';
 import { IManagedSettingsPresentationService } from '../../../services/configuration/common/managedSettingsPresentation.js';
 import { IWorkbenchEnvironmentService } from '../../../services/environment/common/environmentService.js';
 import {
@@ -52,7 +51,6 @@ import {
     AGENTS_WINDOW_SETTING_TAG,
     compareTwoNullableNumbers,
     ENABLE_LANGUAGE_FILTER,
-    EXP_ASSIGNMENT_SETTING_TAG,
     MODIFIED_SETTING_TAG,
     POLICY_SETTING_TAG,
     REQUIRE_TRUSTED_WORKSPACE_SETTING_TAG,
@@ -222,7 +220,6 @@ export class SettingsTreeSettingElement extends SettingsTreeElement {
         private readonly userDataProfileService: IUserDataProfileService,
         private readonly configurationService: IWorkbenchConfigurationService,
         private readonly isSessionsWindow: boolean,
-        private readonly experimentalSettingsService: IExperimentalSettingsService,
         private readonly managedSettingsPresentationService: IManagedSettingsPresentationService
     ) {
         super(sanitizeId(parent.id + '_' + setting.key));
@@ -232,10 +229,6 @@ export class SettingsTreeSettingElement extends SettingsTreeElement {
         // Make sure description and valueType are initialized
         this.initSettingDescription();
         this.initSettingValueType();
-    }
-
-    get hasExPAssignment(): boolean {
-        return this.experimentalSettingsService.hasAssignment(this.setting.key);
     }
 
     get displayCategory(): string {
@@ -522,8 +515,7 @@ export class SettingsTreeSettingElement extends SettingsTreeElement {
             this.tags ||
             this.setting.restricted ||
             this.hasPolicyValue ||
-            hasAgentsWindowOverride ||
-            this.hasExPAssignment
+            hasAgentsWindowOverride
         ) {
             // Don't create an empty Set for all 1000 settings, only if needed
             this.tags = new Set<string>();
@@ -532,10 +524,6 @@ export class SettingsTreeSettingElement extends SettingsTreeElement {
             }
 
             this.setting.tags?.forEach((tag) => this.tags!.add(tag));
-            this.tags.delete(EXP_ASSIGNMENT_SETTING_TAG);
-            if (this.hasExPAssignment) {
-                this.tags.add(EXP_ASSIGNMENT_SETTING_TAG);
-            }
 
             if (this.setting.restricted) {
                 this.tags.add(REQUIRE_TRUSTED_WORKSPACE_SETTING_TAG);
@@ -732,8 +720,6 @@ export class SettingsTreeModel implements IDisposable {
         private readonly _userDataProfileService: IUserDataProfileService,
         @IWorkbenchEnvironmentService
         private readonly _environmentService: IWorkbenchEnvironmentService,
-        @IExperimentalSettingsService
-        private readonly _experimentalSettingsService: IExperimentalSettingsService,
         @IManagedSettingsPresentationService
         private readonly _managedSettingsPresentationService: IManagedSettingsPresentationService
     ) {}
@@ -857,7 +843,6 @@ export class SettingsTreeModel implements IDisposable {
             this._userDataProfileService,
             this._configurationService,
             this._environmentService.isSessionsWindow,
-            this._experimentalSettingsService,
             this._managedSettingsPresentationService
         );
 
@@ -1219,8 +1204,6 @@ export class SearchResultModel extends SettingsTreeModel {
         private readonly environmentService: IWorkbenchEnvironmentService,
         @ILanguageService languageService: ILanguageService,
         @IUserDataProfileService userDataProfileService: IUserDataProfileService,
-        @IExperimentalSettingsService
-        experimentalSettingsService: IExperimentalSettingsService,
         @IManagedSettingsPresentationService
         managedSettingsPresentationService: IManagedSettingsPresentationService
     ) {
@@ -1231,7 +1214,6 @@ export class SearchResultModel extends SettingsTreeModel {
             languageService,
             userDataProfileService,
             environmentService,
-            experimentalSettingsService,
             managedSettingsPresentationService
         );
         this.settingsOrderByTocIndex = settingsOrderByTocIndex;

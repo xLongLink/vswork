@@ -907,7 +907,6 @@ class StandaloneTelemetryService implements ITelemetryService {
     readonly firstSessionDate = 'someValue.firstSessionDate';
     readonly sendErrorTelemetry = false;
     setEnabled(): void {}
-    setExperimentProperty(): void {}
     setCommonProperty(): void {}
     publicLog() {}
     publicLog2() {}

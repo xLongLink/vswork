@@ -68,7 +68,6 @@ const keyboardConfiguration: IConfigurationNode = {
             type: 'boolean',
             default: true,
             tags: ['experimental'],
-            experiment: { mode: 'startup' },
             markdownDescription: nls.localize(
                 'waylandKeymap',
                 'Controls whether the keyboard layout is read from the Wayland compositor, when one is available, instead of from the X server. When the keymap has several layouts, the active one is told from the keys you press. Changes take effect after a restart.'

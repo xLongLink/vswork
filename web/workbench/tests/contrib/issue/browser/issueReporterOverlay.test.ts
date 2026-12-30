@@ -2111,7 +2111,7 @@ suite('IssueReporterOverlay', () => {
 
         test('the simple layout includes or leaves out all diagnostics with one checkbox, and asks for no category', () => {
             const { overlay, container, preview } = createReporter({ issueType: undefined }, { layout: 'simple' });
-            overlay.updateModel({ experimentInfo: 'treatment' });
+            overlay.updateModel({ systemInfoWeb: 'Test user agent' });
             const bodies: string[] = [];
             store.add(overlay.onDidSubmit((event) => bodies.push(event.body)));
             preview.click();
@@ -2121,13 +2121,13 @@ suite('IssueReporterOverlay', () => {
             preview.click();
             assert.deepStrictEqual(
                 bodies.map((body) => ({
-                    experiments: body.includes('A/B Experiments'),
+                    userAgent: body.includes('Test user agent'),
                     category: body.includes('Issue Category')
                 })),
                 [
-                    { experiments: true, category: false },
-                    { experiments: false, category: false },
-                    { experiments: true, category: false }
+                    { userAgent: true, category: false },
+                    { userAgent: false, category: false },
+                    { userAgent: true, category: false }
                 ]
             );
         });
@@ -2273,13 +2273,6 @@ suite('IssueReporterOverlay', () => {
                         hiddenByDisclosure: false,
                         collapsed: 'false',
                         contentHidden: true
-                    },
-                    {
-                        label: 'A/B Experiments',
-                        checked: 'true',
-                        hiddenByDisclosure: false,
-                        collapsed: 'false',
-                        contentHidden: true
                     }
                 ]
             }
@@ -2310,7 +2303,7 @@ suite('IssueReporterOverlay', () => {
                     checkbox.getAttribute('aria-checked')
                 )
             },
-            { checked: 'false', focused: true, visible: true, included: false, otherChoices: ['false', 'true', 'true'] }
+            { checked: 'false', focused: true, visible: true, included: false, otherChoices: ['false', 'true'] }
         );
     });
 
@@ -2326,7 +2319,7 @@ suite('IssueReporterOverlay', () => {
             initial.toggle.dispatchEvent(
                 new KeyboardEvent('keydown', { key, keyCode, bubbles: true, cancelable: true })
             );
-            overlay.updateModel({ experimentInfo: 'New background data' });
+            overlay.updateModel({ versionInfo: { vscodeVersion: 'New background data', os: 'Test OS' } });
             const updated = diagnosticControls(container, 'includeExtensionData');
             assert.deepStrictEqual(
                 {

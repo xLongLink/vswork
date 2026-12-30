@@ -109,7 +109,6 @@ import './services/authentication/browser/dynamicAuthenticationProviderStorageSe
 import './services/authentication/browser/authenticationQueryService.js';
 import '@vswork/platform/hover/browser/hoverService.js';
 import '@vswork/platform/userInteraction/browser/userInteractionServiceImpl.js';
-import './services/assignment/common/assignmentService.js';
 import './services/outline/browser/outlineService.js';
 import './services/languageDetection/browser/languageDetectionWorkerServiceImpl.js';
 import '@vswork/editor/common/services/languageFeaturesService.js';
@@ -369,10 +368,6 @@ import './contrib/surveys/browser/languageSurveys.contribution.js';
 import './contrib/files/browser/startupEditor.js';
 import './contrib/welcomeViews/common/viewsWelcome.contribution.js';
 import './contrib/welcomeViews/common/newFile.contribution.js';
-
-// Onboarding (scenario engine)
-import './contrib/onboarding/browser/onboarding.contribution.js';
-import './contrib/codeEditor/browser/diffEditorTryout.contribution.js';
 
 // Call Hierarchy
 import './contrib/callHierarchy/browser/callHierarchy.contribution.js';

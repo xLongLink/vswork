@@ -274,8 +274,7 @@ Registry.as<IConfigurationRegistry>(Extensions.Configuration).registerConfigurat
                 'Controls the experimental variant of the multi diff editor.'
             ),
             scope: ConfigurationScope.WINDOW,
-            tags: ['experimental'],
-            experiment: { mode: 'auto' }
+            tags: ['experimental']
         }
     }
 });

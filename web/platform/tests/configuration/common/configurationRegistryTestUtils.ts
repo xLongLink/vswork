@@ -28,7 +28,7 @@ function emptyConfigurationRegistry(registry: IConfigurationRegistry): void {
 
 /**
  * Registering a configuration node removes its hidden settings from the node, and deregistering the node forgets the
- * ones that experiments use.
+ * ones retained in defaults.
  * @returns those hidden settings, with the node that registered them
  */
 function getForgettableHiddenSettings(
@@ -45,7 +45,7 @@ function getForgettableHiddenSettings(
     const visible = registry.getConfigurationProperties();
     const result: IHiddenSetting[] = [];
     for (const [key, property] of Object.entries(registry.getExcludedConfigurationProperties())) {
-        if (visible[key] || !property.experiment) {
+        if (visible[key] || !property.includeInDefaults) {
             continue;
         }
         // The registry does not expose which node registered a setting, but it records the node's section on the setting.

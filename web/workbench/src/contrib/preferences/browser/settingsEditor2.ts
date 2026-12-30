@@ -70,7 +70,6 @@ import {
     APPLICATION_SCOPES,
     IWorkbenchConfigurationService
 } from '../../../services/configuration/common/configuration.js';
-import { IExperimentalSettingsService } from '../../../services/configuration/common/experimentalSettings.js';
 import { IManagedSettingsPresentationService } from '../../../services/configuration/common/managedSettingsPresentation.js';
 import { IEditorGroup, IEditorGroupsService } from '../../../services/editor/common/editorGroupsService.js';
 import { IExtensionService } from '../../../services/extensions/common/extensions.js';
@@ -99,7 +98,6 @@ import {
     CONTEXT_SETTINGS_SEARCH_FOCUS,
     CONTEXT_TOC_ROW_FOCUS,
     ENABLE_LANGUAGE_FILTER,
-    EXP_ASSIGNMENT_SETTING_TAG,
     EXTENSION_SETTING_TAG,
     FEATURE_SETTING_TAG,
     FILTER_MODEL_SEARCH_PROVIDER_NAME,
@@ -218,7 +216,6 @@ export class SettingsEditor2 extends EditorPane {
         '@tag:accessibility',
         '@tag:preview',
         '@tag:experimental',
-        `@tag:${EXP_ASSIGNMENT_SETTING_TAG}`,
         `@tag:${ADVANCED_SETTING_TAG}`,
         `@${ID_SETTING_TAG}`,
         `@${EXTENSION_SETTING_TAG}`,
@@ -309,7 +306,6 @@ export class SettingsEditor2 extends EditorPane {
     private searchFocusContextKey: IContextKey<boolean>;
 
     private scheduledRefreshes: Map<string, DisposableStore>;
-    private pendingAssignmentRefresh = false;
     private _currentFocusContext: SettingsFocusContext = SettingsFocusContext.Search;
 
     /** Don't spam warnings */
@@ -359,8 +355,6 @@ export class SettingsEditor2 extends EditorPane {
         @IEditorProgressService
         private readonly editorProgressService: IEditorProgressService,
         @IUserDataProfileService userDataProfileService: IUserDataProfileService,
-        @IExperimentalSettingsService
-        experimentalSettingsService: IExperimentalSettingsService,
         @IManagedSettingsPresentationService
         managedSettingsPresentationService: IManagedSettingsPresentationService
     ) {
@@ -437,18 +431,6 @@ export class SettingsEditor2 extends EditorPane {
             })
         );
         this._register(
-            experimentalSettingsService.onDidChangeAssignments((keys) => {
-                if (this.searchResultModel && this.viewState.tagFilters?.has(EXP_ASSIGNMENT_SETTING_TAG)) {
-                    keys.forEach((key) => this.settingsTreeModel.value?.updateElementsByName(key));
-                    this.pendingAssignmentRefresh = true;
-                    this.renderTree();
-                } else if (this.currentSettingsModel) {
-                    this.updateElementsByKey(keys);
-                }
-            })
-        );
-
-        this._register(
             managedSettingsPresentationService.onDidChange((keys) => {
                 if (this.currentSettingsModel) {
                     for (const key of keys) {
@@ -483,10 +465,7 @@ export class SettingsEditor2 extends EditorPane {
         if (this.configurationService.getValue<boolean>(ALWAYS_SHOW_ADVANCED_SETTINGS_SETTING) ?? false) {
             return true;
         }
-        return !!(
-            this.viewState.tagFilters?.has(ADVANCED_SETTING_TAG) ||
-            this.viewState.tagFilters?.has(EXP_ASSIGNMENT_SETTING_TAG)
-        );
+        return !!this.viewState.tagFilters?.has(ADVANCED_SETTING_TAG);
     }
 
     /** Allows explicitly targeted settings to bypass the default advanced-settings filter. */
@@ -534,7 +513,6 @@ export class SettingsEditor2 extends EditorPane {
 
     private set searchResultModel(value: SearchResultModel | null) {
         this._searchResultModel.value = value ?? undefined;
-        this.pendingAssignmentRefresh = false;
 
         this.rootElement.classList.toggle('search-mode', !!this._searchResultModel.value);
     }
@@ -1906,9 +1884,6 @@ export class SettingsEditor2 extends EditorPane {
     }
 
     private renderTree(key?: string, force = false): void {
-        if (this.pendingAssignmentRefresh) {
-            key = undefined;
-        }
         if (!force && key && this.scheduledRefreshes.has(key)) {
             this.updateModifiedLabelForKey(key);
             return;
@@ -1942,12 +1917,6 @@ export class SettingsEditor2 extends EditorPane {
                 this.scheduleRefresh(focusedSetting);
                 return;
             }
-        }
-
-        if (this.pendingAssignmentRefresh) {
-            this.pendingAssignmentRefresh = false;
-            this.searchResultModel?.updateChildren();
-            this.refreshTOCTree();
         }
 
         this.renderResultCountMessages();

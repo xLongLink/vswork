@@ -14,7 +14,6 @@ import {
     IRemoteAgentEnvironment,
     RemoteAgentConnectionContext
 } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
-import { ITelemetryData, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
 
 export const IRemoteAgentService = createDecorator<IRemoteAgentService>('remoteAgentService');
 
@@ -47,9 +46,6 @@ export interface IRemoteAgentService {
     endConnection(): Promise<void>;
 
     getDiagnosticInfo(options: IDiagnosticInfoOptions): Promise<IDiagnosticInfo | undefined>;
-    updateTelemetryLevel(telemetryLevel: TelemetryLevel): Promise<void>;
-    logTelemetry(eventName: string, data?: ITelemetryData): Promise<void>;
-    flushTelemetry(): Promise<void>;
 }
 
 export type { IExtensionHostExitInfo };

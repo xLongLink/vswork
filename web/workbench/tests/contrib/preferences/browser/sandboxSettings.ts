@@ -34,7 +34,6 @@ export const sandboxSettings: IStringDictionary<IConfigurationPropertySchema> = 
         type: 'boolean',
         default: true,
         tags: ['experimental', 'chatPermissions'],
-        experiment: { mode: 'auto' },
         markdownDescription: localize(
             'agentSandbox.profilesEnabled',
             'Whether to show sandbox profiles: the **Manage Sandbox Profiles** command and the Sandbox Profile column in Remote Environments in the Agents window. Remote environments keep applying a profile that is already assigned when this is turned off.'
@@ -68,7 +67,6 @@ export const sandboxSettings: IStringDictionary<IConfigurationPropertySchema> = 
         ],
         default: AgentSandboxEnabledValue.Off,
         restricted: true,
-        experiment: { mode: 'auto' },
         policy: {
             name: 'ChatAgentSandboxEnabled',
             category: PolicyCategory.IntegratedTerminal,

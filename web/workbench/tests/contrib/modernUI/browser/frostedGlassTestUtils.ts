@@ -21,7 +21,6 @@ import '../../../../src/browser/parts/notifications/media/notificationsCenter.cs
 import '../../../../src/browser/parts/notifications/media/notificationsToasts.css';
 import '../../../../src/browser/parts/notifications/media/notificationsList.css';
 import '../../../../src/contrib/comments/browser/media/review.css';
-import '../../../../src/contrib/onboarding/browser/media/spotlight.css';
 import '../../../../src/contrib/modernUI/browser/media/roundedCorners.css';
 import '../../../../src/contrib/modernUI/browser/media/frostedGlass.css';
 
@@ -112,9 +111,6 @@ export function createFrostedGlassOverlays(
     const dialog = append(dialogShadow, 'monaco-dialog-box');
     dialog.style.backgroundColor = 'var(--vscode-editorWidget-background)';
     dialog.style.border = '1px solid var(--vscode-widget-border)';
-    const spotlight = append(root, 'spotlight-overlay');
-    const spotlightPointer = append(spotlight, 'spotlight-callout-pointer bottom');
-    const spotlightCallout = append(spotlight, 'spotlight-callout');
     const center = append(root, 'notifications-center visible');
     const centerBackground = append(center, 'notifications-list-container');
     const toasts = append(root, 'notifications-toasts visible');
@@ -145,8 +141,6 @@ export function createFrostedGlassOverlays(
         commentBody,
         dialog,
         dialogShadow,
-        spotlightCallout,
-        spotlightPointer,
         center,
         toast,
         toastList,
@@ -156,7 +150,6 @@ export function createFrostedGlassOverlays(
             { name: 'hover', surface: hover },
             { name: 'resizable hover', surface: resizableHover },
             { name: 'comment card', surface: commentCard },
-            { name: 'spotlight callout', surface: spotlightCallout },
             { name: 'notification center', surface: center },
             { name: 'notification toast', surface: toast }
         ],
@@ -169,7 +162,6 @@ export function createFrostedGlassOverlays(
             resizableHover,
             commentCard,
             dialogShadow,
-            spotlightCallout,
             center,
             toast
         ],
@@ -187,7 +179,6 @@ export function createFrostedGlassOverlays(
             commentHeader,
             commentBody,
             dialog,
-            spotlightCallout,
             centerBackground,
             toast,
             toastList

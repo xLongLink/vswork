@@ -37,17 +37,12 @@ suite('DiffAlgorithmRollout', () => {
     }
 
     class TelemetryService extends mock<ITelemetryService>() {
-        readonly triggers: unknown[] = [];
         readonly events: { eventName: string; data: unknown }[] = [];
         constructor(override readonly telemetryLevel: TelemetryLevel) {
             super();
         }
         override publicLog2(eventName?: string, data?: object): void {
-            if (eventName === 'experimentTrigger') {
-                this.triggers.push(Object.entries(data ?? {}).find(([key]) => key === 'treatmentName')?.[1]);
-            } else {
-                this.events.push({ eventName: eventName!, data });
-            }
+            this.events.push({ eventName: eventName!, data });
         }
     }
 
@@ -86,7 +81,7 @@ suite('DiffAlgorithmRollout', () => {
         );
     });
 
-    test('logs the experiment trigger in every arm and follows the setting', () => {
+    test('follows the selected diff algorithm setting', () => {
         const results = [false, true].map((usePackage) => {
             const telemetry = new TelemetryService(TelemetryLevel.USAGE);
             const rollout = new DiffAlgorithmRollout(
@@ -96,11 +91,11 @@ suite('DiffAlgorithmRollout', () => {
             );
             const started = rollout.start('minimalEdits', resource);
             rollout.start('minimalEdits', resource);
-            return { started, triggers: telemetry.triggers };
+            return started;
         });
         assert.deepStrictEqual(results, [
-            { started: { usePackage: false, measureId: 0 }, triggers: ['config.editor.minimalEdits.useDiffPackage'] },
-            { started: { usePackage: true, measureId: 0 }, triggers: ['config.editor.minimalEdits.useDiffPackage'] }
+            { usePackage: false, measureId: 0 },
+            { usePackage: true, measureId: 0 }
         ]);
     });
 

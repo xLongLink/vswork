@@ -4,10 +4,8 @@
  *--------------------------------------------------------------------------------------------*/
 
 import { DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
-import { IConfigurationService, isConfigured } from '@vswork/platform/configuration/common/configuration.js';
+import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
-import { logSettingExperimentTrigger } from '@vswork/platform/telemetry/common/experimentTrigger.js';
-import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import type { Terminal as RawXtermTerminal } from '@xterm/xterm';
 
 import { ITerminalContribution, ITerminalInstance, IXtermTerminal } from '../../../terminal/browser/terminal.js';
@@ -36,8 +34,7 @@ class TerminalTypeAheadContribution extends DisposableStore implements ITerminal
         @IConfigurationService
         private readonly _configurationService: IConfigurationService,
         @IInstantiationService
-        private readonly _instantiationService: IInstantiationService,
-        @ITelemetryService private readonly _telemetryService: ITelemetryService
+        private readonly _instantiationService: IInstantiationService
     ) {
         super();
         this.add(toDisposable(() => this._addon?.dispose()));
@@ -64,12 +61,6 @@ class TerminalTypeAheadContribution extends DisposableStore implements ITerminal
     private _loadTypeAheadAddon(xterm: RawXtermTerminal): void {
         const isRemote =
             !!this._ctx.processManager.remoteAuthority || !!this._ctx.instance.shellLaunchConfig.isRemotePty;
-        if (
-            isRemote &&
-            !isConfigured(this._configurationService.inspect(TerminalTypeAheadSettingId.LocalEchoEnabled))
-        ) {
-            logSettingExperimentTrigger(this._telemetryService, TerminalTypeAheadSettingId.LocalEchoEnabled);
-        }
         const enabled =
             this._configurationService.getValue<ITerminalTypeAheadConfiguration>(
                 TERMINAL_CONFIG_SECTION

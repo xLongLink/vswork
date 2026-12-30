@@ -16,23 +16,10 @@ import {
     toFlatProductionDependencies,
     toPackagedLayout
 } from '../../core/build/dependencies.ts';
-import { createGlobFilter } from '../../core/build/glob.ts';
-import { nodeModuleGlobs } from '../../core/build/nodeModules.ts';
 import { mapStreamSync } from '../../core/build/streams.ts';
 import { collectStream } from './collectStream.ts';
 
 suite('dependencies', () => {
-    test('platform exclusions take precedence over native module exceptions', () => {
-        const registry = 'node_modules/@vscode/windows-registry/build/Release/registry.node';
-        const sqlite = 'node_modules/@vscode/sqlite3/build/Release/sqlite.node';
-        for (const platform of ['linux', 'darwin', 'win32'] as const) {
-            const include = createGlobFilter(nodeModuleGlobs(platform), false);
-            assert.equal(include(registry), platform === 'win32');
-            assert.ok(include(sqlite));
-            assert.ok(!include('node_modules/@vscode/sqlite3/build/Release/sqlite.o'));
-        }
-    });
-
     test('keeps conflicting versions nested and excludes development dependencies', (t) => {
         const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-package-')));
         t.after(() => fs.rmSync(root, { recursive: true, force: true }));

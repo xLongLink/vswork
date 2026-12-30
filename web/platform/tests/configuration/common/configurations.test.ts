@@ -28,13 +28,13 @@ suite('DefaultConfiguration', () => {
     setup(() => reset());
     teardown(() => reset());
 
-    test('hidden experimental defaults update and unregister without entering settings schemas', async () => {
-        const key = 'test.hiddenExperimentalDefault';
-        const otherKey = 'test.hiddenNonExperimentalDefault';
+    test('hidden defaults update and unregister without entering settings schemas', async () => {
+        const key = 'test.hiddenDefault';
+        const otherKey = 'test.excludedDefault';
         const configuration: IConfigurationNode = {
             id: 'test.hiddenDefaults',
             properties: {
-                [key]: { type: 'boolean', default: false, included: false, experiment: { mode: 'auto' } },
+                [key]: { type: 'boolean', default: false, included: false, includeInDefaults: true },
                 [otherKey]: { type: 'boolean', default: true, included: false }
             }
         };
@@ -51,7 +51,7 @@ suite('DefaultConfiguration', () => {
                 }
             })
         );
-        const override = { overrides: { [key]: true }, source: 'experiments' };
+        const override = { overrides: { [key]: true }, source: 'test' };
         configurationRegistry.registerDefaultConfigurations([override]);
         values.push(defaults.configurationModel.getValue<boolean | undefined>(key));
         values.push(defaults.reload().getValue<boolean | undefined>(key));
@@ -79,10 +79,10 @@ suite('DefaultConfiguration', () => {
         );
     });
 
-    test('notifies when a hidden experimental setting is registered after initialization', async () => {
+    test('notifies when a hidden setting is registered after initialization', async () => {
         const defaults = disposables.add(new DefaultConfiguration(new NullLogService()));
         await defaults.initialize();
-        const key = 'test.lateHiddenExperimentalDefault';
+        const key = 'test.lateHiddenDefault';
         const changes: (boolean | undefined)[] = [];
         disposables.add(
             defaults.onDidChangeConfiguration((e) => {
@@ -93,12 +93,7 @@ suite('DefaultConfiguration', () => {
         );
         const configuration = {
             properties: {
-                [key]: {
-                    type: 'boolean' as const,
-                    default: false,
-                    included: false,
-                    experiment: { mode: 'auto' as const }
-                }
+                [key]: { type: 'boolean' as const, default: false, included: false, includeInDefaults: true }
             }
         };
         configurationRegistry.registerConfiguration(configuration);

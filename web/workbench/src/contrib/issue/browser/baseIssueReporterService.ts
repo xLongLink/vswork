@@ -673,7 +673,6 @@ export class BaseIssueReporterService extends Disposable {
                 'includeProcessInfo',
                 'includeWorkspaceInfo',
                 'includeExtensions',
-                'includeExperiments',
                 'includeExtensionData'
             ] as const
         ).forEach((elementId) => {
@@ -1192,7 +1191,6 @@ export class BaseIssueReporterService extends Disposable {
             const processBlock = this.window.document.querySelector('.block-process');
             const workspaceBlock = this.window.document.querySelector('.block-workspace');
             const extensionsBlock = this.window.document.querySelector('.block-extensions');
-            const experimentsBlock = this.window.document.querySelector('.block-experiments');
             const extensionDataBlock = this.window.document.querySelector('.block-extension-data');
 
             const problemSource = this.getElementById('problem-source')!;
@@ -1211,7 +1209,6 @@ export class BaseIssueReporterService extends Disposable {
             hide(processBlock);
             hide(workspaceBlock);
             hide(extensionsBlock);
-            hide(experimentsBlock);
             hide(extensionSelector);
             hide(extensionDataTextArea);
             hide(extensionDataBlock);
@@ -1293,7 +1290,6 @@ export class BaseIssueReporterService extends Disposable {
                 if (!fileOnMarketplace) {
                     show(blockContainer);
                     show(systemBlock);
-                    show(experimentsBlock);
                     if (!fileOnExtension) {
                         show(extensionsBlock);
                     }
@@ -1317,7 +1313,6 @@ export class BaseIssueReporterService extends Disposable {
                     show(systemBlock);
                     show(processBlock);
                     show(workspaceBlock);
-                    show(experimentsBlock);
                 }
 
                 if (fileOnExtension) {

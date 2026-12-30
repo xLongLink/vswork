@@ -15,7 +15,6 @@ import type {
     IRemoteAgentEnvironment,
     IRemoteAgentEnvironmentDTO
 } from '@vswork/platform/remote/common/remoteAgentEnvironment.js';
-import { ITelemetryData, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
 
 export type { IGetEnvironmentDataArguments, IGetExtensionHostExitInfoArguments, IRemoteAgentEnvironmentDTO };
 
@@ -68,18 +67,6 @@ export class RemoteExtensionEnvironmentChannelClient {
 
     static getDiagnosticInfo(channel: IChannel, options: IDiagnosticInfoOptions): Promise<IDiagnosticInfo> {
         return channel.call<IDiagnosticInfo>('getDiagnosticInfo', options);
-    }
-
-    static updateTelemetryLevel(channel: IChannel, telemetryLevel: TelemetryLevel): Promise<void> {
-        return channel.call<void>('updateTelemetryLevel', { telemetryLevel });
-    }
-
-    static logTelemetry(channel: IChannel, eventName: string, data: ITelemetryData): Promise<void> {
-        return channel.call<void>('logTelemetry', { eventName, data });
-    }
-
-    static flushTelemetry(channel: IChannel): Promise<void> {
-        return channel.call<void>('flushTelemetry');
     }
 
     static async ping(channel: IChannel): Promise<void> {

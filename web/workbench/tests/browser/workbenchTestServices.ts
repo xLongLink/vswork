@@ -206,7 +206,7 @@ import {
     RemoteSocketFactoryService
 } from '@vswork/platform/remote/common/remoteSocketFactoryService.js';
 import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
-import { ITelemetryData, ITelemetryService, TelemetryLevel } from '@vswork/platform/telemetry/common/telemetry.js';
+import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 import { NullTelemetryService } from '@vswork/platform/telemetry/common/telemetryUtils.js';
 import {
     IExtensionTerminalProfile,
@@ -3311,9 +3311,6 @@ export class TestRemoteAgentService implements IRemoteAgentService {
     getDiagnosticInfo(_options: IDiagnosticInfoOptions): Promise<IDiagnosticInfo | undefined> {
         return Promise.resolve(undefined);
     }
-    async updateTelemetryLevel(_telemetryLevel: TelemetryLevel): Promise<void> {}
-    async logTelemetry(_eventName: string, _data?: ITelemetryData): Promise<void> {}
-    async flushTelemetry(): Promise<void> {}
     getRoundTripTime(): Promise<number | undefined> {
         return Promise.resolve(undefined);
     }

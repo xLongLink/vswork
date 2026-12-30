@@ -77,10 +77,10 @@ export class DefaultConfiguration extends Disposable {
     private getConfigurationProperties(): IStringDictionary<IRegisteredConfigurationPropertySchema> {
         const registry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
         const properties = { ...registry.getConfigurationProperties() };
-        // Hidden experimental settings need defaults and change events too, while
+        // Some hidden settings need defaults and change events too, while
         // remaining absent from the schemas used by the Settings UI.
         for (const [key, property] of Object.entries(registry.getExcludedConfigurationProperties())) {
-            if (property.experiment) {
+            if (property.includeInDefaults) {
                 properties[key] = property;
             }
         }
