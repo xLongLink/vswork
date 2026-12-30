@@ -228,15 +228,9 @@ class CommandCenterCenterViewItem extends BaseActionViewItem {
 
                             private _renderLabel(labelElement: HTMLElement): void {
                                 this._label ??= this._store.add(
-                                    _instaService.createInstance(CommandCenterLabel, labelElement, _hoverDelegate, () =>
-                                        this.getTooltip()
-                                    )
+                                    _instaService.createInstance(CommandCenterLabel, labelElement, _hoverDelegate)
                                 );
-                                this._label.update(
-                                    this._getLabel(),
-                                    _windowTitle.folderLocationInfo,
-                                    _windowTitle.sessionWorkspaceTitle
-                                );
+                                this._label.update(this._getLabel(), _windowTitle.folderLocationInfo);
                             }
 
                             protected override getTooltip() {

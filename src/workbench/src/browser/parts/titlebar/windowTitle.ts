@@ -10,7 +10,6 @@ import { Emitter } from '@vswork/core/common/event.js';
 import { template } from '@vswork/core/common/labels.js';
 import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { Schemas } from '@vswork/core/common/network.js';
-import { autorun, derived, IObservable, observableSignalFromEvent } from '@vswork/core/common/observable.js';
 import { isMacintosh, isNative, isWeb, isWindows } from '@vswork/core/common/platform.js';
 import { basename, dirname } from '@vswork/core/common/resources.js';
 import { trim } from '@vswork/core/common/strings.js';
@@ -28,43 +27,21 @@ import {
     IConfigurationRegistry
 } from '@vswork/platform/configuration/common/configurationRegistry.js';
 import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
-import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILabelService, Verbosity as LabelVerbosity } from '@vswork/platform/label/common/label.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
-import { IThemeService } from '@vswork/platform/theme/common/themeService.js';
 import { IWorkspaceFolderLocationService } from '@vswork/platform/workspace/common/folderLocations.js';
 import { getVirtualWorkspaceLocation } from '@vswork/platform/workspace/common/virtualWorkspace.js';
 import {
-    isEmptyWorkspaceIdentifier,
-    isWorkspaceIdentifier,
     IWorkspaceContextService,
     IWorkspaceFolder,
     WorkbenchState
 } from '@vswork/platform/workspace/common/workspace.js';
 
 import { EditorResourceAccessor, SideBySideEditor, Verbosity } from '../../../common/editor.js';
-import {
-    COMMAND_CENTER_ACTIVEBACKGROUND,
-    COMMAND_CENTER_BACKGROUND,
-    TITLE_BAR_ACTIVE_BACKGROUND,
-    TITLE_BAR_INACTIVE_BACKGROUND
-} from '../../../common/theme.js';
-import { IAgentsModeService } from '../../../services/agentsMode/common/agentsMode.js';
 import { IDecorationsService } from '../../../services/decorations/common/decorations.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
-import {
-    getFocusedSessionChatSource,
-    IFocusedSessionHostService
-} from '../../../services/sessions/browser/sessionHost.js';
-import { ISessionWorkspaceTitle } from '../../../services/sessions/browser/sessionWorkspaceTitle.js';
-import {
-    getSessionWorkspaceCssColor,
-    getSessionWorkspaceIcon
-} from '../../../services/sessions/common/sessionWorkspaceAppearance.js';
-import { getSessionWorkspaceDisplayInfo } from '../../../services/sessions/common/sessionWorkspaceDisplay.js';
-import { ISessionWorkspacesService } from '../../../services/sessions/common/sessionWorkspaces.js';
 import { IUserDataProfileService } from '../../../services/userDataProfile/common/userDataProfile.js';
 import { IViewsService } from '../../../services/views/common/viewsService.js';
 import { ITitleProperties, ITitleVariable } from './titlebarPart.js';
@@ -88,18 +65,6 @@ export const defaultWindowTitle = (() => {
     return base;
 })();
 export const defaultWindowTitleSeparator = isMacintosh ? ' \u2014 ' : ' - ';
-
-/**
- * The backgrounds that the command center paints at rest and on hover, over the active and the inactive title bar.
- * A workspace icon whose custom color is not readable on them gets no color of its own, so it keeps the command
- * center's foreground.
- */
-const COMMAND_CENTER_SURFACES = [
-    [COMMAND_CENTER_BACKGROUND, TITLE_BAR_ACTIVE_BACKGROUND],
-    [COMMAND_CENTER_BACKGROUND, TITLE_BAR_INACTIVE_BACKGROUND],
-    [COMMAND_CENTER_ACTIVEBACKGROUND, TITLE_BAR_ACTIVE_BACKGROUND],
-    [COMMAND_CENTER_ACTIVEBACKGROUND, TITLE_BAR_INACTIVE_BACKGROUND]
-];
 
 export class WindowTitle extends Disposable {
     private static readonly NLS_USER_IS_ADMIN = isWindows
@@ -139,12 +104,6 @@ export class WindowTitle extends Disposable {
         return folder ? this.folderLocationService.getLocation(folder) : undefined;
     }
 
-    /** The workspace presentation in Agents mode: the window's own workspace, or an empty window's focused session. */
-    get sessionWorkspaceTitle(): ISessionWorkspaceTitle | undefined {
-        return this._sessionWorkspaceTitle.get();
-    }
-
-    private readonly _sessionWorkspaceTitle: IObservable<ISessionWorkspaceTitle | undefined>;
     get fileName() {
         const activeEditor = this.editorService.activeEditor;
         if (!activeEditor) {
@@ -211,63 +170,9 @@ export class WindowTitle extends Disposable {
         @IAccessibilityService
         private readonly accessibilityService: IAccessibilityService,
         @IWorkspaceFolderLocationService
-        private readonly folderLocationService: IWorkspaceFolderLocationService,
-        @IAgentsModeService agentsModeService: IAgentsModeService,
-        @IInstantiationService instantiationService: IInstantiationService,
-        @IThemeService themeService: IThemeService
+        private readonly folderLocationService: IWorkspaceFolderLocationService
     ) {
         super();
-
-        // The session whose folders the window shows (see WorkspaceFolderManagementContribution)
-        const agentsModeChanged = observableSignalFromEvent(this, agentsModeService.onDidChange);
-        const themeChanged = observableSignalFromEvent(this, themeService.onDidColorThemeChange);
-        this._sessionWorkspaceTitle = derived(this, (reader) => {
-            agentsModeChanged.read(reader);
-            if (!agentsModeService.isActive) {
-                return undefined;
-            }
-            const windowWorkspace = agentsModeService.getWindowWorkspace();
-            const sessionWorkspacesService = instantiationService.invokeFunction((accessor) =>
-                accessor.get(ISessionWorkspacesService)
-            );
-            if (isWorkspaceIdentifier(windowWorkspace)) {
-                sessionWorkspacesService.workspaces.read(reader);
-                const workspace = sessionWorkspacesService.getWorkspace(windowWorkspace.configPath);
-                themeChanged.read(reader);
-                return {
-                    label: workspace
-                        ? localize('commandCenterWorkspace', '{0} (Workspace)', workspace.name)
-                        : this.labelService.getWorkspaceLabel(windowWorkspace),
-                    icon: getSessionWorkspaceIcon(workspace?.icon),
-                    color: getSessionWorkspaceCssColor(
-                        workspace?.color,
-                        themeService.getColorTheme(),
-                        COMMAND_CENTER_SURFACES,
-                        'none'
-                    ),
-                    branch: undefined
-                };
-            }
-            if (!isEmptyWorkspaceIdentifier(windowWorkspace)) {
-                return undefined;
-            }
-            const source = instantiationService.invokeFunction((accessor) =>
-                getFocusedSessionChatSource(accessor.get(IFocusedSessionHostService))
-            );
-            const info = getSessionWorkspaceDisplayInfo(
-                source.session.read(reader),
-                source.chat.read(reader),
-                reader,
-                sessionWorkspacesService
-            );
-            return info && { label: info.label, icon: info.icon, branch: info.branch };
-        });
-        this._register(
-            autorun((reader) => {
-                this._sessionWorkspaceTitle.read(reader);
-                this.titleUpdater.schedule();
-            })
-        );
 
         this.windowId = targetWindow.vscodeWindowId;
 
@@ -369,14 +274,10 @@ export class WindowTitle extends Disposable {
     private doUpdateTitle(): void {
         const title = this.getFullWindowTitle();
 
-        // The command center renders the folder location and the session of an empty window in Agents mode itself, so it
-        // needs to refresh even if the title text is unchanged
         const folderLocation = this.folderLocationInfo;
-        const folderLocationKey = folderLocation
+        const commandCenterKey = folderLocation
             ? `${folderLocation.uri.toString()}|${folderLocation.label}|${folderLocation.description ?? ''}|${folderLocation.icon?.id ?? ''}`
             : '';
-        const sessionWorkspaceTitle = this.sessionWorkspaceTitle;
-        const commandCenterKey = `${folderLocationKey}|${sessionWorkspaceTitle ? `${sessionWorkspaceTitle.label}|${sessionWorkspaceTitle.icon?.id ?? ''}|${sessionWorkspaceTitle.color ?? ''}|${sessionWorkspaceTitle.branch ?? ''}` : ''}`;
         const commandCenterChanged = commandCenterKey !== this.commandCenterKey;
         this.commandCenterKey = commandCenterKey;
 

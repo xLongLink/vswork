@@ -33,27 +33,20 @@ import { ILanguageConfigurationService } from '@vswork/editor/common/languages/l
 import { ITextModel } from '@vswork/editor/common/model.js';
 import { ILanguageFeaturesService } from '@vswork/editor/common/services/languageFeatures.js';
 import { decodeSemanticTokensDto } from '@vswork/editor/common/services/semanticTokensDto.js';
-import { EditDeltaInfo } from '@vswork/editor/common/textModelEditSource.js';
 import {
     InlineCompletionEndOfLifeEvent,
     sendInlineCompletionsEndOfLifeTelemetry
 } from '@vswork/editor/contrib/inlineCompletions/browser/telemetry.js';
-import {
-    DataChannelForwardingTelemetryService,
-    forwardToChannelIf,
-    isCopilotLikeExtension
-} from '@vswork/platform/dataChannel/browser/forwardingTelemetryService.js';
+import { DataChannelForwardingTelemetryService } from '@vswork/platform/dataChannel/browser/forwardingTelemetryService.js';
 import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 
 import * as callh from '../../contrib/callHierarchy/common/callHierarchy.js';
-import { IAiEditTelemetryService } from '../../contrib/editTelemetry/browser/telemetry/aiEditTelemetry/aiEditTelemetryService.js';
 import * as search from '../../contrib/search/common/search.js';
 import * as typeh from '../../contrib/typeHierarchy/common/typeHierarchy.js';
 import { extHostNamedCustomer, IExtHostContext } from '../../services/extensions/common/extHostCustomers.js';
 import type { Proxied } from '../../services/extensions/common/proxyIdentifier.js';
-import { IInlineCompletionsUnificationService } from '../../services/inlineCompletions/common/inlineCompletionsUnification.js';
 import {
     ExtHostContext,
     ExtHostLanguageFeaturesShape,
@@ -108,9 +101,7 @@ export class MainThreadLanguageFeatures extends Disposable implements MainThread
         private readonly _languageFeaturesService: ILanguageFeaturesService,
         @IUriIdentityService private readonly _uriIdentService: IUriIdentityService,
         @IInstantiationService
-        private readonly _instantiationService: IInstantiationService,
-        @IInlineCompletionsUnificationService
-        private readonly _inlineCompletionsUnificationService: IInlineCompletionsUnificationService
+        private readonly _instantiationService: IInstantiationService
     ) {
         super();
 
@@ -152,21 +143,6 @@ export class MainThreadLanguageFeatures extends Disposable implements MainThread
                 })
             );
             updateAllWordDefinitions();
-        }
-
-        if (this._inlineCompletionsUnificationService) {
-            this._register(
-                this._inlineCompletionsUnificationService.onDidStateChange(() => {
-                    Promise.resolve(
-                        this._proxy.$acceptInlineCompletionsUnificationState(
-                            this._inlineCompletionsUnificationService.state
-                        )
-                    ).catch(onUnexpectedError);
-                })
-            );
-            Promise.resolve(
-                this._proxy.$acceptInlineCompletionsUnificationState(this._inlineCompletionsUnificationService.state)
-            ).catch(onUnexpectedError);
         }
     }
 
@@ -1884,8 +1860,6 @@ class ExtensionBackedInlineCompletionsProvider
             Pick<ExtHostLanguageFeaturesShape, '$provideInlineCompletions'>,
         @ILanguageFeaturesService
         private readonly _languageFeaturesService: ILanguageFeaturesService,
-        @IAiEditTelemetryService
-        private readonly _aiEditTelemetryService: IAiEditTelemetryService,
         @IInstantiationService
         private readonly _instantiationService: IInstantiationService
     ) {
@@ -1947,23 +1921,8 @@ class ExtensionBackedInlineCompletionsProvider
     public async handleItemDidShow(
         completions: IdentifiableInlineCompletions,
         item: IdentifiableInlineCompletion,
-        updatedInsertText: string,
-        editDeltaInfo: EditDeltaInfo
+        updatedInsertText: string
     ): Promise<void> {
-        if (item.suggestionId === undefined) {
-            item.suggestionId = this._aiEditTelemetryService.createSuggestionId({
-                applyCodeBlockSuggestionId: undefined,
-                feature: 'inlineSuggestion',
-                source: this.providerId,
-                languageId: completions.languageId,
-                editDeltaInfo: editDeltaInfo,
-                modeId: undefined,
-                modelId: undefined,
-                presentation: item.isInlineEdit ? 'nextEditSuggestion' : 'inlineCompletion',
-                sourceRequestId: undefined
-            });
-        }
-
         if (this._supportsHandleEvents) {
             await this._proxy.$handleInlineCompletionDidShow(this.handle, completions.pid, item.idx, updatedInsertText);
         }
@@ -2009,50 +1968,6 @@ class ExtensionBackedInlineCompletionsProvider
                 item.idx,
                 mapReason(reason, (i) => ({ pid: i.pid, idx: i.idx }))
             );
-        }
-
-        if (reason.kind === languages.InlineCompletionEndOfLifeReasonKind.Accepted) {
-            if (item.suggestionId !== undefined) {
-                this._aiEditTelemetryService.handleCodeAccepted({
-                    suggestionId: item.suggestionId,
-                    feature: 'inlineSuggestion',
-                    source: this.providerId,
-                    languageId: completions.languageId,
-                    editDeltaInfo: EditDeltaInfo.tryCreate(
-                        lifetimeSummary.lineCountModified,
-                        lifetimeSummary.lineCountOriginal,
-                        lifetimeSummary.characterCountModified,
-                        lifetimeSummary.characterCountOriginal
-                    ),
-                    modeId: undefined,
-                    modelId: undefined,
-                    presentation: item.isInlineEdit ? 'nextEditSuggestion' : 'inlineCompletion',
-                    acceptanceMethod: 'accept',
-                    applyCodeBlockSuggestionId: undefined,
-                    sourceRequestId: undefined
-                });
-            }
-        } else if (reason.kind === languages.InlineCompletionEndOfLifeReasonKind.Rejected) {
-            if (item.suggestionId !== undefined) {
-                this._aiEditTelemetryService.handleCodeRejected({
-                    suggestionId: item.suggestionId,
-                    feature: 'inlineSuggestion',
-                    source: this.providerId,
-                    languageId: completions.languageId,
-                    editDeltaInfo: EditDeltaInfo.tryCreate(
-                        lifetimeSummary.lineCountModified,
-                        lifetimeSummary.lineCountOriginal,
-                        lifetimeSummary.characterCountModified,
-                        lifetimeSummary.characterCountOriginal
-                    ),
-                    modeId: undefined,
-                    modelId: undefined,
-                    presentation: item.isInlineEdit ? 'nextEditSuggestion' : 'inlineCompletion',
-                    rejectionMethod: 'reject',
-                    applyCodeBlockSuggestionId: undefined,
-                    sourceRequestId: undefined
-                });
-            }
         }
 
         const endOfLifeSummary: InlineCompletionEndOfLifeEvent = {
@@ -2112,8 +2027,7 @@ class ExtensionBackedInlineCompletionsProvider
             editKind: lifetimeSummary.editKind,
             longDistanceHintVisible: lifetimeSummary.longDistanceHintVisible,
             longDistanceHintDistance: lifetimeSummary.longDistanceHintDistance,
-            isForAnotherDocument: lifetimeSummary.isForAnotherDocument,
-            ...forwardToChannelIf(isCopilotLikeExtension(this.providerId.extensionId))
+            isForAnotherDocument: lifetimeSummary.isForAnotherDocument
         };
 
         const dataChannelForwardingTelemetryService = this._instantiationService.createInstance(

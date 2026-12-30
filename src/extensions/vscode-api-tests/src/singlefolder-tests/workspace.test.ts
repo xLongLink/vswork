@@ -73,8 +73,8 @@ suite('vscode API - workspace', () => {
         assert.ok(!vscode.workspace.workspaceFile);
     });
 
-    test('isAgentManaged', () => {
-        assert.strictEqual(vscode.workspace.isAgentManaged, false);
+    test('does not expose agent workspace management', () => {
+        assert.strictEqual('isAgentManaged' in vscode.workspace, false);
     });
 
     test('workspaceFolders', () => {

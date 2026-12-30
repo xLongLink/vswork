@@ -33,7 +33,6 @@ import {
     IBrowserEditorInputData
 } from '../../../../src/contrib/browserView/common/browserEditorInput.js';
 import {
-    BrowserViewSharingState,
     IBrowserViewContextualFilter,
     IBrowserViewFilterContext,
     IBrowserViewModel,
@@ -54,8 +53,6 @@ class TestBrowserViewWorkbenchService implements IBrowserViewWorkbenchService {
     declare readonly _serviceBrand: undefined;
 
     readonly onDidChangeBrowserViews = Event.None;
-    readonly onDidChangeSharingAvailable = Event.None;
-    readonly isSharingAvailable = false;
     readonly known = new Map<string, BrowserEditorInput>();
     input: BrowserEditorInput | undefined;
     lastCreate:
@@ -187,36 +184,6 @@ suite('BrowserEditorInput', () => {
                 untypedResource: input.resource.toString(),
                 override: BrowserEditorInput.EDITOR_ID
             }
-        );
-    });
-
-    test('reports sharing availability from the model state', () => {
-        const input = createInput({ id: 'sharing-state-browser' });
-        let sharingState = BrowserViewSharingState.BlockedByNetworkPolicy;
-        input.model = new (class extends mock<IBrowserViewModel>() {
-            override get sharingState(): BrowserViewSharingState {
-                return sharingState;
-            }
-            override readonly onWillDispose = Event.None;
-            override readonly onDidClose = Event.None;
-            override readonly onDidChangeTitle = Event.None;
-            override readonly onDidChangeFavicon = Event.None;
-            override readonly onDidChangeLoadingState = Event.None;
-            override readonly onDidNavigate = Event.None;
-            override dispose(): void {}
-        })();
-
-        const blocked = input.isSharingAvailable;
-        sharingState = BrowserViewSharingState.Available;
-        const notShared = input.isSharingAvailable;
-        sharingState = BrowserViewSharingState.Shared;
-        const shared = input.isSharingAvailable;
-        sharingState = BrowserViewSharingState.Unavailable;
-        const unavailable = input.isSharingAvailable;
-
-        assert.deepStrictEqual(
-            { blocked, notShared, shared, unavailable },
-            { blocked: false, notShared: true, shared: true, unavailable: false }
         );
     });
 

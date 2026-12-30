@@ -9,16 +9,6 @@ import { Disposable, IDisposable } from '@vswork/core/common/lifecycle.js';
 
 import { IAuthenticationAccessService } from '../../../../src/services/authentication/browser/authenticationAccessService.js';
 import {
-    AllowedMcpServer,
-    IAuthenticationMcpAccessService,
-    urlsEqual
-} from '../../../../src/services/authentication/browser/authenticationMcpAccessService.js';
-import { IAuthenticationMcpService } from '../../../../src/services/authentication/browser/authenticationMcpService.js';
-import {
-    IAuthenticationMcpUsage,
-    IAuthenticationMcpUsageService
-} from '../../../../src/services/authentication/browser/authenticationMcpUsageService.js';
-import {
     IAccountUsage,
     IAuthenticationUsageService
 } from '../../../../src/services/authentication/browser/authenticationUsageService.js';
@@ -156,43 +146,6 @@ export class TestUsageService extends BaseTestService<IAccountUsage[]> implement
     }
 }
 
-export class TestMcpUsageService
-    extends BaseTestService<IAuthenticationMcpUsage[]>
-    implements IAuthenticationMcpUsageService
-{
-    declare readonly _serviceBrand: undefined;
-
-    readAccountUsages(providerId: string, accountName: string): IAuthenticationMcpUsage[] {
-        this.trackCall('readAccountUsages', providerId, accountName);
-        return this.data.get(this.getKey(providerId, accountName)) || [];
-    }
-
-    addAccountUsage(
-        providerId: string,
-        accountName: string,
-        scopes: readonly string[],
-        mcpServerId: string,
-        mcpServerName: string
-    ): void {
-        this.trackCall('addAccountUsage', providerId, accountName, scopes, mcpServerId, mcpServerName);
-        const key = this.getKey(providerId, accountName);
-        const usages = this.data.get(key) || [];
-        usages.push({ mcpServerId, mcpServerName, scopes: [...scopes], lastUsed: Date.now() });
-        this.data.set(key, usages);
-    }
-
-    removeAccountUsage(providerId: string, accountName: string): void {
-        this.trackCall('removeAccountUsage', providerId, accountName);
-        this.data.delete(this.getKey(providerId, accountName));
-    }
-
-    // Stub implementations for missing methods
-    async initializeUsageCache(): Promise<void> {}
-    hasUsedAuth(_mcpServerId: string): Promise<boolean> {
-        return Promise.resolve(false);
-    }
-}
-
 export class TestAccessService extends BaseTestService<AllowedExtension[]> implements IAuthenticationAccessService {
     declare readonly _serviceBrand: undefined;
     private readonly _onDidChangeExtensionSessionAccess = this._register(
@@ -238,81 +191,6 @@ export class TestAccessService extends BaseTestService<AllowedExtension[]> imple
     }
 }
 
-export class TestMcpAccessService
-    extends BaseTestService<AllowedMcpServer[]>
-    implements IAuthenticationMcpAccessService
-{
-    declare readonly _serviceBrand: undefined;
-    private readonly _onDidChangeMcpSessionAccess = this._register(
-        new Emitter<{ providerId: string; accountName: string }>()
-    );
-    onDidChangeMcpSessionAccess = this._onDidChangeMcpSessionAccess.event;
-
-    isAccessAllowed(providerId: string, accountName: string, mcpServerId: string): boolean | undefined {
-        this.trackCall('isAccessAllowed', providerId, accountName, mcpServerId);
-        return this._isAccessAllowed(providerId, accountName, mcpServerId, undefined);
-    }
-
-    isAccessAllowedForUrl(
-        providerId: string,
-        accountName: string,
-        mcpServerId: string,
-        mcpServerUrl: string
-    ): boolean | undefined {
-        this.trackCall('isAccessAllowedForUrl', providerId, accountName, mcpServerId, mcpServerUrl);
-        return this._isAccessAllowed(providerId, accountName, mcpServerId, mcpServerUrl);
-    }
-
-    private _isAccessAllowed(
-        providerId: string,
-        accountName: string,
-        mcpServerId: string,
-        mcpServerUrl: string | undefined
-    ): boolean | undefined {
-        const servers = this.data.get(this.getKey(providerId, accountName)) || [];
-        const server = servers.find((s) => s.id === mcpServerId);
-        if (!server) {
-            return undefined;
-        }
-        if (mcpServerUrl !== undefined && !urlsEqual(server.url, mcpServerUrl)) {
-            return undefined;
-        }
-        // Matches production: presence in the list with an undefined `allowed` indicates allowance.
-        return server.allowed !== undefined ? server.allowed : true;
-    }
-
-    readAllowedMcpServers(providerId: string, accountName: string): AllowedMcpServer[] {
-        this.trackCall('readAllowedMcpServers', providerId, accountName);
-        return this.data.get(this.getKey(providerId, accountName)) || [];
-    }
-
-    updateAllowedMcpServers(providerId: string, accountName: string, mcpServers: AllowedMcpServer[]): void {
-        this.trackCall('updateAllowedMcpServers', providerId, accountName, mcpServers);
-        const key = this.getKey(providerId, accountName);
-        const existing = this.data.get(key) || [];
-
-        // Merge with existing data, updating or adding MCP servers
-        const merged = [...existing];
-        for (const server of mcpServers) {
-            const existingIndex = merged.findIndex((s) => s.id === server.id);
-            if (existingIndex >= 0) {
-                merged[existingIndex] = server;
-            } else {
-                merged.push(server);
-            }
-        }
-
-        this.data.set(key, merged);
-        this._onDidChangeMcpSessionAccess.fire({ providerId, accountName });
-    }
-
-    removeAllowedMcpServers(providerId: string, accountName: string): void {
-        this.trackCall('removeAllowedMcpServers', providerId, accountName);
-        this.data.delete(this.getKey(providerId, accountName));
-        this._onDidChangeMcpSessionAccess.fire({ providerId, accountName });
-    }
-}
-
 export class TestPreferencesService extends BaseTestService<string> {
     private readonly _onDidChangeAccountPreference = this._register(new Emitter<never>());
     onDidChangeAccountPreference = this._onDidChangeAccountPreference.event;
@@ -347,24 +225,6 @@ export class TestExtensionsService extends TestPreferencesService implements IAu
         return Promise.resolve();
     }
     async updateNewSessionRequests(): Promise<void> {}
-}
-
-export class TestMcpService extends TestPreferencesService implements IAuthenticationMcpService {
-    declare readonly _serviceBrand: undefined;
-
-    // Stub implementations for methods we don't test
-    updateSessionPreference(): void {}
-    getSessionPreference(): string | undefined {
-        return undefined;
-    }
-    removeSessionPreference(): void {}
-    selectSession(): Promise<AuthenticationSession> {
-        return Promise.resolve(createSession());
-    }
-    requestSessionAccess(): void {}
-    requestNewSession(): Promise<void> {
-        return Promise.resolve();
-    }
 }
 
 /**

@@ -97,56 +97,8 @@ import { IUserDataSyncWorkbenchService } from '../../../../src/services/userData
 import { workbenchInstantiationService } from '../../../browser/workbenchTestServices.js';
 import { sandboxSettings } from './sandboxSettings.js';
 
-suite('SettingsTargetsWidget Agents mode', () => {
+suite('SettingsTargetsWidget', () => {
     const store = ensureNoDisposablesAreLeakedInTestSuite();
-
-    test('keeps normal workspace targets until explicitly enabled, and restores them on exit', async () => {
-        const configuration = new (class extends TestConfigurationService {
-            readonly onDidChangeLayoutSettings = Event.None;
-            readonly layoutSettings = undefined;
-        })();
-        store.add(configuration.onDidChangeConfigurationEmitter);
-        const instantiationService = workbenchInstantiationService(
-            { configurationService: () => configuration },
-            store
-        );
-        const parent = DOM.append(document.body, DOM.$('div'));
-        store.add(toDisposable(() => parent.remove()));
-        const widget = store.add(instantiationService.createInstance(SettingsTargetsWidget, parent, undefined));
-        const targets: ConfigurationTarget[] = [];
-        store.add(
-            widget.onDidTargetChange((target) => {
-                if (typeof target === 'number') {
-                    targets.push(target);
-                }
-            })
-        );
-        await widget.updateTarget(ConfigurationTarget.WORKSPACE);
-        const initial = {
-            target: widget.settingsTarget,
-            empty: parent.querySelector('.monaco-action-bar')!.classList.contains('empty-workbench')
-        };
-        widget.setAgentsMode(true);
-        widget.setAgentsMode(true);
-        const active = {
-            target: widget.settingsTarget,
-            empty: parent.querySelector('.monaco-action-bar')!.classList.contains('empty-workbench')
-        };
-        widget.setAgentsMode(false);
-        const restored = {
-            target: widget.settingsTarget,
-            empty: parent.querySelector('.monaco-action-bar')!.classList.contains('empty-workbench')
-        };
-        assert.deepStrictEqual(
-            { initial, active, restored, targets },
-            {
-                initial: { target: ConfigurationTarget.WORKSPACE, empty: false },
-                active: { target: ConfigurationTarget.USER_LOCAL, empty: true },
-                restored: { target: ConfigurationTarget.USER_LOCAL, empty: false },
-                targets: [ConfigurationTarget.WORKSPACE, ConfigurationTarget.USER_LOCAL]
-            }
-        );
-    });
 
     test('the focus in the Layout tab goes to the User tab as the tab hides, as no named layout is active anymore, and the focus elsewhere stays', async () => {
         const onDidChangeLayoutSettings = store.add(new Emitter<void>());
@@ -392,7 +344,7 @@ suite('SettingsEditor2', () => {
             editor['searchResultModel'] = editor['createFilterModel']();
             const searchModel = editor['searchResultModel'];
             tocModel.currentSearchModel = searchModel;
-            editor['renderResultCountMessages'](false);
+            editor['renderResultCountMessages']();
             editor['refreshTree']();
             const rebuild = sinon.spy(searchModel, 'updateChildren');
             const read = () => ({

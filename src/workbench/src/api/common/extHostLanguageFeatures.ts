@@ -13,7 +13,6 @@ import {
     NotImplementedError,
     onUnexpectedError
 } from '@vswork/core/common/errors.js';
-import { Emitter } from '@vswork/core/common/event.js';
 import { IdGenerator } from '@vswork/core/common/idGenerator.js';
 import { Disposable as CoreDisposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { equals, mixin } from '@vswork/core/common/objects.js';
@@ -34,7 +33,6 @@ import { ILogService } from '@vswork/platform/log/common/log.js';
 import type * as vscode from 'vscode';
 
 import { checkProposedApiEnabled, isProposedApiEnabled } from '../../services/extensions/common/extensions.js';
-import { IInlineCompletionsUnificationState } from '../../services/inlineCompletions/common/inlineCompletionsUnification.js';
 import { Cache } from './cache.js';
 import * as extHostProtocol from './extHost.protocol.js';
 import { IExtHostApiDeprecationService } from './extHostApiDeprecationService.js';
@@ -2641,14 +2639,6 @@ export class ExtHostLanguageFeatures extends CoreDisposable implements extHostPr
     private readonly _proxy: extHostProtocol.MainThreadLanguageFeaturesShape;
     private readonly _adapter = new Map<number, AdapterData>();
 
-    private _inlineCompletionsUnificationState: vscode.InlineCompletionsUnificationState;
-    public get inlineCompletionsUnificationState(): vscode.InlineCompletionsUnificationState {
-        return this._inlineCompletionsUnificationState;
-    }
-
-    private readonly _onDidChangeInlineCompletionsUnificationState = this._register(new Emitter<void>());
-    readonly onDidChangeInlineCompletionsUnificationState = this._onDidChangeInlineCompletionsUnificationState.event;
-
     constructor(
         mainContext: extHostProtocol.IMainContext,
         private readonly _uriTransformer: IURITransformer,
@@ -2661,12 +2651,6 @@ export class ExtHostLanguageFeatures extends CoreDisposable implements extHostPr
     ) {
         super();
         this._proxy = mainContext.getProxy(extHostProtocol.MainContext.MainThreadLanguageFeatures);
-        this._inlineCompletionsUnificationState = {
-            codeUnification: false,
-            modelUnification: false,
-            extensionUnification: false,
-            expAssignments: []
-        };
     }
 
     private _transformDocumentSelector(
@@ -3908,11 +3892,6 @@ export class ExtHostLanguageFeatures extends CoreDisposable implements extHostPr
                 undefined
             )
         ).catch(onUnexpectedError);
-    }
-
-    $acceptInlineCompletionsUnificationState(state: IInlineCompletionsUnificationState): void {
-        this._inlineCompletionsUnificationState = state;
-        this._onDidChangeInlineCompletionsUnificationState.fire();
     }
 
     $handleInlineCompletionSetCurrentModelId(handle: number, modelId: string): void {

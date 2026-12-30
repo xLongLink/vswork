@@ -9,15 +9,7 @@ import { coalesce } from '@vswork/core/common/arrays.js';
 import { findFirstIdxMonotonousOrArrLen } from '@vswork/core/common/arraysFind.js';
 import { CancelablePromise, createCancelablePromise, Delayer } from '@vswork/core/common/async.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
-import {
-    combinedDisposable,
-    Disposable,
-    DisposableStore,
-    dispose,
-    IDisposable,
-    MutableDisposable,
-    toDisposable
-} from '@vswork/core/common/lifecycle.js';
+import { Disposable, DisposableStore, dispose, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { LRUCache } from '@vswork/core/common/map.js';
 import { isMacintosh } from '@vswork/core/common/platform.js';
 import './media/review.css';
@@ -63,7 +55,6 @@ import { AccessibilityVerbositySettingId } from '../../accessibility/browser/acc
 import { AccessibilityCommandId } from '../../accessibility/common/accessibilityCommands.js';
 import { CommentContextKeys } from '../common/commentContextKeys.js';
 import {
-    AGENTS_WINDOW_EDITOR_COMMENTS_SETTING,
     COMMENTS_SECTION,
     COMMENTS_THREAD_EXPERIMENTAL_STYLE_SETTING,
     CommentThreadStyle,
@@ -797,31 +788,7 @@ export class CommentController extends Disposable implements IEditorContribution
         }
 
         const isInMultiDiffEditor = !!EditorContextKeys.inMultiDiffEditor.getValue(contextKeyService);
-        if (!IsSessionsWindowContext.getValue(contextKeyService)) {
-            this._register(this.attach(editor, isInMultiDiffEditor));
-            return;
-        }
-
-        // The Agents window shows comment widgets only while its setting opts in.
-        const attachment = this._register(new MutableDisposable());
-        const updateAttachment = () => {
-            if (!this.configurationService.getValue<boolean>(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING)) {
-                attachment.clear();
-            } else if (!attachment.value) {
-                attachment.value = combinedDisposable(
-                    toDisposable(() => this.detach(editor)),
-                    this.attach(editor, isInMultiDiffEditor)
-                );
-            }
-        };
-        this._register(
-            this.configurationService.onDidChangeConfiguration((e) => {
-                if (e.affectsConfiguration(AGENTS_WINDOW_EDITOR_COMMENTS_SETTING)) {
-                    updateAttachment();
-                }
-            })
-        );
-        updateAttachment();
+        this._register(this.attach(editor, isInMultiDiffEditor));
     }
 
     private attach(editor: ICodeEditor, isInMultiDiffEditor: boolean): IDisposable {
@@ -959,22 +926,6 @@ export class CommentController extends Disposable implements IEditorContribution
     /**
      * Removes everything {@link attach} shows in the editor, keeping pending comments for when it is attached again.
      */
-    private detach(editor: ICodeEditor): void {
-        this.localToDispose.clear();
-        this.clearEditorListeners();
-        this.removeCommentWidgetsAndStoreCache();
-        this._commentInfos = [];
-        this._commentingRangeDecorator.update(editor, []);
-        this._commentThreadRangeDecorator.update(editor, []);
-        this.releaseReservedSpace(editor);
-        this._activeCursorHasCommentingRange.set(false);
-        this._activeCursorHasComment.set(false);
-        this._activeEditorHasCommentingRange.set(false);
-        this._commentWidgetVisible.set(false);
-        this._floatingWidgetRoom = undefined;
-        this.editor = undefined;
-    }
-
     private registerEditorListeners() {
         this._editorDisposables = [];
         if (!this.editor) {

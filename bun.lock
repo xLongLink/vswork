@@ -124,13 +124,6 @@
         "typescript": "npm:@typescript/typescript6@^6.0.2",
       },
     },
-    "src/agents": {
-      "name": "@vswork/agents",
-      "dependencies": {
-        "@vswork/core": "workspace:*",
-        "@vswork/platform": "workspace:*",
-      },
-    },
     "src/artcraft": {
       "name": "@vswork/artcraft",
       "devDependencies": {
@@ -740,7 +733,6 @@
         "native-keymap": "^3.5.0",
         "node-pty": "^1.2.0-beta.19",
         "open": "^10.1.2",
-        "playwright-core": "1.61.0-alpha-2026-06-04",
         "tar": "^7.5.24",
         "tas-client": "0.4.6",
         "vscode-regexpp": "^3.1.0",
@@ -794,7 +786,6 @@
         "@vscode/tree-sitter-wasm": "^0.3.1",
         "@vscode/vscode-languagedetection": "1.0.23",
         "@vscode/windows-process-tree": "^0.8.0",
-        "@vswork/agents": "workspace:*",
         "@vswork/core": "workspace:*",
         "@vswork/editor": "workspace:*",
         "@vswork/platform": "workspace:*",
@@ -811,7 +802,6 @@
         "jschardet": "3.1.4",
         "katex": "^0.16.47",
         "minimist": "^1.2.8",
-        "playwright-core": "1.61.0-alpha-2026-06-04",
         "tas-client": "0.4.6",
         "undici": "^7.30.5",
         "vscode-oniguruma": "1.7.0",
@@ -1669,8 +1659,6 @@
     "@vscode/windows-process-tree": ["@vscode/windows-process-tree@0.8.0", "", { "dependencies": { "node-addon-api": "7.1.0" }, "hasInstallScript": true }, "sha512-TI+h2GRwX+igD/YYJMQQVAFcsCNSg7Te2yYxQpKMzwto5RsJ8d2KKgOeur/p/6sAOQwZvopiTDOClyTHEn9MhQ=="],
 
     "@vscode/windows-registry": ["@vscode/windows-registry@1.3.0", "", { "hasInstallScript": true }, "sha512-HGzILM/WfT/iFQs58q5+sj7bn+MfYD2pvTwbd9U11Faup9G/ZVAdYNi/d5Mmw0NKKupEHOpiyx/Ld92NkiYTaw=="],
-
-    "@vswork/agents": ["@vswork/agents@workspace:src/agents"],
 
     "@vswork/artcraft": ["@vswork/artcraft@workspace:src/artcraft"],
 

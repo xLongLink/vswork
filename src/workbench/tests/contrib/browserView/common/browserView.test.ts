@@ -16,73 +16,19 @@ import {
     IBrowserViewService,
     IBrowserViewState
 } from '@vswork/platform/browserView/common/browserView.js';
-import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
-import { IAgentNetworkFilterService } from '@vswork/platform/networkFilter/common/networkFilterService.js';
 import { IStorageService } from '@vswork/platform/storage/common/storage.js';
 import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
 
 import {
     BrowserViewModel,
-    BrowserViewSharingState,
     createBrowserViewEventEmitters,
-    IBrowserViewWorkbenchService,
     normalizeBrowserViewUrl
 } from '../../../../src/contrib/browserView/common/browserView.js';
 import { IBrowserZoomService } from '../../../../src/contrib/browserView/common/browserZoomService.js';
 
 suite('BrowserViewModel', () => {
     const store = ensureNoDisposablesAreLeakedInTestSuite();
-
-    test('only blocks disallowed pages that cannot be shared directly', () => {
-        const browserViewService = upcastPartial<IBrowserViewService>({ destroyBrowserView: async () => {} });
-        const browserViewWorkbenchService = upcastPartial<IBrowserViewWorkbenchService>({
-            isSharingAvailable: true,
-            onDidChangeSharingAvailable: Event.None
-        });
-        const agentNetworkFilterService = upcastPartial<IAgentNetworkFilterService>({
-            isEnabled: () => true,
-            isUriAllowed: () => false,
-            onDidChange: Event.None
-        });
-        const zoomService = upcastPartial<IBrowserZoomService>({
-            getEffectiveZoomIndex: () => browserZoomDefaultIndex,
-            onDidChangeZoom: Event.None
-        });
-
-        const createModel = (storageScope: BrowserViewStorageScope, audiences: IBrowserViewAudience[]) =>
-            store.add(
-                new BrowserViewModel(
-                    `browser-${storageScope}-${audiences.length}`,
-                    { windowId: 1 },
-                    { type: 'user' },
-                    undefined,
-                    createInitialState(storageScope, audiences),
-                    browserViewService,
-                    createBrowserViewEventEmitters(store.add(new DisposableStore())),
-                    browserViewWorkbenchService,
-                    upcastPartial<ITelemetryService>({}),
-                    upcastPartial<IDialogService>({}),
-                    upcastPartial<IStorageService>({}),
-                    zoomService,
-                    agentNetworkFilterService,
-                    upcastPartial<ILogService>({})
-                )
-            );
-
-        assert.deepStrictEqual(
-            {
-                sharedWorkspace: createModel(BrowserViewStorageScope.Workspace, [{ type: 'agent' }]).sharingState,
-                unsharedWorkspace: createModel(BrowserViewStorageScope.Workspace, []).sharingState,
-                unsharedAgent: createModel(BrowserViewStorageScope.Agent, []).sharingState
-            },
-            {
-                sharedWorkspace: BrowserViewSharingState.Shared,
-                unsharedWorkspace: BrowserViewSharingState.BlockedByNetworkPolicy,
-                unsharedAgent: BrowserViewSharingState.Available
-            }
-        );
-    });
 
     test('mirrors workbench-owned events before notifying local consumers without subscribing to IPC', () => {
         const eventStore = store.add(new DisposableStore());
@@ -99,18 +45,12 @@ suite('BrowserViewModel', () => {
                     setBrowserZoomIndex: async () => {}
                 }),
                 emitters,
-                upcastPartial<IBrowserViewWorkbenchService>({
-                    isSharingAvailable: true,
-                    onDidChangeSharingAvailable: Event.None
-                }),
                 upcastPartial<ITelemetryService>({}),
-                upcastPartial<IDialogService>({}),
                 upcastPartial<IStorageService>({}),
                 upcastPartial<IBrowserZoomService>({
                     getEffectiveZoomIndex: () => browserZoomDefaultIndex,
                     onDidChangeZoom: Event.None
                 }),
-                upcastPartial<IAgentNetworkFilterService>({ isEnabled: () => false, onDidChange: Event.None }),
                 upcastPartial<ILogService>({})
             )
         );

@@ -5,7 +5,6 @@
 
 import assert from 'assert';
 
-import { AgentHostEnablementService } from '@vswork/agents/browser/agentHostEnablementService.js';
 import { asPromise, DeferredPromise, timeout } from '@vswork/core/common/async.js';
 import {
     IDefaultAccount,
@@ -67,7 +66,6 @@ import {
 } from '@vswork/platform/policy/common/policy.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
 import { TestConfigurationService } from '@vswork/platform/tests/configuration/common/testConfigurationService.js';
-import { MockContextKeyService } from '@vswork/platform/tests/keybinding/common/mockKeybindingService.js';
 
 import { DefaultAccountService } from '../../../../src/services/accounts/browser/defaultAccount.js';
 import { adaptManagedSettings } from '../../../../src/services/accounts/browser/managedSettings.js';
@@ -79,8 +77,6 @@ import {
     IAccountPolicyGateInfo,
     whenAccountPolicySettled
 } from '../../../../src/services/policies/common/accountPolicyService.js';
-import { testChatAgent } from '../../../common/testChatAgent.js';
-import { TestProductService } from '../../../common/workbenchTestServices.js';
 
 const BASE_DEFAULT_ACCOUNT: IDefaultAccount = {
     authenticationProvider: { id: 'github', name: 'GitHub', enterprise: false },
@@ -293,7 +289,7 @@ suite('AccountPolicyService', () => {
         const defaultConfiguration = disposables.add(new DefaultConfiguration(new NullLogService()));
         await defaultConfiguration.initialize();
 
-        defaultAccountService = disposables.add(new DefaultAccountService(TestProductService));
+        defaultAccountService = disposables.add(new DefaultAccountService());
         policyService = disposables.add(new AccountPolicyService(logService, defaultAccountService));
         policyConfiguration = disposables.add(
             new PolicyConfiguration(defaultConfiguration, policyService, new NullLogService())
@@ -677,54 +673,6 @@ suite('AccountPolicyService', () => {
         assert.deepStrictEqual(
             { initial, unresolved, nextAccount, removed: policyService.getManagedSettingValue(COPILOT_AUTO_TIER_KEY) },
             { initial: 'intelligence', unresolved: undefined, nextAccount: 'efficiency', removed: undefined }
-        );
-    });
-
-    test('managed sandbox policy refresh selects Agent Host Copilot despite device false and remembered local', async () => {
-        const key = COPILOT_SANDBOX_ENABLED_KEY;
-        const nativeManagedSettingsService = disposables.add(new FakeNativeManagedSettingsService({ [key]: false }));
-        const policyDataChanged = disposables.add(new Emitter<IPolicyData | null>());
-        const provider = new (class extends DefaultAccountProvider {
-            override readonly onDidChangePolicyData = policyDataChanged.event;
-            override policyData: IPolicyData = { managedSettings: { [key]: false } };
-        })(BASE_DEFAULT_ACCOUNT);
-        defaultAccountService.setDefaultAccountProvider(provider);
-        await defaultAccountService.refresh();
-
-        policyService = disposables.add(
-            new AccountPolicyService(logService, defaultAccountService, undefined, nativeManagedSettingsService)
-        );
-        await policyService.updatePolicyDefinitions({ SandboxTest: { type: 'boolean' } });
-        const configurationService = new TestConfigurationService();
-        disposables.add(configurationService.onDidChangeConfigurationEmitter);
-        const contextKeyService = disposables.add(new MockContextKeyService());
-        const enablementService = disposables.add(
-            new AgentHostEnablementService(true, configurationService, contextKeyService, policyService)
-        );
-        const snapshot = () => {
-            const managedSandboxEnforced = enablementService.managedSandboxEnforced.get();
-            return { managedSandboxEnforced };
-        };
-
-        const before = snapshot();
-        const enforced = Event.toPromise(policyService.onDidChangeManagedSettings);
-        provider.policyData = { managedSettings: { [key]: true } };
-        policyDataChanged.fire(provider.policyData);
-        await enforced;
-        const after = snapshot();
-
-        const removed = Event.toPromise(policyService.onDidChangeManagedSettings);
-        provider.policyData = {};
-        policyDataChanged.fire(provider.policyData);
-        await removed;
-
-        assert.deepStrictEqual(
-            { before, after, removed: snapshot() },
-            {
-                before: { managedSandboxEnforced: false },
-                after: { managedSandboxEnforced: true },
-                removed: { managedSandboxEnforced: false }
-            }
         );
     });
 
@@ -1425,7 +1373,7 @@ suite('AccountPolicyService', () => {
         const expected = { 'assign-issue@skills': true, 'other@acme': false };
 
         const resolveEnabledPlugins = async (source: { server?: string; mdm?: string }): Promise<unknown> => {
-            const accountService = disposables.add(new DefaultAccountService(TestProductService));
+            const accountService = disposables.add(new DefaultAccountService());
             const nativeManagedSettingsService = disposables.add(
                 new FakeNativeManagedSettingsService(
                     source.mdm !== undefined ? { [COPILOT_ENABLED_PLUGINS_KEY]: source.mdm } : {}
@@ -1589,7 +1537,7 @@ suite('AccountPolicyService', () => {
             managed.setPolicy(APPROVED_ACCOUNT_ORGANIZATIONS_POLICY_NAME, value);
         }
 
-        const accountService = disposables.add(new DefaultAccountService(TestProductService));
+        const accountService = disposables.add(new DefaultAccountService());
         if (opts.account !== null && opts.account !== undefined) {
             const policyData = opts.policyData === undefined ? {} : opts.policyData;
             accountService.setDefaultAccountProvider(
@@ -1622,9 +1570,7 @@ suite('AccountPolicyService', () => {
                     return accountInitialized.p;
                 }
             })(BASE_DEFAULT_ACCOUNT);
-            const accountService = disposables.add(
-                new DefaultAccountService({ ...TestProductService, defaultChatAgent: testChatAgent })
-            );
+            const accountService = disposables.add(new DefaultAccountService());
             accountService.setDefaultAccountProvider(provider);
             const managed = disposables.add(new FakeManagedPolicyService());
             if (scenario === 'unresolved' || scenario === 'signedOut') {
@@ -1731,7 +1677,7 @@ suite('AccountPolicyService', () => {
                         }
                         return account;
                     }
-                })({ ...TestProductService, defaultChatAgent: testChatAgent })
+                })()
             );
             accountService.setDefaultAccountProvider(
                 new (class extends DefaultAccountProvider {
@@ -1806,7 +1752,7 @@ suite('AccountPolicyService', () => {
                 source: 'server'
             };
         })(APPROVED_ORG_ACCOUNT);
-        const accountService = disposables.add(new DefaultAccountService(TestProductService));
+        const accountService = disposables.add(new DefaultAccountService());
         accountService.setDefaultAccountProvider(provider);
         await accountService.refresh();
         const service = disposables.add(new AccountPolicyService(logService, accountService));
@@ -1926,7 +1872,7 @@ suite('AccountPolicyService', () => {
 
         const managed = disposables.add(new FakeManagedPolicyService());
         managed.setPolicy(APPROVED_ACCOUNT_ORGANIZATIONS_POLICY_NAME, JSON.stringify(['ApprovedOrg']));
-        const accountService = disposables.add(new DefaultAccountService(TestProductService));
+        const accountService = disposables.add(new DefaultAccountService());
         accountService.setDefaultAccountProvider(new MismatchedProvider(NON_GITHUB_ACCOUNT, {}));
         await accountService.refresh();
         const service = disposables.add(new AccountPolicyService(logService, accountService, managed));
@@ -1953,7 +1899,7 @@ suite('AccountPolicyService', () => {
             };
             const managed = disposables.add(new FakeManagedPolicyService());
             managed.setPolicy(APPROVED_ACCOUNT_ORGANIZATIONS_POLICY_NAME, JSON.stringify(['ApprovedOrg']));
-            const accountService = disposables.add(new DefaultAccountService(TestProductService));
+            const accountService = disposables.add(new DefaultAccountService());
             accountService.setDefaultAccountProvider(new GitHubConfiguredProvider(account, {}));
             await accountService.refresh();
             const service = disposables.add(new AccountPolicyService(logService, accountService, managed));
@@ -2068,7 +2014,7 @@ suite('AccountPolicyService', () => {
         }
 
         const managed = disposables.add(new AsyncManagedPolicyService(JSON.stringify(['OnlyOtherOrg'])));
-        const accountService = disposables.add(new DefaultAccountService(TestProductService));
+        const accountService = disposables.add(new DefaultAccountService());
         accountService.setDefaultAccountProvider(new DefaultAccountProvider(APPROVED_ORG_ACCOUNT, {}));
         await accountService.refresh();
 

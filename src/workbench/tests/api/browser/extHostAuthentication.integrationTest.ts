@@ -64,9 +64,6 @@ import {
     IAuthenticationAccessService
 } from '../../../src/services/authentication/browser/authenticationAccessService.js';
 import { AuthenticationExtensionsService } from '../../../src/services/authentication/browser/authenticationExtensionsService.js';
-import { IAuthenticationMcpAccessService } from '../../../src/services/authentication/browser/authenticationMcpAccessService.js';
-import { AuthenticationMcpService } from '../../../src/services/authentication/browser/authenticationMcpService.js';
-import { IAuthenticationMcpUsageService } from '../../../src/services/authentication/browser/authenticationMcpUsageService.js';
 import { AuthenticationService } from '../../../src/services/authentication/browser/authenticationService.js';
 import {
     IAccountUsage,
@@ -1195,51 +1192,6 @@ suite('ExtHostAuthentication', () => {
                     ],
                     pending: []
                 }
-            );
-        });
-
-        test('retains context when selecting a new MCP account', async () => {
-            const provider = disposables.add(new ContextAuthProvider());
-            const existing = await provider.createSession(['read'], context);
-            registerProvider('context-provider', provider, true);
-            await extHostAuthentication.$getSessions('context-provider', undefined, {});
-            mainInstantiationService.stub(
-                IAuthenticationMcpAccessService,
-                new (class extends mock<IAuthenticationMcpAccessService>() {
-                    override updateAllowedMcpServers(): void {}
-                })()
-            );
-            mainInstantiationService.stub(
-                IAuthenticationMcpUsageService,
-                new (class extends mock<IAuthenticationMcpUsageService>() {})()
-            );
-            const mcpAuthentication = disposables.add(
-                mainInstantiationService.createInstance(AuthenticationMcpService)
-            );
-            const quickInput = mainInstantiationService.get(IQuickInputService);
-            assert.ok(quickInput instanceof AuthTestQuickInputService);
-            quickInput.selectedItemIndex = -1;
-            provider.requests.length = 0;
-
-            await mcpAuthentication.selectSession(
-                'context-provider',
-                'mcp-server',
-                'MCP Server',
-                ['read'],
-                [existing],
-                context
-            );
-
-            assert.deepStrictEqual(
-                provider.requests
-                    .filter((request) => request.operation === 'create')
-                    .map(({ options }) => [
-                        options.authorizationServer?.toString(true),
-                        options.clientId,
-                        options.resource,
-                        options.audience
-                    ]),
-                [[authorizationServer.toString(true), context.clientId, context.resource, context.audience]]
             );
         });
 

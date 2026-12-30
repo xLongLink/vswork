@@ -117,11 +117,6 @@ import {
 import { ILoggerService, ILogService } from '@vswork/platform/log/common/log.js';
 import { ILoggerMainService } from '@vswork/platform/log/electron-main/loggerService.js';
 import { LoggerChannel } from '@vswork/platform/log/electron-main/logIpc.js';
-import {
-    INativeMcpDiscoveryHelperService,
-    NativeMcpDiscoveryHelperChannelName
-} from '@vswork/platform/mcp/common/nativeMcpDiscoveryHelper.js';
-import { NativeMcpDiscoveryHelperService } from '@vswork/platform/mcp/node/nativeMcpDiscoveryHelperService.js';
 import { IMenubarMainService, MenubarMainService } from '@vswork/platform/menubar/electron-main/menubarMainService.js';
 import { IMeteredConnectionService } from '@vswork/platform/meteredConnection/common/meteredConnection.js';
 import { METERED_CONNECTION_CHANNEL } from '@vswork/platform/meteredConnection/common/meteredConnectionIpc.js';
@@ -1800,15 +1795,6 @@ export class CodeApplication extends Disposable {
         // Proxy Auth
         services.set(IProxyAuthService, new SyncDescriptor(ProxyAuthService));
 
-        // MCP
-        services.set(
-            INativeMcpDiscoveryHelperService,
-            new SyncDescriptor(NativeMcpDiscoveryHelperService, [
-                process.env,
-                () => this.resolveShellEnvironment(this.environmentMainService.args, process.env, false)
-            ])
-        );
-
         // Dev Only: CSS service (for ESM)
         services.set(ICSSDevelopmentService, new SyncDescriptor(CSSDevelopmentService, undefined, true));
 
@@ -2015,13 +2001,6 @@ export class CodeApplication extends Disposable {
         // Sandbox Helper
         const sandboxHelperChannel = ProxyChannel.fromService(accessor.get(ISandboxHelperMainService), disposables);
         mainProcessElectronServer.registerChannel('sandboxHelper', sandboxHelperChannel);
-
-        // MCP
-        const mcpDiscoveryChannel = ProxyChannel.fromService(
-            accessor.get(INativeMcpDiscoveryHelperService),
-            disposables
-        );
-        mainProcessElectronServer.registerChannel(NativeMcpDiscoveryHelperChannelName, mcpDiscoveryChannel);
 
         // Logger
         const loggerChannel = this._register(new LoggerChannel(accessor.get(ILoggerMainService)));

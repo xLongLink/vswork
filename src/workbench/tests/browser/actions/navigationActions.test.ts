@@ -77,26 +77,14 @@ suite('Navigate to the view on the left or right', () => {
         return focusCalls;
     }
 
-    test('enters and leaves a visible chat part beside the editor, and skips one that is absent', async () => {
-        const withChat = [Parts.SIDEBAR_PART, Parts.CHAT_PART, Parts.EDITOR_PART];
-        const withoutChat = [Parts.SIDEBAR_PART, Parts.EDITOR_PART];
+    test('moves between the sidebar and editor', async () => {
+        const parts = [Parts.SIDEBAR_PART, Parts.EDITOR_PART];
         assert.deepStrictEqual(
             {
-                sideBarRight: await navigate(withChat, Parts.SIDEBAR_PART, Direction.Right),
-                editorLeft: await navigate(withChat, Parts.EDITOR_PART, Direction.Left),
-                chatLeft: await navigate(withChat, Parts.CHAT_PART, Direction.Left),
-                chatRight: await navigate(withChat, Parts.CHAT_PART, Direction.Right),
-                withoutChatSideBarRight: await navigate(withoutChat, Parts.SIDEBAR_PART, Direction.Right),
-                withoutChatEditorLeft: await navigate(withoutChat, Parts.EDITOR_PART, Direction.Left)
+                partsSideBarRight: await navigate(parts, Parts.SIDEBAR_PART, Direction.Right),
+                partsEditorLeft: await navigate(parts, Parts.EDITOR_PART, Direction.Left)
             },
-            {
-                sideBarRight: [`focusPart ${Parts.CHAT_PART}`],
-                editorLeft: [`focusPart ${Parts.CHAT_PART}`],
-                chatLeft: [`open ${ViewContainerLocation.Sidebar}`],
-                chatRight: [`focusPart ${Parts.EDITOR_PART}`],
-                withoutChatSideBarRight: ['focus group active'],
-                withoutChatEditorLeft: [`open ${ViewContainerLocation.Sidebar}`]
-            }
+            { partsSideBarRight: ['focus group active'], partsEditorLeft: [`open ${ViewContainerLocation.Sidebar}`] }
         );
     });
 });

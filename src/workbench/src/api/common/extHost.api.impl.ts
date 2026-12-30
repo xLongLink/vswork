@@ -33,7 +33,6 @@ import { UIKind } from '../../services/extensions/common/extensionHostProtocol.j
 import { checkProposedApiEnabled, isProposedApiEnabled } from '../../services/extensions/common/extensions.js';
 import { ProxyIdentifier } from '../../services/extensions/common/proxyIdentifier.js';
 import {
-    AISearchKeyword,
     ExcludeSettingOptions,
     TextSearchCompleteMessageType,
     TextSearchContext2,
@@ -46,16 +45,12 @@ import {
     IDocumentDiffLineChangeDto,
     MainContext
 } from './extHost.protocol.js';
-import { ExtHostAgentEditorComments } from './extHostAgentEditorComments.js';
-import { ExtHostRelatedInformation } from './extHostAiRelatedInformation.js';
-import { ExtHostAiSettingsSearch } from './extHostAiSettingsSearch.js';
 import { ExtHostApiCommands } from './extHostApiCommands.js';
 import { IExtHostApiDeprecationService } from './extHostApiDeprecationService.js';
 import { IExtHostAuthentication } from './extHostAuthentication.js';
 import { ExtHostBrowsers } from './extHostBrowsers.js';
 import { IExtHostBrowserTunnelProxy } from './extHostBrowserTunnelProxy.js';
 import { ExtHostBulkEdits } from './extHostBulkEdits.js';
-import { ExtHostChatArtifactIntegrations } from './extHostChatArtifactIntegrations.js';
 import { ExtHostClipboard } from './extHostClipboard.js';
 import { ExtHostEditorInsets } from './extHostCodeInsets.js';
 import { IExtHostCommands } from './extHostCommands.js';
@@ -71,8 +66,6 @@ import { ExtHostDocuments } from './extHostDocuments.js';
 import { IExtHostDocumentsAndEditors } from './extHostDocumentsAndEditors.js';
 import { ExtHostDocumentSaveParticipant } from './extHostDocumentSaveParticipant.js';
 import { IExtHostEditorTabs } from './extHostEditorTabs.js';
-import { ExtHostEmbeddings } from './extHostEmbedding.js';
-import { ExtHostAiEmbeddingVector } from './extHostEmbeddingVector.js';
 import { Extension, IExtHostExtensionService } from './extHostExtensionService.js';
 import { ExtHostFileSystem } from './extHostFileSystem.js';
 import { IExtHostConsumerFileSystem } from './extHostFileSystemConsumer.js';
@@ -86,7 +79,6 @@ import { ExtHostLanguageFeatures } from './extHostLanguageFeatures.js';
 import { ExtHostLanguages } from './extHostLanguages.js';
 import { IExtHostLocalizationService } from './extHostLocalizationService.js';
 import { IExtHostManagedSockets } from './extHostManagedSockets.js';
-import { IExtHostMpcService } from './extHostMcp.js';
 import { ExtHostMessageService } from './extHostMessageService.js';
 import { IExtHostMeteredConnection } from './extHostMeteredConnection.js';
 import { ExtHostNotebookController } from './extHostNotebook.js';
@@ -101,7 +93,6 @@ import { ExtHostProfileContentHandlers } from './extHostProfileContentHandler.js
 import { IExtHostProgress } from './extHostProgress.js';
 import { ExtHostQuickDiff } from './extHostQuickDiff.js';
 import { createExtHostQuickOpen } from './extHostQuickOpen.js';
-import { ExtHostRemoteAgentHosts } from './extHostRemoteAgentHosts.js';
 import { IExtHostRpcService } from './extHostRpcService.js';
 import { ExtHostSCM } from './extHostSCM.js';
 import { IExtHostSearch } from './extHostSearch.js';
@@ -137,21 +128,37 @@ export interface IExtensionRegistries {
     all: ExtensionDescriptionRegistry;
 }
 
-type ExtensionApi = Omit<typeof vscode, 'window' | 'chat' | 'lm' | 'interactive'> & {
+type ExtensionApi = Omit<
+    typeof vscode,
+    | `Chat${string}`
+    | 'ExtendedLanguageModelToolResult'
+    | `LanguageModel${string}`
+    | `Mcp${string}`
+    | 'TabInputChat'
+    | 'RelatedInformationType'
+    | 'SettingsSearchResultKind'
+    | 'AISearchKeyword'
+    | 'InteractiveSessionVoteDirection'
+    | 'InteractiveEditorResponseFeedbackKind'
+    | 'languages'
+    | 'workspace'
+    | 'window'
+    | 'ai'
+    | 'chat'
+    | 'lm'
+    | 'interactive'
+> & {
+    languages: Omit<
+        typeof vscode.languages,
+        'inlineCompletionsUnificationState' | 'onDidChangeCompletionsUnificationState'
+    >;
+    workspace: Omit<typeof vscode.workspace, 'registerAITextSearchProvider' | 'isAgentManaged'>;
     window: Omit<
         typeof vscode.window,
-        'createChatStatusItem' | 'activeChatPanelSessionResource' | 'onDidChangeActiveChatPanelSessionResource'
-    >;
-    chat: Pick<typeof vscode.chat, 'registerRemoteAgentHost' | 'registerArtifactIntegrationProvider'>;
-    lm: Pick<
-        typeof vscode.lm,
-        | 'embeddingModels'
-        | 'onDidChangeEmbeddingModels'
-        | 'registerEmbeddingsProvider'
-        | 'computeEmbeddings'
-        | 'registerMcpServerDefinitionProvider'
-        | 'onDidChangeMcpServerDefinitions'
-        | 'mcpServerDefinitions'
+        | 'createAgentEditorComments'
+        | 'createChatStatusItem'
+        | 'activeChatPanelSessionResource'
+        | 'onDidChangeActiveChatPanelSessionResource'
     >;
 };
 
@@ -203,7 +210,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
     const extHostBrowserTunnelProxy = accessor.get(IExtHostBrowserTunnelProxy);
     const extHostProgress = accessor.get(IExtHostProgress);
     const extHostAuthentication = accessor.get(IExtHostAuthentication);
-    const extHostMcp = accessor.get(IExtHostMpcService);
     const extHostDataChannels = accessor.get(IExtHostDataChannels);
     const extHostMeteredConnection = accessor.get(IExtHostMeteredConnection);
     const extHostGitExtensionService = accessor.get(IExtHostGitExtensionService);
@@ -369,10 +375,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
         ExtHostContext.ExtHostQuickDiff,
         new ExtHostQuickDiff(rpcProtocol, extHostDocuments, uriTransformer)
     );
-    const extHostAgentEditorComments = rpcProtocol.set(
-        ExtHostContext.ExtHostAgentEditorComments,
-        new ExtHostAgentEditorComments(rpcProtocol)
-    );
     const extHostShare = rpcProtocol.set(ExtHostContext.ExtHostShare, new ExtHostShare(rpcProtocol, uriTransformer));
     const extHostComment = rpcProtocol.set(
         ExtHostContext.ExtHostComments,
@@ -386,10 +388,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
     const extHostTimeline = rpcProtocol.set(
         ExtHostContext.ExtHostTimeline,
         new ExtHostTimeline(rpcProtocol, extHostCommands)
-    );
-    const extHostChatArtifactIntegrations = rpcProtocol.set(
-        ExtHostContext.ExtHostChatArtifactIntegrations,
-        new ExtHostChatArtifactIntegrations(rpcProtocol, extHostLogService)
     );
     const extHostWebviews = rpcProtocol.set(
         ExtHostContext.ExtHostWebviews,
@@ -429,28 +427,12 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             extHostLogService
         )
     );
-    const extHostRemoteAgentHosts = new ExtHostRemoteAgentHosts(rpcProtocol);
-    const extHostAiRelatedInformation = rpcProtocol.set(
-        ExtHostContext.ExtHostAiRelatedInformation,
-        new ExtHostRelatedInformation(rpcProtocol)
-    );
-    const extHostAiEmbeddingVector = rpcProtocol.set(
-        ExtHostContext.ExtHostAiEmbeddingVector,
-        new ExtHostAiEmbeddingVector(rpcProtocol)
-    );
-    const extHostAiSettingsSearch = rpcProtocol.set(
-        ExtHostContext.ExtHostAiSettingsSearch,
-        new ExtHostAiSettingsSearch(rpcProtocol)
-    );
     const extHostStatusBar = rpcProtocol.set(
         ExtHostContext.ExtHostStatusBar,
         new ExtHostStatusBar(rpcProtocol, extHostCommands.converter)
     );
     const extHostSpeech = rpcProtocol.set(ExtHostContext.ExtHostSpeech, new ExtHostSpeech(rpcProtocol));
-    const extHostEmbeddings = rpcProtocol.set(ExtHostContext.ExtHostEmbeddings, new ExtHostEmbeddings(rpcProtocol));
     const extHostBrowsers = rpcProtocol.set(ExtHostContext.ExtHostBrowsers, new ExtHostBrowsers(rpcProtocol));
-
-    rpcProtocol.set(ExtHostContext.ExtHostMcp, accessor.get(IExtHostMpcService));
 
     // Check that no named customers are missing
     const expected = Object.values<ProxyIdentifier<unknown>>(ExtHostContext);
@@ -938,7 +920,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
         };
 
         // namespace: languages
-        const languages: typeof vscode.languages = {
+        const languages: ExtensionApi['languages'] = {
             createDiagnosticCollection(name?: string): vscode.DiagnosticCollection {
                 return extHostDiagnostics.createDiagnosticCollection(extension.identifier, name);
             },
@@ -1260,18 +1242,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
                     checkSelector(selector),
                     provider,
                     metadata
-                );
-            },
-            get inlineCompletionsUnificationState() {
-                checkProposedApiEnabled(extension, 'inlineCompletionsAdditions');
-                return extHostLanguageFeatures.inlineCompletionsUnificationState;
-            },
-            onDidChangeCompletionsUnificationState(listener, thisArg?, disposables?) {
-                checkProposedApiEnabled(extension, 'inlineCompletionsAdditions');
-                return _asExtensionEvent(extHostLanguageFeatures.onDidChangeInlineCompletionsUnificationState)(
-                    listener,
-                    thisArg,
-                    disposables
                 );
             },
             registerDocumentLinkProvider(
@@ -1829,10 +1799,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
                 checkProposedApiEnabled(extension, 'linkPresentation');
                 return extHostDataChannels.registerLinkPresentationProvider(extension, id, provider);
             },
-            createAgentEditorComments(uri: vscode.Uri): vscode.AgentEditorCommentsProvider {
-                checkProposedApiEnabled(extension, 'agentEditorComments');
-                return extHostAgentEditorComments.createAgentEditorComments(uri);
-            },
             get tabGroups(): vscode.TabGroups {
                 return extHostEditorTabs.tabGroups;
             },
@@ -1879,7 +1845,7 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
 
         // namespace: workspace
 
-        const workspace: typeof vscode.workspace = {
+        const workspace: ExtensionApi['workspace'] = {
             get rootPath() {
                 extHostApiDeprecation.report(
                     'workspace.rootPath',
@@ -1909,9 +1875,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             },
             set workspaceFile(value: (typeof vscode.workspace)['workspaceFile']) {
                 throw new errors.ReadonlyError('workspaceFile');
-            },
-            get isAgentManaged() {
-                return !!initData.environment.isSessionsWindow;
             },
             get mode() {
                 checkProposedApiEnabled(extension, 'workbenchMode');
@@ -2247,12 +2210,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
                 checkProposedApiEnabled(extension, 'textSearchProvider');
                 return extHostSearch.registerTextSearchProviderOld(scheme, provider);
             },
-            registerAITextSearchProvider: (scheme: string, provider: vscode.AITextSearchProvider) => {
-                // there are some dependencies on textSearchProvider, so we need to check for both
-                checkProposedApiEnabled(extension, 'aiTextSearchProvider');
-                checkProposedApiEnabled(extension, 'textSearchProvider2');
-                return extHostSearch.registerAITextSearchProvider(scheme, provider);
-            },
             registerFileSearchProvider2: (scheme: string, provider: vscode.FileSearchProvider2) => {
                 checkProposedApiEnabled(extension, 'fileSearchProvider2');
                 return extHostSearch.registerFileSearchProvider(scheme, provider);
@@ -2573,82 +2530,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             }
         };
 
-        // namespace: ai
-        const ai: typeof vscode.ai = {
-            getRelatedInformation(
-                query: string,
-                types: vscode.RelatedInformationType[]
-            ): PromiseLike<vscode.RelatedInformationResult[]> {
-                checkProposedApiEnabled(extension, 'aiRelatedInformation');
-                return extHostAiRelatedInformation.getRelatedInformation(extension, query, types);
-            },
-            registerRelatedInformationProvider(
-                type: vscode.RelatedInformationType,
-                provider: vscode.RelatedInformationProvider
-            ) {
-                checkProposedApiEnabled(extension, 'aiRelatedInformation');
-                return extHostAiRelatedInformation.registerRelatedInformationProvider(extension, type, provider);
-            },
-            registerEmbeddingVectorProvider(model: string, provider: vscode.EmbeddingVectorProvider) {
-                checkProposedApiEnabled(extension, 'aiRelatedInformation');
-                return extHostAiEmbeddingVector.registerEmbeddingVectorProvider(extension, model, provider);
-            },
-            registerSettingsSearchProvider(provider: vscode.SettingsSearchProvider) {
-                checkProposedApiEnabled(extension, 'aiSettingsSearch');
-                return extHostAiSettingsSearch.registerSettingsSearchProvider(extension, provider);
-            }
-        };
-
-        // namespace: chat
-        const chat: ExtensionApi['chat'] = {
-            registerRemoteAgentHost(host: vscode.RemoteAgentHost): vscode.Disposable {
-                checkProposedApiEnabled(extension, 'remoteAgentHost');
-                return extHostRemoteAgentHosts.registerRemoteAgentHost(extension, host);
-            },
-            registerArtifactIntegrationProvider(id: string, provider: vscode.ChatArtifactIntegrationProvider) {
-                checkProposedApiEnabled(extension, 'chatArtifactIntegrations');
-                return extHostChatArtifactIntegrations.registerProvider(extension, id, provider);
-            }
-        };
-
-        // namespace: lm
-        const lm: ExtensionApi['lm'] = {
-            // --- embeddings
-            get embeddingModels() {
-                checkProposedApiEnabled(extension, 'embeddings');
-                return extHostEmbeddings.embeddingsModels;
-            },
-            onDidChangeEmbeddingModels: (listener, thisArgs?, disposables?) => {
-                checkProposedApiEnabled(extension, 'embeddings');
-                return extHostEmbeddings.onDidChange(listener, thisArgs, disposables);
-            },
-            registerEmbeddingsProvider(embeddingsModel, provider) {
-                checkProposedApiEnabled(extension, 'embeddings');
-                return extHostEmbeddings.registerEmbeddingsProvider(extension, embeddingsModel, provider);
-            },
-            computeEmbeddings: (async (
-                embeddingsModel: string,
-                input: string | string[],
-                token?: vscode.CancellationToken
-            ) => {
-                checkProposedApiEnabled(extension, 'embeddings');
-                return typeof input === 'string'
-                    ? extHostEmbeddings.computeEmbeddings(embeddingsModel, input, token)
-                    : extHostEmbeddings.computeEmbeddings(embeddingsModel, input, token);
-            }) as typeof vscode.lm.computeEmbeddings,
-            registerMcpServerDefinitionProvider(id, provider) {
-                return extHostMcp.registerMcpConfigurationProvider(extension, id, provider);
-            },
-            onDidChangeMcpServerDefinitions: (...args) => {
-                checkProposedApiEnabled(extension, 'mcpServerDefinitions');
-                return _asExtensionEvent(extHostMcp.onDidChangeMcpServerDefinitions)(...args);
-            },
-            get mcpServerDefinitions() {
-                checkProposedApiEnabled(extension, 'mcpServerDefinitions');
-                return extHostMcp.mcpServerDefinitions;
-            }
-        };
-
         // namespace: speech
         const speech: typeof vscode.speech = {
             registerSpeechProvider(id: string, provider: vscode.SpeechProvider) {
@@ -2664,16 +2545,13 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
         return <ExtensionApi>{
             version: initData.version,
             // namespaces
-            ai,
             authentication,
             commands,
             comments,
-            chat,
             env,
             extensions,
             l10n,
             languages,
-            lm,
             notebooks,
             scm,
             speech,
@@ -2683,10 +2561,6 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             workspace,
             // types
             TerminalOutputAnchor: extHostTypes.TerminalOutputAnchor,
-            ChatResultFeedbackKind: extHostTypes.ChatResultFeedbackKind,
-            ChatVariableLevel: extHostTypes.ChatVariableLevel,
-            ChatCompletionItem: extHostTypes.ChatCompletionItem,
-            ChatReferenceDiagnostic: extHostTypes.ChatReferenceDiagnostic,
             CallHierarchyIncomingCall: extHostTypes.CallHierarchyIncomingCall,
             CallHierarchyItem: extHostTypes.CallHierarchyItem,
             CallHierarchyOutgoingCall: extHostTypes.CallHierarchyOutgoingCall,
@@ -2884,126 +2758,23 @@ export function createApiFactoryAndRegisterActors(accessor: ServicesAccessor): I
             TabInputWebview: extHostTypes.WebviewEditorTabInput,
             TabInputTerminal: extHostTypes.TerminalEditorTabInput,
             TabInputInteractiveWindow: extHostTypes.InteractiveWindowInput,
-            TabInputChat: extHostTypes.ChatEditorTabInput,
             TabInputTextMultiDiff: extHostTypes.TextMultiDiffTabInput,
             TelemetryTrustedValue: TelemetryTrustedValue,
             LogLevel: LogLevel,
             EditSessionIdentityMatch: EditSessionIdentityMatch,
-            InteractiveSessionVoteDirection: extHostTypes.InteractiveSessionVoteDirection,
-            ChatCopyKind: extHostTypes.ChatCopyKind,
-            ChatSessionChangedFile: extHostTypes.ChatSessionChangedFile,
-            ChatEditingSessionActionOutcome: extHostTypes.ChatEditingSessionActionOutcome,
-            InteractiveEditorResponseFeedbackKind: extHostTypes.InteractiveEditorResponseFeedbackKind,
-            RelatedInformationType: extHostTypes.RelatedInformationType,
             SpeechToTextStatus: extHostTypes.SpeechToTextStatus,
             TextToSpeechStatus: extHostTypes.TextToSpeechStatus,
             PartialAcceptTriggerKind: extHostTypes.PartialAcceptTriggerKind,
             InlineCompletionEndOfLifeReasonKind: extHostTypes.InlineCompletionEndOfLifeReasonKind,
             InlineCompletionDisplayLocationKind: extHostTypes.InlineCompletionDisplayLocationKind,
             KeywordRecognitionStatus: extHostTypes.KeywordRecognitionStatus,
-            ChatImageMimeType: extHostTypes.ChatImageMimeType,
-            ChatResponseMarkdownPart: extHostTypes.ChatResponseMarkdownPart,
-            ChatResponseFileTreePart: extHostTypes.ChatResponseFileTreePart,
-            ChatResponseAnchorPart: extHostTypes.ChatResponseAnchorPart,
-            ChatResponseProgressPart: extHostTypes.ChatResponseProgressPart,
-            ChatResponseProgressPart2: extHostTypes.ChatResponseProgressPart2,
-            ChatResponseThinkingProgressPart: extHostTypes.ChatResponseThinkingProgressPart,
-            ChatResponseHookPart: extHostTypes.ChatResponseHookPart,
-            ChatResponseVoiceProgressPart: extHostTypes.ChatResponseVoiceProgressPart,
-            ChatResponseAutoModeResolutionPart: extHostTypes.ChatResponseAutoModeResolutionPart,
-            ChatResponseReferencePart: extHostTypes.ChatResponseReferencePart,
-            ChatResponseReferencePart2: extHostTypes.ChatResponseReferencePart,
-            ChatResponseCodeCitationPart: extHostTypes.ChatResponseCodeCitationPart,
-            ChatResponseCodeblockUriPart: extHostTypes.ChatResponseCodeblockUriPart,
-            ChatResponseWarningPart: extHostTypes.ChatResponseWarningPart,
-            ChatResponseInfoPart: extHostTypes.ChatResponseInfoPart,
-            ChatResponseTextEditPart: extHostTypes.ChatResponseTextEditPart,
-            ChatResponseNotebookEditPart: extHostTypes.ChatResponseNotebookEditPart,
-            ChatResponseWorkspaceEditPart: extHostTypes.ChatResponseWorkspaceEditPart,
-            ChatResponseMarkdownWithVulnerabilitiesPart: extHostTypes.ChatResponseMarkdownWithVulnerabilitiesPart,
-            ChatResponseCommandButtonPart: extHostTypes.ChatResponseCommandButtonPart,
-            ChatResponseConfirmationPart: extHostTypes.ChatResponseConfirmationPart,
-            ChatQuestion: extHostTypes.ChatQuestion,
-            ChatQuestionType: extHostTypes.ChatQuestionType,
-            ChatResponseQuestionCarouselPart: extHostTypes.ChatResponseQuestionCarouselPart,
-            ChatResponseMovePart: extHostTypes.ChatResponseMovePart,
-            ChatResponseExtensionsPart: extHostTypes.ChatResponseExtensionsPart,
-            ChatResponseExternalEditPart: extHostTypes.ChatResponseExternalEditPart,
-            ChatResponsePullRequestPart: extHostTypes.ChatResponsePullRequestPart,
-            ChatResponseMultiDiffPart: extHostTypes.ChatResponseMultiDiffPart,
-            ChatResponseReferencePartStatusKind: extHostTypes.ChatResponseReferencePartStatusKind,
-            ChatResponseClearToPreviousToolInvocationReason:
-                extHostTypes.ChatResponseClearToPreviousToolInvocationReason,
-            ChatRequestTurn: extHostTypes.ChatRequestTurn,
-            ChatRequestTurn2: extHostTypes.ChatRequestTurn,
-            ChatResponseTurn: extHostTypes.ChatResponseTurn,
-            ChatResponseTurn2: extHostTypes.ChatResponseTurn2,
-            ChatSubagentToolInvocationData: extHostTypes.ChatSubagentToolInvocationData,
-            ChatToolInvocationPart: extHostTypes.ChatToolInvocationPart,
-            ChatLocation: extHostTypes.ChatLocation,
-            ChatSessionStatus: extHostTypes.ChatSessionStatus,
-            ChatSessionCustomizationType: extHostTypes.ChatSessionCustomizationType,
-            ChatDebugLogLevel: extHostTypes.ChatDebugLogLevel,
-            ChatDebugToolCallResult: extHostTypes.ChatDebugToolCallResult,
-            ChatDebugHookResult: extHostTypes.ChatDebugHookResult,
-            ChatDebugToolCallEvent: extHostTypes.ChatDebugToolCallEvent,
-            ChatDebugModelTurnEvent: extHostTypes.ChatDebugModelTurnEvent,
-            ChatDebugGenericEvent: extHostTypes.ChatDebugGenericEvent,
-            ChatDebugSubagentInvocationEvent: extHostTypes.ChatDebugSubagentInvocationEvent,
-            ChatDebugUserMessageEvent: extHostTypes.ChatDebugUserMessageEvent,
-            ChatDebugAgentResponseEvent: extHostTypes.ChatDebugAgentResponseEvent,
-            ChatDebugMessageSection: extHostTypes.ChatDebugMessageSection,
-            ChatDebugEventTextContent: extHostTypes.ChatDebugEventTextContent,
-            ChatDebugMessageContentType: extHostTypes.ChatDebugMessageContentType,
-            ChatDebugEventMessageContent: extHostTypes.ChatDebugEventMessageContent,
-            ChatDebugEventToolCallContent: extHostTypes.ChatDebugEventToolCallContent,
-            ChatDebugEventModelTurnContent: extHostTypes.ChatDebugEventModelTurnContent,
-            ChatDebugEventHookContent: extHostTypes.ChatDebugEventHookContent,
-            ChatRequestEditorData: extHostTypes.ChatRequestEditorData,
-            ChatRequestNotebookData: extHostTypes.ChatRequestNotebookData,
-            ChatReferenceBinaryData: extHostTypes.ChatReferenceBinaryData,
-            ChatRequestEditedFileEventKind: extHostTypes.ChatRequestEditedFileEventKind,
-            LanguageModelChatMessageRole: extHostTypes.LanguageModelChatMessageRole,
-            LanguageModelChatApiType: extHostTypes.LanguageModelChatApiType,
-            LanguageModelChatMessage: extHostTypes.LanguageModelChatMessage,
-            LanguageModelChatMessage2: extHostTypes.LanguageModelChatMessage2,
-            LanguageModelToolResultPart: extHostTypes.LanguageModelToolResultPart,
-            LanguageModelToolResultPart2: extHostTypes.LanguageModelToolResultPart,
-            LanguageModelTextPart: extHostTypes.LanguageModelTextPart,
-            LanguageModelTextPart2: extHostTypes.LanguageModelTextPart,
-            LanguageModelPartAudience: extHostTypes.LanguageModelPartAudience,
-            ToolResultAudience: extHostTypes.LanguageModelPartAudience, // back compat
-            LanguageModelToolCallPart: extHostTypes.LanguageModelToolCallPart,
-            LanguageModelThinkingPart: extHostTypes.LanguageModelThinkingPart,
-            LanguageModelError: extHostTypes.LanguageModelError,
-            LanguageModelToolResult: extHostTypes.LanguageModelToolResult,
-            LanguageModelToolResult2: extHostTypes.LanguageModelToolResult2,
-            LanguageModelDataPart: extHostTypes.LanguageModelDataPart,
-            LanguageModelDataPart2: extHostTypes.LanguageModelDataPart,
-            LanguageModelToolExtensionSource: extHostTypes.LanguageModelToolExtensionSource,
-            LanguageModelToolMCPSource: extHostTypes.LanguageModelToolMCPSource,
-            ExtendedLanguageModelToolResult: extHostTypes.ExtendedLanguageModelToolResult,
-            LanguageModelChatToolMode: extHostTypes.LanguageModelChatToolMode,
-            LanguageModelPromptTsxPart: extHostTypes.LanguageModelPromptTsxPart,
             NewSymbolName: extHostTypes.NewSymbolName,
             NewSymbolNameTag: extHostTypes.NewSymbolNameTag,
             NewSymbolNameTriggerKind: extHostTypes.NewSymbolNameTriggerKind,
             ExcludeSettingOptions: ExcludeSettingOptions,
             TextSearchContext2: TextSearchContext2,
             TextSearchMatch2: TextSearchMatch2,
-            AISearchKeyword: AISearchKeyword,
-            TextSearchCompleteMessageTypeNew: TextSearchCompleteMessageType,
-            ChatErrorLevel: extHostTypes.ChatErrorLevel,
-            ChatInputNotificationSeverity: extHostTypes.ChatInputNotificationSeverity,
-            McpHttpServerDefinition: extHostTypes.McpHttpServerDefinition,
-            McpHttpServerDefinition2: extHostTypes.McpHttpServerDefinition,
-            McpStdioServerDefinition: extHostTypes.McpStdioServerDefinition,
-            McpStdioServerDefinition2: extHostTypes.McpStdioServerDefinition,
-            McpToolAvailability: extHostTypes.McpToolAvailability,
-            McpToolInvocationContentData: extHostTypes.McpToolInvocationContentData,
-            SettingsSearchResultKind: extHostTypes.SettingsSearchResultKind,
-            ChatTodoStatus: extHostTypes.ChatTodoStatus,
-            ChatDebugSubagentStatus: extHostTypes.ChatDebugSubagentStatus
+            TextSearchCompleteMessageTypeNew: TextSearchCompleteMessageType
         };
     };
 }

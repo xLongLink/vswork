@@ -46,21 +46,6 @@ import {
 } from '@vswork/platform/log/common/log.js';
 import { LogService } from '@vswork/platform/log/common/logService.js';
 import { LoggerService } from '@vswork/platform/log/node/loggerService.js';
-import { AllowedMcpServersService } from '@vswork/platform/mcp/common/allowedMcpServersService.js';
-import { IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
-import { McpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifestService.js';
-import { McpGalleryService } from '@vswork/platform/mcp/common/mcpGalleryService.js';
-import {
-    IAllowedMcpServersService,
-    IMcpGalleryService,
-    IMcpManagementService
-} from '@vswork/platform/mcp/common/mcpManagement.js';
-import { McpManagementCli } from '@vswork/platform/mcp/common/mcpManagementCli.js';
-import {
-    IMcpResourceScannerService,
-    McpResourceScannerService
-} from '@vswork/platform/mcp/common/mcpResourceScannerService.js';
-import { McpManagementService } from '@vswork/platform/mcp/node/mcpManagementService.js';
 import { FilePolicyService } from '@vswork/platform/policy/common/filePolicyService.js';
 import { IPolicyService, NullPolicyService } from '@vswork/platform/policy/common/policy.js';
 import { NativePolicyService } from '@vswork/platform/policy/node/nativePolicyService.js';
@@ -120,7 +105,7 @@ class CliMain extends Disposable {
             setDefaultResultOrder('ipv4first');
 
             // Run based on argv
-            await this.doRun(environmentService, instantiationService);
+            await this.doRun(environmentService);
 
             // Flush the remaining data in AI adapter (with 1s timeout)
             await Promise.allSettled(appenders.map((a) => raceTimeout(a.flush(), 1000)));
@@ -259,13 +244,6 @@ class CliMain extends Disposable {
         // Download Service
         services.set(IDownloadService, new SyncDescriptor(DownloadService, undefined, true));
 
-        // MCP
-        services.set(IAllowedMcpServersService, new SyncDescriptor(AllowedMcpServersService, undefined, true));
-        services.set(IMcpResourceScannerService, new SyncDescriptor(McpResourceScannerService, undefined, true));
-        services.set(IMcpGalleryManifestService, new SyncDescriptor(McpGalleryManifestService, undefined, true));
-        services.set(IMcpGalleryService, new SyncDescriptor(McpGalleryService, undefined, true));
-        services.set(IMcpManagementService, new SyncDescriptor(McpManagementService, undefined, true));
-
         // Telemetry
         const appenders: ITelemetryAppender[] = [];
         const isInternal = isInternalTelemetry(productService, configurationService);
@@ -340,19 +318,8 @@ class CliMain extends Disposable {
         process.on('unhandledRejection', (reason: unknown) => onUnexpectedError(reason));
     }
 
-    private async doRun(
-        environmentService: INativeEnvironmentService,
-        instantiationService: IInstantiationService
-    ): Promise<void> {
-        // Install MCP server
-        if (this.argv['add-mcp']) {
-            return instantiationService
-                .createInstance(McpManagementCli, new ConsoleLogger(LogLevel.Info, false))
-                .addMcpDefinitions(this.argv['add-mcp']);
-        }
-
-        // Telemetry
-        else if (this.argv.telemetry) {
+    private async doRun(environmentService: INativeEnvironmentService): Promise<void> {
+        if (this.argv.telemetry) {
             console.log(await buildTelemetryMessage(environmentService.appRoot, environmentService.extensionsPath));
         }
     }

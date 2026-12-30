@@ -71,27 +71,6 @@ import {
 import { LoggerChannel } from '@vswork/platform/log/common/logIpc.js';
 import { LogService } from '@vswork/platform/log/common/logService.js';
 import { LoggerService } from '@vswork/platform/log/node/loggerService.js';
-import { AllowedMcpServersService } from '@vswork/platform/mcp/common/allowedMcpServersService.js';
-import { IMcpGalleryManifestService } from '@vswork/platform/mcp/common/mcpGalleryManifest.js';
-import { McpGalleryManifestIPCService } from '@vswork/platform/mcp/common/mcpGalleryManifestServiceIpc.js';
-import { McpGalleryService } from '@vswork/platform/mcp/common/mcpGalleryService.js';
-import {
-    IAllowedMcpServersService,
-    IMcpGalleryService,
-    IMcpManagementService
-} from '@vswork/platform/mcp/common/mcpManagement.js';
-import { McpManagementChannel } from '@vswork/platform/mcp/common/mcpManagementIpc.js';
-import {
-    IMcpResourceScannerService,
-    McpResourceScannerService
-} from '@vswork/platform/mcp/common/mcpResourceScannerService.js';
-import {
-    INativeMcpDiscoveryHelperService,
-    NativeMcpDiscoveryHelperChannelName
-} from '@vswork/platform/mcp/common/nativeMcpDiscoveryHelper.js';
-import { McpManagementService } from '@vswork/platform/mcp/node/mcpManagementService.js';
-import { NativeMcpDiscoveryHelperChannel } from '@vswork/platform/mcp/node/nativeMcpDiscoveryHelperChannel.js';
-import { NativeMcpDiscoveryHelperService } from '@vswork/platform/mcp/node/nativeMcpDiscoveryHelperService.js';
 import { NullPolicyService } from '@vswork/platform/policy/common/policy.js';
 import product from '@vswork/platform/product/common/product.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
@@ -312,7 +291,6 @@ export async function setupServerServices(
         IExtensionGalleryManifestService,
         new ExtensionGalleryManifestIPCService(socketServer, logService, productService)
     );
-    services.set(IMcpGalleryManifestService, new McpGalleryManifestIPCService(socketServer));
     services.set(IExtensionGalleryService, new SyncDescriptor(ExtensionGalleryServiceWithNoStorageService));
 
     const downloadChannel = socketServer.getChannel('download', router);
@@ -329,7 +307,6 @@ export async function setupServerServices(
     services.set(IExtensionSignatureVerificationService, new SyncDescriptor(ExtensionSignatureVerificationService));
     services.set(IAllowedExtensionsService, new SyncDescriptor(AllowedExtensionsService));
     services.set(INativeServerExtensionManagementService, new SyncDescriptor(ExtensionManagementService));
-    services.set(INativeMcpDiscoveryHelperService, new SyncDescriptor(NativeMcpDiscoveryHelperService));
 
     const instantiationService: IInstantiationService = new InstantiationService(services);
     services.set(ILanguagePackService, instantiationService.createInstance(NativeLanguagePackService));
@@ -355,13 +332,7 @@ export async function setupServerServices(
     );
     services.set(IServerLifetimeService, serverLifetimeService);
 
-    services.set(IAllowedMcpServersService, new SyncDescriptor(AllowedMcpServersService));
-    services.set(IMcpResourceScannerService, new SyncDescriptor(McpResourceScannerService));
-    services.set(IMcpGalleryService, new SyncDescriptor(McpGalleryService));
-    services.set(IMcpManagementService, new SyncDescriptor(McpManagementService));
-
     instantiationService.invokeFunction((accessor) => {
-        const mcpManagementService = accessor.get(IMcpManagementService);
         const extensionManagementService = accessor.get(INativeServerExtensionManagementService);
         const extensionsScannerService = accessor.get(IExtensionsScannerService);
         const remoteExtensionEnvironmentChannel = new RemoteAgentEnvironmentChannel(
@@ -398,13 +369,6 @@ export async function setupServerServices(
             )
         );
 
-        socketServer.registerChannel(
-            NativeMcpDiscoveryHelperChannelName,
-            instantiationService.createInstance(NativeMcpDiscoveryHelperChannel, (ctx: RemoteAgentConnectionContext) =>
-                getUriTransformer(ctx.remoteAuthority)
-            )
-        );
-
         const remoteFileSystemChannel = disposables.add(
             new RemoteAgentFileSystemProviderChannel(logService, environmentService)
         );
@@ -417,13 +381,6 @@ export async function setupServerServices(
             (ctx: RemoteAgentConnectionContext) => getUriTransformer(ctx.remoteAuthority)
         );
         socketServer.registerChannel('extensions', channel);
-
-        socketServer.registerChannel(
-            'mcpManagement',
-            new McpManagementChannel(mcpManagementService, (ctx: RemoteAgentConnectionContext) =>
-                getUriTransformer(ctx.remoteAuthority)
-            )
-        );
 
         disposables.add(new ErrorTelemetry(accessor.get(ITelemetryService)));
 

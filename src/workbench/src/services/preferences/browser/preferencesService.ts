@@ -182,7 +182,6 @@ export class PreferencesService extends Disposable implements IPreferencesServic
             return null;
         }
         const workspace = this.contextService.getWorkspace();
-        // The Agents mode workspace has neither a workspace file nor folders
         return workspace.configuration ?? workspace.folders.at(0)?.toResource(FOLDER_SETTINGS_PATH) ?? null;
     }
 
@@ -755,7 +754,6 @@ export class PreferencesService extends Disposable implements IPreferencesServic
             'editor.defaultFormatter',
             'editor.fontFamily',
             'editor.wordWrap',
-            'chat.agent.maxRequests',
             'files.exclude',
             'workbench.colorTheme',
             'editor.tabSize',

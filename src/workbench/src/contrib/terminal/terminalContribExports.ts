@@ -4,7 +4,6 @@
  *--------------------------------------------------------------------------------------------*/
 
 import type { IConfigurationNode } from '@vswork/platform/configuration/common/configurationRegistry.js';
-import { AgentSandboxSettingId } from '@vswork/platform/sandbox/common/settings.js';
 
 import {
     defaultTerminalAccessibilityCommandsToSkipShell,
@@ -48,11 +47,7 @@ export type TerminalContribCommandId = (typeof TerminalContribCommandId)[keyof t
 // removing the dependency. These are explicitly defined here to avoid an eslint line override.
 export const TerminalContribSettingId = {
     StickyScrollEnabled: TerminalStickyScrollSettingId.Enabled,
-    SuggestEnabled: TerminalSuggestSettingId.Enabled,
-    AgentSandboxEnabled: AgentSandboxSettingId.AgentSandboxEnabled,
-    AgentSandboxAllowNetwork: AgentSandboxSettingId.AgentSandboxAllowNetwork,
-    AgentSandboxAllowUnsandboxedCommands: AgentSandboxSettingId.AgentSandboxAllowUnsandboxedCommands,
-    AgentSandboxRetryWithAllowNetworkRequests: AgentSandboxSettingId.AgentSandboxRetryWithAllowNetworkRequests
+    SuggestEnabled: TerminalSuggestSettingId.Enabled
 } as const;
 export type TerminalContribSettingId = (typeof TerminalContribSettingId)[keyof typeof TerminalContribSettingId];
 

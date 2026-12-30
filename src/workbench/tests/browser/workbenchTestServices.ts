@@ -109,7 +109,6 @@ import {
     ITextEditorOptions,
     ITextResourceEditorInput
 } from '@vswork/platform/editor/common/editor.js';
-import { ICopilotHomeService } from '@vswork/platform/environment/common/copilotHome.js';
 import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
 import {
     IExtensionManagementParticipant,
@@ -351,8 +350,6 @@ import {
 } from '../../src/contrib/terminal/common/terminal.js';
 import { DefaultAccountService } from '../../src/services/accounts/browser/defaultAccount.js';
 import { IActivityService } from '../../src/services/activity/common/activity.js';
-import { IAgentsModeService } from '../../src/services/agentsMode/common/agentsMode.js';
-import { IChatEntitlementService } from '../../src/services/chat/common/chatEntitlementService.js';
 import {
     IDecoration,
     IDecorationData,
@@ -506,7 +503,6 @@ import {
 import { IWorkingCopyService, WorkingCopyService } from '../../src/services/workingCopy/common/workingCopyService.js';
 import {
     TestActivityService,
-    TestChatEntitlementService,
     TestContextService,
     TestExtensionService,
     TestFileService,
@@ -671,26 +667,10 @@ export function workbenchInstantiationService(
         disposables.add(instantiationService.createInstance(UntitledTextEditorService))
     );
     instantiationService.stub(IStorageService, disposables.add(new TestStorageService()));
-    instantiationService.stub(IAgentsModeService, {
-        _serviceBrand: undefined,
-        isSupported: false,
-        windowFolders: [],
-        isActive: false,
-        onWillChange: Event.None,
-        onDidChange: Event.None,
-        setActive: async () => {}
-    });
     instantiationService.stub(IRemoteAgentService, new TestRemoteAgentService());
     instantiationService.stub(ILanguageDetectionService, new TestLanguageDetectionService());
     const pathService = overrides?.pathService ? overrides.pathService(instantiationService) : new TestPathService();
     instantiationService.stub(IPathService, pathService);
-    instantiationService.stub(ICopilotHomeService, {
-        _serviceBrand: undefined,
-        get home() {
-            return URI.joinPath(pathService.userHome({ preferLocal: true }), '.copilot');
-        },
-        source: 'userHome'
-    });
     const layoutService = new TestLayoutService();
     instantiationService.stub(IWorkbenchLayoutService, layoutService);
     instantiationService.stub(IDialogService, new TestDialogService());
@@ -854,7 +834,6 @@ export function workbenchInstantiationService(
         disposables.add(new CustomEditorLabelService(configService, workspaceContextService))
     );
     instantiationService.stub(IHoverService, NullHoverService);
-    instantiationService.stub(IChatEntitlementService, new TestChatEntitlementService());
     instantiationService.stub(IManagedSettingsService, new NullManagedSettingsService());
     instantiationService.stub(IAccountPolicyGateService, {
         _serviceBrand: undefined,
@@ -1177,7 +1156,6 @@ export class TestLayoutService implements IWorkbenchLayoutService {
     readonly onDidChangePanelPosition: Event<string> = Event.None;
     readonly onDidChangePanelAlignment: Event<PanelAlignment> = Event.None;
     readonly onDidChangePartVisibility: Event<IPartVisibilityChangeEvent> = Event.None;
-    readonly onDidChangeChatPartVisibility: Event<boolean> = Event.None;
     onDidLayoutMainContainer: IWorkbenchLayoutService['onDidLayoutMainContainer'] = Event.None;
     onDidLayoutActiveContainer = Event.None;
     onDidLayoutContainer = Event.None;
@@ -1251,13 +1229,6 @@ export class TestLayoutService implements IWorkbenchLayoutService {
     isPanelMaximized(): boolean {
         return false;
     }
-    hasChatPart(): boolean {
-        return false;
-    }
-    isEditorHiddenByChat(): boolean {
-        return false;
-    }
-    setEditorHiddenByChat(_hidden: boolean): void {}
     toggleMaximizedAuxiliaryBar(): void {}
     setAuxiliaryBarMaximized(_maximized: boolean): boolean {
         return false;
@@ -1281,10 +1252,6 @@ export class TestLayoutService implements IWorkbenchLayoutService {
     toggleMenuBar(): void {}
     getSideBarPosition() {
         return PartPosition.LEFT;
-    }
-    setChatPartAnchor(): void {}
-    getChatPartPosition(): PartPosition.LEFT | PartPosition.RIGHT {
-        return this.getSideBarPosition() === PartPosition.RIGHT ? PartPosition.RIGHT : PartPosition.LEFT;
     }
     getPanelPosition() {
         return 0;

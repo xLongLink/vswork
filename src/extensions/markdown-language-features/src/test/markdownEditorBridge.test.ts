@@ -519,8 +519,6 @@ function connectRenderer(
         codeBlockEditorProviders: () => {},
         codeBlockEditorHostTransportMessage: () => {},
         gutterMarkers: () => {},
-        comments: () => {},
-        revealComment: () => {},
         revealLinkTarget: () => {},
         captureNavigationState: () => ({ version: client.version, revision: 0, scrollTop: 0 }),
         revealRange: (request) => {

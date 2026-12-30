@@ -15,8 +15,7 @@ import { NativeParsedArgs } from '../common/argv.js';
 const helpCategories = {
     o: localize('optionsUpperCase', 'Options'),
     e: localize('extensionsManagement', 'Extensions Management'),
-    t: localize('troubleshooting', 'Troubleshooting'),
-    m: localize('mcp', 'Model Context Protocol')
+    t: localize('troubleshooting', 'Troubleshooting')
 };
 
 export interface Option<OptionType> {
@@ -184,9 +183,6 @@ export const OPTIONS: OptionDescriptions<Required<NativeParsedArgs>> = {
     'extensions-download-dir': { type: 'string' },
     'builtin-extensions-dir': { type: 'string' },
     'shared-data-dir': { type: 'string' },
-    'agent-plugins-dir': { type: 'string' },
-    'agents-user-data-dir': { type: 'string' },
-    'agents-extensions-dir': { type: 'string' },
     'enable-proposed-api': {
         type: 'string[]',
         allowEmptyValue: true,
@@ -195,16 +191,6 @@ export const OPTIONS: OptionDescriptions<Required<NativeParsedArgs>> = {
         description: localize(
             'experimentalApis',
             'Enables proposed API features for extensions. Can receive one or more extension IDs to enable individually.'
-        )
-    },
-
-    'add-mcp': {
-        type: 'string[]',
-        cat: 'm',
-        args: 'json',
-        description: localize(
-            'addMcp',
-            'Adds a Model Context Protocol server definition to the user profile. Accepts JSON input in the form \'{"name":"server-name","command":...}\''
         )
     },
 
@@ -345,7 +331,6 @@ export const OPTIONS: OptionDescriptions<Required<NativeParsedArgs>> = {
     'disable-telemetry': { type: 'boolean' },
     'telemetry-level': { type: 'string' },
     'disable-updates': { type: 'boolean' },
-    'share-secrets-with-agents-app': { type: 'boolean' },
     transient: {
         type: 'boolean',
         cat: 't',

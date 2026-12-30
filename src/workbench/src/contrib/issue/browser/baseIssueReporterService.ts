@@ -316,7 +316,7 @@ export class BaseIssueReporterService extends Disposable {
         }
 
         filingNote.textContent = escape(
-            localize('internalPreviewMessage', 'If your copilot debug logs contain private information:')
+            localize('internalPreviewMessage', 'If your debug logs contain private information:')
         );
     }
 

@@ -41,7 +41,6 @@ import { waitForCdp } from './waitForCdp.ts';
 const CDP_TIMEOUT_MS = 90_000;
 
 interface ILaunchOptions {
-    readonly agents: boolean;
     readonly sessionTitle: string;
     readonly sourceUserDataDir: string | undefined;
     readonly repo: string | undefined;
@@ -72,7 +71,6 @@ function log(message: string): void {
 }
 
 function parseArguments(args: readonly string[], fromPowerShell: boolean): ILaunchOptions {
-    let agents = false;
     let sessionTitle = '';
     let sourceUserDataDir: string | undefined;
     let repo: string | undefined;
@@ -99,12 +97,9 @@ function parseArguments(args: readonly string[], fromPowerShell: boolean): ILaun
         switch (name) {
             case '--help':
                 writeStdout(
-                    'Usage: bun src/desktop/build/launcher/launch.ts --repo <root> [--wait] [--skip-prelaunch] [--session-title <title>] [--source-user-data-dir <profile>] [--copy-extensions[=<id,...>]] [--full] [--reuse|--fresh] [--agents] [--disable-workspace-trust] -- <Code OSS arguments>\n'
+                    'Usage: bun src/desktop/build/launcher/launch.ts --repo <root> [--wait] [--skip-prelaunch] [--session-title <title>] [--source-user-data-dir <profile>] [--copy-extensions[=<id,...>]] [--full] [--reuse|--fresh] [--disable-workspace-trust] -- <Code OSS arguments>\n'
                 );
                 process.exit(0);
-            case '--agents':
-                agents = true;
-                break;
             case '--session-title':
                 sessionTitle = inlineValue ?? value(index++, name);
                 break;
@@ -172,7 +167,6 @@ function parseArguments(args: readonly string[], fromPowerShell: boolean): ILaun
         }
     }
     return {
-        agents,
         sessionTitle,
         sourceUserDataDir,
         repo,
@@ -258,7 +252,6 @@ async function main(): Promise<number> {
         const preLaunchReadyAt = performance.now();
 
         const launchArgs = [
-            ...(options.agents ? ['--agents'] : []),
             `--user-data-dir=${userDataDir}`,
             `--extensions-dir=${extensionsDir}`,
             `--shared-data-dir=${sharedDataDir}`,
@@ -266,9 +259,6 @@ async function main(): Promise<number> {
             `--inspect-extensions=${extHostPort}`,
             `--inspect=${mainPort}`,
             ...(options.disableWorkspaceTrust ? ['--disable-workspace-trust'] : []),
-            ...(options.agents && options.sessionTitle
-                ? [`--session-title-base64=${Buffer.from(options.sessionTitle, 'utf8').toString('base64url')}`]
-                : []),
             ...options.extraArgs
         ];
         log(`logs: ${logFile}`);
@@ -328,7 +318,6 @@ async function main(): Promise<number> {
                 runDir,
                 logFile,
                 repo,
-                agents: options.agents,
                 reused,
                 timings: {
                     profileMs: Math.round(profileReadyAt - startedAt),
@@ -495,18 +484,10 @@ async function prepareProfile(
 
     const settingsFile = path.join(userDataDir, 'User', 'settings.json');
     await fs.mkdir(path.dirname(settingsFile), { recursive: true });
-    updateLaunchSettings(
-        settingsFile,
-        options.agents ? undefined : options.sessionTitle,
-        path.join(sourceUserDataDir, 'User', 'settings.json')
-    );
+    updateLaunchSettings(settingsFile, options.sessionTitle, path.join(sourceUserDataDir, 'User', 'settings.json'));
     log(`ensured files.simpleDialog.enable=true in ${settingsFile}`);
     if (options.sessionTitle) {
-        log(
-            options.agents
-                ? `set Agents command center title for session: ${options.sessionTitle}`
-                : `set window.title for session: ${options.sessionTitle}`
-        );
+        log(`set window.title for session: ${options.sessionTitle}`);
     }
     return hasSession;
 }

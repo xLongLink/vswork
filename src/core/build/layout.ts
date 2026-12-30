@@ -13,7 +13,6 @@ export const productOutput = '.build/out-build';
 export const moduleRoots = new Map([
     ['core', 'vs/base'],
     ['platform', 'vs/platform'],
-    ['agents', 'vs/platform/agentHost'],
     ['editor', 'vs/editor'],
     ['workbench', 'vs/workbench'],
     ['desktop', 'vs/code'],

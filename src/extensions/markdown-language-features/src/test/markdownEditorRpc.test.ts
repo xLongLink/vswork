@@ -61,8 +61,6 @@ suite('Markdown editor RPC', () => {
             codeBlockEditorHostTransportMessage: () => {},
             disposeCodeBlockEditorHostTransport: () => {},
             codeBlockEditorDiagnostic: () => {},
-            addComment: () => {},
-            deleteComment: () => {},
             highlight: () => ({ tokens: [], colorMap: [] }),
             prepareRename: () => ({ start: 0, endExclusive: 1, placeholder: 'name', version }),
             rename: () => {},
@@ -82,8 +80,6 @@ suite('Markdown editor RPC', () => {
             codeBlockEditorProviders: () => {},
             codeBlockEditorHostTransportMessage: () => {},
             gutterMarkers: () => {},
-            comments: () => {},
-            revealComment: () => {},
             revealLinkTarget: () => {},
             captureNavigationState: () => ({ version, revision: 0, scrollTop: 0 }),
             revealRange: () => {},
@@ -160,7 +156,7 @@ suite('Markdown editor RPC', () => {
                 }
             },
             {
-                comments: (params) => {
+                gutterMarkers: (params) => {
                     seen.push(params);
                 },
                 highlightThemeChanged: (params) => {
@@ -171,17 +167,12 @@ suite('Markdown editor RPC', () => {
         const subscriptions = { subscribe: [{ subscriptionId: 'first', href: 'target' }], unsubscribe: [] };
         renderer.get(markdownEditorHost).richLinkSubscriptions(subscriptions);
         renderer.get(markdownEditorHost).codeBlockEditorDiagnostic({ message: 'test' });
-        host.get(markdownEditorRenderer).comments({ version, comments: [], acceptsComments: true });
+        host.get(markdownEditorRenderer).gutterMarkers({ version, markers: [] });
         host.get(markdownEditorRenderer).highlightThemeChanged({});
         await new Promise<void>((resolve) => {
             setImmediate(resolve);
         });
-        assert.deepStrictEqual(seen, [
-            subscriptions,
-            { message: 'test' },
-            { version, comments: [], acceptsComments: true },
-            {}
-        ]);
+        assert.deepStrictEqual(seen, [subscriptions, { message: 'test' }, { version, markers: [] }, {}]);
         assert.deepStrictEqual(
             [...hostInbox.messages, ...rendererInbox.messages],
             [
@@ -208,8 +199,8 @@ suite('Markdown editor RPC', () => {
                     messageSecret: 'secret',
                     message: {
                         jsonrpc: '2.0',
-                        method: 'markdown.editor.renderer::comments',
-                        params: { version, comments: [], acceptsComments: true }
+                        method: 'markdown.editor.renderer::gutterMarkers',
+                        params: { version, markers: [] }
                     }
                 },
                 {
@@ -380,7 +371,7 @@ suite('Markdown editor RPC', () => {
                 resolveCodeBlockEditor: () => ({
                     descriptor: { html: '<div></div>', runtimeKey: 'editor', contentType: 'text' }
                 }),
-                addComment: (params) => {
+                cancelRename: (params) => {
                     seen.push(params);
                 }
             },
@@ -395,7 +386,7 @@ suite('Markdown editor RPC', () => {
         const second = await client.highlight({ source: 'second', languageId: 'text' });
         finishFirst({ tokens: [], colorMap: ['first'] });
         const remote = host.get(markdownEditorRenderer);
-        await client.addComment({ start: 0, endExclusive: 2, text: 'comment', version });
+        await client.cancelRename({ requestId: 3 });
         await remote.codeBlockEditorHostTransportMessage({ runtimeId: 'one', message: { nested: ['opaque', 2] } });
         assert.deepStrictEqual(
             {
@@ -408,10 +399,7 @@ suite('Markdown editor RPC', () => {
                 first: { tokens: [], colorMap: ['first'] },
                 second: { tokens: [], colorMap: ['second'] },
                 descriptor: { descriptor: { html: '<div></div>', runtimeKey: 'editor', contentType: 'text' } },
-                seen: [
-                    { start: 0, endExclusive: 2, text: 'comment', version },
-                    { runtimeId: 'one', message: { nested: ['opaque', 2] } }
-                ]
+                seen: [{ requestId: 3 }, { runtimeId: 'one', message: { nested: ['opaque', 2] } }]
             }
         );
     });
@@ -451,11 +439,11 @@ suite('Markdown editor RPC', () => {
     });
 
     test('rejects malformed parameters, unknown members, and failed handlers', async () => {
-        let comments = 0;
+        let cancellations = 0;
         const openedLinks: { href: string; openToSide?: boolean; middleClick?: boolean }[] = [];
         const { renderer } = pair({
-            addComment: () => {
-                comments++;
+            cancelRename: () => {
+                cancellations++;
             },
             openLink: (message) => {
                 if (message.href === 'fail') {
@@ -464,15 +452,9 @@ suite('Markdown editor RPC', () => {
                 openedLinks.push(message);
             }
         });
-        await assert.rejects(
-            renderer.channel.sendRequest('markdown.editor.host::addComment', {
-                start: -1,
-                endExclusive: 2,
-                text: '',
-                version
-            }),
-            { code: ErrorCode.invalidParams }
-        );
+        await assert.rejects(renderer.channel.sendRequest('markdown.editor.host::cancelRename', { requestId: -1 }), {
+            code: ErrorCode.invalidParams
+        });
         await assert.rejects(renderer.channel.sendRequest('markdown.editor.host::missing', {}), {
             code: ErrorCode.methodNotFound
         });
@@ -483,15 +465,15 @@ suite('Markdown editor RPC', () => {
             { href: 'target', openToSide: true },
             { href: 'modal-target', middleClick: true }
         ]);
-        assert.strictEqual(comments, 0);
+        assert.strictEqual(cancellations, 0);
     });
 
     test('ignores unauthenticated requests and responses from nested frames or old generations', async () => {
-        let comments = 0;
+        let cancellations = 0;
         let finish!: () => void;
         const { renderer, hostInbox, rendererInbox } = pair({
-            addComment: () => {
-                comments++;
+            cancelRename: () => {
+                cancellations++;
             },
             history: () =>
                 new Promise<void>((resolve) => {
@@ -501,8 +483,8 @@ suite('Markdown editor RPC', () => {
         const forged = {
             jsonrpc: '2.0',
             id: 8,
-            method: 'markdown.editor.host::addComment',
-            params: { start: 0, endExclusive: 0, text: 'attack', version }
+            method: 'markdown.editor.host::cancelRename',
+            params: { requestId: 3 }
         };
         hostInbox.deliver({ channel: 'markdownEditor', message: forged });
         hostInbox.deliver({ channel: 'markdownEditor', messageSecret: 'old-secret', message: forged });
@@ -515,7 +497,7 @@ suite('Markdown editor RPC', () => {
             message: { jsonrpc: '2.0', id: 1, result: null }
         });
         await Promise.resolve();
-        assert.deepStrictEqual({ comments, settled }, { comments: 0, settled: false });
+        assert.deepStrictEqual({ cancellations, settled }, { cancellations: 0, settled: false });
         finish();
         await pending;
     });

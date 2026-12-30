@@ -757,25 +757,6 @@ export class ConfigurationTelemetryContribution extends Disposable implements IW
                     }
                 >('terminal.integrated.suggest.enabled', { settingValue: this.getValueToReport(key, target), source });
                 return;
-            case TerminalContribSettingId.AgentSandboxEnabled:
-                this.telemetryService.publicLog2<
-                    UpdatedSettingEvent,
-                    {
-                        owner: 'isidorn';
-                        comment: 'This is used to know if agent sandbox is enabled or not';
-                        settingValue: {
-                            classification: 'SystemMetaData';
-                            purpose: 'FeatureInsight';
-                            comment: 'value of the setting';
-                        };
-                        source: {
-                            classification: 'SystemMetaData';
-                            purpose: 'FeatureInsight';
-                            comment: 'source of the setting';
-                        };
-                    }
-                >('chat.agent.sandbox', { settingValue: this.getValueToReport(key, target), source });
-                return;
             case 'sessions.list.nestedStatus.enabled':
                 this.telemetryService.publicLog2<
                     UpdatedSettingEvent,
