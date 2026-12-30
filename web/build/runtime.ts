@@ -5,7 +5,7 @@ import path from 'node:path';
 
 import { file, Glob, write } from 'bun';
 
-import { getProductionDependencies, toFlatProductionDependencies } from './core/dependencies.ts';
+import { getProductionDependencies } from './core/dependencies.ts';
 import { createGlobFilter } from './core/glob.ts';
 import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from './core/transpile.ts';
 import manifest from '../package.json' with { type: 'json' };
@@ -26,10 +26,8 @@ export function runtimeFiles() {
             '!**/node_modules/@xterm/xterm/src/**',
             '!**/node_modules/@xterm/addon-{clipboard,image,ligatures,progress,search,unicode11,webgl}/{src,out}/**',
             '!**/node_modules/@xterm/addon-search/fixtures/**',
-            '!**/node_modules/vsda/**',
             '**/node_modules/@vscode/vscode-languagedetection/model/**',
             '**/node_modules/@vscode/tree-sitter-wasm/wasm/**',
-            '**/node_modules/vsda/rust/web/**',
             '!**/package-lock.json',
             '!**/{test,tests}/**',
             '!node_modules/**/node_modules/**'
@@ -37,8 +35,8 @@ export function runtimeFiles() {
         false
     );
     const packages = getProductionDependencies(process.cwd(), manifest.dependencies);
-    for (const { source, folder, base } of toFlatProductionDependencies(packages)) {
-        const prefix = path.relative(base, folder);
+    for (const [name, source] of packages) {
+        const prefix = path.join('node_modules', name);
         for (const relative of assets.scanSync({ cwd: source })) {
             const target = path.join(prefix, relative).replaceAll('\\', '/');
             if (includeDependency(target)) {

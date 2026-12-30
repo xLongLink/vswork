@@ -27,7 +27,6 @@
     "@jupyterlab/nbformat": "^3.2.9",
     "@mermaid-js/layout-tidy-tree": "^1.0.1",
     "@mermaid-js/mermaid-zenuml": "^1.0.1",
-    "@microsoft/applicationinsights-common": "3.4.8",
     "@types/bun": "1.5.0",
     "@types/jsdom": "^21.1.0",
     "@types/lodash.throttle": "^4.1.9",

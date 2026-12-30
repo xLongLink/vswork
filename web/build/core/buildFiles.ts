@@ -94,7 +94,7 @@ export function readFiles(patterns: string | string[], options: ReadOptions = {}
     return Readable.from(files).map(readBuildFile, { concurrency: 16 });
 }
 
-export async function readBuildFile(file: Pick<FileData, 'path' | 'base' | 'cwd'>) {
+async function readBuildFile(file: Pick<FileData, 'path' | 'base' | 'cwd'>) {
     const [data, metadata] = await Promise.all([readFile(file.path), stat(file.path)]);
     const contents = data.subarray(0, UTF8_BOM.length).equals(UTF8_BOM) ? data.subarray(UTF8_BOM.length) : data;
     return new BuildFile({ ...file, contents, mode: metadata.mode & 0o7777, mtime: metadata.mtime });

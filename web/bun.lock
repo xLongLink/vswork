@@ -34,7 +34,6 @@
         "@jupyterlab/nbformat": "^3.2.9",
         "@mermaid-js/layout-tidy-tree": "^1.0.1",
         "@mermaid-js/mermaid-zenuml": "^1.0.1",
-        "@microsoft/applicationinsights-common": "3.4.8",
         "@types/bun": "1.5.0",
         "@types/jsdom": "^21.1.0",
         "@types/lodash.throttle": "^4.1.9",
@@ -225,8 +224,6 @@
     "@microsoft/1ds-post-js": ["@microsoft/1ds-post-js@4.4.8", "", { "dependencies": { "@microsoft/applicationinsights-core-js": "3.4.8", "@microsoft/applicationinsights-shims": "3.0.1", "@microsoft/dynamicproto-js": "^2.0.3", "@nevware21/ts-async": ">= 0.5.5 < 0.6.0", "@nevware21/ts-utils": ">= 0.14.0 < 2.x" } }, "sha512-6f5cRGAC3wYeORVlMrETNpd9zKWYTYRlrIMWdzaD9ugdQVs5dQMNP4WLDvFRKlz+zXZctMpr5vBBPAoI2Ku6ig=="],
 
     "@microsoft/applicationinsights-channel-js": ["@microsoft/applicationinsights-channel-js@3.4.8", "", { "dependencies": { "@microsoft/applicationinsights-core-js": "3.4.8", "@microsoft/applicationinsights-shims": "3.0.1", "@microsoft/dynamicproto-js": "^2.0.3", "@nevware21/ts-async": ">= 0.5.5 < 0.6.0", "@nevware21/ts-utils": ">= 0.14.0 < 2.x" }, "peerDependencies": { "tslib": ">= 1.0.0" } }, "sha512-qwIGHSMj+tOdx2dV6OjDRmH24FiJmOzwg98jS+re7O861wdeSmIOEJnsLHBKN8wljiY22uC0QfnYbBtX30kygw=="],
-
-    "@microsoft/applicationinsights-common": ["@microsoft/applicationinsights-common@3.4.8", "", { "dependencies": { "@microsoft/applicationinsights-core-js": "3.4.8", "@microsoft/applicationinsights-shims": "3.0.1", "@microsoft/dynamicproto-js": "^2.0.3", "@nevware21/ts-utils": ">= 0.14.0 < 2.x" }, "peerDependencies": { "tslib": ">= 1.0.0" } }, "sha512-JKRp4H5j+7ztGV5Dvxy0p6ejcTGlG3WUOIctjmIadHSNDaR4gPPi6GBwVg5ehAnxgQ953JZviJa9JSgZIb0Y/w=="],
 
     "@microsoft/applicationinsights-core-js": ["@microsoft/applicationinsights-core-js@3.4.8", "", { "dependencies": { "@microsoft/applicationinsights-shims": "3.0.1", "@microsoft/dynamicproto-js": "^2.0.3", "@nevware21/ts-async": ">= 0.5.5 < 0.6.0", "@nevware21/ts-utils": ">= 0.14.0 < 2.x" }, "peerDependencies": { "tslib": ">= 1.0.0" } }, "sha512-KHNBW44+1GfYPmouQQiZWgf2k7gWGuheSu99HbrAorTjmHQHPzt5OMZpz873fvxCLQArVKvUZUpH9HlBx1gmFQ=="],
 

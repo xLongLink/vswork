@@ -426,6 +426,11 @@ test.skipIf(process.platform === 'win32')(
         ws.send(JSON.stringify({ input: 'pwd\r' }));
         await output;
         expect(await state()).toMatchObject({ status: 'running', terminal: true });
+        const closed = new Promise<number>((resolve) => {
+            ws.onclose = (event) => resolve(event.code);
+        });
+        ws.send(JSON.stringify({ columns: 1001, rows: 24 }));
+        expect(await closed).toBe(1008);
     }
 );
 

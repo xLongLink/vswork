@@ -42,7 +42,10 @@
         },
         {
           "type": "object", "additionalProperties": false, "required": ["columns", "rows"],
-          "properties": { "columns": { "type": "integer" }, "rows": { "type": "integer" } }
+          "properties": {
+            "columns": { "type": "integer", "minimum": 1, "maximum": 1000 },
+            "rows": { "type": "integer", "minimum": 1, "maximum": 1000 }
+          }
         }
       ]
     },
