@@ -8,8 +8,7 @@ const browser = await chromium.launch();
 try {
     const server = serve(Number(Bun.env.WEB_TEST_PORT ?? 5173));
     try {
-        // The workbench hides the app icon when the viewport fills the screen.
-        const page = await browser.newPage({ colorScheme: 'dark', screen: { width: 1920, height: 1080 } });
+        const page = await browser.newPage({ colorScheme: 'dark' });
         const shutdownErrors: string[] = [];
         page.on('console', message => {
             if (message.type() === 'error' && /join\.(stopExtensionHosts|drainExtensionLocks)/.test(message.text())) {
@@ -35,10 +34,8 @@ try {
         });
         await page.goto(server.url.href);
         const launcher = page.frameLocator('#projects-window');
-        await launcher.locator('.part.titlebar .menubar').getByRole('menuitem').first().click();
-        await launcher.locator('.monaco-menu').first().waitFor();
-        await page.keyboard.press('Escape');
         await launcher.getByRole('heading', { name: 'Projects' }).waitFor();
+        if (await launcher.locator('.part.titlebar').isVisible()) throw new Error('Projects still has a title bar.');
         const background = () =>
             launcher.locator('.projects-view').evaluate((el) => getComputedStyle(el).backgroundColor);
         const dark = await background();
@@ -80,10 +77,7 @@ try {
             throw new Error('Welcome opened when connecting to a project.');
         }
         await example.dblclick();
-        const menu = first.locator('.part.titlebar .menubar');
-        await menu.getByRole('menuitem').first().click();
-        await first.locator('.monaco-menu').first().waitFor();
-        await page.keyboard.press('Escape');
+        if (await first.locator('.part.titlebar').isVisible()) throw new Error('Editor still has a title bar.');
         await first.locator('.monaco-workbench.vs').waitFor();
         await page.emulateMedia({ colorScheme: 'dark' });
         await first.locator('.monaco-workbench.vs-dark').waitFor();
@@ -102,7 +96,7 @@ try {
         await page.keyboard.type('draft ');
         const draft = first.locator('.view-lines').filter({ hasText: /draft\s+browser/ });
         await draft.first().waitFor();
-        await first.getByRole('button', { name: 'Back to Projects' }).click();
+        await first.locator('.part.statusbar').getByRole('button', { name: 'Switch Project' }).click();
         await launcher.getByRole('heading', { name: 'Projects' }).waitFor();
         const second = await connect(8788, `${token}-second`);
         await second.getByRole('treeitem', { name: 'example.txt' }).dblclick();

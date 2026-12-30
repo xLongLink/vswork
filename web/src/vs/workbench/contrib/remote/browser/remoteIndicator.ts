@@ -590,7 +590,7 @@ export class RemoteStatusIndicator extends Disposable implements IWorkbenchContr
     ): { text: string; tooltip: string | IMarkdownString | undefined; ariaLabel: string } {
         let text = initialText;
         let tooltip = initialTooltip;
-        let ariaLabel = getCodiconAriaLabel(text);
+        let ariaLabel = this.environmentService.options?.windowIndicator?.tooltip || getCodiconAriaLabel(text);
 
         function textWithAlert(): string {
             // `initialText` can have a codicon in the beginning that already
