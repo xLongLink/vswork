@@ -12,7 +12,6 @@ import { BuildFile as File, readFiles, removeOutput, writeFiles } from '../core/
 import { copyCodicons } from '../core/codicons.ts';
 import { filter } from '../core/fileTransforms.ts';
 import { getVersion } from '../core/getVersion.ts';
-import { licenseSection } from '../core/licenses.ts';
 import * as i18n from '../core/nls/i18n.ts';
 import { nls } from '../core/nls/nls.ts';
 import { through } from '../core/streams.ts';
@@ -174,8 +173,7 @@ async function writeEditorResources() {
         }
     };
     await Promise.all([
-        Bun.write(path.join(output, 'LICENSE'), licenseSection('build/monaco/LICENSE')),
-        Bun.write(path.join(output, 'ThirdPartyNotices.txt'), licenseSection('build/monaco/ThirdPartyNotices.txt')),
+        fs.promises.copyFile(path.join(root, '../LICENSE'), path.join(output, 'LICENSE')),
         Bun.write(path.join(output, 'monaco.d.ts'), declarations),
         Bun.write(path.join(output, 'esm/vs/editor/editor.api.d.ts'), toExternalDTS(declarations)),
         Bun.write(path.join(output, 'package.json'), JSON.stringify(manifest, null, 2)),
