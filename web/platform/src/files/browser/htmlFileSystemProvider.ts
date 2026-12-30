@@ -448,17 +448,15 @@ export class HTMLFileSystemProvider
         return this.registerHandle(handle, this._files);
     }
 
-    registerDirectoryHandle(handle: FileSystemDirectoryHandle): Promise<URI> {
-        return this.registerHandle(handle, this._directories);
+    registerDirectoryHandle(handle: FileSystemDirectoryHandle, path?: string): Promise<URI> {
+        return this.registerHandle(handle, this._directories, path);
     }
 
     get directories(): Iterable<FileSystemDirectoryHandle> {
         return this._directories.values();
     }
 
-    private async registerHandle(handle: FileSystemHandle, map: Map<string, FileSystemHandle>): Promise<URI> {
-        let handleId = `/${handle.name}`;
-
+    private async registerHandle(handle: FileSystemHandle, map: Map<string, FileSystemHandle>, handleId = `/${handle.name}`): Promise<URI> {
         // Compute a valid handle ID in case this exists already
         if (map.has(handleId) && !(await map.get(handleId)?.isSameEntry(handle))) {
             const fileExt = extname(handle.name);

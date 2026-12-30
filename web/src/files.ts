@@ -1,5 +1,5 @@
 import { Connection, WorkspaceError } from './connection';
-import type { GitRequest, Operation } from './protocol';
+import type { Entry, GitRequest, Operation } from './protocol';
 
 export interface Resource {
     authority: string;
@@ -37,6 +37,7 @@ export function workspaceFiles(engine: Engine, root: Resource, session: () => Co
     const changes = new engine.Emitter<Change[]>();
     const revisions = new Map<string, string>();
     const known = new Set<string>();
+    const directories = new Set<string>();
     const prefix = root.path + '/';
     const errors: Record<string, string> = {
         ENOENT: 'FileNotFound',
@@ -124,6 +125,7 @@ export function workspaceFiles(engine: Engine, root: Resource, session: () => Co
             if (!('entries' in reply)) {
                 throw new Error('Missing directory entries.');
             }
+            directories.add(path);
             return reply.entries.map((entry) => {
                 known.add(path ? `${path}/${entry.name}` : entry.name);
                 return [entry.name, entry.directory ? files.directory : files.file];
@@ -144,6 +146,7 @@ export function workspaceFiles(engine: Engine, root: Resource, session: () => Co
                 throw new Error('Missing file contents.');
             }
             revisions.set(path, reply.revision);
+            known.add(path);
             return Uint8Array.fromBase64(reply.data);
         },
         async writeFile(uri: Resource, content: Uint8Array, options: { create: boolean; overwrite: boolean }) {
@@ -190,10 +193,54 @@ export function workspaceFiles(engine: Engine, root: Resource, session: () => Co
         const type = deleted ? files.deleted : known.has(path) ? files.updated : files.added;
         if (deleted) {
             known.delete(path);
+            directories.delete(path);
         } else {
             known.add(path);
         }
         changes.fire([{ resource: root.with({ path: prefix + path }), type }]);
     }
-    return { provider, onChange };
+    async function refresh(socket: Connection, rootEntries: Entry[]) {
+        // Listing a directory also restores its server-side watcher.
+        const parentOf = (path: string) => path.substring(0, path.lastIndexOf('/'));
+        const parents = new Set(['', ...directories]);
+        for (const path of revisions.keys()) parents.add(parentOf(path));
+        const current = new Set<string>();
+        for (const parent of parents) {
+            let entries = rootEntries;
+            if (parent) {
+                try {
+                    const reply = await socket.send({ op: 'list', path: parent });
+                    if (!('entries' in reply)) throw new Error('Missing directory entries.');
+                    entries = reply.entries;
+                } catch (error) {
+                    if (!(error instanceof WorkspaceError && (error.code === 'ENOENT' || error.code === 'ENOTDIR'))) {
+                        throw error;
+                    }
+                    directories.delete(parent);
+                    entries = [];
+                }
+            }
+            for (const entry of entries) {
+                current.add(parent ? `${parent}/${entry.name}` : entry.name);
+            }
+        }
+        const pending: Change[] = [];
+        for (const path of known) {
+            if (path && parents.has(parentOf(path)) && !current.has(path)) {
+                known.delete(path);
+                pending.push({ resource: root.with({ path: prefix + path }), type: files.deleted });
+            }
+        }
+        for (const path of current) {
+            if (!known.has(path) || revisions.has(path)) {
+                const type = known.has(path) ? files.updated : files.added;
+                pending.push({ resource: root.with({ path: prefix + path }), type });
+                known.add(path);
+            }
+        }
+        return () => {
+            if (pending.length) changes.fire(pending);
+        };
+    }
+    return { provider, onChange, refresh };
 }

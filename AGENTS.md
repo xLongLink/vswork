@@ -9,54 +9,36 @@ spreadsheets, presentations, design, and media.
 
 - DO keep backend code in `api/` and user interfaces in `web/`.
 - DO keep standalone test suites under the owning component's `tests/` directory.
-- DO keep distribution assembly in `build/`.
 - DO keep build logic with the component that owns it.
-- DON'T import root distribution scripts from components.
-- DO keep distribution entry points in `build/<target>/index.ts`.
 - DO keep component build and test tasks in the component's `build/` directory.
 - DO preserve `extensions/` and `resources/` at the application root in packaged builds.
 
 ```text
 vswork/                # Repository root
 ├── .github/           # GitHub workflows, actions, and issue templates
-├── build/             # Compilation, bundling, and release tooling
-│   ├── linux/         # Linux desktop packages
-│   ├── client/        # Standalone browser UI
-│   ├── server/        # Headless and combined server packages
-│   ├── config/        # Shared TypeScript and security checks
-│   ├── docker/        # Container image for VSWork Server
-│   └── runtimes/      # Isolated Node.js dependencies for server and web packages
+├── Makefile           # Combined development and verification targets
 ├── api/               # Workspace API and versioned protocol
 │   ├── cli/           # Rust command-line client and remote tunnels
-│   ├── server/        # Legacy remote server and server CLI
+│   ├── protocol.json  # Source schema for API and web protocol types
 │   └── src/           # Single-workspace API
 ├── web/               # Browser application
-│   ├── launcher/      # Thin Electron wrapper
+│   ├── src/           # Project launcher and workspace client
+│   ├── build/         # Browser runtime assembly and TypeScript configuration
 │   ├── artcraft/      # Browser bindings and editor builds
 │   ├── core/          # Shared utilities, bootstrap and localization
 │   │   └── build/     # Workspace compilation and runtime module paths
-│   ├── desktop/       # Electron entry points and native windows
-│   │   ├── build/     # Desktop development and launcher tasks
-│   │   ├── packaging/ # Linux installer inputs
-│   │   └── resources/ # Desktop icons, launchers, completions and README image
 │   ├── editor/        # Code editor and Monaco
 │   ├── extensions/    # Built-in extensions, themes, and language support
 │   ├── platform/      # Platform services
-│   ├── web/           # Browser entry points
-│   │   └── resources/ # Web manifest and icons
 │   └── workbench/     # Workspace UI, contributions and extension host
 │       └── src/api/vscode-dts/ # Stable and proposed extension APIs
-├── dist/              # Distributions and release archives
-├── .build/            # Compiled code, bundles, caches, binaries, and logs
-├── .vscode-test/      # Isolated user data and extensions for test runs
-└── node_modules/      # Installed JavaScript dependencies
+└── sdk/               # Proposed Python interfaces
 ```
 
 ## Component workspaces
 
-Run `bun install` at the root for web development and isolated Node tests.
-Run `bun run setup` for Platform tests and native desktop or server builds.
-Bun discovers components from the root workspace list. The CLI and ArtCraft use Cargo through Bun scripts.
+`make install` installs `api/` and `web/` from their separate Bun lockfiles.
+`web/package.json` lists the browser workspaces. The CLI and ArtCraft use Cargo through Bun scripts.
 
 - DO keep production dependencies acyclic.
 - DO use relative imports within a component.
@@ -64,32 +46,13 @@ Bun discovers components from the root workspace list. The CLI and ArtCraft use 
 - DO keep component tests in the component's `tests/` directory, mirroring its `src/` tree.
 - DO declare each dependency in the consuming workspace's `package.json`.
 - DO use `workspace:*` for local packages and import their exported subpaths, such as `@vswork/core/common/uri.js`.
-- DON'T combine Electron native modules with the Node.js installations in `build/runtimes/`.
 
 ## Build and verify
 
-Run `bun run build`, `bun run check`, or `bun run test` inside a component.
-Each build writes production modules and assets to that component's `dist/`.
-Dependencies build into their own `dist/` directories. The files use runtime
-paths so the root build can combine them in `.build/out/`. Tests and development
-launchers use the assembled tree.
+`make check`, `make test` and `make build` run both applications. Each accepts
+`bun run check`, `bun run test` and `bun run build` in its own directory.
+Production builds write `api/dist/` and `web/dist/`.
 
-| Workspace | Additional commands |
-| --- | --- |
-| `desktop`, `web`, `server` | `bun run dev`, `bun run bundle`, `bun run package` |
-| `server` | `bun run bundle:web`, `bun run package:web` |
-| `editor` | `bun run package` builds Monaco |
-| `extensions` | `bun run dev` watches extensions; `bun run build:web` builds browser extensions |
-| `cli` | `bun run dev` watches the Rust sources |
-
-At the root, `bun run build` updates changed outputs. Use `--force` to
-rebuild all workspaces and extensions.
-`bun run compile` includes type checks. `bun run test` runs build tooling
-and Node tests. `bun run test:build` runs only build tooling tests.
-`bun run test:all` also runs Electron and integration tests.
-`bun run package` packages the current desktop platform.
-
-- DO run `bun run transpile-client` once before running workspace `test:electron` suites.
 - DON'T add full application assembly to isolated Node tests.
 
 - DON'T edit generated `dist/` or `.build/` trees.

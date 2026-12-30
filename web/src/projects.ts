@@ -32,7 +32,7 @@ const choices = document.querySelector<HTMLElement>('#choices')!;
 const folder = document.querySelector<HTMLButtonElement>('#folder')!;
 const remote = document.querySelector<HTMLButtonElement>('#remote')!;
 
-function tile(name: string, action: () => Promise<void>, state: string, handle?: FileSystemDirectoryHandle) {
+function tile(name: string, action: () => Promise<void>, state: string) {
     const button = document.createElement('button');
     const icon = document.createElement('i');
     icon.setAttribute('aria-hidden', 'true');
@@ -45,7 +45,6 @@ function tile(name: string, action: () => Promise<void>, state: string, handle?:
     }
     button.onclick = () => run(action);
     choices.insertBefore(button, folder);
-    if (handle) localTiles.set(handle, button);
     return button;
 }
 
@@ -55,22 +54,22 @@ async function openFolder(handle: FileSystemDirectoryHandle | File[]) {
         if (handle.length > 10000 || handle.reduce((total, file) => total + file.size, 0) > 128 * 1024 * 1024) {
             throw new Error('For folders over 128 MiB or 10,000 files, connect to a workspace server.');
         }
-    } else if ((await handle.requestPermission({ mode: 'readwrite' })) !== 'granted') {
+        const snapshot = crypto.randomUUID();
+        return launch(snapshot, { snapshot, name: handle[0].webkitRelativePath.split('/')[0], handle });
+    }
+    if ((await handle.requestPermission({ mode: 'readwrite' })) !== 'granted') {
         throw new Error('Allow folder access to open this project.');
     }
-    const name = Array.isArray(handle) ? handle[0].webkitRelativePath.split('/')[0] : handle.name;
-    for (const entry of sessions.values()) {
-        if (
-            'handle' in entry.project &&
-            !Array.isArray(handle) &&
-            !Array.isArray(entry.project.handle) &&
-            (await handle.isSameEntry(entry.project.handle))
-        ) {
-            activate(entry.frame);
-            return;
-        }
+    await foldersLoaded;
+    for (const [path, entry] of localFolders) {
+        if (!(await handle.isSameEntry(entry.handle))) continue;
+        const frame = sessions.get(path);
+        if (frame) return activate(frame);
+        return launch(path, { handle, path });
     }
-    await launch(crypto.randomUUID(), { name, handle });
+    let path = `/${handle.name}`;
+    for (let i = 1; localFolders.has(path); i++) path = `/${handle.name}-${i}`;
+    await launch(path, { handle, path });
 }
 
 if (typeof window.showDirectoryPicker === 'function') {
@@ -93,26 +92,36 @@ async function recentFolders() {
         !(await indexedDB.databases()).some((db) => db.name === 'vscode-web-db')
     )
         return;
-    const request = indexedDB.open('vscode-web-db');
-    request.onsuccess = () => {
-        const db = request.result;
-        const store = 'vscode-filehandles-store';
-        if (db.objectStoreNames.contains(store)) {
-            const handles = db.transaction(store).objectStore(store).getAll();
-            handles.onsuccess = () => {
-                for (const handle of handles.result as unknown[]) {
-                    if (handle instanceof FileSystemDirectoryHandle) {
-                        tile(handle.name, () => openFolder(handle), 'Local', handle);
+    await new Promise<void>((resolve, reject) => {
+        const request = indexedDB.open('vscode-web-db');
+        request.onerror = () => reject(request.error);
+        request.onsuccess = () => {
+            const db = request.result;
+            const store = 'vscode-filehandles-store';
+            if (db.objectStoreNames.contains(store)) {
+                const cursor = db.transaction(store).objectStore(store).openCursor();
+                cursor.onerror = () => reject(cursor.error);
+                cursor.onsuccess = () => {
+                    const item = cursor.result;
+                    if (!item) return resolve();
+                    if (typeof item.key === 'string' && item.value instanceof FileSystemDirectoryHandle) {
+                        rememberFolder(item.key, item.value);
                     }
-                }
-            };
-        }
-        db.close();
-    };
+                    item.continue();
+                };
+            } else resolve();
+            db.close();
+        };
+    });
 }
 
-const sessions = new Map<string, { project: Project; frame: WorkspaceFrame }>();
-const localTiles = new Map<FileSystemDirectoryHandle, HTMLButtonElement>();
+function rememberFolder(path: string, handle: FileSystemDirectoryHandle) {
+    const button = tile(path.slice(1), () => openFolder(handle), 'Local');
+    localFolders.set(path, { handle, button });
+}
+
+const sessions = new Map<string, WorkspaceFrame>();
+const localFolders = new Map<string, { handle: FileSystemDirectoryHandle; button: HTMLButtonElement }>();
 const remoteTiles = new Map<string, HTMLButtonElement>();
 const launcher = document.createElement('iframe');
 launcher.id = 'projects-window';
@@ -185,12 +194,12 @@ try {
 } catch {
     // Ignore unavailable or corrupt browser storage.
 }
-void recentFolders().catch(() => {});
+const foldersLoaded = recentFolders().catch(() => {});
 
 async function launch(key: string, project: Project) {
     status.textContent = 'Opening…';
     const frame: WorkspaceFrame = document.createElement('iframe');
-    const name = 'origin' in project ? project.workspace.name : project.name;
+    const name = 'origin' in project ? project.workspace.name : 'path' in project ? project.path.slice(1) : project.name;
     const host = 'origin' in project ? new URL(project.origin).host : 'Local';
     frame.title = `${name} (${host})`;
     frame.hidden = true;
@@ -207,7 +216,7 @@ async function launch(key: string, project: Project) {
         frame.remove();
         button?.remove();
         if ('origin' in project) recent(key);
-        else if (!Array.isArray(project.handle)) localTiles.get(project.handle)?.removeAttribute('hidden');
+        else if ('path' in project) localFolders.get(key)?.button.removeAttribute('hidden');
     };
     let online = true;
     const state = () => `${host} · ${online ? 'Connected' : 'Offline'}`;
@@ -215,6 +224,7 @@ async function launch(key: string, project: Project) {
         await new Promise<void>((resolve, reject) => {
             const timer = setTimeout(() => reject(new Error('Workspace startup timed out.')), 30000);
             frame.boot = (start) => {
+                delete frame.boot;
                 start({
                     project,
                     projects: showProjects,
@@ -233,15 +243,15 @@ async function launch(key: string, project: Project) {
         frame.remove();
         throw error;
     }
-    sessions.set(key, { frame, project });
+    sessions.set(key, frame);
     button = tile(name, async () => activate(frame), 'origin' in project ? state() : host);
     if ('origin' in project) {
         remoteTiles.get(key)?.closest('.recent')?.remove();
         remoteTiles.set(key, button);
         remember();
-    } else if (!Array.isArray(project.handle)) {
-        const previous = localTiles.get(project.handle);
-        if (previous) previous.hidden = true;
+    } else if ('path' in project) {
+        if (!localFolders.has(key)) rememberFolder(key, project.handle);
+        localFolders.get(key)!.button.hidden = true;
     }
     showConnection();
     activate(frame);
@@ -254,7 +264,7 @@ form.onsubmit = (event) => {
         const existing = sessions.get(origin);
         if (existing) {
             showConnection();
-            activate(existing.frame);
+            activate(existing);
             return;
         }
         const secret = token.value;

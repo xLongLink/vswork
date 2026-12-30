@@ -1,9 +1,11 @@
 import { realpathSync, statSync } from 'node:fs';
 import { basename } from 'node:path';
 
+import Ajv from 'ajv';
 import type { ServerWebSocket } from 'bun';
 
-import type { Operation, Workspace } from './protocol';
+import type { Credentials, Operation, TerminalInput, Workspace } from './protocol';
+import protocol from '../protocol.json';
 import { createWorkspace } from './workspace';
 
 type Client = ServerWebSocket<{ pending?: boolean; deadline?: Timer; terminal: boolean; shell?: Bun.Subprocess }>;
@@ -63,83 +65,26 @@ function attach(client: Client, command?: string[]) {
     }
 }
 
+const ajv = new Ajv();
+const credentials = ajv.compile<Credentials>(protocol.properties.credentials);
+const terminalInput = ajv.compile<TerminalInput>(protocol.properties.terminal);
+const request = ajv.compile<Operation>(protocol.properties.request);
+
 function operation(value: unknown): value is Operation {
-    if (
-        !value ||
-        typeof value !== 'object' ||
-        !('path' in value) ||
-        typeof value.path !== 'string' ||
-        !('op' in value)
-    ) {
-        return false;
-    }
+    if (!request(value)) return false;
     switch (value.op) {
         case 'importSpreadsheet':
             return !!gridcraft;
         case 'git':
-            return (
-                terminals &&
-                'action' in value &&
-                typeof value.action === 'string' &&
-                [
-                    'diff',
-                    'staged',
-                    'history',
-                    'blame',
-                    'branches',
-                    'create',
-                    'switch',
-                    'deleteBranch',
-                    'commit',
-                    'discard',
-                    'fetch',
-                    'pull',
-                    'push',
-                    'merge',
-                    'ours',
-                    'theirs'
-                ].includes(value.action) &&
-                (!('value' in value) ||
-                    (typeof value.value === 'string' && value.value.length <= 16384 && !value.value.includes('\0')))
-            );
+            return terminals && (!value.value || (value.value.length <= 16384 && !value.value.includes('\0')));
         case 'status':
         case 'stage':
         case 'unstage':
             return terminals;
         case 'search':
-            return (
-                (!('pattern' in value) || (typeof value.pattern === 'string' && value.pattern.length < 8192)) &&
-                Object.entries(value).every(
-                    ([key, v]) =>
-                        ['op', 'path', 'pattern'].includes(key) ||
-                        (['regex', 'sensitive', 'word', 'ignore'].includes(key) && typeof v === 'boolean')
-                )
-            );
-        case 'list':
-        case 'read':
-        case 'stat':
-        case 'bytes':
-        case 'mkdir':
-        case 'delete':
-            return true;
-        case 'rename':
-            return 'to' in value && typeof value.to === 'string';
-        case 'write':
-            return (
-                'data' in value &&
-                typeof value.data === 'string' &&
-                'revision' in value &&
-                (value.revision === null || typeof value.revision === 'string')
-            );
-        case 'save':
-            return (
-                'text' in value &&
-                typeof value.text === 'string' &&
-                'revision' in value &&
-                typeof value.revision === 'string'
-            );
+            return !value.pattern || value.pattern.length < 8192;
         default:
-            return false;
+            return true;
     }
 }
 
@@ -192,44 +137,23 @@ const server = Bun.serve<Client['data']>({
                 const value: unknown = JSON.parse(raw.toString());
                 if (!clients.has(client)) {
                     if (
-                        value &&
-                        typeof value === 'object' &&
-                        'token' in value &&
+                        credentials(value) &&
                         value.token === token &&
-                        'workspace' in value &&
-                        value.workspace === name
+                        value.workspace === name &&
+                        (client.data.terminal || !value.command)
                     ) {
-                        let command: string[] | undefined;
-                        if ('command' in value) {
-                            if (
-                                !client.data.terminal ||
-                                !Array.isArray(value.command) ||
-                                !value.command.length ||
-                                !value.command.every((arg) => typeof arg === 'string')
-                            ) {
-                                client.close(1008);
-                                return;
-                            }
-                            command = value.command;
-                        }
                         clearTimeout(client.data.deadline);
-                        attach(client, command);
+                        attach(client, value.command);
                         return;
                     }
                 } else if (client.data.terminal) {
                     const terminal = client.data.shell?.terminal;
-                    if (terminal && value && typeof value === 'object') {
-                        if ('input' in value && typeof value.input === 'string') {
+                    if (terminal && terminalInput(value)) {
+                        if ('input' in value) {
                             terminal.write(value.input);
                             return;
                         }
                         if (
-                            'columns' in value &&
-                            'rows' in value &&
-                            typeof value.columns === 'number' &&
-                            typeof value.rows === 'number' &&
-                            Number.isInteger(value.columns) &&
-                            Number.isInteger(value.rows) &&
                             value.columns > 0 &&
                             value.rows > 0 &&
                             value.columns <= 1000 &&

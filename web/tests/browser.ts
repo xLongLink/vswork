@@ -9,6 +9,23 @@ try {
     const server = serve(Number(Bun.env.WEB_TEST_PORT ?? 5173));
     try {
         const page = await browser.newPage({ colorScheme: 'dark' });
+        await page.addInitScript(() => {
+            window.showDirectoryPicker = async () => {
+                const root = await navigator.storage.getDirectory();
+                const parent = await root.getDirectoryHandle(sessionStorage.getItem('fixture')!, { create: true });
+                const folder = await parent.getDirectoryHandle('local', { create: true });
+                await folder.getFileHandle(`${parent.name}.txt`, { create: true });
+                return folder;
+            };
+            window.WebSocket = class extends WebSocket {
+                constructor(url: string | URL, protocols?: string | string[]) {
+                    super(url, protocols);
+                    if (this.url.endsWith('/v1/workspace')) {
+                        window.addEventListener('testDisconnect', () => this.close(), { once: true });
+                    }
+                }
+            };
+        });
         await page.goto(server.url.href);
         const launcher = page.frameLocator('#projects-window');
         await launcher.locator('.part.titlebar .menubar').getByRole('menuitem').first().click();
@@ -87,6 +104,31 @@ try {
         await second.getByRole('button', { name: 'Switch Project' }).click();
         await launcher.getByRole('button', { name: /8787.*Connected/ }).click();
         await draft.first().waitFor();
+        await first.locator('body').evaluate(() => window.dispatchEvent(new Event('testDisconnect')));
+        const reconnect = first.getByRole('button', { name: 'Reconnect', exact: true });
+        await reconnect.waitFor();
+        const fixture = Bun.env.VSWORK_BROWSER_FIXTURE;
+        if (fixture) await Bun.write(`${fixture}/offline.txt`, 'created offline');
+        await reconnect.click();
+        if (fixture) await first.getByRole('treeitem', { name: 'offline.txt' }).waitFor();
+        await draft.first().waitFor();
+        await first.getByRole('button', { name: 'Switch Project' }).click();
+        for (const [parent, title] of [['one', 'local'], ['two', 'local-1'], ['one', 'local']]) {
+            await page.evaluate((name) => sessionStorage.setItem('fixture', name), parent);
+            await launcher.getByRole('button', { name: 'Open Folder' }).click();
+            const local = page.frameLocator(`iframe[title="${title} (Local)"]`);
+            await local.getByRole('treeitem', { name: `${parent}.txt` }).waitFor();
+            await local.getByRole('button', { name: 'Switch Project' }).click();
+        }
+        if ((await page.locator('iframe[title$="(Local)"]').count()) !== 2) throw new Error('Duplicate local session.');
+        await launcher.getByRole('button', { name: /8788.*Connected/ }).click();
+        await page.keyboard.press('F1');
+        await page.keyboard.type('VSWork: Disconnect');
+        await second.locator('.quick-input-list .monaco-list-row').filter({ hasText: 'Disconnect' }).first().waitFor();
+        page.once('dialog', (dialog) => dialog.accept());
+        await page.keyboard.press('Enter');
+        await launcher.getByRole('button', { name: /8788.*Sign in/ }).waitFor();
+        if (await page.locator('iframe[title*="8788"]').count()) throw new Error('Disconnected session was retained.');
         if (await page.evaluate((secret) => JSON.stringify(localStorage).includes(secret), token)) {
             throw new Error('The launcher persisted credentials.');
         }

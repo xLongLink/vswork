@@ -4,7 +4,8 @@ import type { Workspace } from './protocol';
 import { workspaceTerminal } from './terminal';
 
 export type Project =
-    | { name: string; handle: FileSystemDirectoryHandle | File[] }
+    | { handle: FileSystemDirectoryHandle; path: string }
+    | { name: string; handle: File[]; snapshot: string }
     | { origin: string; secret: string; workspace: Workspace };
 export interface Session {
     project: Project;
@@ -50,10 +51,13 @@ export async function open(session: Session) {
         const { handle } = project;
         const uri = engine.URI.from({
             scheme: Array.isArray(handle) ? 'snapshot' : 'file',
-            authority: '',
-            path: '/' + project.name
+            authority: 'snapshot' in project ? project.snapshot : '',
+            path: 'path' in project ? project.path : '/' + project.name
         });
-        start(engine, uri, session, { localFolder: handle });
+        start(engine, uri, session, {
+            localFolder: handle,
+            commands: [{ id: 'vswork.closeProject', label: 'VSWork: Close Project', handler: session.close }]
+        });
         return;
     }
     const { origin, secret, workspace } = project;
@@ -62,7 +66,7 @@ export async function open(session: Session) {
     let active: Connection | undefined;
     const authority = new URL(origin).host;
     const folderUri = engine.URI.from({ scheme: 'vswork', authority, path: '/' + name });
-    const { provider, onChange } = workspaceFiles(engine, folderUri, () => {
+    const { provider, onChange, refresh } = workspaceFiles(engine, folderUri, () => {
         if (!active) {
             throw new Error('Workspace disconnected.');
         }
@@ -71,6 +75,13 @@ export async function open(session: Session) {
 
     let connecting: Promise<void> | undefined;
     let lastRetry = 0;
+    let opened = false;
+    let closed = false;
+    window.addEventListener('pagehide', (event) => {
+        if (event.persisted) return;
+        closed = true;
+        active?.close();
+    });
     function reconnect() {
         if (active) {
             return Promise.resolve();
@@ -83,7 +94,7 @@ export async function open(session: Session) {
 
     async function connect() {
         const socket = new Connection(origin, (event) => {
-            if (active === socket) {
+            if (!closed && active === socket) {
                 active = undefined;
                 session.connected(false);
                 const message = `Workspace disconnected (${event.code}). ${event.reason}`;
@@ -96,12 +107,22 @@ export async function open(session: Session) {
             }
         });
         try {
+            const missed = new Map<string, boolean>();
+            socket.onChange = (path, deleted) => missed.set(path, deleted);
             const initial = await socket.send(credentials);
             if (!('entries' in initial)) {
                 throw new Error('Invalid workspace response.');
             }
-            socket.onChange = onChange;
+            const publish = opened && !closed ? await refresh(socket, initial.entries) : undefined;
+            if (closed) {
+                socket.close();
+                return;
+            }
             active = socket;
+            socket.onChange = onChange;
+            publish?.();
+            for (const [path, deleted] of missed) onChange(path, deleted);
+            opened = true;
             session.connected(true);
         } catch (error) {
             socket.close();
@@ -110,17 +131,17 @@ export async function open(session: Session) {
     }
 
     async function offerReconnect(message: string) {
-        const choice = await engine.window.showInformationMessage(message, 'Reconnect');
-        if (choice) {
+        while (!closed && !active && (await engine.window.showInformationMessage(message, 'Reconnect'))) {
             try {
                 await reconnect();
             } catch {
-                void offerReconnect('Unable to reconnect.');
+                message = 'Unable to reconnect.';
             }
         }
     }
 
     await reconnect();
+    if (closed) return;
     start(engine, folderUri, session, {
         workspaceFileSystem: provider,
         importSpreadsheet: workspace.gridcraft ? provider.importSpreadsheet : undefined,
@@ -143,7 +164,7 @@ export async function open(session: Session) {
                   ]
                 : []),
             { id: 'vswork.disconnect', label: 'VSWork: Disconnect', handler: session.close },
-            { id: 'vswork.reconnect', label: 'VSWork: Reconnect', handler: () => (active ? undefined : reconnect()) },
+            { id: 'vswork.reconnect', label: 'VSWork: Reconnect', handler: reconnect },
             {
                 id: 'vswork.connect',
                 label: 'VSWork: Connect in New Window',
@@ -160,7 +181,6 @@ function start(engine: Engine, folderUri: Resource, session: Session, options: o
         workspaceProvider: { workspace: { folderUri }, trusted: false, open: () => Promise.resolve(false) },
         configurationDefaults,
         showProjects: session.projects,
-        commands: [{ id: 'vswork.closeProject', label: 'VSWork: Close Project', handler: session.close }],
         ...options
     });
 }

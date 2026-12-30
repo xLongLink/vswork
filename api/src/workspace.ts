@@ -14,7 +14,7 @@ import {
     watch,
     writeFileSync
 } from 'node:fs';
-import { dirname, join } from 'node:path';
+import { dirname, join, relative, sep } from 'node:path';
 
 import { importSpreadsheet } from './artcraft';
 import { git } from './git';
@@ -32,13 +32,13 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
         }
         try {
             const watcher = watch(folder, (_, name) => {
-                if (!name || name.startsWith('.vswork-')) {
+                if (watchers.get(folder) !== watcher || !name || name.startsWith('.vswork-')) {
                     return;
                 }
-                const relative = path ? `${path}/${name}` : name;
+                const changed = path ? `${path}/${name}` : name;
                 try {
                     const info = lstatSync(join(folder, name), { throwIfNoEntry: false });
-                    notify({ changed: relative, deleted: !info });
+                    notify({ changed, deleted: !info });
                 } catch {
                     // A watched directory may have been moved or unmounted.
                     remove();
@@ -46,7 +46,7 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
             });
             const remove = () => {
                 watcher.close();
-                watchers.delete(folder);
+                if (watchers.get(folder) === watcher) watchers.delete(folder);
             };
             watcher.on('error', remove);
             watchers.set(folder, watcher);
@@ -132,8 +132,8 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
             return { directory: stat.isDirectory(), mtime: stat.mtimeMs, ctime: stat.ctimeMs, size: stat.size };
         }
         if (op === 'delete' || op === 'rename') {
-            if (op === 'rename') {
-                const to = resolvePath(request.to);
+            const to = op === 'rename' ? resolvePath(request.to) : undefined;
+            if (to) {
                 if (lstatSync(to, { throwIfNoEntry: false })) {
                     return { error: 'Destination exists.', code: 'EEXIST' };
                 }
@@ -143,8 +143,17 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
             } else {
                 unlinkSync(target);
             }
-            watchers.get(target)?.close();
-            watchers.delete(target);
+            if (stat.isDirectory()) {
+                for (const [folder, watcher] of [...watchers]) {
+                    if (folder !== target && !folder.startsWith(target + sep)) continue;
+                    watcher.close();
+                    watchers.delete(folder);
+                    if (to) {
+                        const moved = join(to, relative(target, folder));
+                        observe(moved, relative(root, moved).split(sep).join('/'));
+                    }
+                }
+            }
             return { ok: true };
         }
         const binary = op === 'bytes' || op === 'importSpreadsheet';
