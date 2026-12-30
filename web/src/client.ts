@@ -123,6 +123,7 @@ async function open(origin: string, secret: string, workspace: Workspace) {
     document.body.replaceChildren();
     engine.create(document.body, {
         workspaceFileSystem: provider,
+        importSpreadsheet: workspace.gridcraft ? provider.importSpreadsheet : undefined,
         workspaceTerminal: workspace.terminal ? workspaceTerminal.bind(null, engine, origin, credentials) : undefined,
         workspaceProvider: { workspace: { folderUri }, trusted: false, open: () => Promise.resolve(false) },
         configurationDefaults: {

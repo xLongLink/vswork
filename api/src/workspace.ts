@@ -16,6 +16,7 @@ import {
 } from 'node:fs';
 import { dirname, join } from 'node:path';
 
+import { importSpreadsheet } from './artcraft';
 import type { GitChange, Operation, Reply } from './protocol';
 import { search } from './search';
 
@@ -180,12 +181,15 @@ function execute(request: Operation): Reply | Promise<Reply> {
         watchers.delete(target);
         return { ok: true };
     }
-    const binary = op === 'bytes';
+    const binary = op === 'bytes' || op === 'importSpreadsheet';
     if (!stat.isFile() || stat.size > (binary ? binaryLimit : textLimit)) {
         return { error: 'File exceeds the size limit or is not a regular file.', code: 'EFBIG' };
     }
     const bytes = readFileSync(target);
     const revision = Bun.SHA256.hash(bytes, 'hex');
+    if (op === 'importSpreadsheet') {
+        return importSpreadsheet(path, bytes, revision, binaryLimit);
+    }
     if (op === 'bytes') {
         return { data: bytes.toString('base64'), revision };
     }

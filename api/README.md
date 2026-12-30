@@ -20,7 +20,10 @@ Pass one or more trusted directories with distinct base names. Install `rg` (rip
 | `IDLE_MS` | Override the idle interval in milliseconds. |
 | `PORT` | Override the listening port. |
 | `WEB_ORIGIN` | Allow this browser origin (default `http://127.0.0.1:5173`). |
-| `VSWORK_TERMINAL=1` | Enable interactive terminals, Git and process execution on Linux and macOS. Disabled by default. |
+| `VSWORK_TERMINAL=1` | Enable interactive terminals, Git and process execution on Linux. Disabled by default. |
+| `VSWORK_GRIDCRAFT` | Absolute path to a trusted Linux `gridcraft-cli` (tested with 0.20.0). Enables server-side spreadsheet import. |
+
+The workspace worker runs GridCraft on a private temporary copy of CSV, TSV, XLS, XLSB, XLSM, ODS or SLK files and returns XLSX bytes. The original stays unchanged; use Save As to keep edits. The converter runs as the API user with a 10-second timeout. The temporary directory is not a security sandbox. Only enable it for trusted files. Without this setting the browser handles imports.
 
 Each active folder has one worker shared by its clients. Reopening a stopped workspace starts a new worker. Use SIGTERM or SIGINT to stop the API and its workers. A persistent server can be run by a user service manager.
 

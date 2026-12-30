@@ -249,6 +249,8 @@ export interface IWorkbenchConstructionOptions {
     readonly workspaceProvider?: IWorkspaceProvider;
     readonly workspaceTerminal?: (config: IShellLaunchConfig) => IEmbedderTerminalPty;
 
+    readonly importSpreadsheet?: (resource: URI) => Promise<Uint8Array>;
+
     /** Host-supplied storage for an API-backed workspace. */
     readonly workspaceFileSystem?: IFileSystemProvider & {
         git(

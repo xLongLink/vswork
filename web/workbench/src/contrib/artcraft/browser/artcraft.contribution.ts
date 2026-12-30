@@ -37,6 +37,7 @@ import {
     RegisteredEditorPriority
 } from '../../../services/editor/common/editorResolverService.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
+import { IBrowserWorkbenchEnvironmentService } from '../../../services/environment/browser/environmentService.js';
 import { IWorkingCopySaveEvent, WorkingCopyCapabilities } from '../../../services/workingCopy/common/workingCopy.js';
 import { IWorkingCopyBackupService } from '../../../services/workingCopy/common/workingCopyBackup.js';
 import { IWorkingCopyService } from '../../../services/workingCopy/common/workingCopyService.js';
@@ -83,6 +84,7 @@ class CraftInput extends EditorInput {
         readonly app: AppId,
         override readonly resource: URI,
         @IFileService private readonly files: IFileService,
+        @IBrowserWorkbenchEnvironmentService private readonly environment: IBrowserWorkbenchEnvironmentService,
         @IFileDialogService private readonly dialogs: IFileDialogService,
         @IWorkingCopyBackupService
         private readonly backups: IWorkingCopyBackupService,
@@ -153,7 +155,17 @@ class CraftInput extends EditorInput {
         const file = await this.files.readFile(this.resource);
         const backup = restore && (await this.backups.resolve({ resource: this.resource, typeId: this.editorId }));
         let data = backup ? await streamToBuffer(backup.value) : file.value;
-        const name = backup ? this.suggestedName() : this.getName();
+        const convert = this.environment.options?.importSpreadsheet;
+        const importing =
+            !backup &&
+            this.resource.scheme === 'vswork' &&
+            this.app === 'gridcraft' &&
+            !writable(this.app, this.getName()) &&
+            convert;
+        if (importing) {
+            data = VSBuffer.wrap(await importing(this.resource));
+        }
+        const name = backup || importing ? this.suggestedName() : this.getName();
         if (
             !data.byteLength &&
             this.app !== 'lightcraft' &&
