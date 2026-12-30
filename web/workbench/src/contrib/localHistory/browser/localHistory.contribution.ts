@@ -4,12 +4,19 @@
  *--------------------------------------------------------------------------------------------*/
 
 import './localHistoryCommands.js';
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { LocalHistoryTimeline } from './localHistoryTimeline.js';
+import { Disposable } from '@vswork/core/common/lifecycle.js';
+import { IFileService } from '@vswork/platform/files/common/files.js';
 
-// Register Local History Timeline
-registerWorkbenchContribution2(
-    LocalHistoryTimeline.ID,
-    LocalHistoryTimeline,
-    WorkbenchPhase.BlockRestore /* registrations only */
-);
+import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
+import { LocalHistoryFileSystemProvider } from './localHistoryFileSystemProvider.js';
+
+class LocalHistoryContribution extends Disposable {
+    constructor(@IFileService files: IFileService) {
+        super();
+        this._register(
+            files.registerProvider(LocalHistoryFileSystemProvider.SCHEMA, new LocalHistoryFileSystemProvider(files))
+        );
+    }
+}
+
+registerWorkbenchContribution2('workbench.contrib.localHistory', LocalHistoryContribution, WorkbenchPhase.BlockRestore);

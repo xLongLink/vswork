@@ -10,15 +10,12 @@ import { URI } from '@vswork/core/common/uri.js';
 import { localize, localize2 } from '@vswork/core/nls.js';
 import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
 import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
-import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { KeybindingWeight } from '@vswork/platform/keybinding/common/keybindingsRegistry.js';
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import product from '@vswork/platform/product/common/product.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { ITelemetryService } from '@vswork/platform/telemetry/common/telemetry.js';
-
-import { IsSessionsWindowContext } from '../../common/contextkeys.js';
 
 class KeybindingsReferenceAction extends Action2 {
     static readonly ID = 'workbench.action.keybindingsReference';
@@ -305,27 +302,6 @@ class OpenPrivacyStatementUrlAction extends Action2 {
     }
 }
 
-class GetStartedWithAccessibilityFeatures extends Action2 {
-    static readonly ID = 'workbench.action.getStartedWithAccessibilityFeatures';
-
-    constructor() {
-        super({
-            id: GetStartedWithAccessibilityFeatures.ID,
-            title: localize2('getStartedWithAccessibilityFeatures', 'Get Started with Accessibility Features'),
-            category: Categories.Help,
-            f1: true,
-            precondition: IsSessionsWindowContext.negate(),
-            menu: { id: MenuId.MenubarHelpMenu, group: '1_welcome', order: 6, when: IsSessionsWindowContext.negate() }
-        });
-    }
-    run(accessor: ServicesAccessor): void {
-        const commandService = accessor.get(ICommandService);
-        commandService
-            .executeCommand('workbench.action.openWalkthrough', 'SetupAccessibility')
-            ?.catch(onUnexpectedError);
-    }
-}
-
 // --- Actions Registration
 
 if (KeybindingsReferenceAction.AVAILABLE) {
@@ -363,5 +339,3 @@ if (OpenLicenseUrlAction.AVAILABLE) {
 if (OpenPrivacyStatementUrlAction.AVAILABLE) {
     registerAction2(OpenPrivacyStatementUrlAction);
 }
-
-registerAction2(GetStartedWithAccessibilityFeatures);

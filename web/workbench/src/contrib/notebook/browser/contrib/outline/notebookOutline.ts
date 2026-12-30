@@ -12,7 +12,6 @@ import { IDataSource, ITreeNode, ITreeRenderer } from '@vswork/core/browser/ui/t
 import { IAction } from '@vswork/core/common/actions.js';
 import { Delayer, disposableTimeout } from '@vswork/core/common/async.js';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
-import { Codicon } from '@vswork/core/common/codicons.js';
 import { safeIntl } from '@vswork/core/common/date.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
@@ -35,24 +34,16 @@ import {
     getActionBarActions,
     MenuEntryActionViewItem
 } from '@vswork/platform/actions/browser/menuEntryActionViewItem.js';
-import {
-    Action2,
-    IMenu,
-    IMenuService,
-    MenuId,
-    MenuItemAction,
-    MenuRegistry,
-    registerAction2
-} from '@vswork/platform/actions/common/actions.js';
+import { IMenu, IMenuService, MenuId, MenuItemAction } from '@vswork/platform/actions/common/actions.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
     Extensions as ConfigurationExtensions,
     IConfigurationRegistry
 } from '@vswork/platform/configuration/common/configurationRegistry.js';
-import { ContextKeyExpr, IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
+import { IContextKeyService, RawContextKey } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IContextMenuService } from '@vswork/platform/contextview/browser/contextView.js';
 import { IEditorOptions } from '@vswork/platform/editor/common/editor.js';
-import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IWorkbenchDataTreeOptions } from '@vswork/platform/list/browser/listService.js';
 import { MarkerSeverity } from '@vswork/platform/markers/common/markers.js';
 import { Registry } from '@vswork/platform/registry/common/platform.js';
@@ -77,9 +68,7 @@ import {
     OutlineConfigKeys,
     OutlineTarget
 } from '../../../../../services/outline/browser/outline.js';
-import { IOutlinePane } from '../../../../outline/browser/outline.js';
 import { CellKind, NotebookCellsChangeType, NotebookSetting } from '../../../common/notebookCommon.js';
-import { NOTEBOOK_IS_ACTIVE_EDITOR } from '../../../common/notebookContextKeys.js';
 import {
     INotebookExecutionStateService,
     NotebookExecutionType
@@ -1119,82 +1108,3 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
         }
     }
 });
-
-MenuRegistry.appendMenuItem(MenuId.ViewTitle, {
-    submenu: MenuId.NotebookOutlineFilter,
-    title: localize('filter', 'Filter Entries'),
-    icon: Codicon.filter,
-    group: 'navigation',
-    order: -1,
-    when: ContextKeyExpr.and(ContextKeyExpr.equals('view', IOutlinePane.Id), NOTEBOOK_IS_ACTIVE_EDITOR)
-});
-
-registerAction2(
-    class ToggleShowMarkdownHeadersOnly extends Action2 {
-        constructor() {
-            super({
-                id: 'notebook.outline.toggleShowMarkdownHeadersOnly',
-                title: localize('toggleShowMarkdownHeadersOnly', 'Markdown Headers Only'),
-                f1: false,
-                toggled: { condition: ContextKeyExpr.equals('config.notebook.outline.showMarkdownHeadersOnly', true) },
-                menu: { id: MenuId.NotebookOutlineFilter, group: '0_markdown_cells' }
-            });
-        }
-
-        run(accessor: ServicesAccessor, ..._args: unknown[]) {
-            const configurationService = accessor.get(IConfigurationService);
-            const showMarkdownHeadersOnly = configurationService.getValue<boolean>(
-                NotebookSetting.outlineShowMarkdownHeadersOnly
-            );
-            configurationService
-                .updateValue(NotebookSetting.outlineShowMarkdownHeadersOnly, !showMarkdownHeadersOnly)
-                ?.catch(onUnexpectedError);
-        }
-    }
-);
-
-registerAction2(
-    class ToggleCodeCellEntries extends Action2 {
-        constructor() {
-            super({
-                id: 'notebook.outline.toggleCodeCells',
-                title: localize('toggleCodeCells', 'Code Cells'),
-                f1: false,
-                toggled: { condition: ContextKeyExpr.equals('config.notebook.outline.showCodeCells', true) },
-                menu: { id: MenuId.NotebookOutlineFilter, order: 1, group: '1_code_cells' }
-            });
-        }
-
-        run(accessor: ServicesAccessor, ..._args: unknown[]) {
-            const configurationService = accessor.get(IConfigurationService);
-            const showCodeCells = configurationService.getValue<boolean>(NotebookSetting.outlineShowCodeCells);
-            configurationService
-                .updateValue(NotebookSetting.outlineShowCodeCells, !showCodeCells)
-                ?.catch(onUnexpectedError);
-        }
-    }
-);
-
-registerAction2(
-    class ToggleCodeCellSymbolEntries extends Action2 {
-        constructor() {
-            super({
-                id: 'notebook.outline.toggleCodeCellSymbols',
-                title: localize('toggleCodeCellSymbols', 'Code Cell Symbols'),
-                f1: false,
-                toggled: { condition: ContextKeyExpr.equals('config.notebook.outline.showCodeCellSymbols', true) },
-                menu: { id: MenuId.NotebookOutlineFilter, order: 2, group: '1_code_cells' }
-            });
-        }
-
-        run(accessor: ServicesAccessor, ..._args: unknown[]) {
-            const configurationService = accessor.get(IConfigurationService);
-            const showCodeCellSymbols = configurationService.getValue<boolean>(
-                NotebookSetting.outlineShowCodeCellSymbols
-            );
-            configurationService
-                .updateValue(NotebookSetting.outlineShowCodeCellSymbols, !showCodeCellSymbols)
-                ?.catch(onUnexpectedError);
-        }
-    }
-);

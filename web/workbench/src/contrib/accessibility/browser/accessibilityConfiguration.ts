@@ -108,7 +108,6 @@ export const AccessibilityVerbositySettingId = {
     ReplEditor: 'accessibility.verbosity.replEditor',
     Comments: 'accessibility.verbosity.comments',
     DiffEditorActive: 'accessibility.verbosity.diffEditorActive',
-    Walkthrough: 'accessibility.verbosity.walkthrough',
     ChatLevelUp: 'accessibility.verbosity.chatLevelUp',
     ReleaseNotes: 'accessibility.verbosity.releaseNotes',
     SourceControl: 'accessibility.verbosity.sourceControl',
@@ -307,13 +306,6 @@ const configuration: IConfigurationNode = {
             description: localize(
                 'verbosity.diffEditorActive',
                 'Indicate when a diff editor becomes the active editor.'
-            ),
-            ...baseVerbosityProperty
-        },
-        [AccessibilityVerbositySettingId.Walkthrough]: {
-            description: localize(
-                'verbosity.walkthrough',
-                'Provide information about how to open the walkthrough in an Accessible View.'
             ),
             ...baseVerbosityProperty
         },

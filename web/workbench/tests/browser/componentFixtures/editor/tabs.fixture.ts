@@ -78,7 +78,6 @@ import {
 import '../../../../src/contrib/modernUI/browser/media/tabs.css';
 import '../../../../src/contrib/modernUI/browser/media/editorBorder.css';
 import '../../../../src/contrib/modernUI/browser/connectedEditorTabs.js';
-import '../../../../src/contrib/welcomeGettingStarted/browser/media/gettingStarted.css';
 
 // ============================================================================
 // Fixture editor input
@@ -963,12 +962,7 @@ function createLayoutFixtures() {
                     { resource: file('/project/app.cake'), pinned: true },
                     { resource: file('/project/.gitignore'), pinned: true },
                     { resource: file('/project/.npmignore'), pinned: true },
-                    { resource: file('/project/unknown'), pinned: true },
-                    {
-                        resource: URI.from({ scheme: Schemas.walkThrough, authority: 'vscode_getting_started_page' }),
-                        name: 'Welcome',
-                        pinned: true
-                    }
+                    { resource: file('/project/unknown'), pinned: true }
                 ],
                 width: 1170
             }),
@@ -976,25 +970,7 @@ function createLayoutFixtures() {
                 'CSS and JavaScript use their recognizable project marks, while Less uses its compact brace icon in Less navy.',
                 'Neutral icon shapes follow the tab foreground, while the CSV, PDF and Cake icons retain their brand colors.',
                 'The Git and npm ignore slashes follow the tab foreground without recoloring their logos.',
-                'White details in neutral shapes remain readable as transparent cutouts in both themes.',
-                'The Welcome tab shows one product icon without an overlapping generic file icon.'
-            ]
-        }),
-        FileIconsModernWelcome: defineComponentFixture({
-            fileIconTheme: 'vscode-modern-icons',
-            render: render(true, {
-                editors: [
-                    {
-                        resource: URI.from({ scheme: Schemas.walkThrough, authority: 'vscode_getting_started_page' }),
-                        name: 'Welcome',
-                        pinned: true,
-                        active: true
-                    }
-                ],
-                width: 320
-            }),
-            expectedVisualDescriptions: [
-                'The Welcome tab displays one full-color product icon without a generic file mask or overlapping artwork.'
+                'White details in neutral shapes remain readable as transparent cutouts in both themes.'
             ]
         }),
         FileIconsNone: defineComponentFixture({

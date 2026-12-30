@@ -1043,7 +1043,6 @@ export const NotebookSetting = {
     dragAndDropEnabled: 'notebook.dragAndDropEnabled',
     cellEditorOptionsCustomizations: 'notebook.editorOptionsCustomizations',
     consolidatedRunButton: 'notebook.consolidatedRunButton',
-    openGettingStarted: 'notebook.experimental.openGettingStarted',
     globalToolbarShowLabel: 'notebook.globalToolbarShowLabel',
     markupFontSize: 'notebook.markup.fontSize',
     markdownLineHeight: 'notebook.markdown.lineHeight',

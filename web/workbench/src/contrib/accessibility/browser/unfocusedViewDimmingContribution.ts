@@ -86,10 +86,6 @@ export class UnfocusedViewDimmingContribution extends Disposable implements IWor
                         rules.add(
                             `.monaco-workbench .editor-instance:not(:focus-within) .monaco-editor-pane-placeholder { ${filterRule} }`
                         );
-                        // Welcome editor
-                        rules.add(
-                            `.monaco-workbench .editor-instance:not(:focus-within) .gettingStartedContainer { ${filterRule} }`
-                        );
                         cssTextContent = [...rules].join('\n');
                     }
                 }

@@ -163,7 +163,6 @@ export const tocData: ITOCEntry<string> = {
                 { id: 'features/output', label: localize('output', 'Output'), settings: ['output.*'] },
                 { id: 'features/comments', label: localize('comments', 'Comments'), settings: ['comments.*'] },
                 { id: 'features/remote', label: localize('remote', 'Remote'), settings: ['remote.*'] },
-                { id: 'features/timeline', label: localize('timeline', 'Timeline'), settings: ['timeline.*'] },
                 {
                     id: 'features/notebook',
                     label: localize('notebook', 'Notebook'),

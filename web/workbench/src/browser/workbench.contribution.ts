@@ -66,6 +66,16 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
     registry.registerConfiguration({
         ...workbenchConfigurationNodeBase,
         properties: {
+            'workbench.startupEditor': {
+                scope: ConfigurationScope.RESOURCE,
+                type: 'string',
+                enum: ['none', 'readme', 'newUntitledFile', 'terminal'],
+                default: 'none',
+                description: localize(
+                    'workbench.startupEditor',
+                    'Controls which editor is shown at startup, if none are restored from the previous session.'
+                )
+            },
             'workbench.externalBrowser': {
                 type: 'string',
                 markdownDescription: localize(

@@ -5,7 +5,6 @@
 
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
-import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
 import { IDisposable } from '@vswork/core/common/lifecycle.js';
 import { URI } from '@vswork/core/common/uri.js';
 import * as nls from '@vswork/core/nls.js';
@@ -70,24 +69,13 @@ export enum TunnelEditId {
 
 export interface HelpInformation {
     extensionDescription: IExtensionDescription;
-    getStarted?: string | { id: string };
+    getStarted?: string;
     documentation?: string;
     issues?: string;
     reportIssue?: string;
     remoteName?: string[] | string;
     virtualWorkspace?: string;
 }
-
-const getStartedWalkthrough: IJSONSchema = {
-    type: 'object',
-    required: ['id'],
-    properties: {
-        id: {
-            description: nls.localize('getStartedWalkthrough.id', 'The ID of a Get Started walkthrough to open.'),
-            type: 'string'
-        }
-    }
-};
 
 const remoteHelpExtPoint = ExtensionsRegistry.registerExtensionPoint<HelpInformation>({
     extensionPoint: 'remoteHelp',
@@ -98,9 +86,9 @@ const remoteHelpExtPoint = ExtensionsRegistry.registerExtensionPoint<HelpInforma
             getStarted: {
                 description: nls.localize(
                     'RemoteHelpInformationExtPoint.getStarted',
-                    "The url, or a command that returns the url, to your project's Getting Started page, or a walkthrough ID contributed by your project's extension"
+                    "The URL, or a command that returns the URL, to your project's Getting Started page."
                 ),
-                oneOf: [{ type: 'string' }, getStartedWalkthrough]
+                type: 'string'
             },
             documentation: {
                 description: nls.localize(

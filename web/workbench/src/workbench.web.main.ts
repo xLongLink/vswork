@@ -64,7 +64,6 @@ import './services/configurationResolver/browser/configurationResolverService.js
 import '@vswork/platform/extensionResourceLoader/browser/extensionResourceLoaderService.js';
 import './services/auxiliaryWindow/browser/auxiliaryWindowService.js';
 import './services/power/browser/powerService.js';
-import './services/localTranscription/browser/localTranscriptionService.js';
 
 import { AccessibilityService } from '@vswork/platform/accessibility/browser/accessibilityService.js';
 import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
@@ -153,9 +152,6 @@ import './contrib/preferences/browser/keyboardLayoutPicker.js';
 
 // Debug
 import './contrib/debug/browser/extensionHostDebugService.js';
-
-// Welcome Banner
-import './contrib/welcomeBanner/browser/welcomeBanner.contribution.js';
 
 // Webview
 import './contrib/webview/browser/webview.web.contribution.js';
