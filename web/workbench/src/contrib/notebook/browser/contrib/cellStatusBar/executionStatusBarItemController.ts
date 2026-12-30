@@ -381,28 +381,17 @@ class TimerCellStatusBarItem extends Disposable {
             for (const key in renderDuration) {
                 const rendererInfo = this._notebookService.getRendererInfo(key);
 
-                const args = encodeURIComponent(
-                    JSON.stringify({
-                        extensionId: rendererInfo?.extensionId.value ?? '',
-                        issueBody:
-                            `Auto-generated text from notebook cell performance - Please add an explanation for the performance issue, including cell content if possible.\n` +
-                            `The duration for the renderer, ${rendererInfo?.displayName ?? key}, is slower than expected.\n` +
-                            `Execution Time: ${formatCellDuration(executionDuration)}\n` +
-                            `Renderer Duration: ${formatCellDuration(renderDuration[key])}\n`
-                    })
-                );
-
                 // Show a link to create an issue if the renderer was slow compared to the execution duration, or just exceptionally slow on its own
                 const renderIssueLink =
                     (renderDuration[key] > 200 && executionDuration < 2000) || renderDuration[key] > 1000;
                 const linkText = rendererInfo?.displayName ?? key;
                 const rendererTitle = renderIssueLink
-                    ? `[${linkText}](command:workbench.action.openIssueReporter?${args})`
+                    ? `[${linkText}](command:workbench.action.openIssueReporter)`
                     : `**${linkText}**`;
                 renderTimes += `- ${rendererTitle} ${formatCellDuration(renderDuration[key])}\n`;
             }
 
-            renderTimes += `\n*${localize('notebook.cell.statusBar.timerTooltip.reportIssueFootnote', 'Use the links above to file an issue using the issue reporter.')}*\n`;
+            renderTimes += `\n*${localize('notebook.cell.statusBar.timerTooltip.reportIssueFootnote', 'Use the links above to report slow rendering on GitHub.')}*\n`;
 
             tooltip = {
                 value: localize(

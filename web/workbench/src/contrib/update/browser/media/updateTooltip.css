@@ -78,33 +78,13 @@
 	color: var(--vscode-foreground);
 }
 
-/* Button bar */
-.update-tooltip .button-bar {
-	display: flex;
-	justify-content: flex-end;
-	align-items: center;
-	gap: 8px;
-}
-
-.update-tooltip .button-bar button {
+.update-tooltip .action-button {
+	align-self: flex-end;
 	padding: 4px 12px;
 	border-radius: var(--vscode-cornerRadius-small);
 	font-size: var(--vscode-bodyFontSize-small);
 	cursor: pointer;
 	white-space: nowrap;
-}
-
-.update-tooltip .release-notes-button {
-	background-color: var(--vscode-button-secondaryBackground);
-	color: var(--vscode-button-secondaryForeground);
-	border: 1px solid var(--vscode-button-secondaryBorder, var(--vscode-button-border, transparent));
-}
-
-.update-tooltip .release-notes-button:hover {
-	background-color: var(--vscode-button-secondaryHoverBackground);
-}
-
-.update-tooltip .action-button {
 	background-color: var(--vscode-button-background);
 	color: var(--vscode-button-foreground);
 	border: 1px solid var(--vscode-button-border, transparent);

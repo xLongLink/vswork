@@ -6,26 +6,17 @@
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import '@vswork/platform/update/common/update.config.contribution.js';
 import { URI } from '@vswork/core/common/uri.js';
-import { localize, localize2 } from '@vswork/core/nls.js';
-import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/accessibleViewRegistry.js';
+import { localize2 } from '@vswork/core/nls.js';
 import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { IsWebContext } from '@vswork/platform/contextkey/common/contextkeys.js';
-import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import product from '@vswork/platform/product/common/product.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IUpdateService, StateType } from '@vswork/platform/update/common/update.js';
 
 import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { ShowCurrentReleaseNotesActionId, ShowCurrentReleaseNotesFromCurrentFileActionId } from '../common/update.js';
-import { ReleaseNotesAccessibilityHelp } from './releaseNotesAccessibilityHelp.js';
-import { WorkbenchUnattendedRestartParticipants } from './unattendedRestartParticipants.js';
-import {
-    CONTEXT_UPDATE_STATE,
-    showReleaseNotesInEditor,
-    SwitchProductQualityContribution,
-    UpdateContribution
-} from './update.js';
+import { CONTEXT_UPDATE_STATE, SwitchProductQualityContribution, UpdateContribution } from './update.js';
 import { UpdateTitleBarContribution } from './updateTitleBarEntry.js';
 
 registerWorkbenchContribution2(UpdateContribution.ID, UpdateContribution, WorkbenchPhase.AfterRestored);
@@ -35,91 +26,6 @@ registerWorkbenchContribution2(
     WorkbenchPhase.AfterRestored
 );
 registerWorkbenchContribution2(UpdateTitleBarContribution.ID, UpdateTitleBarContribution, WorkbenchPhase.AfterRestored);
-registerWorkbenchContribution2(
-    WorkbenchUnattendedRestartParticipants.ID,
-    WorkbenchUnattendedRestartParticipants,
-    WorkbenchPhase.BlockRestore
-);
-
-// Release notes
-
-AccessibleViewRegistry.register(new ReleaseNotesAccessibilityHelp());
-
-export class ShowReleaseNotesAction extends Action2 {
-    static readonly AVAILABLE = !!product.releaseNotesUrl;
-
-    constructor() {
-        super({
-            id: ShowCurrentReleaseNotesActionId,
-            title: {
-                ...localize2('showReleaseNotes', 'Show Release Notes'),
-                mnemonicTitle: localize(
-                    { key: 'mshowReleaseNotes', comment: ['&& denotes a mnemonic'] },
-                    'Show &&Release Notes'
-                )
-            },
-            category: { value: product.nameShort, original: product.nameShort },
-            f1: true,
-            menu: [{ id: MenuId.MenubarHelpMenu, group: '1_welcome', order: 5 }]
-        });
-    }
-
-    async run(accessor: ServicesAccessor, version?: string): Promise<void> {
-        const instantiationService = accessor.get(IInstantiationService);
-        const productService = accessor.get(IProductService);
-        const openerService = accessor.get(IOpenerService);
-        const targetVersion = version ?? productService.version;
-
-        try {
-            await showReleaseNotesInEditor(instantiationService, targetVersion, false);
-        } catch {
-            if (productService.releaseNotesUrl) {
-                await openerService.open(URI.parse(productService.releaseNotesUrl));
-            } else {
-                throw new Error(
-                    localize(
-                        'update.noReleaseNotesOnline',
-                        'This version of {0} does not have release notes online',
-                        productService.nameLong
-                    )
-                );
-            }
-        }
-    }
-}
-
-export class ShowCurrentReleaseNotesFromCurrentFileAction extends Action2 {
-    constructor() {
-        super({
-            id: ShowCurrentReleaseNotesFromCurrentFileActionId,
-            title: {
-                ...localize2('showReleaseNotesCurrentFile', 'Open Current File as Release Notes'),
-                mnemonicTitle: localize(
-                    { key: 'mshowReleaseNotes', comment: ['&& denotes a mnemonic'] },
-                    'Show &&Release Notes'
-                )
-            },
-            category: localize2('developerCategory', 'Developer'),
-            f1: true
-        });
-    }
-
-    async run(accessor: ServicesAccessor): Promise<void> {
-        const instantiationService = accessor.get(IInstantiationService);
-        const productService = accessor.get(IProductService);
-
-        try {
-            await showReleaseNotesInEditor(instantiationService, productService.version, true);
-        } catch {
-            throw new Error(localize('releaseNotesFromFileNone', 'Cannot open the current file as Release Notes'));
-        }
-    }
-}
-
-if (ShowReleaseNotesAction.AVAILABLE) {
-    registerAction2(ShowReleaseNotesAction);
-}
-registerAction2(ShowCurrentReleaseNotesFromCurrentFileAction);
 
 // Update
 

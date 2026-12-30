@@ -8,7 +8,6 @@ import * as assert from 'assert';
 import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { Emitter } from '@vswork/core/common/event.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
-import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { MockContextKeyService } from '@vswork/platform/tests/keybinding/common/mockKeybindingService.js';
 
 import {
@@ -22,13 +21,11 @@ import {
     ResolvedTestRunRequest,
     TestRunProfileBitset
 } from '../../../../src/contrib/testing/common/testTypes.js';
-import { UnattendedRestartService } from '../../../../src/services/lifecycle/common/unattendedRestart.js';
 import { mock, TestStorageService } from '../../../common/workbenchTestServices.js';
 
 suite('TestingContinuousRunService', () => {
     const ds = ensureNoDisposablesAreLeakedInTestSuite();
     let testService: MockTestService;
-    let unattendedRestartService: UnattendedRestartService;
     let cr: ITestingContinuousRunService;
 
     const profile1: ITestRunProfile = {
@@ -80,31 +77,13 @@ suite('TestingContinuousRunService', () => {
 
     setup(() => {
         testService = new MockTestService();
-        unattendedRestartService = new UnattendedRestartService(ds.add(new NullLogService()));
         cr = ds.add(
             new TestingContinuousRunService(
                 testService,
                 ds.add(new TestStorageService()),
                 ds.add(new MockContextKeyService()),
-                new MockProfilesService(),
-                unattendedRestartService
+                new MockProfilesService()
             )
-        );
-    });
-
-    test('blocks an unattended restart while a continuous run is on, which the restart would not turn back on', async () => {
-        const whenOff = await unattendedRestartService.canRestartUnattended();
-        cr.start([profile1], 'testId');
-        const whenOnForATest = await unattendedRestartService.canRestartUnattended();
-        cr.stop();
-
-        assert.deepStrictEqual(
-            { whenOff, whenOnForATest, afterStop: await unattendedRestartService.canRestartUnattended() },
-            {
-                whenOff: { blockers: [] },
-                whenOnForATest: { blockers: ['testing.continuousRun'] },
-                afterStop: { blockers: [] }
-            }
         );
     });
 

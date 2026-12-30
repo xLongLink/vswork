@@ -466,7 +466,6 @@ suite('ScreenshotTool', () => {
                     },
                     unchanged: await second.result,
                     open: container.querySelectorAll('.screenshot-annotation-editor').length,
-                    // Like captures, markups let the issue reporter hide its floating bar.
                     active,
                     edits: telemetry.edits
                 },
@@ -677,7 +676,7 @@ suite('ScreenshotTool', () => {
             const original = await createScreenshotToolImage(createImage(40, 30, '#00ff00'), 'image/png');
             let resolved = false;
             const edited = service
-                .edit({ original, annotationState: undefined }, ScreenshotToolSurface.IssueReporter)
+                .edit({ original, annotationState: undefined }, ScreenshotToolSurface.Chat)
                 .then((edit) => {
                     resolved = true;
                     return edit;
@@ -726,7 +725,7 @@ suite('ScreenshotTool', () => {
                     shown: { mimeType: 'image/png', matchesEdit: true },
                     resolvedBeforeClose: false,
                     edit: { annotated: true, original: true },
-                    edits: [{ surface: 'issueReporter', changed: true, annotated: true }]
+                    edits: [{ surface: 'chat', changed: true, annotated: true }]
                 }
             );
         });

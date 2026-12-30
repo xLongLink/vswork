@@ -11,12 +11,10 @@ import { AccessibleViewRegistry } from '@vswork/platform/accessibility/browser/a
 import { MenuId, MenuRegistry } from '@vswork/platform/actions/common/actions.js';
 import { ContextKeyExpr } from '@vswork/platform/contextkey/common/contextkey.js';
 
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
 import { IEditorService } from '../../../services/editor/common/editorService.js';
 import { WebviewInput } from '../../webviewPanel/browser/webviewEditorInput.js';
 import { IWebview, IWebviewService } from './webview.js';
 import { WebviewFindAccessibilityHelp } from './webviewFindAccessibilityHelp.js';
-import { WebviewUnattendedRestartParticipant } from './webviewUnattendedRestart.js';
 
 const PRIORITY = 100;
 
@@ -81,9 +79,3 @@ if (PasteAction) {
 
 // Register webview find accessibility help
 AccessibleViewRegistry.register(new WebviewFindAccessibilityHelp());
-
-registerWorkbenchContribution2(
-    WebviewUnattendedRestartParticipant.ID,
-    WebviewUnattendedRestartParticipant,
-    WorkbenchPhase.AfterRestored
-);

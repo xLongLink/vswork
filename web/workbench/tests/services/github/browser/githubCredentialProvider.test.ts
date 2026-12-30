@@ -12,7 +12,6 @@ import { Emitter } from '@vswork/core/common/event.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { mock } from '@vswork/core/tests/common/mock.js';
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
-import { COPILOT_INTEGRATION_ID } from '@vswork/platform/endpoint/common/licenseAgreement.js';
 import { GitHubAuthorizationContext, GitHubCredentialChange } from '@vswork/platform/github/common/githubTypes.js';
 
 import {
@@ -77,16 +76,7 @@ suite('Workbench GitHub credential broker', () => {
                 options: {
                     authorization: { ...authorization, accountId: 'account', authorizationServer: undefined },
                     apiBaseUri: 'https://api.github.com',
-                    graphQlUri: 'https://api.github.com/graphql',
-                    missionControl: {
-                        endpoint: {
-                            apiBaseUri: 'https://api.githubcopilot.com/agents',
-                            feedApiBaseUri: 'https://api.github.com/cmc_internal/api/agents',
-                            identityApiBaseUri: 'https://api.github.com/cmc_internal/api/agents',
-                            portsApiBaseUri: 'https://api.github.com/cmc_internal/api/agents',
-                            integrationId: COPILOT_INTEGRATION_ID
-                        }
-                    }
+                    graphQlUri: 'https://api.github.com/graphql'
                 },
                 token: 'selected-token',
                 calls: Array.from({ length: 2 }, () => ({
@@ -172,12 +162,7 @@ suite('Workbench GitHub credential broker', () => {
             assert.deepStrictEqual(
                 { options, token: await broker.getToken(options.authorization, cancellationToken()) },
                 {
-                    options: {
-                        authorization: { ...context, accountId: 'account' },
-                        apiBaseUri,
-                        graphQlUri,
-                        missionControl: undefined
-                    },
+                    options: { authorization: { ...context, accountId: 'account' }, apiBaseUri, graphQlUri },
                     token: 'selected-token'
                 }
             );

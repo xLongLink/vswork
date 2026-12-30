@@ -57,7 +57,6 @@ import { IEditorService } from '../../editor/common/editorService.js';
 import { IBrowserWorkbenchEnvironmentService } from '../../environment/browser/environmentService.js';
 import { IExtensionService } from '../../extensions/common/extensions.js';
 import { ILifecycleService } from '../../lifecycle/common/lifecycle.js';
-import { IUnattendedRestartService } from '../../lifecycle/common/unattendedRestart.js';
 import { IUserDataInitializationService } from '../../userData/browser/userDataInit.js';
 import { IViewsService } from '../../views/common/viewsService.js';
 import {
@@ -197,18 +196,10 @@ export class UserDataSyncWorkbenchService extends Disposable implements IUserDat
         @IFileService private readonly fileService: IFileService,
         @IFileDialogService private readonly fileDialogService: IFileDialogService,
         @IUserDataSyncMachinesService
-        private readonly userDataSyncMachinesService: IUserDataSyncMachinesService,
-        @IUnattendedRestartService
-        unattendedRestartService: IUnattendedRestartService
+        private readonly userDataSyncMachinesService: IUserDataSyncMachinesService
     ) {
         super();
 
-        // Shutting down while Settings Sync is turned on asks whether to cancel it
-        this._register(
-            unattendedRestartService.registerParticipant({
-                check: () => (this.turnOnSyncCancellationToken ? 'settingsSync.turningOn' : undefined)
-            })
-        );
         this.syncEnablementContext = CONTEXT_SYNC_ENABLEMENT.bindTo(contextKeyService);
         this.syncStatusContext = CONTEXT_SYNC_STATE.bindTo(contextKeyService);
         this.accountStatusContext = CONTEXT_ACCOUNT_STATE.bindTo(contextKeyService);

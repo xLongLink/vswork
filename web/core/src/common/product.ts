@@ -217,7 +217,6 @@ export interface IProductConfiguration {
 
     readonly documentationUrl?: string;
     readonly serverDocumentationUrl?: string;
-    readonly releaseNotesUrl?: string;
     readonly keyboardShortcutsUrlMac?: string;
     readonly keyboardShortcutsUrlLinux?: string;
     readonly keyboardShortcutsUrlWin?: string;
@@ -441,7 +440,6 @@ export interface IDefaultChatAgent {
     readonly entitlementSignupLimitedUrl: string;
     readonly tokenEntitlementUrl: string;
     readonly mcpRegistryDataUrl: string;
-    readonly mcpConnectorsUrl?: string;
     readonly managedSettingsUrl: string;
 
     readonly chatQuotaExceededContext: string;

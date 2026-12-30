@@ -437,10 +437,6 @@ import {
     WillShutdownEvent
 } from '../../src/services/lifecycle/common/lifecycle.js';
 import {
-    IUnattendedRestartService,
-    UnattendedRestartService
-} from '../../src/services/lifecycle/common/unattendedRestart.js';
-import {
     IPaneCompositePartService,
     IPinnedViewContainerState
 } from '../../src/services/panecomposite/browser/panecomposite.js';
@@ -645,7 +641,6 @@ export function workbenchInstantiationService(
     instantiationService.stub(IEnvironmentService, environmentService);
     instantiationService.stub(IWorkbenchEnvironmentService, environmentService);
     instantiationService.stub(ILogService, new NullLogService());
-    instantiationService.stub(IUnattendedRestartService, new UnattendedRestartService(new NullLogService()));
     const contextKeyService = overrides?.contextKeyService
         ? overrides.contextKeyService(instantiationService)
         : instantiationService.createInstance(MockContextKeyService);

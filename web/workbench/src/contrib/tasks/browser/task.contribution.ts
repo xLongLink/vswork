@@ -33,7 +33,6 @@ import {
     WorkbenchPhase
 } from '../../../common/contributions.js';
 import { tasksSchemaId } from '../../../services/configuration/common/configuration.js';
-import { IUnattendedRestartService } from '../../../services/lifecycle/common/unattendedRestart.js';
 import { Extensions as OutputExt, IOutputChannelRegistry } from '../../../services/output/common/output.js';
 import {
     IStatusbarEntry,
@@ -499,32 +498,6 @@ export class TaskRegistryContribution extends Disposable implements IWorkbenchCo
     }
 }
 registerWorkbenchContribution2(TaskRegistryContribution.ID, TaskRegistryContribution, WorkbenchPhase.AfterRestored);
-
-/**
- * Blocks an unattended restart while any task (including background and watch tasks) is running.
- */
-class TaskUnattendedRestartParticipant extends Disposable implements IWorkbenchContribution {
-    static readonly ID = 'workbench.contrib.taskUnattendedRestartParticipant';
-
-    constructor(
-        @IUnattendedRestartService
-        unattendedRestartService: IUnattendedRestartService,
-        @ITaskService taskService: ITaskService
-    ) {
-        super();
-
-        this._register(
-            unattendedRestartService.registerParticipant({
-                check: async () => ((await taskService.getActiveTasks()).length > 0 ? 'tasks.running' : undefined)
-            })
-        );
-    }
-}
-registerWorkbenchContribution2(
-    TaskUnattendedRestartParticipant.ID,
-    TaskUnattendedRestartParticipant,
-    WorkbenchPhase.AfterRestored
-);
 
 const configurationRegistry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration);
 configurationRegistry.registerConfiguration({

@@ -118,7 +118,7 @@ type ScreenshotToolCaptureClassification = {
     entryPoint: {
         classification: 'SystemMetaData';
         purpose: 'FeatureInsight';
-        comment: 'The entry point that started the screenshot: chat Add Context, the issue reporter, an Integrated Browser screenshot action, or a chat command or Add Context item that captures the window of another app.';
+        comment: 'The entry point that started the screenshot: chat Add Context, an Integrated Browser screenshot action, or a chat command or Add Context item that captures the window of another app.';
     };
     outcome: {
         classification: 'SystemMetaData';
@@ -151,7 +151,7 @@ type ScreenshotToolEditClassification = {
     surface: {
         classification: 'SystemMetaData';
         purpose: 'FeatureInsight';
-        comment: 'Where the marked up image was attached: chat or the issue reporter.';
+        comment: 'Where the marked up image was attached: chat.';
     };
     changed: {
         classification: 'SystemMetaData';

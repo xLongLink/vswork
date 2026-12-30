@@ -3,53 +3,42 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import * as nls from '@vswork/core/nls.js';
+import { URI } from '@vswork/core/common/uri.js';
+import { localize, localize2 } from '@vswork/core/nls.js';
+import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
+import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
 import { CommandsRegistry } from '@vswork/platform/commands/common/commands.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
-import {
-    Extensions as ConfigurationExtensions,
-    IConfigurationRegistry
-} from '@vswork/platform/configuration/common/configurationRegistry.js';
-import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
+import { ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
+import { INotificationService } from '@vswork/platform/notification/common/notification.js';
+import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
-import { Registry } from '@vswork/platform/registry/common/platform.js';
 
-import { registerWorkbenchContribution2, WorkbenchPhase } from '../../../common/contributions.js';
-import { IssueFormService } from './issueFormService.js';
-import { BrowserIssueService } from './issueService.js';
-import './issueTroubleshoot.js';
-import { BaseIssueContribution } from '../common/issue.contribution.js';
-import { IIssueFormService, IWorkbenchIssueService } from '../common/issue.js';
-import { BrowserGitHubUploadService, IGitHubUploadService } from './githubUploadService.js';
-import { BrowserRecordingService, IRecordingService } from './recordingService.js';
+const reportIssue = 'workbench.action.openIssueReporter';
 
-class WebIssueContribution extends BaseIssueContribution {
-    static readonly ID = 'workbench.contrib.webIssue';
+registerAction2(
+    class extends Action2 {
+        constructor() {
+            super({
+                id: reportIssue,
+                title: localize2('reportIssue', 'Report Issue...'),
+                category: Categories.Help,
+                f1: true,
+                menu: { id: MenuId.MenubarHelpMenu, group: '3_feedback', order: 3 }
+            });
+        }
 
-    constructor(
-        @IProductService productService: IProductService,
-        @IConfigurationService configurationService: IConfigurationService
-    ) {
-        super(productService, configurationService);
-        Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).registerConfiguration({
-            properties: {
-                'issueReporter.experimental.webReporter': {
-                    type: 'boolean',
-                    default: productService.quality !== 'stable',
-                    description: 'Enable experimental issue reporter for web.'
-                }
+        async run(accessor: ServicesAccessor): Promise<void> {
+            if (accessor.get(IConfigurationService).getValue<boolean>('telemetry.feedback.enabled') === false) {
+                accessor.get(INotificationService).info(localize('disabled', 'Feedback is disabled.'));
+                return;
             }
-        });
+            const url = accessor.get(IProductService).reportIssueUrl;
+            if (url) {
+                await accessor.get(IOpenerService).open(URI.parse(url), { openExternal: true });
+            }
+        }
     }
-}
+);
 
-registerWorkbenchContribution2(WebIssueContribution.ID, WebIssueContribution, WorkbenchPhase.AfterRestored);
-
-registerSingleton(IWorkbenchIssueService, BrowserIssueService, InstantiationType.Delayed);
-registerSingleton(IIssueFormService, IssueFormService, InstantiationType.Delayed);
-registerSingleton(IRecordingService, BrowserRecordingService, InstantiationType.Delayed);
-registerSingleton(IGitHubUploadService, BrowserGitHubUploadService, InstantiationType.Delayed);
-
-CommandsRegistry.registerCommand('_issues.getSystemStatus', (_accessor) => {
-    return nls.localize('statusUnsupported', 'The --status argument is not yet supported in browsers.');
-});
+CommandsRegistry.registerCommandAlias('vscode.openIssueReporter', reportIssue);

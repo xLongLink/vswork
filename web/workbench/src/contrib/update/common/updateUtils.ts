@@ -63,34 +63,6 @@ export function computeDownloadSpeed(state: Downloading): number | undefined {
 }
 
 /**
- * Computes the version to use for fetching update info.
- * - If the minor version differs: returns `{major}.{minor}` (e.g., 1.108.2 -> 1.109.5 => 1.109)
- * - If the same minor: returns the target version as-is (e.g., 1.109.2 -> 1.109.5 => 1.109.5)
- */
-export function computeUpdateInfoVersion(currentVersion: string, targetVersion: string): string | undefined {
-    const current = tryParseVersion(currentVersion);
-    const target = tryParseVersion(targetVersion);
-    if (!current || !target) {
-        return undefined;
-    }
-
-    if (current.minor !== target.minor || current.major !== target.major) {
-        return `${target.major}.${target.minor}`;
-    }
-
-    return `${target.major}.${target.minor}.${target.patch}`;
-}
-
-/**
- * Computes the URL to fetch update info from.
- * Follows the release notes URL pattern but with `_update` suffix.
- */
-export function getUpdateInfoUrl(version: string): string {
-    const versionLabel = version.replace(/\./g, '_').replace(/_0$/, '');
-    return `https://code.visualstudio.com/raw/v${versionLabel}_update.md`;
-}
-
-/**
  * Formats the time remaining as a human-readable string.
  */
 export function formatTimeRemaining(seconds: number): string {
@@ -163,57 +135,4 @@ export function formatDate(timestamp: number): string {
 export function formatDecimal(value: number): string {
     const rounded = Math.round(value * 10) / 10;
     return rounded % 1 === 0 ? rounded.toString() : rounded.toFixed(1);
-}
-
-export interface IVersion {
-    major: number;
-    minor: number;
-    patch: number;
-}
-
-/**
- * Parses a version string in the format "major.minor.patch" and returns an object with the components.
- */
-export function tryParseVersion(version: string | undefined): IVersion | undefined {
-    if (version === undefined) {
-        return undefined;
-    }
-
-    const match = /^(\d{1,10})\.(\d{1,10})\.(\d{1,10})/.exec(version);
-    if (!match) {
-        return undefined;
-    }
-
-    try {
-        return { major: parseInt(match[1]), minor: parseInt(match[2]), patch: parseInt(match[3]) };
-    } catch {
-        return undefined;
-    }
-}
-
-/**
- * Processes an error message and returns a user-friendly version of it, or undefined if the error should be ignored.
- */
-export function preprocessError(error?: string): string | undefined {
-    if (!error) {
-        return undefined;
-    }
-
-    if (/The request timed out|The network connection was lost/i.test(error)) {
-        return undefined;
-    }
-
-    return error.replace(
-        /See https:\/\/github\.com\/Squirrel\/Squirrel\.Mac\/issues\/182 for more information/,
-        'This might mean the application was put on quarantine by macOS. See [this link](https://github.com/microsoft/vscode/issues/7426#issuecomment-425093469) for more information'
-    );
-}
-
-/**
- * Determines whether there is a major or minor version change between two versions.
- */
-export function isMajorMinorVersionChange(previousVersion?: string, newVersion?: string): boolean {
-    const previous = tryParseVersion(previousVersion);
-    const current = tryParseVersion(newVersion);
-    return !!previous && !!current && (previous.major !== current.major || previous.minor !== current.minor);
 }

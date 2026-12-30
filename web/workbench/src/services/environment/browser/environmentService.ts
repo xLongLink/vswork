@@ -339,11 +339,6 @@ export class BrowserWorkbenchEnvironmentService implements IBrowserWorkbenchEnvi
     }
 
     @memoize
-    get skipReleaseNotes(): boolean {
-        return this.payload?.get('skipReleaseNotes') === 'true';
-    }
-
-    @memoize
     get skipWelcome(): boolean {
         return this.payload?.get('skipWelcome') === 'true';
     }

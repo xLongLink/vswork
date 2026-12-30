@@ -17,7 +17,6 @@ import {
     GitHubResponseMetadata,
     IGitHubCredentialProvider
 } from '../githubTypes.js';
-import { ApiErrorResponse, CodedApiErrorResponse } from '../missionControl/missionControl.js';
 import { RequestErrorKind } from '../types.js';
 
 export const GITHUB_CHANNEL_NAME = 'github';
@@ -56,12 +55,11 @@ export interface AcquireClientRequest extends ClientRequest {
 }
 
 /** Endpoint profiles, not domain names: content and gist REST methods use the REST target. */
-export type ApiRequestTarget = 'rest' | 'graphql' | 'rawContent' | 'missionControl' | 'connectors';
+export type ApiRequestTarget = 'rest' | 'graphql' | 'rawContent';
 
 export interface ApiRequestEnvelope extends ClientRequest {
     readonly target: ApiRequestTarget;
     readonly request: Omit<ApiRequest, 'body'>;
-    readonly requestId?: string;
 }
 
 /** A separate tuple slot keeps the body on IPC's string path instead of embedding it in JSON. */
@@ -82,23 +80,9 @@ export type SerializedGitHubError =
     | { readonly type: 'timeout'; readonly requestDispatched: boolean }
     | { readonly type: 'rateLimit'; readonly retryAfterMs: number }
     | { readonly type: 'cancelled' };
-export type SerializedMissionControlError =
-    | {
-          readonly type: 'missionControl';
-          readonly statusCode: number;
-          readonly kind: RequestErrorKind;
-          readonly response?: ApiErrorResponse | CodedApiErrorResponse;
-          readonly requestId?: string;
-          readonly code?: string;
-          readonly limitedResource?: string;
-          readonly retryAfterSeconds?: number;
-          readonly outcome?: 'indeterminate';
-          readonly createdTaskId?: string;
-      }
-    | { readonly type: 'mutationUncertain'; readonly kind: RequestErrorKind; readonly statusCode?: number };
 
 export type GitHubErrorResponse = readonly [
-    metadata: { readonly type: 'error'; readonly error: SerializedGitHubError | SerializedMissionControlError },
+    metadata: { readonly type: 'error'; readonly error: SerializedGitHubError },
     bodyText: string | undefined
 ];
 
@@ -108,16 +92,15 @@ export type ClientResponse<T> =
 
 export type ApiResponseEnvelope =
     | { readonly type: 'success'; readonly status: number; readonly metadata?: ApiResponseMetadata }
-    | { readonly type: 'error'; readonly error: SerializedGitHubError | SerializedMissionControlError };
+    | { readonly type: 'error'; readonly error: SerializedGitHubError };
 
 /** Error response bodies also remain text; no response header collection crosses this boundary. */
 export type ApiResponseMessage = readonly [metadata: ApiResponseEnvelope, bodyText: string | undefined];
 
 export const parseRequestEnvelope = parse.object<ApiRequestEnvelope>({
     clientId: parse.nonEmptyString,
-    target: parse.oneOf('rest', 'graphql', 'rawContent', 'missionControl', 'connectors'),
-    request: parseRequest,
-    requestId: parse.optional(parse.nonEmptyString)
+    target: parse.oneOf('rest', 'graphql', 'rawContent'),
+    request: parseRequest
 });
 
 export const parseBodyText = parse.optional(parse.string);

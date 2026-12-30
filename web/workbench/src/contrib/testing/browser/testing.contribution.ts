@@ -70,7 +70,6 @@ import {
     ToggleTestingPeekHistory
 } from './testingOutputPeek.js';
 import { TestingProgressTrigger } from './testingProgressUiService.js';
-import { TestingUnattendedRestartParticipant } from './testingUnattendedRestart.js';
 import { TestingViewPaneContainer } from './testingViewPaneContainer.js';
 
 registerSingleton(ITestService, TestService, InstantiationType.Delayed);
@@ -181,11 +180,6 @@ registerAction2(ToggleTestingPeekHistory);
 registerAction2(CollapsePeekStack);
 
 registerWorkbenchContribution2(TestingContentProvider.ID, TestingContentProvider, WorkbenchPhase.AfterRestored);
-registerWorkbenchContribution2(
-    TestingUnattendedRestartParticipant.ID,
-    TestingUnattendedRestartParticipant,
-    WorkbenchPhase.AfterRestored
-);
 registerWorkbenchContribution2(TestingPeekOpener.ID, TestingPeekOpener, WorkbenchPhase.Eventually);
 registerWorkbenchContribution2(TestingProgressTrigger.ID, TestingProgressTrigger, WorkbenchPhase.Eventually);
 

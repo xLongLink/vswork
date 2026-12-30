@@ -152,7 +152,6 @@ export interface INativeEnvironmentService extends IEnvironmentService {
     useInMemorySecretStorage?: boolean;
 
     crossOriginIsolated?: boolean;
-    exportPolicyData?: string;
     exportDefaultKeybindings?: string;
 
     // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!

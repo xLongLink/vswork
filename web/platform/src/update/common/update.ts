@@ -3,9 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { Event } from '@vswork/core/common/event.js';
-import { OperatingSystem } from '@vswork/core/common/platform.js';
 import { upcast } from '@vswork/core/common/types.js';
 
 import { createDecorator } from '../../instantiation/common/instantiation.js';
@@ -171,51 +169,7 @@ export const State = {
     Restarting: (update: IUpdate): Restarting => ({ type: StateType.Restarting, update })
 };
 
-export interface IAutoUpdater extends Event.NodeEventEmitter {
-    setFeedURL(url: string): void;
-    checkForUpdates(): void;
-    applyUpdate?(): Promise<void>;
-    quitAndInstall(): void;
-}
-
 export const IUpdateService = createDecorator<IUpdateService>('updateService');
-
-export const RESTART_WHEN_IDLE_SETTING = 'update.restartWhenIdle';
-export const ENABLE_EARLY_STAGING_SETTING = 'update.enableEarlyStaging';
-
-/**
- * Whether a downloaded update can be applied by restarting while the screen is locked. Windows
- * is not verified yet: restored windows might show on top of the application the user was in.
- * Linux reports no screen locks and does not install updates on restart.
- */
-export function isUnattendedRestartSupported(os: OperatingSystem): boolean {
-    return os === OperatingSystem.Macintosh;
-}
-
-export function isEarlyStagingSupported(os: OperatingSystem): boolean {
-    return os === OperatingSystem.Macintosh;
-}
-
-export interface IQuitAndInstallOptions {
-    /**
-     * The user did not ask for the restart, so like the checks in the background, the
-     * check for a newer update before restarting skips metered connections.
-     */
-    readonly unattended?: boolean;
-
-    /**
-     * Relaunch without activating the application, so that the restart does not take
-     * focus. Only macOS activates a relaunched application, the windows restore without
-     * focus on every platform (see `IWindowsMainService.restoreExactlyOnNextStartup`).
-     */
-    readonly relaunchInBackground?: boolean;
-
-    /**
-     * Cancels the restart until the shutdown starts, for example when the user returns
-     * while checking for a newer update.
-     */
-    readonly token?: CancellationToken;
-}
 
 export interface IUpdateService {
     readonly _serviceBrand: undefined;
@@ -226,7 +180,7 @@ export interface IUpdateService {
     checkForUpdates(explicit: boolean): Promise<void>;
     downloadUpdate(explicit: boolean): Promise<void>;
     applyUpdate(): Promise<void>;
-    quitAndInstall(options?: IQuitAndInstallOptions): Promise<void>;
+    quitAndInstall(): Promise<void>;
 
     /**
      * @deprecated This method should not be used any more. It will be removed in a future release.
