@@ -126,12 +126,6 @@
         "typescript": "npm:@typescript/typescript6@^6.0.2",
       },
     },
-    "src/artcraft": {
-      "name": "@vswork/artcraft",
-      "devDependencies": {
-        "@vswork/workbench": "workspace:*",
-      },
-    },
     "src/cli": {
       "name": "@vswork/cli",
       "devDependencies": {
@@ -1653,8 +1647,6 @@
     "@vscode/windows-process-tree": ["@vscode/windows-process-tree@0.8.0", "", { "dependencies": { "node-addon-api": "7.1.0" }, "hasInstallScript": true }, "sha512-TI+h2GRwX+igD/YYJMQQVAFcsCNSg7Te2yYxQpKMzwto5RsJ8d2KKgOeur/p/6sAOQwZvopiTDOClyTHEn9MhQ=="],
 
     "@vscode/windows-registry": ["@vscode/windows-registry@1.3.0", "", { "hasInstallScript": true }, "sha512-HGzILM/WfT/iFQs58q5+sj7bn+MfYD2pvTwbd9U11Faup9G/ZVAdYNi/d5Mmw0NKKupEHOpiyx/Ld92NkiYTaw=="],
-
-    "@vswork/artcraft": ["@vswork/artcraft@workspace:src/artcraft"],
 
     "@vswork/build": ["@vswork/build@workspace:build"],
 

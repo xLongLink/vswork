@@ -28,7 +28,7 @@ test-results/
 test-results*.xml
 vscode.db
 /.profile-oss
-/src/artcraft/target
+/web/artcraft/target
 /src/cli/target
 /src/cli/openssl
 product.overrides.json

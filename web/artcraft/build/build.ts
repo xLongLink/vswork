@@ -2,15 +2,12 @@
 
 import { $ } from 'bun';
 
-type Release = { version: string; sha256: string };
+import { engines } from './manifest';
 
 const root = `${import.meta.dir}/..`;
-const manifest = Bun.TOML.parse(await Bun.file(`${root}/Cargo.toml`).text()) as {
-    package: { metadata: { upstream: Record<string, Release> } };
-};
-const { wordcraft, ...editors } = manifest.package.metadata.upstream;
+const { wordcraft, ...editors } = engines;
 
-function source(id: string, pin: Release, archive = id) {
+function source(id: string, pin: typeof wordcraft, archive = id) {
     return `ADD --checksum=sha256:${pin.sha256} https://codeload.github.com/storytold/${id}/tar.gz/refs/tags/v${pin.version} /tmp/${archive}.tar.gz`;
 }
 

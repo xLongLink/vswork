@@ -1,6 +1,8 @@
 # VSWork web client
 
-The browser client uses the compiled VSWork runtime, including Monaco and ArtCraft. From a prepared repository checkout run `bun run build:workspace-web` at the root to build `dist/workspace-runtime` and `web/dist`. For a separate checkout of `web/`, point `VSWORK_RUNTIME` at a copy of that runtime directory.
+From a prepared repository checkout run `bun run build:workspace-web` at the root to compile the workbench and Monaco into `dist/workspace-runtime` and assemble the browser application in `web/dist`. For a separate checkout of `web/`, point `VSWORK_RUNTIME` at a copy of that runtime directory.
+
+The web build installs the ArtCraft editors from a checksum-verified release when the runtime lacks them. The first build requires Bash, curl and tar. The downloaded archive is cached in `web/.build/`. For offline builds set `ARTCRAFT_ARCHIVE` to the absolute path of the release archive. The Rust sources, templates and build tools live in `web/artcraft/`.
 
 Run from `web/` with Bun 1.5:
 

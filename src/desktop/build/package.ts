@@ -472,7 +472,7 @@ export async function prepareInstaller(platform: 'linux' | 'win32' | 'darwin') {
     const target = `${platform}-${arch}`;
     const { destination, app } = await buildDesktop(target, path.join(root, '.build/desktop', target), true, false);
     const appPath = path.relative(root, path.join(destination, app)).split(path.sep).join('/');
-    await $`bash src/artcraft/build/install.sh ${appPath}`;
+    await $`bash web/artcraft/build/install.sh ${appPath}`;
     await fs.promises.mkdir('dist', { recursive: true });
     return { destination, arch };
 }
