@@ -8,7 +8,8 @@ const browser = await chromium.launch();
 try {
     const server = serve(Number(Bun.env.WEB_TEST_PORT ?? 5173));
     try {
-        const page = await browser.newPage({ colorScheme: 'dark' });
+        // The workbench hides the app icon when the viewport fills the screen.
+        const page = await browser.newPage({ colorScheme: 'dark', screen: { width: 1920, height: 1080 } });
         await page.addInitScript(() => {
             window.showDirectoryPicker = async () => {
                 const root = await navigator.storage.getDirectory();
@@ -80,7 +81,8 @@ try {
         await page.keyboard.type('draft ');
         const draft = first.locator('.view-lines').filter({ hasText: /draft\s+browser/ });
         await draft.first().waitFor();
-        await first.getByRole('button', { name: 'Switch Project' }).click();
+        await first.getByRole('button', { name: 'Back to Projects' }).click();
+        await launcher.getByRole('heading', { name: 'Projects' }).waitFor();
         const second = await connect(8788, `${token}-second`);
         await second.getByRole('treeitem', { name: 'example.txt' }).dblclick();
         await second
