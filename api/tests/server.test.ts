@@ -76,6 +76,45 @@ async function state() {
     return result;
 }
 
+test('a renamed tree keeps reporting changes under its new path', async () => {
+    await start();
+    const ws = await open();
+    const root = join(dir, 'project');
+    mkdirSync(join(root, 'before/nested'), { recursive: true });
+    mkdirSync(join(root, 'before-other'));
+    await send(ws, { op: 'list', path: 'before/nested' });
+    await send(ws, { op: 'list', path: 'before-other' });
+    expect(await send(ws, { op: 'rename', path: 'before', to: 'after' })).toEqual({ ok: true });
+    const paths = new Set<string>();
+    const received = new Promise<void>((resolve) => {
+        ws.onmessage = (event) => {
+            const value: unknown = JSON.parse(String(event.data));
+            if (value && typeof value === 'object' && 'changed' in value && typeof value.changed === 'string') {
+                paths.add(value.changed);
+                if (paths.has('after/nested/a.txt') && paths.has('before-other/b.txt')) resolve();
+            }
+        };
+    });
+    writeFileSync(join(root, 'after/nested/a.txt'), 'one');
+    writeFileSync(join(root, 'before-other/b.txt'), 'two');
+    await received;
+    expect(paths.has('before/nested/a.txt')).toBe(false);
+});
+
+test('rejects mixed operation fields and unavailable capabilities before dispatch', async () => {
+    await start('persistent', '0');
+    for (const request of [
+        { op: 'delete', path: 'note.txt', to: 'other' },
+        { op: 'search', path: '', regex: 'true' },
+        { op: 'stage', path: 'note.txt' },
+        { op: 'git', action: 'history', path: '' },
+        { op: 'importSpreadsheet', path: 'note.txt' }
+    ]) {
+        await expect(send(await open(), request)).rejects.toThrow('closed');
+    }
+    expect(readFileSync(join(dir, 'project/note.txt'), 'utf8')).toBe('original');
+});
+
 test('spreadsheet import converts an isolated copy without altering the original', async () => {
     const engine = join(import.meta.dir, 'gridcraft-fixture.sh');
     await start('persistent', '0', engine);

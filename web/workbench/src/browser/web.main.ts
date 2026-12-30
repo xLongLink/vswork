@@ -793,18 +793,20 @@ export class BrowserMain extends Disposable {
 
         // Local file access (if supported by browser)
         const folder = this.configuration.localFolder;
+        const workspace = this.configuration.workspaceProvider?.workspace;
+        const folderUri = workspace && isFolderToOpen(workspace) ? workspace.folderUri : undefined;
         if (Array.isArray(folder)) {
             const provider = this._register(new InMemoryFileSystemProvider());
             fileService.registerProvider('snapshot', provider);
             for (const file of folder) {
-                const resource = URI.from({ scheme: 'snapshot', path: '/' + file.webkitRelativePath });
+                const resource = URI.from({ scheme: 'snapshot', authority: folderUri?.authority, path: '/' + file.webkitRelativePath });
                 await fileService.writeFile(resource, VSBuffer.wrap(new Uint8Array(await file.arrayBuffer())));
             }
             provider.setReadOnly(true);
         } else if (WebFileSystemAccess.supported(mainWindow)) {
             const provider = new HTMLFileSystemProvider(indexedDB, handlesStore, logService);
             if (folder) {
-                await provider.registerDirectoryHandle(folder);
+                await provider.registerDirectoryHandle(folder, folderUri?.path);
             }
             fileService.registerProvider(Schemas.file, provider);
         }
