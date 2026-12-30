@@ -112,7 +112,6 @@ interface IExtendedTestRunProfile extends ITestRunProfile {
  */
 export const capabilityContextKeys = (capabilities: number): [key: string, value: boolean][] => [
     [TestingContextKeys.hasRunnableTests.key, (capabilities & TestRunProfileBitset.Run) !== 0],
-    [TestingContextKeys.hasDebuggableTests.key, (capabilities & TestRunProfileBitset.Debug) !== 0],
     [TestingContextKeys.hasCoverableTests.key, (capabilities & TestRunProfileBitset.Coverage) !== 0]
 ];
 
@@ -147,7 +146,6 @@ export class TestProfileService extends Disposable implements ITestProfileServic
 
         this.capabilitiesContexts = {
             [TestRunProfileBitset.Run]: TestingContextKeys.hasRunnableTests.bindTo(contextKeyService),
-            [TestRunProfileBitset.Debug]: TestingContextKeys.hasDebuggableTests.bindTo(contextKeyService),
             [TestRunProfileBitset.Coverage]: TestingContextKeys.hasCoverableTests.bindTo(contextKeyService),
             [TestRunProfileBitset.HasNonDefaultProfile]:
                 TestingContextKeys.hasNonDefaultProfile.bindTo(contextKeyService),

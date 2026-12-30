@@ -119,9 +119,6 @@ import './contrib/undoRedo/notebookUndoRedo.js';
 import './contrib/cellCommands/cellCommands.js';
 import './contrib/viewportWarmup/viewportWarmup.js';
 import './contrib/troubleshoot/layout.js';
-import './contrib/debug/notebookBreakpoints.js';
-import './contrib/debug/notebookCellPausing.js';
-import './contrib/debug/notebookDebugDecorations.js';
 import './contrib/execute/executionEditorProgress.js';
 import './contrib/kernelDetection/notebookKernelDetection.js';
 import './contrib/multicursor/notebookMulticursor.js';
@@ -1533,7 +1530,7 @@ configurationRegistry.registerConfiguration({
         [NotebookSetting.notebookVariablesView]: {
             markdownDescription: nls.localize(
                 'notebook.VariablesView.description',
-                'Enable the experimental notebook variables view within the debug panel.'
+                'Enable the experimental notebook variables view in Explorer.'
             ),
             type: 'boolean',
             default: false

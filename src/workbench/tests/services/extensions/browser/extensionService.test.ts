@@ -741,8 +741,6 @@ suite('ExtensionService', () => {
             extensionEnablementService: IWorkbenchExtensionEnablementService,
             @IFileService fileService: IFileService,
             @IProductService productService: IProductService,
-            @IWorkbenchExtensionManagementService
-            extensionManagementService: IWorkbenchExtensionManagementService,
             @IWorkspaceContextService contextService: IWorkspaceContextService,
             @IConfigurationService configurationService: IConfigurationService,
             @IExtensionManifestPropertiesService
@@ -779,7 +777,6 @@ suite('ExtensionService', () => {
                 extensionEnablementService,
                 fileService,
                 productService,
-                extensionManagementService,
                 contextService,
                 configurationService,
                 extensionManifestPropertiesService,

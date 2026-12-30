@@ -48,7 +48,6 @@ import type * as vscode from 'vscode';
 
 import { DEFAULT_EDITOR_ASSOCIATION, SaveReason } from '../../common/editor.js';
 import { IViewBadge } from '../../common/views.js';
-import { DebugTreeItemCollapsibleState, IDebugVisualizationTreeItem } from '../../contrib/debug/common/debug.js';
 import {
     McpServerDefinition as McpServerDefinitionType,
     McpServerLaunch,
@@ -2120,7 +2119,6 @@ export const TestRunProfile = {
 export const TestRunProfileKind = (() => {
     const profileGroupToBitset: { [K in vscode.TestRunProfileKind]: TestRunProfileBitset } = {
         [types.TestRunProfileKind.Coverage]: TestRunProfileBitset.Coverage,
-        [types.TestRunProfileKind.Debug]: TestRunProfileBitset.Debug,
         [types.TestRunProfileKind.Run]: TestRunProfileBitset.Run
     };
 
@@ -2652,20 +2650,6 @@ export const InlineCompletionHintStyle = {
             default:
                 return types.InlineCompletionDisplayLocationKind.Code;
         }
-    }
-};
-
-export const DebugTreeItem = {
-    from(this: void, item: vscode.DebugTreeItem, id: number): IDebugVisualizationTreeItem {
-        return {
-            id,
-            label: item.label,
-            description: item.description,
-            canEdit: item.canEdit,
-            collapsibleState: (item.collapsibleState ||
-                DebugTreeItemCollapsibleState.None) as DebugTreeItemCollapsibleState,
-            contextValue: item.contextValue
-        };
     }
 };
 

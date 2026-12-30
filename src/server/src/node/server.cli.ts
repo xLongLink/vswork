@@ -78,14 +78,6 @@ const isSupportedForPipe = (optionId: keyof RemoteParsedArgs) => {
         case 'reuse-window':
         case 'new-window':
         case 'status':
-        case 'install-extension':
-        case 'uninstall-extension':
-        case 'update-extensions':
-        case 'list-extensions':
-        case 'force':
-        case 'do-not-include-pack-dependencies':
-        case 'show-versions':
-        case 'category':
         case 'verbose':
         case 'remote':
         case 'locate-shell-integration-path':
@@ -266,30 +258,6 @@ export async function main(desc: ProductDescription, args: string[]): Promise<vo
     }
 
     if (cliCommand) {
-        if (
-            parsedArgs['install-extension'] !== undefined ||
-            parsedArgs['uninstall-extension'] !== undefined ||
-            parsedArgs['list-extensions'] ||
-            parsedArgs['update-extensions']
-        ) {
-            const cmdLine: string[] = [];
-            parsedArgs['install-extension']?.forEach((id) => cmdLine.push('--install-extension', id));
-            parsedArgs['uninstall-extension']?.forEach((id) => cmdLine.push('--uninstall-extension', id));
-            (['list-extensions', 'force', 'show-versions', 'category'] as const).forEach((opt) => {
-                const value = parsedArgs[opt];
-                if (value !== undefined) {
-                    cmdLine.push(`--${opt}=${value}`);
-                }
-            });
-            if (parsedArgs['update-extensions']) {
-                cmdLine.push('--update-extensions');
-            }
-
-            const childProcess = cp.fork(FileAccess.asFileUri('server-main').fsPath, cmdLine, { stdio: 'inherit' });
-            childProcess.on('error', (err) => console.log(err));
-            return;
-        }
-
         const newCommandline: string[] = [];
         for (const key in parsedArgs) {
             const val = parsedArgs[key as keyof typeof parsedArgs];
@@ -362,33 +330,6 @@ export async function main(desc: ProductDescription, args: string[]): Promise<vo
                 })
                 .catch((e) => {
                     console.error('Error when requesting status:', e);
-                });
-            return;
-        }
-
-        if (
-            parsedArgs['install-extension'] !== undefined ||
-            parsedArgs['uninstall-extension'] !== undefined ||
-            parsedArgs['list-extensions'] ||
-            parsedArgs['update-extensions']
-        ) {
-            await sendToPipe(
-                {
-                    type: 'extensionManagement',
-                    list: parsedArgs['list-extensions']
-                        ? { showVersions: parsedArgs['show-versions'], category: parsedArgs.category }
-                        : undefined,
-                    install: asExtensionIdOrVSIX(parsedArgs['install-extension']),
-                    uninstall: asExtensionIdOrVSIX(parsedArgs['uninstall-extension']),
-                    force: parsedArgs.force
-                },
-                verbose
-            )
-                .then((res) => {
-                    console.log(res);
-                })
-                .catch((e) => {
-                    console.error('Error when invoking the extension management command:', e);
                 });
             return;
         }
@@ -535,10 +476,6 @@ async function sendToPipe(args: PipeCommand, verbose: boolean): Promise<unknown>
         req.write(message);
         req.end();
     });
-}
-
-function asExtensionIdOrVSIX(inputs: string[] | undefined) {
-    return inputs?.map((input) => (/\.vsix$/i.test(input) ? pathToURI(input).href : input));
 }
 
 function fatal(message: string, err: unknown): void {

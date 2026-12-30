@@ -71,7 +71,6 @@ export interface IUserDataProfileTemplate {
     readonly tasks?: string;
     readonly snippets?: string;
     readonly globalState?: string;
-    readonly extensions?: string;
     readonly mcp?: string;
 }
 
@@ -83,7 +82,6 @@ export function isUserDataProfileTemplate(thing: unknown): thing is IUserDataPro
         typeof candidate === 'object' &&
         (isUndefined(candidate.settings) || typeof candidate.settings === 'string') &&
         (isUndefined(candidate.globalState) || typeof candidate.globalState === 'string') &&
-        (isUndefined(candidate.extensions) || typeof candidate.extensions === 'string') &&
         (isUndefined(candidate.mcp) || typeof candidate.mcp === 'string')
     );
 }
@@ -136,7 +134,6 @@ export interface IUserDataProfileImportExportService {
         options: IUserDataProfileCreateOptions,
         token: CancellationToken
     ): Promise<IUserDataProfile | undefined>;
-    createTroubleshootProfile(): Promise<void>;
 }
 
 export interface IProfileResourceInitializer {

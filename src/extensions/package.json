@@ -28,7 +28,6 @@
   "exports": {
     "./build/json.mts": "./build/json.mts",
     "./build/extensions.mts": "./build/extensions.mts",
-    "./build/builtInExtensions.mts": "./build/builtInExtensions.mts",
     "./build/package.mts": "./build/package.mts",
     "./build/vsce.mts": "./build/vsce.mts",
     "./build/extensionMedia.mts": "./build/extensionMedia.mts"

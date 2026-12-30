@@ -13,13 +13,11 @@ import {
     registerWorkbenchContribution2,
     WorkbenchPhase
 } from '../../../common/contributions.js';
-import { IExtensionService } from '../../extensions/common/extensions.js';
 
 export interface IUserDataInitializer {
     requiresInitialization(): Promise<boolean>;
     whenInitializationFinished(): Promise<void>;
     initializeRequiredResources(): Promise<void>;
-    initializeInstalledExtensions(instantiationService: IInstantiationService): Promise<void>;
     initializeOtherResources(instantiationService: IInstantiationService): Promise<void>;
 }
 
@@ -60,14 +58,6 @@ export class UserDataInitializationService implements IUserDataInitializationSer
             );
         }
     }
-
-    async initializeInstalledExtensions(instantiationService: IInstantiationService): Promise<void> {
-        if (await this.requiresInitialization()) {
-            await Promise.all(
-                this.initializers.map((initializer) => initializer.initializeInstalledExtensions(instantiationService))
-            );
-        }
-    }
 }
 
 class InitializeOtherResourcesContribution implements IWorkbenchContribution {
@@ -76,12 +66,10 @@ class InitializeOtherResourcesContribution implements IWorkbenchContribution {
     constructor(
         @IUserDataInitializationService
         userDataInitializeService: IUserDataInitializationService,
-        @IInstantiationService instantiationService: IInstantiationService,
-        @IExtensionService extensionService: IExtensionService
+        @IInstantiationService instantiationService: IInstantiationService
     ) {
-        extensionService
-            .whenInstalledExtensionsRegistered()
-            .then(() => this.initializeOtherResource(userDataInitializeService, instantiationService))
+        this.initializeOtherResource(userDataInitializeService, instantiationService)
+
             .catch(onUnexpectedError);
     }
 

@@ -88,9 +88,6 @@ export interface IMcpResolveConnectionOptions {
      */
     autoTrustChanges?: boolean;
 
-    /** If set, try to launch with debugging when dev mode is configured */
-    debug?: boolean;
-
     /** If true, throw an error if any user interaction would be required during startup. */
     errorOnUserInteraction?: boolean;
 

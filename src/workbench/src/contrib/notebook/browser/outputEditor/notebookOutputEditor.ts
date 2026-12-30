@@ -47,6 +47,7 @@ import {
     IGenericCellViewModel,
     IInsetRenderOutput,
     INotebookEditorCreationOptions,
+    renderMissingOutput,
     RenderOutputType
 } from '../notebookBrowser.js';
 import { getDefaultNotebookCreationOptions } from '../notebookEditorWidget.js';
@@ -252,7 +253,7 @@ export class NotebookOutputEditor extends EditorPane implements INotebookDelegat
                       source: cellOutputViewModel,
                       mimeType: pickedMimeTypeRenderer.mimeType
                   }
-                : this._renderMissingRenderer(cellOutputViewModel, pickedMimeTypeRenderer.mimeType);
+                : renderMissingOutput(cellOutputViewModel, pickedMimeTypeRenderer.mimeType);
         }
 
         if (!result) {
@@ -266,58 +267,6 @@ export class NotebookOutputEditor extends EditorPane implements INotebookDelegat
         };
 
         this._outputWebview?.createOutput(cellInfo, result, 0, 0);
-    }
-
-    private _renderMissingRenderer(
-        viewModel: ICellOutputViewModel,
-        preferredMimeType: string | undefined
-    ): IInsetRenderOutput {
-        if (!viewModel.model.outputs.length) {
-            return this._renderMessage(viewModel, nls.localize('empty', 'Cell has no output'));
-        }
-
-        if (!preferredMimeType) {
-            const mimeTypes = viewModel.model.outputs.map((op) => op.mime);
-            const mimeTypesMessage = mimeTypes.join(', ');
-            return this._renderMessage(
-                viewModel,
-                nls.localize(
-                    'noRenderer.2',
-                    'No renderer could be found for output. It has the following mimetypes: {0}',
-                    mimeTypesMessage
-                )
-            );
-        }
-
-        return this._renderSearchForMimetype(viewModel, preferredMimeType);
-    }
-
-    private _renderMessage(viewModel: ICellOutputViewModel, message: string): IInsetRenderOutput {
-        const el = DOM.$('p', undefined, message);
-        return { type: RenderOutputType.Html, source: viewModel, htmlContent: el.outerHTML };
-    }
-
-    private _renderSearchForMimetype(viewModel: ICellOutputViewModel, mimeType: string): IInsetRenderOutput {
-        const query = `@tag:notebookRenderer ${mimeType}`;
-
-        const p = DOM.$(
-            'p',
-            undefined,
-            `No renderer could be found for mimetype "${mimeType}", but one might be available on the Marketplace.`
-        );
-        const a = DOM.$(
-            'a',
-            {
-                href: `command:workbench.extensions.search?%22${query}%22`,
-                class: 'monaco-button monaco-text-button',
-                tabindex: 0,
-                role: 'button',
-                style: 'padding: 8px; text-decoration: none; color: rgb(255, 255, 255); background-color: rgb(14, 99, 156); max-width: 200px;'
-            },
-            `Search Marketplace`
-        );
-
-        return { type: RenderOutputType.Html, source: viewModel, htmlContent: p.outerHTML + a.outerHTML };
     }
 
     scheduleOutputHeightAck(cellInfo: ICommonCellInfo, outputId: string, height: number): void {

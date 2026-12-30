@@ -23,7 +23,6 @@ import { localize } from '@vswork/core/nls.js';
 import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
-import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
 import { InMemoryFileSystemProvider } from '@vswork/platform/files/common/inMemoryFilesystemProvider.js';
 import { IInstantiationService } from '@vswork/platform/instantiation/common/instantiation.js';
@@ -48,12 +47,7 @@ import { CONFIG_NEW_WINDOW_PROFILE } from '../../../common/configuration.js';
 import { EditorModel } from '../../../common/editor/editorModel.js';
 import { ITreeItemCheckboxState } from '../../../common/views.js';
 import { SIDE_GROUP } from '../../../services/editor/common/editorService.js';
-import { IWorkbenchExtensionManagementService } from '../../../services/extensionManagement/common/extensionManagement.js';
 import { IHostService } from '../../../services/host/browser/host.js';
-import {
-    ExtensionsResourceExportTreeItem,
-    ExtensionsResourceImportTreeItem
-} from '../../../services/userDataProfile/browser/extensionsResource.js';
 import {
     KeybindingsResource,
     KeybindingsResourceTreeItem
@@ -93,7 +87,6 @@ export type ChangeEvent = {
     readonly copyFlags?: boolean;
     readonly preview?: boolean;
     readonly profile?: boolean;
-    readonly extensions?: boolean;
     readonly snippets?: boolean;
     readonly disabled?: boolean;
     readonly newWindowProfile?: boolean;
@@ -150,8 +143,6 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
         @IUriIdentityService
         protected readonly uriIdentityService: IUriIdentityService,
         @IFileService protected readonly fileService: IFileService,
-        @IWorkbenchExtensionManagementService
-        protected readonly extensionManagementService: IWorkbenchExtensionManagementService,
         @IInstantiationService
         protected readonly instantiationService: IInstantiationService
     ) {
@@ -167,46 +158,6 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
                     this.validate();
                 }
                 this.save();
-            })
-        );
-        this._register(
-            this.extensionManagementService.onProfileAwareDidInstallExtensions((results) => {
-                const profile = this.getProfileToWatch();
-                if (
-                    profile &&
-                    results.some(
-                        (r) =>
-                            !r.error &&
-                            (r.applicationScoped ||
-                                this.uriIdentityService.extUri.isEqual(r.profileLocation, profile.extensionsResource))
-                    )
-                ) {
-                    this._onDidChange.fire({ extensions: true });
-                }
-            })
-        );
-        this._register(
-            this.extensionManagementService.onProfileAwareDidUninstallExtension((e) => {
-                const profile = this.getProfileToWatch();
-                if (
-                    profile &&
-                    !e.error &&
-                    (e.applicationScoped ||
-                        this.uriIdentityService.extUri.isEqual(e.profileLocation, profile.extensionsResource))
-                ) {
-                    this._onDidChange.fire({ extensions: true });
-                }
-            })
-        );
-        this._register(
-            this.extensionManagementService.onProfileAwareDidUpdateExtensionMetadata((e) => {
-                const profile = this.getProfileToWatch();
-                if (
-                    (profile && e.local.isApplicationScoped) ||
-                    this.uriIdentityService.extUri.isEqual(e.profileLocation, profile?.extensionsResource)
-                ) {
-                    this._onDidChange.fire({ extensions: true });
-                }
             })
         );
     }
@@ -322,7 +273,7 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
             this.flags.keybindings &&
             this.flags.tasks &&
             this.flags.snippets &&
-            this.flags.extensions
+            this.flags.mcp
         ) {
             this.message = localize('invalid configurations', 'The profile should contain at least one configuration.');
             return;
@@ -337,8 +288,7 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
                 ProfileResourceType.Keybindings,
                 ProfileResourceType.Tasks,
                 ProfileResourceType.Mcp,
-                ProfileResourceType.Snippets,
-                ProfileResourceType.Extensions
+                ProfileResourceType.Snippets
             ];
             return Promise.all(
                 resourceTypes.map<Promise<IProfileResourceTypeElement>>(async (r) => {
@@ -400,11 +350,6 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
             case ProfileResourceType.Mcp:
                 children = await this.instantiationService.createInstance(McpResourceTreeItem, profile).getChildren();
                 break;
-            case ProfileResourceType.Extensions:
-                children = await this.instantiationService
-                    .createInstance(ExtensionsResourceExportTreeItem, profile)
-                    .getChildren();
-                break;
         }
         return children.map<IProfileResourceTypeChildElement>((child) =>
             this.toUserDataProfileResourceChildElement(child)
@@ -432,16 +377,7 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
                 label: localize('open', 'Open to the Side'),
                 class: ThemeIcon.asClassName(Codicon.goToFile),
                 run: async () => {
-                    if (child.parent.type === ProfileResourceType.Extensions) {
-                        await this.commandService.executeCommand(
-                            'extension.open',
-                            child.handle,
-                            undefined,
-                            true,
-                            undefined,
-                            true
-                        );
-                    } else if (child.resourceUri) {
+                    if (child.resourceUri) {
                         await this.commandService.executeCommand(
                             API_OPEN_EDITOR_COMMAND_ID,
                             child.resourceUri,
@@ -506,11 +442,7 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
             return;
         }
         const useDefaultFlags: UseDefaultProfileFlags | undefined = this.flags
-            ? this.flags.settings &&
-              this.flags.keybindings &&
-              this.flags.tasks &&
-              this.flags.globalState &&
-              this.flags.extensions
+            ? this.flags.settings && this.flags.keybindings && this.flags.tasks && this.flags.globalState
                 ? undefined
                 : this.flags
             : undefined;
@@ -527,7 +459,6 @@ export abstract class AbstractUserDataProfileElement extends Disposable {
     abstract readonly actions: [IAction[], IAction[]];
 
     protected abstract doSave(): Promise<void>;
-    protected abstract getProfileToWatch(): IUserDataProfile | undefined;
 }
 
 export class UserDataProfileElement extends AbstractUserDataProfileElement {
@@ -551,8 +482,6 @@ export class UserDataProfileElement extends AbstractUserDataProfileElement {
         @IHostService hostService: IHostService,
         @IUriIdentityService uriIdentityService: IUriIdentityService,
         @IFileService fileService: IFileService,
-        @IWorkbenchExtensionManagementService
-        extensionManagementService: IWorkbenchExtensionManagementService,
         @IInstantiationService instantiationService: IInstantiationService
     ) {
         super(
@@ -568,7 +497,6 @@ export class UserDataProfileElement extends AbstractUserDataProfileElement {
             hostService,
             uriIdentityService,
             fileService,
-            extensionManagementService,
             instantiationService
         );
         this._isNewWindowProfile = this.configurationService.getValue(CONFIG_NEW_WINDOW_PROFILE) === this.profile.name;
@@ -603,10 +531,6 @@ export class UserDataProfileElement extends AbstractUserDataProfileElement {
                 }
             })
         );
-    }
-
-    protected getProfileToWatch(): IUserDataProfile | undefined {
-        return this.profile;
     }
 
     reset(): void {
@@ -661,36 +585,6 @@ export class UserDataProfileElement extends AbstractUserDataProfileElement {
     protected override async getChildrenForResourceType(
         resourceType: ProfileResourceType
     ): Promise<IProfileChildElement[]> {
-        if (resourceType === ProfileResourceType.Extensions) {
-            const children = await this.instantiationService
-                .createInstance(ExtensionsResourceExportTreeItem, this.profile)
-                .getChildren();
-            return children.map<IProfileResourceTypeChildElement>((child) =>
-                this.toUserDataProfileResourceChildElement(child, undefined, [
-                    {
-                        id: 'applyToAllProfiles',
-                        label: localize('applyToAllProfiles', 'Apply Extension to all Profiles'),
-                        checked: child.applicationScoped,
-                        enabled: true,
-                        class: '',
-                        tooltip: '',
-                        run: async () => {
-                            const extensions = await this.extensionManagementService.getInstalled(
-                                undefined,
-                                this.profile.extensionsResource
-                            );
-                            const extension = extensions.find((e) => areSameExtensions(e.identifier, child.identifier));
-                            if (extension) {
-                                await this.extensionManagementService.toggleApplicationScope(
-                                    extension,
-                                    this.profile.extensionsResource
-                                );
-                            }
-                        }
-                    }
-                ])
-            );
-        }
         return this.getChildrenFromProfile(this.profile, resourceType);
     }
 
@@ -728,8 +622,6 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
         @IHostService hostService: IHostService,
         @IUriIdentityService uriIdentityService: IUriIdentityService,
         @IFileService fileService: IFileService,
-        @IWorkbenchExtensionManagementService
-        extensionManagementService: IWorkbenchExtensionManagementService,
         @IInstantiationService instantiationService: IInstantiationService
     ) {
         super(
@@ -745,7 +637,6 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
             hostService,
             uriIdentityService,
             fileService,
-            extensionManagementService,
             instantiationService
         );
         this.name = this.defaultName = this.getNewProfileName();
@@ -822,14 +713,8 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
         }
     }
 
-    protected getProfileToWatch(): IUserDataProfile | undefined {
-        return this.previewProfile;
-    }
-
     private getCopyFlagsFrom(copyFrom: URI | IUserDataProfile | undefined): ProfileResourceTypeFlags | undefined {
-        return copyFrom
-            ? { settings: true, keybindings: true, snippets: true, tasks: true, extensions: true, mcp: true }
-            : undefined;
+        return copyFrom ? { settings: true, keybindings: true, snippets: true, tasks: true, mcp: true } : undefined;
     }
 
     private async initialize(): Promise<void> {
@@ -849,7 +734,6 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
                     this.setCopyFlag(ProfileResourceType.Keybindings, !!this.template.keybindings);
                     this.setCopyFlag(ProfileResourceType.Tasks, !!this.template.tasks);
                     this.setCopyFlag(ProfileResourceType.Snippets, !!this.template.snippets);
-                    this.setCopyFlag(ProfileResourceType.Extensions, !!this.template.extensions);
                     this.setCopyFlag(ProfileResourceType.Mcp, !!this.template.mcp);
                     this._onDidChange.fire({ copyFromInfo: true });
                 }
@@ -867,7 +751,6 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
                 this.setCopyFlag(ProfileResourceType.Keybindings, true);
                 this.setCopyFlag(ProfileResourceType.Tasks, true);
                 this.setCopyFlag(ProfileResourceType.Snippets, true);
-                this.setCopyFlag(ProfileResourceType.Extensions, true);
                 this.setCopyFlag(ProfileResourceType.Mcp, true);
                 this._onDidChange.fire({ copyFromInfo: true });
                 return;
@@ -883,7 +766,6 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
             this.setCopyFlag(ProfileResourceType.Keybindings, false);
             this.setCopyFlag(ProfileResourceType.Tasks, false);
             this.setCopyFlag(ProfileResourceType.Snippets, false);
-            this.setCopyFlag(ProfileResourceType.Extensions, false);
             this.setCopyFlag(ProfileResourceType.Mcp, false);
             this._onDidChange.fire({ copyFromInfo: true });
         } finally {
@@ -927,8 +809,6 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
                     return !!this.template.snippets;
                 case ProfileResourceType.Tasks:
                     return !!this.template.tasks;
-                case ProfileResourceType.Extensions:
-                    return !!this.template.extensions;
             }
         }
         return true;
@@ -1029,14 +909,6 @@ export class NewProfileElement extends AbstractUserDataProfileElement {
                         .createInstance(McpProfileResource)
                         .apply(profileTemplate.mcp, profile);
                     return this.getChildrenFromProfile(profile, resourceType);
-                }
-                return [];
-            case ProfileResourceType.Extensions:
-                if (profileTemplate.extensions) {
-                    const children = await this.instantiationService
-                        .createInstance(ExtensionsResourceImportTreeItem, profileTemplate.extensions)
-                        .getChildren();
-                    return children.map((child) => this.toUserDataProfileResourceChildElement(child));
                 }
                 return [];
         }
@@ -1451,7 +1323,7 @@ export class UserDataProfilesEditorModel extends EditorModel {
             } else {
                 const { flags, icon, name, copyFrom } = this.newProfileElement;
                 const useDefaultFlags: UseDefaultProfileFlags | undefined = flags
-                    ? flags.settings && flags.keybindings && flags.tasks && flags.globalState && flags.extensions
+                    ? flags.settings && flags.keybindings && flags.tasks && flags.globalState
                         ? undefined
                         : flags
                     : undefined;

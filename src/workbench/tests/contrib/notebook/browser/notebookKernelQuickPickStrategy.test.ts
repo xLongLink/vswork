@@ -17,7 +17,6 @@ import { IContextKeyService } from '@vswork/platform/contextkey/common/contextke
 import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { NullLogService } from '@vswork/platform/log/common/log.js';
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
-import { IProductService } from '@vswork/platform/product/common/productService.js';
 import {
     IQuickInputHideEvent,
     IQuickInputService,
@@ -28,7 +27,6 @@ import {
     QuickPickInput
 } from '@vswork/platform/quickinput/common/quickInput.js';
 
-import { IExtensionsWorkbenchService } from '../../../../src/contrib/extensions/common/extensions.js';
 import { IActiveNotebookEditor } from '../../../../src/contrib/notebook/browser/notebookBrowser.js';
 import { NotebookKernelService } from '../../../../src/contrib/notebook/browser/services/notebookKernelServiceImpl.js';
 import { KernelPickerMRUStrategy } from '../../../../src/contrib/notebook/browser/viewParts/notebookKernelQuickPickStrategy.js';
@@ -36,7 +34,6 @@ import { NotebookTextModel } from '../../../../src/contrib/notebook/common/model
 import { INotebookKernelSourceAction } from '../../../../src/contrib/notebook/common/notebookCommon.js';
 import { INotebookKernelHistoryService } from '../../../../src/contrib/notebook/common/notebookKernelService.js';
 import { INotebookService } from '../../../../src/contrib/notebook/common/notebookService.js';
-import { IExtensionManagementServerService } from '../../../../src/services/extensionManagement/common/extensionManagement.js';
 import { IExtensionService } from '../../../../src/services/extensions/common/extensions.js';
 import { TestStorageService } from '../../../common/workbenchTestServices.js';
 
@@ -130,13 +127,10 @@ suite('Notebook kernel source picker', () => {
         const executed: { id: string; args: unknown[] }[] = [];
         const strategy = new KernelPickerMRUStrategy(
             kernelService,
-            upcastPartial<IProductService>({}),
             quickInput,
             upcastPartial<ILabelService>({}),
             new NullLogService(),
-            upcastPartial<IExtensionsWorkbenchService>({}),
             upcastPartial<IExtensionService>({ extensions: [] }),
-            upcastPartial<IExtensionManagementServerService>({}),
             upcastPartial<ICommandService>({
                 executeCommand: <T>(id: string, ...args: unknown[]) =>
                     asPromise(() => {
@@ -263,7 +257,7 @@ suite('Notebook kernel source picker', () => {
                     ids: pick.items.map((item) => (item.type === 'separator' ? undefined : item.id)),
                     busy: pick.busy
                 },
-                { preserved: true, ids: ['install'], busy: false }
+                { preserved: true, ids: [], busy: false }
             );
         } finally {
             pick.hide();

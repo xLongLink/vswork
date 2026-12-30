@@ -6,21 +6,19 @@
 import { disposableWindowInterval } from '@vswork/core/browser/dom.js';
 import { mainWindow } from '@vswork/core/browser/window.js';
 import { asPromise } from '@vswork/core/common/async.js';
-import { handleAsync, isCancellationError, onUnexpectedError } from '@vswork/core/common/errors.js';
+import { handleAsync, onUnexpectedError } from '@vswork/core/common/errors.js';
 import { MarkdownString } from '@vswork/core/common/htmlContent.js';
 import { combinedDisposable, IDisposable, toDisposable } from '@vswork/core/common/lifecycle.js';
 import { equalsIgnoreCase } from '@vswork/core/common/strings.js';
-import { URI, UriComponents } from '@vswork/core/common/uri.js';
+import { URI } from '@vswork/core/common/uri.js';
 import { localize, localize2 } from '@vswork/core/nls.js';
 import { Action2, MenuId, registerAction2 } from '@vswork/platform/actions/common/actions.js';
-import { CommandsRegistry, ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IsWebContext } from '@vswork/platform/contextkey/common/contextkeys.js';
 import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
-import { ExtensionIdentifier, MANAGE_EXTENSION_COMMAND_ID } from '@vswork/platform/extensions/common/extensions.js';
+import { ExtensionIdentifier } from '@vswork/platform/extensions/common/extensions.js';
 import { InstantiationType, registerSingleton } from '@vswork/platform/instantiation/common/extensions.js';
 import { createDecorator, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
-import { INotificationService } from '@vswork/platform/notification/common/notification.js';
 import { IProductService } from '@vswork/platform/product/common/productService.js';
 import { IQuickInputService, IQuickPickItem } from '@vswork/platform/quickinput/common/quickInput.js';
 import { IStorageService, StorageScope, StorageTarget } from '@vswork/platform/storage/common/storage.js';
@@ -31,13 +29,10 @@ import {
     registerWorkbenchContribution2,
     WorkbenchPhase
 } from '../../../common/contributions.js';
-import { IHostService } from '../../host/browser/host.js';
 import { ActivationKind, IExtensionService } from '../common/extensions.js';
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 const THIRTY_SECONDS = 30 * 1000;
-const URL_TO_HANDLE = 'extensionUrlHandler.urlToHandle';
-const INSTALL_EXTENSION_COMMAND_ID = 'workbench.extensions.installExtension';
 const USER_TRUSTED_EXTENSIONS_CONFIGURATION_KEY = 'extensions.confirmedUriHandlerExtensionIds';
 const USER_TRUSTED_EXTENSIONS_STORAGE_KEY = 'extensionUrlHandler.confirmedExtensions';
 
@@ -138,26 +133,14 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
         @IURLService urlService: IURLService,
         @IExtensionService private readonly extensionService: IExtensionService,
         @IDialogService private readonly dialogService: IDialogService,
-        @ICommandService private readonly commandService: ICommandService,
-        @IHostService private readonly hostService: IHostService,
-        @IStorageService private readonly storageService: IStorageService,
+        @IStorageService storageService: IStorageService,
         @IConfigurationService
         private readonly configurationService: IConfigurationService,
-        @INotificationService
-        private readonly notificationService: INotificationService,
         @IProductService private readonly productService: IProductService
     ) {
         this.userTrustedExtensionsStorage = new UserTrustedExtensionIdStorage(storageService);
 
         const interval = disposableWindowInterval(mainWindow, () => this.garbageCollect(), THIRTY_SECONDS);
-        const urlToHandleValue = this.storageService.get(URL_TO_HANDLE, StorageScope.WORKSPACE);
-        if (urlToHandleValue) {
-            this.storageService.remove(URL_TO_HANDLE, StorageScope.WORKSPACE);
-            this.handleURL(URI.revive(JSON.parse(urlToHandleValue) as UriComponents), { trusted: true })?.catch(
-                onUnexpectedError
-            );
-        }
-
         const cache = ExtensionUrlBootstrapHandler.cache;
         const drainTimeout = setTimeout(() =>
             cache.forEach(handleAsync(([uri, option]) => this.handleURL(uri, option)))
@@ -187,8 +170,7 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
             const extension = await this.extensionService.getExtension(extensionId);
             extensionInstalled = !!extension;
             if (!extension && !overrideHandler) {
-                await this.handleUnhandledURL(uri, extensionId, options);
-                return true;
+                return false;
             }
             extensionDisplayName = extension?.displayName ?? extensionId;
         } else {
@@ -243,8 +225,7 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
         }
 
         if (!extensionInstalled) {
-            await this.handleUnhandledURL(uri, extensionId, { ...options, trusted: true });
-            return true;
+            return false;
         }
 
         const handler = this.extensionHandlers.get(ExtensionIdentifier.toKey(extensionId));
@@ -302,64 +283,6 @@ class ExtensionUrlHandler implements IExtensionUrlHandler, IURLHandler {
         options?: IOpenURLOptions
     ): Promise<boolean> {
         return await handler.handleURL(uri, options);
-    }
-
-    private async handleUnhandledURL(uri: URI, extensionId: string, options?: IOpenURLOptions): Promise<void> {
-        try {
-            if (!CommandsRegistry.getCommand(INSTALL_EXTENSION_COMMAND_ID)) {
-                // Windows without the Extensions view, such as the Agents window, can't install from here:
-                // show the extension where this window manages extensions, so the user can install it.
-                await this.commandService.executeCommand(MANAGE_EXTENSION_COMMAND_ID, extensionId);
-                return;
-            }
-
-            await this.commandService.executeCommand(INSTALL_EXTENSION_COMMAND_ID, extensionId, {
-                justification: {
-                    reason: `${localize('installDetail', 'This extension wants to open a URI:')}\n${uri.toString()}`,
-                    action: localize('openUri', 'Open URI')
-                },
-                enable: true,
-                installPreReleaseVersion: this.productService.quality !== 'stable'
-            });
-        } catch (error) {
-            if (!isCancellationError(error)) {
-                this.notificationService.error(error as Error);
-            }
-            return;
-        }
-
-        const extension = await this.extensionService.getExtension(extensionId);
-
-        if (extension) {
-            await this.handleURL(uri, { ...options, trusted: true });
-        }
-
-        /* Extension cannot be added and require window reload */
-        else {
-            const result = await this.dialogService.confirm({
-                message: localize(
-                    'reloadAndHandle',
-                    "Extension '{0}' is not loaded. Would you like to reload the window to load the extension and open the URL?",
-                    extensionId
-                ),
-                primaryButton: localize(
-                    { key: 'reloadAndOpen', comment: ['&& denotes a mnemonic'] },
-                    '&&Reload Window and Open'
-                )
-            });
-
-            if (!result.confirmed) {
-                return;
-            }
-
-            this.storageService.store(
-                URL_TO_HANDLE,
-                JSON.stringify(uri.toJSON()),
-                StorageScope.WORKSPACE,
-                StorageTarget.MACHINE
-            );
-            await this.hostService.reload();
-        }
     }
 
     // forget about all uris buffered more than 5 minutes ago

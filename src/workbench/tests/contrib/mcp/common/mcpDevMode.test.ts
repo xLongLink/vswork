@@ -71,15 +71,7 @@ suite('MCP Dev Mode', () => {
         });
         const registry = upcastPartial<IMcpRegistry>({ delegates: constObservable([]) });
 
-        store.add(
-            new McpDevModeServerAttache(
-                server,
-                { lastModeDebugged: false },
-                registry,
-                fileService,
-                workspaceContextService
-            )
-        );
+        store.add(new McpDevModeServerAttache(server, registry, fileService, workspaceContextService));
         fileChanges.fire(
             new FileChangesEvent(
                 [

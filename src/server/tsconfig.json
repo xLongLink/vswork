@@ -5,7 +5,6 @@
 		"src/**/*.ts",
 		"tests/**/*.ts",
 		"../workbench/src/api/vscode-dts/vscode*.d.ts",
-		"../editor/src/monaco.d.ts",
-		"../workbench/src/contrib/debug/common/debugProtocol.d.ts"
+		"../editor/src/monaco.d.ts"
 	]
 }

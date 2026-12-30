@@ -83,7 +83,6 @@ import {
     WORKSPACE_FOLDER_CONFIG_ID_PREFIX
 } from '../../../services/mcp/common/mcpWorkbenchManagementService.js';
 import { IRemoteAgentService } from '../../../services/remote/common/remoteAgentService.js';
-import { IExtensionsWorkbenchService } from '../../extensions/common/extensions.js';
 import { ContributionEnablementState } from '../common/enablement.js';
 import { mcpConfigurationSection } from '../common/mcpConfiguration.js';
 import { IMcpCopilotGlobalConfigurationService } from '../common/mcpCopilotGlobalConfigurationService.js';
@@ -320,35 +319,12 @@ function sanitizeMcpServerConfiguration(payload: Record<string, unknown>): IMcpS
 }
 
 function sanitizeMcpDevModeConfig(value: unknown): IMcpDevModeConfig | undefined {
-    if (!isObject(value)) {
+    if (!isObject(value) || !('watch' in value)) {
         return undefined;
     }
 
-    const payload = value as Record<string, unknown>;
-    const debug = sanitizeMcpDevModeDebugConfiguration(payload.debug);
-    if (!isString(payload.watch) && !isStringArray(payload.watch) && !debug) {
-        return undefined;
-    }
-
-    return {
-        ...(isString(payload.watch) || isStringArray(payload.watch) ? { watch: payload.watch } : {}),
-        ...(debug ? { debug } : {})
-    };
-}
-
-function sanitizeMcpDevModeDebugConfiguration(value: unknown): IMcpDevModeConfig['debug'] | undefined {
-    if (!isObject(value)) {
-        return undefined;
-    }
-
-    const payload = value as Record<string, unknown>;
-    if (payload.type === 'node') {
-        return { type: 'node' };
-    }
-    if (payload.type === 'debugpy') {
-        return { type: 'debugpy', ...(isString(payload.debugpyPath) ? { debugpyPath: payload.debugpyPath } : {}) };
-    }
-    return undefined;
+    const { watch } = value;
+    return isString(watch) || isStringArray(watch) ? { watch } : undefined;
 }
 
 function sanitizeMcpEnvironment(value: unknown): Record<string, string | number | null> | undefined {
@@ -539,8 +515,6 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
         private readonly instantiationService: IInstantiationService,
         @ITelemetryService private readonly telemetryService: ITelemetryService,
         @ILogService private readonly logService: ILogService,
-        @IExtensionsWorkbenchService
-        private readonly extensionsWorkbenchService: IExtensionsWorkbenchService,
         @INotificationService
         private readonly notificationService: INotificationService,
         @IAllowedMcpServersService
@@ -1333,13 +1307,7 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
             if (mcpServerName) {
                 return this.handleMcpServerByName(mcpServerName);
             }
-            this.notificationService.warn(
-                localize(
-                    'mcpLinkMissingName',
-                    'This MCP link does not specify a server. Browse MCP servers to find an available server.'
-                )
-            );
-            await this.openSearch('');
+            this.notificationService.warn(localize('mcpLinkMissingName', 'This MCP link does not specify a server.'));
             return true;
         }
         if (uri.path.startsWith('mcp/')) {
@@ -1410,12 +1378,8 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
             if (!gallery) {
                 this.logService.info(`MCP server '${url}' not found`);
                 this.notificationService.warn(
-                    localize(
-                        'mcpLinkUnavailable',
-                        'This MCP link is no longer available in the configured registry. Browse MCP servers to find an available server.'
-                    )
+                    localize('mcpLinkUnavailable', 'This MCP link is no longer available in the configured registry.')
                 );
-                await this.openSearch('');
                 return true;
             }
             await this.openGallery(gallery);
@@ -1462,10 +1426,6 @@ export class McpWorkbenchService extends Disposable implements IMcpWorkbenchServ
             );
         }
         return true;
-    }
-
-    async openSearch(searchValue: string, preserveFocus?: boolean): Promise<void> {
-        await this.extensionsWorkbenchService.openSearch(`@mcp ${searchValue}`, preserveFocus);
     }
 
     private async openGallery(gallery: IGalleryMcpServer, options?: IMcpServerEditorOptions): Promise<void> {

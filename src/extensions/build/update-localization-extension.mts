@@ -26,15 +26,12 @@ interface TranslationPath {
     resourceName: string;
 }
 
-function update(idOrPath: string, location?: string, externalExtensionsLocation?: string) {
+function update(idOrPath: string, location?: string) {
     if (!idOrPath) {
         throw new Error('Argument must be the location of the localization extension.');
     }
     if (location !== undefined && !fs.existsSync(location)) {
         throw new Error(`${location} doesn't exist.`);
-    }
-    if (externalExtensionsLocation !== undefined && !fs.existsSync(externalExtensionsLocation)) {
-        throw new Error(`${externalExtensionsLocation} doesn't exist.`);
     }
     let locExtFolder: string = idOrPath;
     if (/^\w{2,3}(-\w+)?$/.test(idOrPath)) {
@@ -82,12 +79,7 @@ function update(idOrPath: string, location?: string, externalExtensionsLocation?
 
         console.log(`Importing translations for ${languageId} form '${location}' to '${translationDataFolder}' ...`);
         let translationPaths: TranslationPath[] | undefined = [];
-        readFiles([
-            path.join(location!, '**', languageId, '*.xlf'),
-            ...i18n.EXTERNAL_EXTENSIONS.map((extensionId: string) =>
-                path.join(externalExtensionsLocation!, extensionId, languageId, '*-new.xlf')
-            )
-        ])
+        readFiles([path.join(location!, '**', languageId, '*.xlf')])
             .pipe(i18n.prepareI18nPackFiles(translationPaths))
             .on('error', (error: unknown) => {
                 console.log(`Error occurred while importing translations:`);
@@ -116,9 +108,6 @@ function update(idOrPath: string, location?: string, externalExtensionsLocation?
     });
 }
 if (import.meta.main) {
-    const { positionals, values } = parseArgs({
-        allowPositionals: true,
-        options: { location: { type: 'string' }, externalExtensionsLocation: { type: 'string' } }
-    });
-    update(positionals[0], values.location, values.externalExtensionsLocation);
+    const { positionals, values } = parseArgs({ allowPositionals: true, options: { location: { type: 'string' } } });
+    update(positionals[0], values.location);
 }

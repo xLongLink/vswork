@@ -9,7 +9,6 @@ import {
     IMcpCopilotGlobalConfigurationService,
     McpCopilotGlobalConfigurationService
 } from '../common/mcpCopilotGlobalConfigurationService.js';
-import { IMcpDevModeDebugging, McpDevModeDebugging } from '../common/mcpDevMode.js';
 import { McpRegistry } from '../common/mcpRegistry.js';
 import { IMcpRegistry } from '../common/mcpRegistryTypes.js';
 import { IMcpSandboxService, McpSandboxService } from '../common/mcpSandboxService.js';
@@ -27,5 +26,4 @@ registerSingleton(
 registerSingleton(IMcpSandboxService, McpSandboxService, InstantiationType.Delayed);
 registerSingleton(IMcpService, McpService, InstantiationType.Delayed);
 registerSingleton(IMcpWorkbenchService, McpWorkbenchService, InstantiationType.Delayed);
-registerSingleton(IMcpDevModeDebugging, McpDevModeDebugging, InstantiationType.Delayed);
 registerSingleton(IMcpElicitationService, McpElicitationService, InstantiationType.Delayed);

@@ -81,7 +81,6 @@ import {
     WORKSPACE_TRUST_STARTUP_PROMPT,
     WORKSPACE_TRUST_UNTRUSTED_FILES
 } from '../../../services/workspaces/common/workspaceTrust.js';
-import { LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID } from '../../extensions/common/extensions.js';
 import { WORKSPACE_TRUST_SETTING_TAG } from '../../preferences/common/preferences.js';
 import { MANAGE_TRUST_COMMAND_ID, WorkspaceTrustContext } from '../common/workspace.js';
 import { shieldIcon, WorkspaceTrustEditor } from './workspaceTrustEditor.js';
@@ -1027,11 +1026,10 @@ export class WorkspaceTrustUXHandler extends Disposable implements IWorkbenchCon
                         {
                             key: 'status.tooltipUntrustedWindow2',
                             comment: [
-                                '[abc]({n}) are links.  Only translate `features are disabled` and `window is not trusted`. Do not change brackets and parentheses or {n}'
+                                '[abc]({n}) are links.  Only translate `window is not trusted`. Do not change brackets and parentheses or {n}'
                             ]
                         },
-                        'Running in Restricted Mode\n\nSome [features are disabled]({0}) because this [window is not trusted]({1}).',
-                        `command:${LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID}`,
+                        'Running in Restricted Mode\n\nSome features are disabled because this [window is not trusted]({0}).',
                         `command:${MANAGE_TRUST_COMMAND_ID}`
                     ),
                     isTrusted: true,
@@ -1049,11 +1047,10 @@ export class WorkspaceTrustUXHandler extends Disposable implements IWorkbenchCon
                         {
                             key: 'status.tooltipUntrustedFolder2',
                             comment: [
-                                '[abc]({n}) are links.  Only translate `features are disabled` and `folder is not trusted`. Do not change brackets and parentheses or {n}'
+                                '[abc]({n}) are links.  Only translate `folder is not trusted`. Do not change brackets and parentheses or {n}'
                             ]
                         },
-                        'Running in Restricted Mode\n\nSome [features are disabled]({0}) because this [folder is not trusted]({1}).',
-                        `command:${LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID}`,
+                        'Running in Restricted Mode\n\nSome features are disabled because this [folder is not trusted]({0}).',
                         `command:${MANAGE_TRUST_COMMAND_ID}`
                     ),
                     isTrusted: true,
@@ -1071,11 +1068,10 @@ export class WorkspaceTrustUXHandler extends Disposable implements IWorkbenchCon
                         {
                             key: 'status.tooltipUntrustedWorkspace2',
                             comment: [
-                                '[abc]({n}) are links. Only translate `features are disabled` and `workspace is not trusted`. Do not change brackets and parentheses or {n}'
+                                '[abc]({n}) are links. Only translate `workspace is not trusted`. Do not change brackets and parentheses or {n}'
                             ]
                         },
-                        'Running in Restricted Mode\n\nSome [features are disabled]({0}) because this [workspace is not trusted]({1}).',
-                        `command:${LIST_WORKSPACE_UNSUPPORTED_EXTENSIONS_COMMAND_ID}`,
+                        'Running in Restricted Mode\n\nSome features are disabled because this [workspace is not trusted]({0}).',
                         `command:${MANAGE_TRUST_COMMAND_ID}`
                     ),
                     isTrusted: true,

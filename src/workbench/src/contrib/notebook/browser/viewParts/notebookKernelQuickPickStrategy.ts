@@ -5,40 +5,28 @@
 
 import { IAction } from '@vswork/core/common/actions.js';
 import { groupBy } from '@vswork/core/common/arrays.js';
-import { createCancelablePromise } from '@vswork/core/common/async.js';
-import { CancellationToken } from '@vswork/core/common/cancellation.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
 import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { Event } from '@vswork/core/common/event.js';
 import { DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { MarshalledId } from '@vswork/core/common/marshallingIds.js';
-import { uppercaseFirstLetter } from '@vswork/core/common/strings.js';
 import { ThemeIcon } from '@vswork/core/common/themables.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { localize } from '@vswork/core/nls.js';
 import { Command } from '@vswork/editor/common/languages.js';
 import { ICommandService } from '@vswork/platform/commands/common/commands.js';
 import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
-import { areSameExtensions } from '@vswork/platform/extensionManagement/common/extensionManagementUtil.js';
 import { ILabelService } from '@vswork/platform/label/common/label.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
 import { IOpenerService } from '@vswork/platform/opener/common/opener.js';
-import { IProductService } from '@vswork/platform/product/common/productService.js';
-import { ProgressLocation } from '@vswork/platform/progress/common/progress.js';
 import {
     IQuickInputButton,
     IQuickInputService,
-    IQuickPick,
     IQuickPickItem,
     QuickPickInput
 } from '@vswork/platform/quickinput/common/quickInput.js';
 
-import {
-    EnablementState,
-    IExtensionManagementServerService
-} from '../../../../services/extensionManagement/common/extensionManagement.js';
 import { IExtensionService } from '../../../../services/extensions/common/extensions.js';
-import { IExtension, IExtensionsWorkbenchService } from '../../../extensions/common/extensions.js';
 import { NotebookTextModel } from '../../common/model/notebookTextModel.js';
 import { INotebookTextModel } from '../../common/notebookCommon.js';
 import {
@@ -49,12 +37,7 @@ import {
     ISourceAction
 } from '../../common/notebookKernelService.js';
 import { SELECT_KERNEL_ID } from '../controller/coreActions.js';
-import {
-    IActiveNotebookEditor,
-    INotebookExtensionRecommendation,
-    JUPYTER_EXTENSION_ID,
-    KERNEL_RECOMMENDATIONS
-} from '../notebookBrowser.js';
+import { IActiveNotebookEditor, JUPYTER_EXTENSION_ID } from '../notebookBrowser.js';
 import { NotebookEditorWidget } from '../notebookEditorWidget.js';
 import { executingStateIcon, selectKernelIcon } from '../notebookIcons.js';
 
@@ -70,15 +53,6 @@ type SourcePick = IQuickPickItem & { action: ISourceAction };
 function isSourcePick(item: QuickPickInput<IQuickPickItem>): item is SourcePick {
     return 'action' in item;
 }
-type InstallExtensionPick = IQuickPickItem & { extensionIds: string[] };
-function isInstallExtensionPick(item: QuickPickInput<IQuickPickItem>): item is InstallExtensionPick {
-    return item.id === 'installSuggested' && 'extensionIds' in item;
-}
-type SearchMarketplacePick = IQuickPickItem & { id: 'install' };
-function isSearchMarketplacePick(item: QuickPickInput<IQuickPickItem>): item is SearchMarketplacePick {
-    return item.id === 'install';
-}
-
 type KernelSourceQuickPickItem = IQuickPickItem & { command: Command; documentation?: string };
 function isKernelSourceQuickPickItem(item: IQuickPickItem): item is KernelSourceQuickPickItem {
     return 'command' in item;
@@ -88,13 +62,7 @@ function supportAutoRun(item: QuickPickInput<IQuickPickItem>): item is IQuickPic
     return 'autoRun' in item && !!item.autoRun;
 }
 type KernelQuickPickItem =
-    | (IQuickPickItem & { autoRun?: boolean })
-    | SearchMarketplacePick
-    | InstallExtensionPick
-    | KernelPick
-    | GroupedKernelsPick
-    | SourcePick
-    | KernelSourceQuickPickItem;
+    (IQuickPickItem & { autoRun?: boolean }) | KernelPick | GroupedKernelsPick | SourcePick | KernelSourceQuickPickItem;
 const KERNEL_PICKER_UPDATE_DEBOUNCE = 200;
 
 export type KernelQuickPickContext =
@@ -128,14 +96,11 @@ function toKernelQuickPick(kernel: INotebookKernel, selected: INotebookKernel | 
 abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
     constructor(
         protected readonly _notebookKernelService: INotebookKernelService,
-        protected readonly _productService: IProductService,
         protected readonly _quickInputService: IQuickInputService,
         protected readonly _labelService: ILabelService,
         protected readonly _logService: ILogService,
-        protected readonly _extensionWorkbenchService: IExtensionsWorkbenchService,
         protected readonly _extensionService: IExtensionService,
-        protected readonly _commandService: ICommandService,
-        protected readonly _extensionManagementServerService: IExtensionManagementServerService
+        protected readonly _commandService: ICommandService
     ) {}
 
     async showQuickPick(editor: IActiveNotebookEditor, wantedId?: string, skipAutoRun?: boolean): Promise<boolean> {
@@ -206,19 +171,6 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
             quickPick.busy = this._notebookKernelService.getKernelDetectionTasks(notebook).length > 0;
         });
 
-        // run extension recommendataion task if quickPickItems is empty
-        const extensionRecommendataionPromise =
-            quickPickItems.length === 0
-                ? createCancelablePromise((token) =>
-                      this._showInstallKernelExtensionRecommendation(
-                          notebook,
-                          quickPick,
-                          this._extensionWorkbenchService,
-                          token
-                      )
-                  )
-                : undefined;
-
         const kernelChangeEventListener = Event.debounce<void, void>(
             Event.any(
                 this._notebookKernelService.onDidChangeSourceActions,
@@ -231,7 +183,6 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
         )(() => {
             // reset quick pick progress
             quickPick.busy = false;
-            extensionRecommendataionPromise?.cancel();
 
             const currentActiveItems = quickPick.activeItems;
             const matchResult = this._getMatchingResult(notebook);
@@ -325,26 +276,7 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
             return true;
         }
 
-        // actions
-        if (isSearchMarketplacePick(pick)) {
-            await this._showKernelExtension(
-                this._extensionWorkbenchService,
-                this._extensionService,
-                this._extensionManagementServerService,
-                editor.textModel.viewType,
-                []
-            );
-            // suggestedExtension must be defined for this option to be shown, but still check to make TS happy
-        } else if (isInstallExtensionPick(pick)) {
-            await this._showKernelExtension(
-                this._extensionWorkbenchService,
-                this._extensionService,
-                this._extensionManagementServerService,
-                editor.textModel.viewType,
-                pick.extensionIds,
-                this._productService.quality !== 'stable'
-            );
-        } else if (isSourcePick(pick)) {
+        if (isSourcePick(pick)) {
             // selected explicilty, it should trigger the execution?
             pick.action.runAction()?.catch(onUnexpectedError);
         }
@@ -355,228 +287,15 @@ abstract class KernelPickerStrategyBase implements IKernelPickerStrategy {
     protected _selecteKernel(notebook: NotebookTextModel, kernel: INotebookKernel) {
         this._notebookKernelService.selectKernelForNotebook(kernel, notebook);
     }
-
-    protected async _showKernelExtension(
-        extensionWorkbenchService: IExtensionsWorkbenchService,
-        extensionService: IExtensionService,
-        extensionManagementServerService: IExtensionManagementServerService,
-        viewType: string,
-        extIds: string[],
-        isInsiders?: boolean
-    ) {
-        // If extension id is provided attempt to install the extension as the user has requested the suggested ones be installed
-        const extensionsToInstall: IExtension[] = [];
-        const extensionsToInstallOnRemote: IExtension[] = [];
-        const extensionsToEnable: IExtension[] = [];
-
-        for (const extId of extIds) {
-            const extension = (
-                await extensionWorkbenchService.getExtensions([{ id: extId }], CancellationToken.None)
-            )[0];
-            if (
-                extension.enablementState === EnablementState.DisabledGlobally ||
-                extension.enablementState === EnablementState.DisabledWorkspace ||
-                extension.enablementState === EnablementState.DisabledByEnvironment
-            ) {
-                extensionsToEnable.push(extension);
-            } else if (
-                !extensionWorkbenchService.installed.some((e) => areSameExtensions(e.identifier, extension.identifier))
-            ) {
-                // Install this extension only if it hasn't already been installed.
-                const canInstall = await extensionWorkbenchService.canInstall(extension);
-                if (canInstall === true) {
-                    extensionsToInstall.push(extension);
-                }
-            } else if (extensionManagementServerService.remoteExtensionManagementServer) {
-                // already installed, check if it should be installed on remote since we are not getting any kernels or kernel providers.
-                if (
-                    extensionWorkbenchService.installed.some(
-                        (e) =>
-                            areSameExtensions(e.identifier, extension.identifier) &&
-                            e.server === extensionManagementServerService.remoteExtensionManagementServer
-                    )
-                ) {
-                    // extension exists on remote server. should not happen
-                    continue;
-                } else {
-                    // extension doesn't exist on remote server
-                    const canInstall = await extensionWorkbenchService.canInstall(extension);
-                    if (canInstall) {
-                        extensionsToInstallOnRemote.push(extension);
-                    }
-                }
-            }
-        }
-
-        if (extensionsToInstall.length || extensionsToEnable.length || extensionsToInstallOnRemote.length) {
-            await Promise.all([
-                ...extensionsToInstall.map(async (extension) => {
-                    await extensionWorkbenchService.install(
-                        extension,
-                        { installPreReleaseVersion: isInsiders ?? false, context: { skipWalkthrough: true } },
-                        ProgressLocation.Notification
-                    );
-                }),
-                ...extensionsToEnable.map(async (extension) => {
-                    switch (extension.enablementState) {
-                        case EnablementState.DisabledWorkspace:
-                            await extensionWorkbenchService.setEnablement(
-                                [extension],
-                                EnablementState.EnabledWorkspace
-                            );
-                            return;
-                        case EnablementState.DisabledGlobally:
-                            await extensionWorkbenchService.setEnablement([extension], EnablementState.EnabledGlobally);
-                            return;
-                        case EnablementState.DisabledByEnvironment:
-                            await extensionWorkbenchService.setEnablement(
-                                [extension],
-                                EnablementState.EnabledByEnvironment
-                            );
-                            break;
-                        default:
-                            break;
-                    }
-                }),
-                ...extensionsToInstallOnRemote.map(async (extension) => {
-                    await extensionWorkbenchService.installInServer(
-                        extension,
-                        this._extensionManagementServerService.remoteExtensionManagementServer!
-                    );
-                })
-            ]);
-
-            await extensionService.activateByEvent(`onNotebook:${viewType}`);
-            return;
-        }
-
-        const pascalCased = viewType
-            .split(/[^a-z0-9]/gi)
-            .map(uppercaseFirstLetter)
-            .join('');
-        await extensionWorkbenchService.openSearch(`@tag:notebookKernel${pascalCased}`);
-    }
-
-    private async _showInstallKernelExtensionRecommendation(
-        notebookTextModel: NotebookTextModel,
-        quickPick: IQuickPick<KernelQuickPickItem, { useSeparators: true }>,
-        extensionWorkbenchService: IExtensionsWorkbenchService,
-        token: CancellationToken
-    ) {
-        quickPick.busy = true;
-
-        const newQuickPickItems = await this._getKernelRecommendationsQuickPickItems(
-            notebookTextModel,
-            extensionWorkbenchService
-        );
-        quickPick.busy = false;
-
-        if (token.isCancellationRequested) {
-            return;
-        }
-
-        if (newQuickPickItems && quickPick.items.length === 0) {
-            quickPick.items = newQuickPickItems;
-        }
-    }
-
-    protected async _getKernelRecommendationsQuickPickItems(
-        notebookTextModel: NotebookTextModel,
-        extensionWorkbenchService: IExtensionsWorkbenchService
-    ): Promise<QuickPickInput<SearchMarketplacePick | InstallExtensionPick>[] | undefined> {
-        const quickPickItems: QuickPickInput<SearchMarketplacePick | InstallExtensionPick>[] = [];
-
-        const language = this.getSuggestedLanguage(notebookTextModel);
-        const suggestedExtension: INotebookExtensionRecommendation | undefined = language
-            ? this.getSuggestedKernelFromLanguage(notebookTextModel.viewType, language)
-            : undefined;
-        if (suggestedExtension) {
-            await extensionWorkbenchService.queryLocal();
-
-            const extensions = extensionWorkbenchService.installed.filter(
-                (e) =>
-                    (e.enablementState === EnablementState.EnabledByEnvironment ||
-                        e.enablementState === EnablementState.EnabledGlobally ||
-                        e.enablementState === EnablementState.EnabledWorkspace) &&
-                    suggestedExtension.extensionIds.includes(e.identifier.id)
-            );
-
-            if (extensions.length === suggestedExtension.extensionIds.length) {
-                // it's installed but might be detecting kernels
-                return undefined;
-            }
-
-            // We have a suggested kernel, show an option to install it
-            quickPickItems.push({
-                id: 'installSuggested',
-                description: suggestedExtension.displayName ?? suggestedExtension.extensionIds.join(', '),
-                label:
-                    `$(${Codicon.lightbulb.id}) ` +
-                    localize('installSuggestedKernel', 'Install/Enable suggested extensions'),
-                extensionIds: suggestedExtension.extensionIds
-            } satisfies InstallExtensionPick);
-        }
-        // there is no kernel, show the install from marketplace
-        quickPickItems.push({
-            id: 'install',
-            label: localize('searchForKernels', 'Browse marketplace for kernel extensions')
-        } satisfies SearchMarketplacePick);
-
-        return quickPickItems;
-    }
-
-    /**
-     * Examine the most common language in the notebook
-     * @param notebookTextModel The notebook text model
-     * @returns What the suggested language is for the notebook. Used for kernal installing
-     */
-    private getSuggestedLanguage(notebookTextModel: NotebookTextModel): string | undefined {
-        const metaData = notebookTextModel.metadata;
-        const language_info = (metaData?.metadata as Record<string, unknown>)?.language_info as
-            Record<string, string> | undefined;
-        let suggestedKernelLanguage: string | undefined = language_info?.name;
-        // TODO how do we suggest multi language notebooks?
-        if (!suggestedKernelLanguage) {
-            const cellLanguages = notebookTextModel.cells
-                .map((cell) => cell.language)
-                .filter((language) => language !== 'markdown');
-            // Check if cell languages is all the same
-            if (cellLanguages.length > 1) {
-                const firstLanguage = cellLanguages[0];
-                if (cellLanguages.every((language) => language === firstLanguage)) {
-                    suggestedKernelLanguage = firstLanguage;
-                }
-            }
-        }
-        return suggestedKernelLanguage;
-    }
-
-    /**
-     * Given a language and notebook view type suggest a kernel for installation
-     * @param language The language to find a suggested kernel extension for
-     * @returns A recommednation object for the recommended extension, else undefined
-     */
-    private getSuggestedKernelFromLanguage(
-        viewType: string,
-        language: string
-    ): INotebookExtensionRecommendation | undefined {
-        const recommendation = KERNEL_RECOMMENDATIONS.get(viewType)?.get(language);
-        return recommendation;
-    }
 }
 
 export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
     constructor(
         @INotebookKernelService _notebookKernelService: INotebookKernelService,
-        @IProductService _productService: IProductService,
         @IQuickInputService _quickInputService: IQuickInputService,
         @ILabelService _labelService: ILabelService,
         @ILogService _logService: ILogService,
-        @IExtensionsWorkbenchService
-        _extensionWorkbenchService: IExtensionsWorkbenchService,
         @IExtensionService _extensionService: IExtensionService,
-        @IExtensionManagementServerService
-        _extensionManagementServerService: IExtensionManagementServerService,
         @ICommandService _commandService: ICommandService,
         @INotebookKernelHistoryService
         private readonly _notebookKernelHistoryService: INotebookKernelHistoryService,
@@ -584,14 +303,11 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
     ) {
         super(
             _notebookKernelService,
-            _productService,
             _quickInputService,
             _labelService,
             _logService,
-            _extensionWorkbenchService,
             _extensionService,
-            _commandService,
-            _extensionManagementServerService
+            _commandService
         );
     }
 
@@ -789,25 +505,6 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
                 } catch {
                     return false;
                 }
-            } else if (isSearchMarketplacePick(selectedKernelPickItem)) {
-                await this._showKernelExtension(
-                    this._extensionWorkbenchService,
-                    this._extensionService,
-                    this._extensionManagementServerService,
-                    editor.textModel.viewType,
-                    []
-                );
-                return true;
-            } else if (isInstallExtensionPick(selectedKernelPickItem)) {
-                await this._showKernelExtension(
-                    this._extensionWorkbenchService,
-                    this._extensionService,
-                    this._extensionManagementServerService,
-                    editor.textModel.viewType,
-                    selectedKernelPickItem.extensionIds,
-                    this._productService.quality !== 'stable'
-                );
-                return this.displaySelectAnotherQuickPick(editor, false);
             }
         }
 
@@ -823,12 +520,6 @@ export class KernelPickerMRUStrategy extends KernelPickerStrategyBase {
         );
         const actions = await this._notebookKernelService.getKernelSourceActions2(notebook);
         const matchResult = this._getMatchingResult(notebook);
-
-        if (sourceActionCommands.length === 0 && matchResult.all.length === 0 && actions.length === 0) {
-            return (
-                (await this._getKernelRecommendationsQuickPickItems(notebook, this._extensionWorkbenchService)) ?? []
-            );
-        }
 
         const others = matchResult.all.filter((item) => item.extension.value !== JUPYTER_EXTENSION_ID);
         const quickPickItems: QuickPickInput<KernelQuickPickItem>[] = [];

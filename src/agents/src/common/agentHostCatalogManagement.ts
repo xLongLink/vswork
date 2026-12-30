@@ -188,14 +188,7 @@ export const addMcpConfigurationParamsValidator = vObj({
                     )
                 })
             ),
-            dev: vOptionalProp(
-                vObj({
-                    watch: vOptionalProp(vUnion(vString(), strings)),
-                    debug: vOptionalProp(
-                        vObj({ type: vEnum('node', 'debugpy'), debugpyPath: vOptionalProp(vString()) })
-                    )
-                })
-            )
+            dev: vOptionalProp(vObj({ watch: vOptionalProp(vUnion(vString(), strings)) }))
         }),
         vObj({
             ...commonMcp,
@@ -204,14 +197,7 @@ export const addMcpConfigurationParamsValidator = vObj({
             url: nonEmptyString,
             headers: vOptionalProp(stringDictionary),
             oauth: vOptionalProp(vObj({ clientId: vOptionalProp(vString()) })),
-            dev: vOptionalProp(
-                vObj({
-                    watch: vOptionalProp(vUnion(vString(), strings)),
-                    debug: vOptionalProp(
-                        vObj({ type: vEnum('node', 'debugpy'), debugpyPath: vOptionalProp(vString()) })
-                    )
-                })
-            )
+            dev: vOptionalProp(vObj({ watch: vOptionalProp(vUnion(vString(), strings)) }))
         })
     )
 });
