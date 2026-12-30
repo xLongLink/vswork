@@ -877,7 +877,6 @@ export class UserDataSyncWorkbenchContribution extends Disposable implements IWo
             { id: SyncResource.Mcp, label: getSyncAreaLabel(SyncResource.Mcp) },
             { id: SyncResource.GlobalState, label: getSyncAreaLabel(SyncResource.GlobalState) },
             { id: SyncResource.Extensions, label: getSyncAreaLabel(SyncResource.Extensions) },
-            { id: SyncResource.Profiles, label: getSyncAreaLabel(SyncResource.Profiles) },
             { id: SyncResource.Prompts, label: getSyncAreaLabel(SyncResource.Prompts) }
         ];
 

@@ -41,6 +41,10 @@ export class WebUserDataSyncEnablementService
         }
     }
 
+    override isResourceEnabled(resource: SyncResource, defaultValue?: boolean): boolean {
+        return resource !== SyncResource.Profiles && super.isResourceEnabled(resource, defaultValue);
+    }
+
     override getResourceSyncStateVersion(resource: SyncResource): string | undefined {
         return resource === SyncResource.Extensions
             ? this.workbenchEnvironmentService.options?.settingsSyncOptions?.extensionsSyncStateVersion

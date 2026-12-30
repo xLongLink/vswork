@@ -81,6 +81,15 @@ class WorkspaceGit extends Disposable {
             dispose() {}
         };
         type Action = Parameters<typeof git>[0];
+        const revision = (uri: URI, query: 'head' | 'index' | 'empty') => uri.with({ scheme: 'vswork-git', query });
+        const refreshRevision = async (resource: URI) => {
+            const action = resource.query;
+            if (action !== 'head' && action !== 'index') return;
+            const model = models.getModel(resource);
+            if (!model) return;
+            const { output } = await git(action, resource.with({ scheme: root.scheme, query: '' }));
+            if (!model.isDisposed()) models.updateModel(model, output ?? '');
+        };
         let input: ISCMInput | undefined;
         const refresh = async (op: Action, uri?: URI, value?: string) => {
             const result = await git(op, uri, value);
@@ -119,6 +128,8 @@ class WorkspaceGit extends Disposable {
                         continue;
                     }
                     const sourceUri = joinPath(root, item.path);
+                    const original = revision(sourceUri, state === '?' || state === 'A' ? 'empty' : index ? 'head' : 'index');
+                    const modified = state === 'D' ? revision(sourceUri, 'empty') : index ? revision(sourceUri, 'index') : sourceUri;
                     resources.push({
                         resourceGroup: group,
                         sourceUri,
@@ -130,6 +141,16 @@ class WorkspaceGit extends Disposable {
                         async open(preserveFocus) {
                             if (conflict) {
                                 await editors.openEditor({ resource: sourceUri, options: { preserveFocus } });
+                            } else if (environment.options?.gitSnapshots) {
+                                await Promise.all([refreshRevision(original), refreshRevision(modified)]);
+                                await editors.openEditor({
+                                    original: { resource: original },
+                                    modified: { resource: modified },
+                                    label: index
+                                        ? localize('stagedDiff', '{0} (Staged)', basename(sourceUri))
+                                        : localize('workingDiff', '{0} (Working Tree)', basename(sourceUri)),
+                                    options: { preserveFocus }
+                                });
                             } else {
                                 await show(index ? 'staged' : 'diff', sourceUri, preserveFocus);
                             }
@@ -159,9 +180,14 @@ class WorkspaceGit extends Disposable {
             resolver.registerTextModelContentProvider('vswork-git', {
                 async provideTextContent(resource) {
                     const action = resource.query;
+                    const uri = resource.with({ scheme: root.scheme, query: '' });
+                    if (action === 'head' || action === 'index' || action === 'empty') {
+                        const text = action === 'empty' ? '' : (await git(action, uri)).output ?? '';
+                        return models.getModel(resource) ??
+                            models.createModel(text, languages.createByFilepathOrFirstLine(uri), resource);
+                    }
                     if (action !== 'diff' && action !== 'staged' && action !== 'history' && action !== 'blame')
                         return null;
-                    const uri = resource.with({ scheme: root.scheme, query: '' });
                     const { output } = await git(action, uri);
                     return (
                         models.getModel(resource) ??

@@ -75,7 +75,7 @@ import { DisposableTunnel, TunnelProtocol } from '@vswork/platform/tunnel/common
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
 import { UriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentityService.js';
 import { BrowserUserDataProfilesService } from '@vswork/platform/userDataProfile/browser/userDataProfile.js';
-import { IUserDataProfile, IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
+import { IUserDataProfilesService } from '@vswork/platform/userDataProfile/common/userDataProfile.js';
 import { IUserDataSyncStoreManagementService } from '@vswork/platform/userDataSync/common/userDataSync.js';
 import { UserDataSyncStoreManagementService } from '@vswork/platform/userDataSync/common/userDataSyncStoreService.js';
 import { isFolderToOpen, isWorkspaceToOpen } from '@vswork/platform/window/common/window.js';
@@ -130,7 +130,6 @@ import {
     IUserDataInitializer,
     UserDataInitializationService
 } from '../services/userData/browser/userDataInit.js';
-import { UserDataProfileInitializer } from '../services/userDataProfile/browser/userDataProfileInit.js';
 import { IUserDataProfileService } from '../services/userDataProfile/common/userDataProfile.js';
 import { UserDataProfileService } from '../services/userDataProfile/common/userDataProfileService.js';
 import { UserDataSyncInitializer } from '../services/userDataSync/browser/userDataSyncInit.js';
@@ -487,9 +486,7 @@ export class BrowserMain extends Disposable {
         );
         serviceCollection.set(IUserDataProfilesService, userDataProfilesService);
 
-        const currentProfile = await this.getCurrentProfile(workspace, userDataProfilesService, environmentService);
-        await userDataProfilesService.setProfileForWorkspace(workspace, currentProfile);
-        const userDataProfileService = new UserDataProfileService(currentProfile);
+        const userDataProfileService = new UserDataProfileService(userDataProfilesService.defaultProfile);
         serviceCollection.set(IUserDataProfileService, userDataProfileService);
 
         // Remote Agent
@@ -631,18 +628,6 @@ export class BrowserMain extends Disposable {
                 uriIdentityService
             )
         );
-        if (environmentService.options?.profile) {
-            userDataInitializers.push(
-                new UserDataProfileInitializer(
-                    environmentService,
-                    fileService,
-                    userDataProfileService,
-                    storageService,
-                    logService,
-                    requestService
-                )
-            );
-        }
         const userDataInitializationService = new UserDataInitializationService(userDataInitializers);
         serviceCollection.set(IUserDataInitializationService, userDataInitializationService);
 
@@ -940,22 +925,6 @@ export class BrowserMain extends Disposable {
 
             return workspaceService;
         }
-    }
-
-    private async getCurrentProfile(
-        workspace: IAnyWorkspaceIdentifier,
-        userDataProfilesService: BrowserUserDataProfilesService,
-        environmentService: BrowserWorkbenchEnvironmentService
-    ): Promise<IUserDataProfile> {
-        const profileName = environmentService.options?.profile?.name ?? environmentService.profile;
-        if (profileName) {
-            const profile = userDataProfilesService.profiles.find((p) => p.name === profileName);
-            if (profile) {
-                return profile;
-            }
-            return userDataProfilesService.createNamedProfile(profileName, undefined, workspace);
-        }
-        return userDataProfilesService.getProfileForWorkspace(workspace) ?? userDataProfilesService.defaultProfile;
     }
 
     private resolveWorkspace(): IAnyWorkspaceIdentifier {

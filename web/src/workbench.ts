@@ -166,6 +166,7 @@ export async function open(session: Session) {
         workspaceFileSystem: provider,
         workspaceChats: workspaceChats(origin, secret, workspace.chats),
         workspaceGit: workspace.terminal ? workspaceGit(connection, relative, workspace) : undefined,
+        gitSnapshots: workspace.gitSnapshots,
         workspaceSearch: find,
         workspaceSymbols: workspace.searchFilters ? async (query: string) => {
             if (query.length > 256) return [];

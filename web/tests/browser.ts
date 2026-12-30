@@ -144,11 +144,9 @@ try {
             .waitFor();
         await second.getByRole('tab', { name: /^Source Control/ }).click();
         await second.getByRole('treeitem', { name: /^example\.txt,/ }).click();
-        await second
-            .locator('.view-lines')
-            .filter({ hasText: /-original\s*\+second\s+fixture/ })
-            .first()
-            .waitFor();
+        const diff = second.locator('.monaco-diff-editor');
+        await diff.locator('.editor.original .view-lines').filter({ hasText: 'original' }).waitFor();
+        await diff.locator('.editor.modified .view-lines').filter({ hasText: /second\s+fixture/ }).waitFor();
         await second.getByRole('button', { name: 'Stage Changes', exact: true }).click();
         await second.getByRole('treeitem', { name: 'Staged Changes', exact: true }).waitFor();
         await second.locator('.part.sidebar .view-line').first().click();

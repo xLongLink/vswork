@@ -53,6 +53,7 @@
         "name": { "type": "string", "pattern": "^[^\\\\/\\u0000]+$" }, "terminal": { "type": "boolean" },
         "sessions": { "type": "boolean" }, "compactReads": { "type": "boolean" },
         "branchChoices": { "type": "boolean" },
+        "gitSnapshots": { "type": "boolean" },
         "chats": { "enum": ["storage", "opencode"] },
         "searchFilters": { "type": "boolean" },
         "gridcraft": { "type": "boolean" },
@@ -91,7 +92,7 @@
           "title": "GitRequest", "type": "object", "additionalProperties": false, "required": ["op","action","path"],
           "properties": {
             "op": { "const": "git" },
-            "action": { "enum": ["diff","staged","history","blame","branches","branchChoices","create","switch","deleteBranch","commit","discard","fetch","pull","push","merge","ours","theirs"] },
+            "action": { "enum": ["diff","staged","head","index","history","blame","branches","branchChoices","create","switch","deleteBranch","commit","discard","fetch","pull","push","merge","ours","theirs"] },
             "path": { "type": "string" },
             "outputOnly": { "type": "boolean" },
             "value": { "type": "string", "maxLength": 16384 }

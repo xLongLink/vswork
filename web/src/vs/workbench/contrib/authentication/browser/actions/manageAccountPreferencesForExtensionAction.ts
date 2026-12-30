@@ -6,7 +6,7 @@
 import { Event } from '@vswork/core/common/event.js';
 import { DisposableStore, IDisposable } from '@vswork/core/common/lifecycle.js';
 import { localize, localize2 } from '@vswork/core/nls.js';
-import { Action2, MenuId } from '@vswork/platform/actions/common/actions.js';
+import { Action2 } from '@vswork/platform/actions/common/actions.js';
 import { IDialogService } from '@vswork/platform/dialogs/common/dialogs.js';
 import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
@@ -30,8 +30,7 @@ export class ManageAccountPreferencesForExtensionAction extends Action2 {
             id: '_manageAccountPreferencesForExtension',
             title: localize2('manageAccountPreferenceForExtension', 'Manage Extension Account Preferences...'),
             category: localize2('accounts', 'Accounts'),
-            f1: true,
-            menu: [{ id: MenuId.AccountsContext, order: 100 }]
+            f1: true
         });
     }
 
