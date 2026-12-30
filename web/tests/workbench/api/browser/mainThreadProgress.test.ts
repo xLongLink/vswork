@@ -113,7 +113,7 @@ suite('MainThreadProgress', () => {
                 nullExtensionDescription,
                 {
                     location: ExtensionProgressLocation.Notification,
-                    notificationId: 'githubAuthentication.signIn.browser'
+                    notificationId: 'git.parentRepository'
                 },
                 async () => {}
             ),
@@ -121,7 +121,7 @@ suite('MainThreadProgress', () => {
         );
     });
 
-    test('round-trips approved progress IDs without accepting message IDs, foreign IDs, or development sources', async () => {
+    test('rejects message IDs, foreign IDs and development sources for progress', async () => {
         const options: IProgressOptions[] = [];
         const mainThread = store.add(
             new MainThreadProgress(
@@ -141,29 +141,19 @@ suite('MainThreadProgress', () => {
         const extHost = new ExtHostProgress(SingleProxyRPCProtocol(mainThread));
         for (const { identifier, notificationId, isUnderDevelopment } of [
             {
-                identifier: 'vscode.github-authentication',
-                notificationId: 'githubAuthentication.signIn.browser',
-                isUnderDevelopment: false
-            },
-            {
-                identifier: 'vscode.github-authentication',
-                notificationId: 'githubAuthentication.signIn.deviceCode',
-                isUnderDevelopment: false
-            },
-            {
-                identifier: 'vscode.github-authentication',
-                notificationId: 'githubAuthentication.signIn.retryAfterCancel',
+                identifier: 'vscode.git',
+                notificationId: 'git.parentRepository',
                 isUnderDevelopment: false
             },
             {
                 identifier: 'publisher.extension',
-                notificationId: 'githubAuthentication.signIn.browser',
+                notificationId: 'git.parentRepository',
                 isUnderDevelopment: false
             },
-            { identifier: 'vscode.github-authentication', notificationId: 'private/path', isUnderDevelopment: false },
+            { identifier: 'vscode.git', notificationId: 'private/path', isUnderDevelopment: false },
             {
-                identifier: 'vscode.github-authentication',
-                notificationId: 'githubAuthentication.signIn.browser',
+                identifier: 'vscode.git',
+                notificationId: 'git.parentRepository',
                 isUnderDevelopment: true
             }
         ]) {
@@ -185,24 +175,14 @@ suite('MainThreadProgress', () => {
             [
                 {
                     origin: 'extension',
-                    notificationId: 'githubAuthentication.signIn.browser',
-                    extensionId: 'vscode.github-authentication'
-                },
-                {
-                    origin: 'extension',
-                    notificationId: 'githubAuthentication.signIn.deviceCode',
-                    extensionId: 'vscode.github-authentication'
-                },
-                {
-                    origin: 'extension',
                     notificationId: 'extension.progress',
-                    extensionId: 'vscode.github-authentication'
+                    extensionId: 'vscode.git'
                 },
                 { origin: 'extension', notificationId: 'extension.progress', extensionId: 'publisher.extension' },
                 {
                     origin: 'extension',
                     notificationId: 'extension.progress',
-                    extensionId: 'vscode.github-authentication'
+                    extensionId: 'vscode.git'
                 },
                 { origin: 'extension', notificationId: 'extension.progress', extensionId: 'unknown' }
             ]

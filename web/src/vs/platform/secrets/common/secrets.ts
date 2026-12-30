@@ -8,7 +8,6 @@ import { toError } from '@vswork/core/common/errors.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
 import { Lazy } from '@vswork/core/common/lazy.js';
 import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
-import { isWindows } from '@vswork/core/common/platform.js';
 
 import { IEncryptionService } from '../../encryption/common/encryptionService.js';
 import { createDecorator } from '../../instantiation/common/instantiation.js';
@@ -16,7 +15,6 @@ import { ILogService } from '../../log/common/log.js';
 import {
     InMemoryStorageService,
     IStorageService,
-    IStorageValueChangeEvent,
     StorageScope,
     StorageTarget
 } from '../../storage/common/storage.js';
@@ -82,15 +80,6 @@ export async function writeEncryptedSecret(
     logService?.trace('[secrets] stored encrypted secret for key:', fullKey);
 }
 
-/**
- * Secret keys that should be shared between the VS Code app and the agents app.
- * When the agents app starts and doesn't have these secrets, it requests them
- * from VS Code via crossAppIPC.
- */
-export const CROSS_APP_SHARED_SECRET_KEYS: readonly string[] = [
-    '{"extensionId":"vscode.github-authentication","key":"github.auth"}'
-];
-
 export const ISecretStorageService = createDecorator<ISecretStorageService>('secretStorageService');
 
 export interface ISecretStorageProvider {
@@ -127,10 +116,6 @@ export class BaseSecretStorageService extends Disposable implements ISecretStora
         super();
     }
 
-    protected useSharedStorage(key: string): boolean {
-        return isWindows && CROSS_APP_SHARED_SECRET_KEYS.includes(key);
-    }
-
     /**
      * @Note initialize must be called first so that this can be resolved properly
      * otherwise it will return 'unknown'.
@@ -151,7 +136,7 @@ export class BaseSecretStorageService extends Disposable implements ISecretStora
             try {
                 return await readEncryptedSecret(
                     key,
-                    (fullKey) => this.getValueFromStorage(key, fullKey, storageService),
+                    (fullKey) => storageService.get(fullKey, StorageScope.APPLICATION),
                     // If the storage service is in-memory, we don't need to decrypt
                     this._type === 'in-memory' ? (v) => Promise.resolve(v) : (v) => this._encryptionService.decrypt(v),
                     this._logService
@@ -160,7 +145,7 @@ export class BaseSecretStorageService extends Disposable implements ISecretStora
                 this._logService.error(toError(e));
                 const fullKey = secretStorageKey(key);
                 this._logService.trace('[secrets] deleting invalid secret for key:', fullKey);
-                this.removeValueFromStorage(key, fullKey, storageService);
+                storageService.remove(fullKey, StorageScope.APPLICATION);
                 this._logService.trace('[secrets] deleted invalid secret for key:', fullKey);
                 return undefined;
             }
@@ -175,7 +160,7 @@ export class BaseSecretStorageService extends Disposable implements ISecretStora
                 await writeEncryptedSecret(
                     key,
                     value,
-                    (fullKey, encrypted) => this.setValueInStorage(key, fullKey, encrypted, storageService),
+                    (fullKey, encrypted) => storageService.store(fullKey, encrypted, StorageScope.APPLICATION, StorageTarget.MACHINE),
                     // If the storage service is in-memory, we don't need to encrypt
                     this._type === 'in-memory' ? (v) => Promise.resolve(v) : (v) => this._encryptionService.encrypt(v),
                     this._logService
@@ -193,7 +178,7 @@ export class BaseSecretStorageService extends Disposable implements ISecretStora
 
             const fullKey = secretStorageKey(key);
             this._logService.trace('[secrets] deleting secret for key:', fullKey);
-            this.removeValueFromStorage(key, fullKey, storageService);
+            storageService.remove(fullKey, StorageScope.APPLICATION);
             this._logService.trace('[secrets] deleted secret for key:', fullKey);
         });
     }
@@ -208,28 +193,6 @@ export class BaseSecretStorageService extends Disposable implements ISecretStora
                 .filter((key) => key.startsWith(SECRET_STORAGE_PREFIX))
                 .map((key) => key.slice(SECRET_STORAGE_PREFIX.length));
         });
-    }
-
-    private getValueFromStorage(key: string, fullKey: string, storageService: IStorageService): string | undefined {
-        if (this.useSharedStorage(key)) {
-            this._logService.trace(`[SecretStorageService] Fetching value for cross-app shared secret: ${fullKey}`);
-            return storageService.get(fullKey, StorageScope.APPLICATION_SHARED);
-        }
-        return storageService.get(fullKey, StorageScope.APPLICATION);
-    }
-
-    private removeValueFromStorage(key: string, fullKey: string, storageService: IStorageService): void {
-        const scope = this.useSharedStorage(key) ? StorageScope.APPLICATION_SHARED : StorageScope.APPLICATION;
-        storageService.remove(fullKey, scope);
-    }
-
-    private setValueInStorage(key: string, fullKey: string, value: string, storageService: IStorageService): void {
-        if (this.useSharedStorage(key)) {
-            this._logService.trace(`[SecretStorageService] Setting value for cross-app shared secret: ${fullKey}`);
-            storageService.store(fullKey, value, StorageScope.APPLICATION_SHARED, StorageTarget.MACHINE);
-            return;
-        }
-        storageService.store(fullKey, value, StorageScope.APPLICATION, StorageTarget.MACHINE);
     }
 
     private async initialize(): Promise<IStorageService> {
@@ -252,14 +215,7 @@ export class BaseSecretStorageService extends Disposable implements ISecretStora
 
         this._onDidChangeValueDisposable.clear();
         this._onDidChangeValueDisposable.add(
-            Event.any<IStorageValueChangeEvent>(
-                storageService.onDidChangeValue(StorageScope.APPLICATION, undefined, this._onDidChangeValueDisposable),
-                storageService.onDidChangeValue(
-                    StorageScope.APPLICATION_SHARED,
-                    undefined,
-                    this._onDidChangeValueDisposable
-                )
-            )((e) => {
+            storageService.onDidChangeValue(StorageScope.APPLICATION, undefined, this._onDidChangeValueDisposable)((e) => {
                 this.onDidChangeValue(e.key);
             })
         );

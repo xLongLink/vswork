@@ -40,7 +40,7 @@ const GITHUB_DOT_COM_ENDPOINTS: IGitHubEndpoints = {
 };
 
 /**
- * Derives GitHub endpoints from an optional enterprise URI, matching the github-authentication extension.
+ * Derives GitHub endpoints from an optional enterprise URI.
  * Invalid or github.com URIs use the github.com defaults.
  */
 export function deriveGitHubEndpoints(enterpriseUri: string | undefined): IGitHubEndpoints {

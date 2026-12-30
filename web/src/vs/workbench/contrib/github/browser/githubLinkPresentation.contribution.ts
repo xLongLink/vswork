@@ -36,11 +36,6 @@ import { GitHubLinkTarget, parseGitHubLinkTarget } from '@vswork/platform/github
 import { getRequiredPullRequestChecksStatus } from '@vswork/platform/github/common/pullRequestRequiredChecks.js';
 import { AccountHandle, RequestErrorKind } from '@vswork/platform/github/common/types.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
-import {
-    INotificationService,
-    NeverShowAgainScope,
-    Severity
-} from '@vswork/platform/notification/common/notification.js';
 
 import {
     IWorkbenchContribution,
@@ -57,7 +52,6 @@ export class GitHubLinkPresentationContribution extends Disposable implements IW
     static readonly ID = 'workbench.contrib.githubLinkPresentations';
 
     private readonly _registrations = this._register(new MutableDisposable<DisposableStore>());
-    private readonly _authenticationNotification = this._register(new MutableDisposable<DisposableStore>());
     private readonly _provider: GitHubLinkPresentationProvider;
 
     constructor(
@@ -66,57 +60,12 @@ export class GitHubLinkPresentationContribution extends Disposable implements IW
         private readonly _linkPresentationService: ILinkPresentationService,
         @IDefaultAccountService
         private readonly _defaultAccountService: IDefaultAccountService,
-        @ILogService logService: ILogService,
-        @INotificationService
-        private readonly _notificationService: INotificationService
+        @ILogService logService: ILogService
     ) {
         super();
-        this._provider = this._register(
-            new GitHubLinkPresentationProvider(gitHubService, logService, () =>
-                this._showAuthenticationRequiredNotification()
-            )
-        );
-        this._register(
-            _defaultAccountService.onDidChangeDefaultAccount(() => {
-                this._authenticationNotification.clear();
-                this._registerProviders();
-            })
-        );
+        this._provider = this._register(new GitHubLinkPresentationProvider(gitHubService, logService));
+        this._register(_defaultAccountService.onDidChangeDefaultAccount(() => this._registerProviders()));
         this._registerProviders();
-    }
-
-    private _showAuthenticationRequiredNotification(): void {
-        if (this._authenticationNotification.value) {
-            return;
-        }
-
-        const handleDisposables = new DisposableStore();
-        const handle = this._notificationService.prompt(
-            Severity.Info,
-            localize(
-                'github.authenticationRequired',
-                'Sign in to GitHub to load pull request status and other GitHub link details.'
-            ),
-            [
-                {
-                    label: localize('github.authenticationRequired.signIn', 'Sign In'),
-                    run: async () => {
-                        await this._defaultAccountService.signIn({ additionalScopes: ['repo'] });
-                    }
-                }
-            ],
-            {
-                sticky: true,
-                neverShowAgain: {
-                    id: 'github.linkPresentation.authenticationRequired',
-                    isSecondary: true,
-                    scope: NeverShowAgainScope.PROFILE
-                }
-            }
-        );
-        handleDisposables.add(handle.onDidClose(() => this._authenticationNotification.clear()));
-        handleDisposables.add({ dispose: () => handle.close() });
-        this._authenticationNotification.value = handleDisposables;
     }
 
     private _registerProviders(): void {
@@ -170,8 +119,7 @@ class GitHubLinkPresentationProvider extends Disposable implements ILinkPresenta
 
     constructor(
         private readonly _gitHubService: IWorkbenchGitHubService,
-        private readonly _logService: ILogService,
-        private readonly _onAuthenticationRequired: () => void
+        private readonly _logService: ILogService
     ) {
         super();
         this._hydrator = this._register(new GitHubLinkPresentationHydrator(_logService));
@@ -186,8 +134,7 @@ class GitHubLinkPresentationProvider extends Disposable implements ILinkPresenta
             target,
             this._gitHubService,
             this._hydrator,
-            this._logService,
-            this._onAuthenticationRequired
+            this._logService
         );
     }
 }
@@ -285,8 +232,7 @@ class GitHubLinkPresentationWatcher extends Disposable implements ILinkPresentat
         private readonly _target: GitHubLinkTarget,
         private readonly _gitHubService: IWorkbenchGitHubService,
         private readonly _hydrator: GitHubLinkPresentationHydrator,
-        private readonly _logService: ILogService,
-        private readonly _onAuthenticationRequired: () => void
+        private readonly _logService: ILogService
     ) {
         super();
         this._register(_gitHubService.onDidChangeDefaultClient(() => this._initialize()));
@@ -414,9 +360,6 @@ class GitHubLinkPresentationWatcher extends Disposable implements ILinkPresentat
             this._logService.warn(
                 `[GitHubLinkPresentation] ${formatTarget(this._target)} failed with '${error.kind}': ${error.message}`
             );
-        }
-        if (error?.kind === 'authentication') {
-            this._onAuthenticationRequired();
         }
         this._presentation.set(presentation, undefined);
     }
