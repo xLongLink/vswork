@@ -5,12 +5,12 @@ import path from 'node:path';
 
 import { file, Glob, write } from 'bun';
 
-import { getProductionDependencies, toFlatProductionDependencies } from '../core/build/dependencies.ts';
-import { createGlobFilter } from '../core/build/glob.ts';
-import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from '../core/build/transpile.ts';
+import { getProductionDependencies, toFlatProductionDependencies } from './core/dependencies.ts';
+import { createGlobFilter } from './core/glob.ts';
+import { mapWithConcurrency, MAX_CONCURRENT_FILE_OPERATIONS, UTF8_BOM } from './core/transpile.ts';
 import manifest from '../package.json' with { type: 'json' };
 
-export async function copyRuntime(destination: string) {
+export function runtimeFiles() {
     const assets = new Glob('**/*');
     const files = new Map<string, string>();
     const includeDependency = createGlobFilter(
@@ -46,7 +46,11 @@ export async function copyRuntime(destination: string) {
             }
         }
     }
-    await mapWithConcurrency([...files], MAX_CONCURRENT_FILE_OPERATIONS, async ([relative, source]) => {
+    return files;
+}
+
+export async function copyRuntime(destination: string) {
+    await mapWithConcurrency([...runtimeFiles()], MAX_CONCURRENT_FILE_OPERATIONS, async ([relative, source]) => {
         const target = path.join(destination, relative);
         await mkdir(path.dirname(target), { recursive: true });
         await copyFile(source, target);

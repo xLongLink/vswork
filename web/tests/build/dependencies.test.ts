@@ -9,7 +9,7 @@ import { suite, test } from 'node:test';
 import os from 'os';
 import path from 'path';
 
-import { getProductionDependencies, toFlatProductionDependencies } from '../../core/build/dependencies.ts';
+import { getProductionDependencies, toFlatProductionDependencies } from '../../build/core/dependencies.ts';
 
 suite('dependencies', () => {
     test('keeps conflicting versions nested and excludes development dependencies', (t) => {

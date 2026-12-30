@@ -7,5 +7,5 @@
     "types": ["node", "bun"],
     "tsBuildInfoFile": "../../../../.build/markdown-scripts.tsbuildinfo"
   },
-  "include": ["*.mts", "../markdown-editor-src/declarations.d.ts", "../../../workbench/src/api/vscode-dts/vscode.d.ts"]
+  "include": ["*.mts", "../markdown-editor-src/declarations.d.ts", "../../../src/vs/workbench/api/vscode-dts/vscode.d.ts"]
 }

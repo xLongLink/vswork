@@ -194,7 +194,7 @@ function patchRazor(grammar: Grammar): void {
 }
 
 const extension = basename(process.cwd());
-process.chdir(join(import.meta.dirname, '../workbench/src/services/language/media', extension));
+process.chdir(join(import.meta.dirname, '../src/vs/workbench/services/language/media', extension));
 switch (extension) {
     case 'cpp':
         await update(

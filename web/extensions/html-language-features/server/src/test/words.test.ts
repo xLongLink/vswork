@@ -14,7 +14,7 @@ suite('HTML Language Configuration', () => {
         fs.readFileSync(
             path.join(
                 import.meta.dirname,
-                '../../../../../workbench/src/services/language/media/html/language-configuration.json'
+                '../../../../../src/vs/workbench/services/language/media/html/language-configuration.json'
             ),
             'utf8'
         )

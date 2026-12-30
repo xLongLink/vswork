@@ -9,7 +9,7 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { after, before, suite, test } from 'node:test';
 
-import { runTypeScript } from '../../core/build/typescript.ts';
+import { runTypeScript } from '../../build/core/typescript.ts';
 
 suite('TypeScript projects', () => {
     let root: string;

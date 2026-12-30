@@ -3,6 +3,9 @@ target=$1/out/vs/artcraft
 test -d "$1/out/vs"
 checksum=2b2858e49a96ac6d98c829a3fb99b787d712f1f6956186ac2f9a41370e9f952d
 archive=${ARTCRAFT_ARCHIVE:-.build/artcraft-$checksum.tar.gz}
+if [[ ${2:-} == --dev && -f "$target/.$checksum" ]]; then
+	exit 0
+fi
 download=
 if [[ ! -s "$archive" ]]; then
 	mkdir -p "$(dirname "$archive")"
@@ -18,3 +21,6 @@ fi
 mkdir -p "$target"
 tar -xzf "$archive" -C "$target"
 test -s "$target/wordcraft/wordcraft_bg.wasm"
+if [[ ${2:-} == --dev ]]; then
+	touch "$target/.$checksum"
+fi

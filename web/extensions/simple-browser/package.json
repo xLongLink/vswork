@@ -65,10 +65,10 @@
     ]
   },
   "scripts": {
-    "compile": "bun run --cwd .. build simple-browser && bun run build-webview",
-    "watch": "bun run build-webview && bun run --cwd .. dev simple-browser",
+    "compile": "bun run --cwd ../.. extensions compile simple-browser && bun run build-webview",
+    "watch": "bun run build-webview && bun run --cwd ../.. extensions watch simple-browser",
     "vscode:prepublish": "bun run build-ext && bun run build-webview",
-    "build-ext": "bun run --cwd .. build simple-browser",
+    "build-ext": "bun run --cwd ../.. extensions compile simple-browser",
     "build-webview": "bun ./esbuild.webview.mts",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "bun ./esbuild.browser.mts",

@@ -42,8 +42,8 @@
 		]
 	},
 	"scripts": {
-		"compile": "bun run --cwd .. build notebook-renderers && bun run build-notebook",
-		"watch": "bun run --cwd .. dev notebook-renderers",
+		"compile": "bun run --cwd ../.. extensions compile notebook-renderers && bun run build-notebook",
+		"watch": "bun run --cwd ../.. extensions watch notebook-renderers",
 		"build-notebook": "bun ./esbuild.notebook.mts"
 	},
 	"devDependencies": {

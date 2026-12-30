@@ -4,9 +4,9 @@ import { existsSync, globSync } from 'node:fs';
 import { cp, rm } from 'node:fs/promises';
 import path from 'node:path';
 
-import { copyCodicons } from '@vswork/core/build/codicons.ts';
-import { runTypeScript } from '@vswork/core/build/typescript.ts';
-import { watchBuild } from '@vswork/core/build/watchBuild.ts';
+import { copyCodicons } from '../../build/core/codicons.ts';
+import { runTypeScript } from '../../build/core/typescript.ts';
+import { watchBuild } from '../../build/core/watchBuild.ts';
 
 import { BuildLifecycle } from './buildEvents.mts';
 import { buildExtensionMedia } from './extensionMedia.mts';

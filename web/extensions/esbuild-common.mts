@@ -5,7 +5,7 @@
 import { existsSync } from 'node:fs';
 import path from 'node:path';
 
-import { watchBuild } from '@vswork/core/build/watchBuild.ts';
+import { watchBuild } from '../build/core/watchBuild.ts';
 import type { BuildConfig } from 'bun';
 
 import { BuildLifecycle } from './build/buildEvents.mts';

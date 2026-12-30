@@ -1,6 +1,6 @@
 import { resolve, sep } from 'node:path';
 
-import { build } from './build';
+import { develop } from './build/develop';
 
 export function serve(port: number) {
     const root = resolve(import.meta.dir, 'dist');
@@ -24,6 +24,5 @@ export function serve(port: number) {
 }
 
 if (import.meta.main) {
-    await build();
-    console.log(`VSWork ${serve(5173).url}`);
+    await develop(Number(Bun.env.WEB_PORT ?? 5173));
 }

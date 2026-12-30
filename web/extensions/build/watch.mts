@@ -2,8 +2,8 @@
 
 import path from 'node:path';
 
-import { runTypeScript } from '@vswork/core/build/typescript.ts';
-import { watchBuild } from '@vswork/core/build/watchBuild.ts';
+import { runTypeScript } from '../../build/core/typescript.ts';
+import { watchBuild } from '../../build/core/watchBuild.ts';
 
 export function checkProject(project: string, watch: boolean) {
     const check = () => runTypeScript(project, 'extensions', { quiet: !watch });

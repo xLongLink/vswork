@@ -2270,8 +2270,8 @@
   "scripts": {
     "compile": "bun run --parallel build-ext build-webview build-notebook build-markdown-editor",
     "watch": "bun run --parallel watch-ext watch-webview watch-notebook watch-markdown-editor",
-    "build-ext": "bun run --cwd .. build markdown-language-features",
-    "watch-ext": "bun run --cwd .. dev markdown-language-features",
+    "build-ext": "bun run --cwd ../.. extensions compile markdown-language-features",
+    "watch-ext": "bun run --cwd ../.. extensions watch markdown-language-features",
     "build-notebook": "bun ./esbuild.notebook.mts",
     "watch-notebook": "bun ./esbuild.notebook.mts --watch",
     "build-webview": "bun ./esbuild.webview.mts",

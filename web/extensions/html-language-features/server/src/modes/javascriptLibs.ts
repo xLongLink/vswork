@@ -11,7 +11,7 @@ const contents: { [name: string]: string } = {};
 // Resolve the server root from either the compiled `out` tree or the source tree.
 const thisDir = import.meta.dirname;
 const serverFolder = basename(thisDir) === 'dist' ? dirname(thisDir) : dirname(dirname(thisDir));
-const TYPESCRIPT_LIB_SOURCE = join(serverFolder, '../../node_modules/typescript/lib');
+const TYPESCRIPT_LIB_SOURCE = join(serverFolder, '../../../node_modules/typescript/lib');
 const JQUERY_PATH = join(serverFolder, 'lib/jquery.d.ts');
 
 export function loadLibrary(name: string) {

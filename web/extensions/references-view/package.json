@@ -395,8 +395,8 @@
     ]
   },
   "scripts": {
-    "compile": "bun run --cwd .. build references-view",
-    "watch": "bun run --cwd .. dev references-view",
+    "compile": "bun run --cwd ../.. extensions compile references-view",
+    "watch": "bun run --cwd ../.. extensions watch references-view",
     "compile-web": "bun run --parallel bundle-web typecheck-web",
     "bundle-web": "bun ./esbuild.browser.mts",
     "typecheck-web": "bun check --no-script -p tsconfig.json --incremental",

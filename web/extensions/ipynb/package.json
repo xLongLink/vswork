@@ -156,8 +156,8 @@
     }
   },
   "scripts": {
-    "compile": "bun run --cwd .. build ipynb && bun run build-notebook",
-    "watch": "bun run --cwd .. dev ipynb",
+    "compile": "bun run --cwd ../.. extensions compile ipynb && bun run build-notebook",
+    "watch": "bun run --cwd ../.. extensions watch ipynb",
     "build-notebook": "bun ./esbuild.notebook.mts"
   },
   "dependencies": {

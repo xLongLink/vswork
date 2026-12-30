@@ -90,6 +90,10 @@ export async function git(root: string, request: Request): Promise<Reply> {
             case 'branches':
                 output = await run('for-each-ref', '--format=%(refname:strip=2)', 'refs/heads/');
                 break;
+            case 'branchChoices': {
+                const refs = await run('for-each-ref', '--format=%(HEAD)%(refname:strip=2)', 'refs/heads/');
+                return { output: refs.split('\n').filter(ref => ref.startsWith(' ')).map(ref => ref.slice(1)).join('\n') };
+            }
             case 'commit':
                 if (!value.trim()) return { error: 'Enter a commit message.' };
                 await run('commit', '-m', value);

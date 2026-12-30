@@ -257,6 +257,17 @@ async function repository() {
     return { ws, cwd, git, run, note: join(cwd, 'note.txt') };
 }
 
+test('branch choices omit HEAD and do not include working tree status', async () => {
+    const { git, run, note } = await repository();
+    git('branch', 'topic/one');
+    git('branch', 'topic/two');
+    writeFileSync(note, 'dirty');
+    expect(await run('branchChoices')).toEqual({ output: 'topic/one\ntopic/two' });
+    git('switch', '-q', 'topic/one');
+    expect(await run('branchChoices')).toEqual({ output: 'main\ntopic/two' });
+    expect(await run('branches')).toMatchObject({ changes: [{ path: 'note.txt', working: 'M' }] });
+});
+
 test('compact history skips status while legacy requests still include working changes', async () => {
     const { ws, run, note } = await repository();
     writeFileSync(note, 'draft');
