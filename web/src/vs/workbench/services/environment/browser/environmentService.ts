@@ -347,10 +347,7 @@ export class BrowserWorkbenchEnvironmentService implements IBrowserWorkbenchEnvi
         return this.payload?.get('skipWelcome') === 'true';
     }
 
-    @memoize
-    get disableWorkspaceTrust(): boolean {
-        return !this.options.enableWorkspaceTrust;
-    }
+    readonly disableWorkspaceTrust = true;
 
     @memoize
     get isSessionsWindow(): boolean {

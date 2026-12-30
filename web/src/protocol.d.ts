@@ -147,6 +147,7 @@ export interface Workspace {
   sessions?: boolean;
   compactReads?: boolean;
   branchChoices?: boolean;
+  gitSnapshots?: boolean;
   chats?: "storage" | "opencode";
   searchFilters?: boolean;
   gridcraft?: boolean;
@@ -173,6 +174,8 @@ export interface GitRequest {
   action:
     | "diff"
     | "staged"
+    | "head"
+    | "index"
     | "history"
     | "blame"
     | "branches"

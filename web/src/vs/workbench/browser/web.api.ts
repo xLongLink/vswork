@@ -267,6 +267,7 @@ export interface IWorkbenchConstructionOptions {
 
     /** Host-supplied storage for an API-backed workspace. */
     readonly workspaceFileSystem?: IFileSystemProvider;
+    readonly gitSnapshots?: boolean;
     readonly workspaceGit?: (
         op: 'status' | 'stage' | 'unstage' | GitRequest['action'],
         resource?: URI,
@@ -323,11 +324,6 @@ export interface IWorkbenchConstructionOptions {
      * link protection popup.
      */
     readonly additionalTrustedDomains?: string[];
-
-    /**
-     * Enable workspace trust feature for the current window
-     */
-    readonly enableWorkspaceTrust?: boolean;
 
     /**
      * Urls that will be opened externally that are allowed access

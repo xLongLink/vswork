@@ -15,7 +15,7 @@ export async function git(root: string, request: Request): Promise<Reply> {
     const value = request.op === 'git' ? (request.value ?? '') : '';
     const file = lstatSync(join(root, path), { throwIfNoEntry: false });
     if (path.split('/').includes('.git') || (path && file && !file.isFile())) return { error: 'Select a file.' };
-    if (!path && ['stage', 'unstage', 'diff', 'staged', 'discard', 'blame', 'ours', 'theirs'].includes(action)) {
+    if (!path && ['stage', 'unstage', 'diff', 'staged', 'head', 'index', 'discard', 'blame', 'ours', 'theirs'].includes(action)) {
         return { error: 'Select a file.' };
     }
 
@@ -70,6 +70,10 @@ export async function git(root: string, request: Request): Promise<Reply> {
                     return { error: 'This file is no longer conflicted.' };
                 }
                 await run('checkout', `--${action}`, '--', path);
+                break;
+            case 'head':
+            case 'index':
+                output = await run('cat-file', 'blob', `${action === 'head' ? 'HEAD' : ':0'}:${path}`);
                 break;
             case 'staged':
             case 'diff': {

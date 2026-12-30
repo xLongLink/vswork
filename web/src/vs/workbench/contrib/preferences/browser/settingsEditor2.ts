@@ -590,13 +590,6 @@ export class SettingsEditor2 extends EditorPane {
         this.defaultSettingsEditorModel = model;
 
         options = options || validateSettingsEditorOptions({});
-        if (!this.viewState.settingsTarget || !this.settingsTargetsWidget.settingsTarget) {
-            const optionsHasViewStateTarget =
-                options.viewState && (options.viewState as ISettingsEditorViewState).settingsTarget;
-            if (!options.target && !optionsHasViewStateTarget) {
-                options.target = ConfigurationTarget.USER_LOCAL;
-            }
-        }
         this._setOptions(options);
 
         // Don't block setInput on render (which can trigger an async search)
@@ -615,17 +608,8 @@ export class SettingsEditor2 extends EditorPane {
 
     private restoreCachedState(): ISettingsEditor2State | null {
         const cachedState = this.input && this.editorMemento.loadEditorState(this.group, this.input);
-        if (cachedState && typeof cachedState.target === 'object') {
-            cachedState.target = URI.revive(cachedState.target);
-        }
-
-        if (cachedState) {
-            const settingsTarget = this.toAvailableSettingsTarget(cachedState.target);
-            this.settingsTargetsWidget.settingsTarget = settingsTarget;
-            this.viewState.settingsTarget = settingsTarget;
-            if (!this.searchWidget.getValue()) {
-                this.searchWidget.setValue(cachedState.searchQuery);
-            }
+        if (cachedState && !this.searchWidget.getValue()) {
+            this.searchWidget.setValue(cachedState.searchQuery);
         }
 
         if (this.input) {
@@ -660,21 +644,6 @@ export class SettingsEditor2 extends EditorPane {
             this.searchWidget.setValue(query);
             this.viewState.query = query;
         }
-
-        const target: SettingsTarget | undefined =
-            options.folderUri ?? recoveredViewState?.settingsTarget ?? <SettingsTarget | undefined>options.target;
-        if (target) {
-            this.settingsTargetsWidget.updateTarget(this.toAvailableSettingsTarget(target))?.catch(onUnexpectedError);
-        }
-    }
-
-    /**
-     * Returns the given target, or the user settings for the settings of a named layout while none is active.
-     */
-    private toAvailableSettingsTarget(target: SettingsTarget): SettingsTarget {
-        return target === ConfigurationTarget.LAYOUT && !this.configurationService.layoutSettings
-            ? ConfigurationTarget.USER_LOCAL
-            : target;
     }
 
     override clearInput(): void {
@@ -950,12 +919,8 @@ export class SettingsEditor2 extends EditorPane {
         const targetWidgetContainer = DOM.append(headerControlsContainer, $('.settings-target-container'));
         this.settingsTargetsWidget = this._register(
             this.instantiationService.createInstance(SettingsTargetsWidget, targetWidgetContainer, {
-                enableRemoteSettings: true
+                userOnly: true
             })
-        );
-        this.settingsTargetsWidget.settingsTarget = ConfigurationTarget.USER_LOCAL;
-        this._register(
-            this.settingsTargetsWidget.onDidTargetChange((target) => this.onDidSettingsTargetChange(target))
         );
         this._register(
             DOM.addDisposableListener(targetWidgetContainer, DOM.EventType.KEY_DOWN, (e) => {
@@ -1001,13 +966,6 @@ export class SettingsEditor2 extends EditorPane {
 
         const actionsToPush = [clearInputAction, filterAction];
         this.searchInputActionBar.push(actionsToPush, { label: false, icon: true });
-    }
-
-    private onDidSettingsTargetChange(target: SettingsTarget): void {
-        this.viewState.settingsTarget = target;
-
-        // TODO Instead of rebuilding the whole model, refresh and uncache the inspected setting value
-        this.onConfigUpdate(undefined, true)?.catch(onUnexpectedError);
     }
 
     private onDidClickSetting(evt: ISettingLinkClickEvent, recursed?: boolean): void {
@@ -1334,15 +1292,6 @@ export class SettingsEditor2 extends EditorPane {
                     this.applyFilter(`@${LANGUAGE_SETTING_TAG}${element.language}`);
                 }
 
-                if (element.scope === 'workspace') {
-                    this.settingsTargetsWidget.updateTarget(ConfigurationTarget.WORKSPACE)?.catch(onUnexpectedError);
-                } else if (element.scope === 'user') {
-                    this.settingsTargetsWidget.updateTarget(ConfigurationTarget.USER_LOCAL)?.catch(onUnexpectedError);
-                } else if (element.scope === 'remote') {
-                    this.settingsTargetsWidget.updateTarget(ConfigurationTarget.USER_REMOTE)?.catch(onUnexpectedError);
-                } else if (element.scope === 'layout') {
-                    this.settingsTargetsWidget.updateTarget(ConfigurationTarget.LAYOUT)?.catch(onUnexpectedError);
-                }
                 this.applyFilter(`@${ID_SETTING_TAG}${element.settingKey}`);
             })
         );
@@ -2422,9 +2371,8 @@ export class SettingsEditor2 extends EditorPane {
         this.saveSearchHistory();
         if (this.isVisible()) {
             const searchQuery = this.searchWidget.getValue().trim();
-            const target = this.settingsTargetsWidget.settingsTarget as SettingsTarget;
             if (this.input) {
-                this.editorMemento.saveEditorState(this.group, this.input, { searchQuery, target });
+                this.editorMemento.saveEditorState(this.group, this.input, { searchQuery });
             }
         } else if (this.input) {
             this.editorMemento.clearEditorState(this.input, this.group);
@@ -2526,7 +2474,6 @@ class SyncControls extends Disposable {
 
 interface ISettingsEditor2State {
     searchQuery: string;
-    target: SettingsTarget;
 }
 
 /**

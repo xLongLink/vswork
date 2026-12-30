@@ -84,6 +84,7 @@ import {
     WorkspaceFolderCountContext,
     WorkspaceHasVirtualContentContext
 } from '../common/contextkeys.js';
+import { WorkspaceTrustContext } from '../contrib/workspace/common/workspace.js';
 import {
     GroupDirection,
     IEditorGroupsService,
@@ -166,6 +167,8 @@ export class WorkbenchContextKeysHandler extends Disposable {
         IsChromeOSContext.bindTo(this.contextKeyService);
 
         IsWebContext.bindTo(this.contextKeyService);
+        WorkspaceTrustContext.IsEnabled.bindTo(this.contextKeyService);
+        WorkspaceTrustContext.IsTrusted.bindTo(this.contextKeyService).set(true);
         IsMacNativeContext.bindTo(this.contextKeyService);
         IsIOSContext.bindTo(this.contextKeyService);
         IsMobileContext.bindTo(this.contextKeyService);

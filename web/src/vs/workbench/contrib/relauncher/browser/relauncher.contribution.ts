@@ -49,7 +49,6 @@ import { IUserDataSyncWorkbenchService } from '../../../services/userDataSync/co
 interface IConfiguration extends IWindowsConfiguration {
     debug?: { console?: { wordWrap?: boolean } };
     editor?: { accessibilitySupport?: 'on' | 'off' | 'auto' };
-    security?: { workspace?: { trust?: { enabled?: boolean } }; restrictUNCAccess?: boolean };
     window: IWindowSettings;
     telemetry?: { feedback?: { enabled?: boolean } };
     _extensionsGallery?: { enablePPE?: boolean };
@@ -67,9 +66,7 @@ export class SettingsChangeRelauncher extends Disposable implements IWorkbenchCo
         'window.clickThroughInactive',
         'window.controlsStyle',
         'editor.accessibilitySupport',
-        'security.workspace.trust.enabled',
         '_extensionsGallery.enablePPE',
-        'security.restrictUNCAccess',
         'accessibility.verbosity.debug',
         'telemetry.feedback.enabled'
     ];
@@ -81,9 +78,7 @@ export class SettingsChangeRelauncher extends Disposable implements IWorkbenchCo
     private readonly clickThroughInactive = new ChangeObserver('boolean');
     private readonly controlsStyle = new ChangeObserver('string');
     private accessibilitySupport: 'on' | 'off' | 'auto' | undefined;
-    private readonly workspaceTrustEnabled = new ChangeObserver('boolean');
     private readonly enablePPEExtensionsGallery = new ChangeObserver('boolean');
-    private readonly restrictUNCAccess = new ChangeObserver('boolean');
     private readonly accessibilityVerbosityDebug = new ChangeObserver('boolean');
     private readonly telemetryFeedbackEnabled = new ChangeObserver('boolean');
 
@@ -168,12 +163,6 @@ export class SettingsChangeRelauncher extends Disposable implements IWorkbenchCo
                     changed = true;
                 }
             }
-
-            // Workspace trust
-            processChanged(this.workspaceTrustEnabled.handleChange(config?.security?.workspace?.trust?.enabled));
-
-            // UNC host access restrictions
-            processChanged(this.restrictUNCAccess.handleChange(config?.security?.restrictUNCAccess));
 
             // Debug accessibility verbosity
             processChanged(this.accessibilityVerbosityDebug.handleChange(config?.accessibility?.verbosity?.debug));

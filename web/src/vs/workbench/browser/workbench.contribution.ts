@@ -18,8 +18,6 @@ import {
     ConfigurationKeyValuePairs,
     ConfigurationMigration,
     ConfigurationMigrationWorkbenchContribution,
-    DynamicWindowConfiguration,
-    DynamicWorkbenchSecurityConfiguration,
     Extensions,
     IConfigurationMigrationRegistry,
     problemsConfigurationNodeBase,
@@ -53,13 +51,6 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
         ConfigurationMigrationWorkbenchContribution.ID,
         ConfigurationMigrationWorkbenchContribution,
         WorkbenchPhase.Eventually
-    );
-
-    // Dynamic Configuration
-    registerWorkbenchContribution2(
-        DynamicWorkbenchSecurityConfiguration.ID,
-        DynamicWorkbenchSecurityConfiguration,
-        WorkbenchPhase.AfterRestored
     );
 
     // Workbench
@@ -1830,13 +1821,6 @@ const registry = Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Con
             }
         }
     });
-
-    // Dynamic Window Configuration
-    registerWorkbenchContribution2(
-        DynamicWindowConfiguration.ID,
-        DynamicWindowConfiguration,
-        WorkbenchPhase.Eventually
-    );
 
     // Problems
     registry.registerConfiguration({

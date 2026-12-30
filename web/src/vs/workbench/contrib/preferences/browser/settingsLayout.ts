@@ -201,18 +201,6 @@ export const tocData: ITOCEntry<string> = {
                     hide: isWindows
                 }
             ]
-        },
-        {
-            id: 'security',
-            label: localize('security', 'Security'),
-            settings: ['security.*'],
-            children: [
-                {
-                    id: 'security/workspace',
-                    label: localize('workspace', 'Workspace'),
-                    settings: ['security.workspace.*']
-                }
-            ]
         }
     ]
 };

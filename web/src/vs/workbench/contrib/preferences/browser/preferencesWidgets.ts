@@ -242,7 +242,7 @@ export type SettingsTarget =
     | URI;
 
 export interface ISettingsTargetsWidgetOptions {
-    enableRemoteSettings?: boolean;
+    userOnly?: boolean;
 }
 
 export class SettingsTargetsWidget extends Widget {
@@ -277,6 +277,9 @@ export class SettingsTargetsWidget extends Widget {
         super();
         this.options = options ?? {};
         this.create(parent);
+        if (this.options.userOnly) {
+            return;
+        }
         this._register(this.contextService.onDidChangeWorkbenchState(() => this.onWorkbenchStateChanged()));
         this._register(this.contextService.onDidChangeWorkspaceFolders(() => this.update()));
         this._register(this.configurationService.onDidChangeLayoutSettings(() => this.onLayoutSettingsChanged()));
@@ -365,6 +368,11 @@ export class SettingsTargetsWidget extends Widget {
         this.resetLabels();
         this.update()?.catch(onUnexpectedError);
 
+        if (this.options.userOnly) {
+            this.settingsSwitcherBar.push(this.userLocalSettings);
+            this.settingsTarget = ConfigurationTarget.USER_LOCAL;
+            return;
+        }
         this.settingsSwitcherBar.push([
             this.userLocalSettings,
             this.userRemoteSettings,
@@ -379,7 +387,7 @@ export class SettingsTargetsWidget extends Widget {
     }
 
     set settingsTarget(settingsTarget: SettingsTarget | null) {
-        this._settingsTarget = settingsTarget;
+        this._settingsTarget = this.options.userOnly ? ConfigurationTarget.USER_LOCAL : settingsTarget;
         this.userLocalSettings.checked = ConfigurationTarget.USER_LOCAL === this.settingsTarget;
         this.userRemoteSettings.checked = ConfigurationTarget.USER_REMOTE === this.settingsTarget;
         this.workspaceSettings.checked = ConfigurationTarget.WORKSPACE === this.settingsTarget;
@@ -468,6 +476,9 @@ export class SettingsTargetsWidget extends Widget {
     }
 
     updateTarget(settingsTarget: SettingsTarget): Promise<void> {
+        if (this.options.userOnly) {
+            return Promise.resolve();
+        }
         const isSameTarget =
             this.settingsTarget === settingsTarget ||
             (settingsTarget instanceof URI &&
@@ -488,9 +499,7 @@ export class SettingsTargetsWidget extends Widget {
 
     private update(): Promise<void> {
         this.settingsSwitcherBar.domNode.classList.toggle('empty-workbench', !this.hasWorkspaceSettings());
-        this.userRemoteSettings.enabled = !!(
-            this.options.enableRemoteSettings && this.environmentService.remoteAuthority
-        );
+        this.userRemoteSettings.enabled = !!this.environmentService.remoteAuthority;
         this.workspaceSettings.enabled = this.hasWorkspaceSettings();
         this.folderSettings.action.enabled =
             this.contextService.getWorkbenchState() === WorkbenchState.WORKSPACE &&

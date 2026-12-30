@@ -282,6 +282,8 @@ test('compares the index and worktree separately and commits only staged content
     writeFileSync(note, 'staged\n');
     git('add', 'note.txt');
     writeFileSync(note, 'working\n');
+    expect(await run('head', undefined, 'note.txt')).toMatchObject({ output: 'original' });
+    expect(await run('index', undefined, 'note.txt')).toMatchObject({ output: 'staged\n' });
     expect(await run('staged', undefined, 'note.txt')).toMatchObject({ output: expect.stringContaining('+staged') });
     expect(await run('diff', undefined, 'note.txt')).toMatchObject({
         output: expect.stringContaining('-staged\n+working')

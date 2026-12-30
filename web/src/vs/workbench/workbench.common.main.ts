@@ -396,9 +396,6 @@ import './contrib/authentication/browser/authentication.contribution.js';
 // User Data Sync
 import './contrib/userDataSync/browser/userDataSync.contribution.js';
 
-// User Data Profiles
-import './contrib/userDataProfile/browser/userDataProfile.contribution.js';
-
 // Continue Edit Session
 import './contrib/editSessions/browser/editSessions.contribution.js';
 
@@ -410,9 +407,6 @@ import './contrib/timeline/browser/timeline.service.contribution.js';
 
 // Local History
 import './contrib/localHistory/browser/localHistory.contribution.js';
-
-// Workspace
-import './contrib/workspace/browser/workspace.contribution.js';
 
 // Workspaces
 import './contrib/workspaces/browser/workspaces.contribution.js';
