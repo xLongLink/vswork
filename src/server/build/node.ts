@@ -13,12 +13,8 @@ import { getServerNodeVersion } from './nodeVersion.ts';
 const REPO_ROOT = path.resolve(import.meta.dirname, '../../..');
 const nodeVersion = getServerNodeVersion(REPO_ROOT);
 const nodeChecksums: Readonly<Record<string, string>> = {
-    'darwin-arm64': 'ff6e17d4874b76d272212b908cc020d6e815fba5a6c7eaaa06add725840307fd',
-    'darwin-x64': '977614af0504c81045e7fd85596dbca0e5f951b96681516dadafedcca8c447f7',
     'linux-arm64': '261af2af250dfd7e9f25cf151d1b2713a0adf8f10a9ad116c4947f68627affe8',
-    'linux-x64': '061ec3e3062115705b56b51fa9cc330ab50d34b6969387d4e4b1a50c6809acc2',
-    'win32-arm64': '172e320db179ce416fc012b96b9917dacfb442beb081de57c4deaed7b5a24644',
-    'win32-x64': '86fc4785327db5f5c7558dc6156c543b433c313e813a222e088086222ab4afa6'
+    'linux-x64': '061ec3e3062115705b56b51fa9cc330ab50d34b6969387d4e4b1a50c6809acc2'
 };
 const { platform, arch } = process;
 
@@ -58,10 +54,10 @@ function patchElfLoadAlign(buf: Buffer): void {
 }
 
 export async function ensureNode() {
+    if (platform !== 'linux') throw new Error('Server builds require Linux.');
     const nodePath = path.join(REPO_ROOT, '.build', 'node', `v${nodeVersion}`, `${platform}-${arch}`);
 
-    const executable = platform === 'win32' ? 'node.exe' : 'node';
-    const target = path.join(nodePath, executable);
+    const target = path.join(nodePath, 'node');
     if (fs.existsSync(target)) return nodePath;
     const contents = await nodejs();
     fs.mkdirSync(nodePath, { recursive: true });
@@ -79,13 +75,12 @@ async function nodejs(): Promise<Buffer> {
     if (nodeVersion !== '24.22.3') {
         throw new Error(`Update server runtime checksums for Node.js ${nodeVersion}`);
     }
-    const name = platform === 'win32' ? `win-${arch}/node.exe` : `node-v${nodeVersion}-${platform}-${arch}.tar.gz`;
+    const name = `node-v${nodeVersion}-${platform}-${arch}.tar.gz`;
     const checksumSha256 = nodeChecksums[`${platform}-${arch}`];
     if (!checksumSha256) {
         throw new Error(`No pinned SHA-256 for Node.js ${nodeVersion}/${name}`);
     }
     const archive = await fetchUrl(`https://nodejs.org/dist/v${nodeVersion}/${name}`, { checksumSha256 });
-    if (platform === 'win32') return archive;
     const entry = name.slice(0, -'.tar.gz'.length) + '/bin/node';
     const binary = (await new Bun.Archive(archive).files(entry)).get(entry);
     if (!binary) throw new Error(`Missing ${entry} in ${name}`);

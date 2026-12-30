@@ -1459,7 +1459,7 @@ export class NativeHostMainService extends Disposable implements INativeHostMain
     private get cliPath(): string {
         const { appRoot, isBuilt } = this.environmentMainService;
         if (!isBuilt) {
-            return join(appRoot, 'src/desktop/build', isWindows ? 'code-cli.bat' : 'code-cli.sh');
+            return join(appRoot, 'src/desktop/build', 'code-cli.sh');
         }
         const root = isWindows || isLinux ? dirname(process.execPath) : appRoot;
         return join(root, 'bin', this.productService.applicationName + (isWindows ? '.cmd' : ''));

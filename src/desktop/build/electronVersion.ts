@@ -20,11 +20,7 @@ export function getElectronVersion(rootDir: string = root): string {
     return config.target;
 }
 
-export function shouldDownloadElectron(
-    repoRoot = root,
-    environment: NodeJS.ProcessEnv = process.env,
-    platform: NodeJS.Platform = process.platform
-): boolean {
+export function shouldDownloadElectron(repoRoot = root, environment: NodeJS.ProcessEnv = process.env): boolean {
     if (environment.VSCODE_SKIP_PRELAUNCH === '1') {
         return false;
     }
@@ -33,7 +29,7 @@ export function shouldDownloadElectron(
     }
 
     const electronVersion = getElectronVersion(repoRoot);
-    const executable = electronExecutable(repoRoot, platform);
+    const executable = electronExecutable(repoRoot);
     try {
         const installedVersion = fs
             .readFileSync(path.join(repoRoot, '.build/electron/version'), 'utf8')
@@ -42,23 +38,18 @@ export function shouldDownloadElectron(
         if (installedVersion !== electronVersion || !fs.statSync(executable).isFile()) {
             return true;
         }
-        fs.accessSync(executable, platform === 'win32' ? fs.constants.F_OK : fs.constants.X_OK);
+        fs.accessSync(executable, fs.constants.X_OK);
         return false;
     } catch {
         return true;
     }
 }
 
-export function electronExecutable(repoRoot = root, platform = process.platform) {
+export function electronExecutable(repoRoot = root) {
     const product = JSON.parse(fs.readFileSync(path.join(repoRoot, 'product.json'), 'utf8')) as {
-        nameLong: string;
-        nameShort: string;
         applicationName: string;
     };
-    const electronDir = path.join(repoRoot, '.build', 'electron');
-    return platform === 'darwin'
-        ? path.join(electronDir, `${product.nameLong}.app`, 'Contents', 'MacOS', product.nameShort)
-        : path.join(electronDir, platform === 'win32' ? `${product.nameShort}.exe` : product.applicationName);
+    return path.join(repoRoot, '.build', 'electron', product.applicationName);
 }
 
 /**

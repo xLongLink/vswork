@@ -21,11 +21,6 @@ export interface INodeCompileCacheProduct {
     readonly quality?: string;
 }
 
-export interface INodeCompileCachePaths {
-    readonly application: string;
-    readonly cacheDirectory: string;
-}
-
 export function shouldGenerateNodeCompileCache(
     platform: string,
     arch: string,
@@ -35,32 +30,7 @@ export function shouldGenerateNodeCompileCache(
         return false;
     }
 
-    return platform === 'darwin' ? arch === 'arm64' : (platform === 'linux' || platform === 'win32') && arch === 'x64';
-}
-
-export function getNodeCompileCachePaths(
-    platform: string,
-    outputDirectory: string,
-    versionedResourcesFolder: string,
-    product: INodeCompileCacheProduct
-): INodeCompileCachePaths {
-    if (platform === 'darwin') {
-        const applicationRoot = path.join(outputDirectory, `${product.nameLong}.app`);
-        return {
-            application: path.join(applicationRoot, 'Contents', 'MacOS', product.nameShort),
-            cacheDirectory: path.join(applicationRoot, 'Contents', 'Resources', 'app', 'node-compile-cache')
-        };
-    }
-
-    const application =
-        platform === 'win32'
-            ? path.join(outputDirectory, `${product.nameShort}.exe`)
-            : path.join(outputDirectory, product.applicationName);
-
-    return {
-        application,
-        cacheDirectory: path.join(outputDirectory, versionedResourcesFolder, 'resources', 'app', 'node-compile-cache')
-    };
+    return platform === 'linux' && arch === 'x64';
 }
 
 export function createNodeCompileCacheGenerationEnvironment(
@@ -84,13 +54,14 @@ export function createNodeCompileCacheGenerationEnvironment(
 }
 
 export async function generateNodeCompileCache(
-    platform: string,
     outputDirectory: string,
-    versionedResourcesFolder: string,
     product: INodeCompileCacheProduct
 ): Promise<void> {
-    const paths = getNodeCompileCachePaths(platform, outputDirectory, versionedResourcesFolder, product);
-    const temporaryDirectory = platform === 'win32' ? os.tmpdir() : '/tmp';
+    const paths = {
+        application: path.join(outputDirectory, product.applicationName),
+        cacheDirectory: path.join(outputDirectory, 'resources/app/node-compile-cache')
+    };
+    const temporaryDirectory = os.tmpdir();
     const portableDirectory = await fs.promises.mkdtemp(path.join(temporaryDirectory, 'vscode-cache-'));
 
     await fs.promises.rm(paths.cacheDirectory, { recursive: true, force: true });

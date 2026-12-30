@@ -104,8 +104,6 @@ The CLI requires Cargo. Linux installers require `dpkg-deb`.
 | Command | Output |
 | --- | --- |
 | `bun run build:linux` | Debian package in `dist/` |
-| `bun run build:windows` | Windows user installer in `dist/` |
-| `bun run build:macos` | macOS disk image in `dist/` |
 | `bun run build:client` | Static browser client in `dist/client/` |
 | `bun run build:server` | Headless workspace server in `dist/server/` |
 | `bun run build:server:web` | Server with browser UI in `dist/server-web/` and Linux release archives on Linux |

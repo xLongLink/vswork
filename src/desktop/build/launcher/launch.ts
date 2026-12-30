@@ -186,7 +186,7 @@ async function main(): Promise<number> {
     const options = parseArguments(args, fromPowerShell);
 
     const repo = path.resolve(options.repo ?? process.cwd());
-    const script = process.platform === 'win32' ? 'code.bat' : 'code.sh';
+    const script = 'code.sh';
     const codeScript = existsSync(path.join(repo, 'src/desktop/build', script))
         ? path.join(repo, 'src/desktop/build', script)
         : path.join(repo, 'scripts', script);
@@ -567,8 +567,6 @@ function runPreLaunch(repo: string, logFile: string): Promise<boolean> {
 
 /**
  * Starts Code OSS detached by default, or in the caller's process tree when waiting.
- * On Windows, Electron is started directly as src/desktop/build/code.bat would after pre-launch, because
- * passing arguments through cmd.exe breaks on characters such as `&` and `%`.
  */
 async function startCode(
     repo: string,
@@ -589,27 +587,8 @@ async function startCode(
         delete env[name];
     }
 
-    let command = codeScript;
-    let args = [...launchArgs];
-    if (process.platform === 'win32') {
-        const electron = path.join(repo, '.build', 'electron', `${readProduct(repo).nameShort}.exe`);
-        if (!existsSync(electron)) {
-            throw new Error(`Electron is missing at ${electron}; launch without --skip-prelaunch to download it.`);
-        }
-        command = electron;
-        args = [
-            '.',
-            ...(launchArgs.includes('--extensionTestsPath') ? [] : ['--disable-extension=vscode.vscode-api-tests']),
-            ...launchArgs
-        ];
-        Object.assign(env, {
-            NODE_ENV: 'development',
-            VSCODE_DEV: '1',
-            VSCODE_CLI: '1',
-            ELECTRON_ENABLE_LOGGING: '1',
-            ELECTRON_ENABLE_STACK_DUMPING: '1'
-        });
-    }
+    const command = codeScript;
+    const args = [...launchArgs];
     log(`launching: ${command} ${args.join(' ')}`);
 
     const logFd = openSync(logFile, 'a');

@@ -18,7 +18,6 @@ import { filter, packageFile, readManifest, updateDependencySourceMaps } from '.
 import { computeNLSMetadataHash } from '../../src/core/build/nls/nlsMetadata.ts';
 import { nodeModuleGlobs } from '../../src/core/build/nodeModules.ts';
 import { merge } from '../../src/core/build/streams.ts';
-import { patchWin32Dependencies } from '../../src/desktop/build/win32Resources.ts';
 import { ensureNode } from '../../src/server/build/node.ts';
 import { prepareDistribution, webAssets } from '../../src/web/build/distribution.ts';
 import { inlineMeta } from '../../src/workbench/build/inlineMeta.ts';
@@ -33,25 +32,21 @@ async function packageServer(target: 'server' | 'server-web', nodePath: string, 
     const { commit, version, bundle: sourceFolderName } = await prepareDistribution(target);
     await removeOutput(destination);
 
-    const windows = platform === 'win32';
-    const suffix = windows ? '.cmd' : platform === 'darwin' ? '-darwin.sh' : '-linux.sh';
-    const executable = windows ? '.cmd' : '';
     async function launcher(source: string, output: string) {
-        const script = await packageFile(`src/server/resources/bin/${source}${suffix}`, `bin/${output}`, {
+        const script = await packageFile(`src/server/resources/bin/${source}-linux.sh`, `bin/${output}`, {
             VERSION: version,
             COMMIT: commit ?? '',
             APPNAME: product.applicationName
         });
-        if (!windows) script.mode = 0o755;
+        script.mode = 0o755;
         return script;
     }
     const launchers = await Promise.all([
-        launcher('remote-cli/code', `remote-cli/${product.applicationName}${executable}`),
-        launcher('helpers/browser', windows ? 'helpers/browser.cmd' : 'helpers/browser.sh'),
-        launcher('code-server', `${product.serverApplicationName}${executable}`)
+        launcher('remote-cli/code', `remote-cli/${product.applicationName}`),
+        launcher('helpers/browser', 'helpers/browser.sh'),
+        launcher('helpers/check-requirements', 'helpers/check-requirements.sh'),
+        launcher('code-server', product.serverApplicationName)
     ]);
-    if (platform === 'linux')
-        launchers.push(await launcher('helpers/check-requirements', 'helpers/check-requirements.sh'));
 
     const src = readFiles(sourceFolderName + '/**', { base: sourceFolderName }).map((file: BuildFile) => {
         file.path = path.join(file.base, 'out', file.relative);
@@ -139,10 +134,9 @@ if (import.meta.main) {
     const target = args.includes('--web') ? 'server-web' : 'server';
     const destination = `dist/${target}`;
     await packageServer(target, await ensureNode(), destination);
-    if (platform === 'win32') await patchWin32Dependencies(destination);
     if (target === 'server-web') {
         await $`bash web/artcraft/build/install.sh ${destination}`;
-        if (platform === 'linux') await $`bash build/server/linux.sh ${destination}`;
+        await $`bash build/server/linux.sh ${destination}`;
     }
     console.log(destination);
 }

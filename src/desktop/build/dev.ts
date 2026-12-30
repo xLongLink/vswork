@@ -14,13 +14,6 @@ const root = path.resolve(import.meta.dirname, '../../..');
 export async function launchDesktop(cli: boolean) {
     const args = process.argv.slice(2);
     if (!cli && process.platform === 'linux') {
-        if (!process.env.DISPLAY && process.env.WSL_DISTRO_NAME && Bun.which('powershell.exe')) {
-            process.execve!(
-                '/bin/bash',
-                ['bash', path.join(import.meta.dirname, 'wsl.sh'), root, ...args],
-                process.env
-            );
-        }
         if (existsSync('/mnt/wslg/versions.txt')) {
             args.unshift('--disable-gpu');
         } else if (existsSync('/.dockerenv') || process.env.GITHUB_ENVIRONMENT_ID) {

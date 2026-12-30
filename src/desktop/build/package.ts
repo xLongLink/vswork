@@ -6,7 +6,6 @@
 import * as crypto from 'crypto';
 import * as fs from 'fs';
 import { Readable } from 'node:stream';
-import { parseArgs } from 'node:util';
 import * as path from 'path';
 
 import { readFiles, removeOutput, writeFiles } from '@vswork/core/build/buildFiles.ts';
@@ -42,7 +41,7 @@ import packageJson from '../../../package.json' with { type: 'json' };
 import product from '../../../product.json' with { type: 'json' };
 import { createAsar } from './asar.ts';
 import { readDictationRuntimeResults } from './dictation-runtime/common.ts';
-import { getVersionedResourcesFolder, prepareElectron } from './electron.ts';
+import { prepareElectron } from './electron.ts';
 import { getElectronVersion } from './electronVersion.ts';
 import { generateNodeCompileCache, shouldGenerateNodeCompileCache } from './nodeCompileCache.ts';
 import {
@@ -50,7 +49,6 @@ import {
     getOSProxyResolverExcludeFilter,
     getOSProxyResolverPlatformFiles
 } from './osProxyResolver.ts';
-import { patchWin32Dependencies } from './win32Resources.ts';
 
 const root = path.resolve(import.meta.dirname, '../../..');
 const commit = getVersion(root);
@@ -96,11 +94,10 @@ function getFoundryLocalExcludeFilter(): string[] {
 }
 
 async function packageApp(platform: string, arch: string, out: string, destination: string) {
-    const versionedResourcesFolder = getVersionedResourcesFolder(platform, commit!);
     const quality = (product as { quality?: string }).quality;
     const version = quality && quality !== 'stable' ? `${packageJson.version}-${quality}` : packageJson.version;
     await ensureOSProxyResolverPlatformPackage(platform, arch);
-    const app = await prepareElectron(destination, platform, arch, version);
+    const app = await prepareElectron(destination, arch);
 
     const checksums = computeChecksums(out, [
         'vs/base/parts/sandbox/electron-browser/preload.js',
@@ -127,9 +124,7 @@ async function packageApp(platform: string, arch: string, out: string, destinati
     const name = product.nameShort;
     const packageJsonUpdates: Record<string, unknown> = { name, version, main: './out/main.js' };
 
-    if (platform === 'linux') {
-        packageJsonUpdates.desktopName = `${product.applicationName}.desktop`;
-    }
+    packageJsonUpdates.desktopName = `${product.applicationName}.desktop`;
 
     const manifest = readManifest('package.json', packageJsonUpdates);
     const dictationRuntime = readDictationRuntimeResults();
@@ -189,17 +184,6 @@ async function packageApp(platform: string, arch: string, out: string, destinati
                     '**/*.node',
                     '**/@vscode/ripgrep-universal/bin/**',
                     '**/node-pty/build/Release/*',
-                    '**/node-pty/build/Release/conpty/*',
-                    '**/node-pty/lib/worker/conoutSocketWorker.js',
-                    '**/node-pty/lib/shared/conout.js',
-                    // node-pty spawns `conoutSocketWorker.js` as a Worker from the unpacked
-                    // tree (Windows only). Unpack node-pty's `package.json` alongside it so
-                    // Node finds a `package.json` without `"type": "module"` when walking up
-                    // from the worker file. Otherwise the lookup reaches the app's own
-                    // `package.json` (`"type": "module"`), the CommonJS worker is loaded as
-                    // ESM and throws `exports is not defined`, the worker never signals ready,
-                    // and node-pty blocks the pty host on `ConnectNamedPipe`.
-                    '**/node-pty/package.json',
                     '**/*.wasm',
                     '**/@vscode/vsce-sign/bin/*'
                 ],
@@ -214,188 +198,34 @@ async function packageApp(platform: string, arch: string, out: string, destinati
     const mergeStreams = [Readable.from([manifest, productFile]), license, api, telemetry, sources, deps];
     let all = merge(...mergeStreams);
 
-    if (platform === 'win32') {
-        all = merge(
-            all,
-            readFiles(
-                [
-                    'src/desktop/resources/win32/*.ico',
-                    'src/desktop/resources/win32/code_70x70.png',
-                    'src/desktop/resources/win32/code_150x150.png'
-                ],
-                { base: 'src/desktop' }
-            )
-        );
-    } else if (platform === 'linux') {
-        const policyDest = readFiles('.build/policies/linux/**', { base: '.build/policies/linux' }).pipe(
-            rename((f) => (f.dirname = `policies/${f.dirname}`))
-        );
-        all = merge(all, readFiles('src/desktop/resources/linux/code.png', { base: 'src/desktop' }), policyDest);
-    } else if (platform === 'darwin') {
-        const shortcut = readFiles('src/desktop/resources/darwin/bin/code.sh')
-            .pipe(replace('@@APPNAME@@', product.applicationName))
-            .pipe(replace('@@NAME@@', product.nameShort))
-            .pipe(rename('bin/' + product.applicationName));
-        const policyDest = readFiles('.build/policies/darwin/**', { base: '.build/policies/darwin' }).pipe(
-            rename((f) => (f.dirname = `policies/${f.dirname}`))
-        );
-        all = merge(all, shortcut, policyDest);
-    }
-
+    const policyDest = readFiles('.build/policies/linux/**', { base: '.build/policies/linux' }).pipe(
+        rename((f) => (f.dirname = `policies/${f.dirname}`))
+    );
+    all = merge(all, readFiles('src/desktop/resources/linux/code.png', { base: 'src/desktop' }), policyDest);
     let result: NodeJS.ReadWriteStream = all
         .pipe(filter(['**', '!**/.github/**'], { dot: true })) // https://github.com/microsoft/vscode/issues/116523
         .pipe(rename((file) => (file.dirname = path.join(app, file.dirname))));
 
-    if (platform === 'linux') {
-        result = merge(
-            result,
-            readFiles('src/desktop/resources/completions/bash/code', { base: '.' })
-                .pipe(replace('@@APPNAME@@', product.applicationName))
-                .pipe(rename(`src/resources/completions/bash/${product.applicationName}`))
-        );
+    result = merge(
+        result,
+        readFiles('src/desktop/resources/completions/bash/code', { base: '.' })
+            .pipe(replace('@@APPNAME@@', product.applicationName))
+            .pipe(rename(`src/resources/completions/bash/${product.applicationName}`))
+    );
 
-        result = merge(
-            result,
-            readFiles('src/desktop/resources/completions/zsh/_code', { base: '.' })
-                .pipe(replace('@@APPNAME@@', product.applicationName))
-                .pipe(rename(`src/resources/completions/zsh/_${product.applicationName}`))
-        );
-    }
-
-    if (platform === 'win32') {
-        result = merge(
-            result,
-            readFiles('src/desktop/resources/win32/bin/code.js', {
-                base: 'src/desktop/resources/win32',
-                allowEmpty: true
-            })
-        );
-
-        if (versionedResourcesFolder) {
-            result = merge(
-                result,
-                readFiles('src/desktop/resources/win32/versioned/bin/code.cmd', {
-                    base: 'src/desktop/resources/win32/versioned'
-                })
-                    .pipe(replace('@@NAME@@', product.nameShort))
-                    .pipe(replace('@@VERSIONFOLDER@@', versionedResourcesFolder))
-                    .pipe(
-                        rename(function (f) {
-                            f.basename = product.applicationName;
-                        })
-                    )
-            );
-
-            result = merge(
-                result,
-                readFiles('src/desktop/resources/win32/versioned/bin/code.sh', {
-                    base: 'src/desktop/resources/win32/versioned'
-                })
-                    .pipe(replace('@@NAME@@', product.nameShort))
-                    .pipe(replace('@@PRODNAME@@', product.nameLong))
-                    .pipe(replace('@@VERSION@@', version))
-                    .pipe(replace('@@COMMIT@@', String(commit)))
-                    .pipe(replace('@@APPNAME@@', product.applicationName))
-                    .pipe(replace('@@VERSIONFOLDER@@', versionedResourcesFolder))
-                    .pipe(replace('@@SERVERDATAFOLDER@@', product.serverDataFolderName || '.vscode-remote'))
-                    .pipe(replace('@@QUALITY@@', quality!))
-                    .pipe(
-                        rename(function (f) {
-                            f.basename = product.applicationName;
-                            f.extname = '';
-                        })
-                    )
-            );
-        } else {
-            result = merge(
-                result,
-                readFiles('src/desktop/resources/win32/bin/code.cmd', { base: 'src/desktop/resources/win32' })
-                    .pipe(replace('@@NAME@@', product.nameShort))
-                    .pipe(
-                        rename(function (f) {
-                            f.basename = product.applicationName;
-                        })
-                    )
-            );
-
-            result = merge(
-                result,
-                readFiles('src/desktop/resources/win32/bin/code.sh', { base: 'src/desktop/resources/win32' })
-                    .pipe(replace('@@NAME@@', product.nameShort))
-                    .pipe(replace('@@PRODNAME@@', product.nameLong))
-                    .pipe(replace('@@VERSION@@', version))
-                    .pipe(replace('@@COMMIT@@', String(commit)))
-                    .pipe(replace('@@APPNAME@@', product.applicationName))
-                    .pipe(replace('@@SERVERDATAFOLDER@@', product.serverDataFolderName || '.vscode-remote'))
-                    .pipe(replace('@@QUALITY@@', String(quality)))
-                    .pipe(
-                        rename(function (f) {
-                            f.basename = product.applicationName;
-                            f.extname = '';
-                        })
-                    )
-            );
-        }
-
-        result = merge(
-            result,
-            readFiles('src/desktop/packaging/win32/VisualElementsManifest.xml', { base: 'src/desktop/packaging/win32' })
-                .pipe(replace('@@VERSIONFOLDER@@', versionedResourcesFolder ? `${versionedResourcesFolder}\\` : ''))
-                .pipe(rename(product.nameShort + '.VisualElementsManifest.xml'))
-        );
-
-        result = merge(
-            result,
-            readFiles('.build/policies/win32/**', { base: '.build/policies/win32' }).pipe(
-                rename((f) => (f.dirname = `policies/${f.dirname}`))
-            )
-        );
-
-        if (quality === 'stable' || quality === 'insider') {
-            result = merge(result, readFiles('.build/win32/appx/**', { base: '.build/win32' }));
-            const rawVersion = version.replace(/-\w+$/, '').split('.');
-            const appxVersion = `${rawVersion[0]}.0.${rawVersion[1]}.${rawVersion[2]}`;
-            result = merge(
-                result,
-                readFiles('src/desktop/packaging/win32/appx/AppxManifest.xml', { base: '.' })
-                    .pipe(replace('@@AppxPackageName@@', product.win32AppUserModelId))
-                    .pipe(replace('@@AppxPackageVersion@@', appxVersion))
-                    .pipe(replace('@@AppxPackageDisplayName@@', product.nameLong))
-                    .pipe(replace('@@AppxPackageDescription@@', product.win32NameVersion))
-                    .pipe(replace('@@ApplicationIdShort@@', product.win32RegValueName))
-                    .pipe(replace('@@ApplicationExe@@', product.nameShort + '.exe'))
-                    .pipe(
-                        replace(
-                            '@@FileExplorerContextMenuID@@',
-                            quality === 'stable' ? 'OpenWithCode' : 'OpenWithCodeInsiders'
-                        )
-                    )
-                    .pipe(
-                        replace(
-                            '@@FileExplorerContextMenuCLSID@@',
-                            (product as { win32ContextMenu?: Record<string, { clsid: string }> }).win32ContextMenu![
-                                arch
-                            ].clsid
-                        )
-                    )
-                    .pipe(
-                        replace(
-                            '@@FileExplorerContextMenuDLL@@',
-                            `${quality === 'stable' ? 'code' : 'code_insider'}_explorer_command_${arch}.dll`
-                        )
-                    )
-                    .pipe(rename((f) => (f.dirname = `appx/manifest`)))
-            );
-        }
-    } else if (platform === 'linux') {
-        result = merge(
-            result,
-            readFiles('src/desktop/resources/linux/bin/code.sh', { base: '.' })
-                .pipe(replace('@@PRODNAME@@', product.nameLong))
-                .pipe(replace('@@APPNAME@@', product.applicationName))
-                .pipe(rename('bin/' + product.applicationName))
-        );
-    }
+    result = merge(
+        result,
+        readFiles('src/desktop/resources/completions/zsh/_code', { base: '.' })
+            .pipe(replace('@@APPNAME@@', product.applicationName))
+            .pipe(rename(`src/resources/completions/zsh/_${product.applicationName}`))
+    );
+    result = merge(
+        result,
+        readFiles('src/desktop/resources/linux/bin/code.sh', { base: '.' })
+            .pipe(replace('@@PRODNAME@@', product.nameLong))
+            .pipe(replace('@@APPNAME@@', product.applicationName))
+            .pipe(rename('bin/' + product.applicationName))
+    );
 
     result = inlineMeta(result, {
         targetPaths: getBootstrapEntryPointsForTarget('desktop').map((entry) => `${entry}.js`),
@@ -406,7 +236,7 @@ async function packageApp(platform: string, arch: string, out: string, destinati
     return app;
 }
 
-const targets = ['win32-x64', 'win32-arm64', 'darwin-x64', 'darwin-arm64', 'linux-x64', 'linux-armhf', 'linux-arm64'];
+const targets = ['linux-x64', 'linux-armhf', 'linux-arm64'];
 
 if (import.meta.main) await packageDesktop(process.argv[2] ?? 'vscode-min');
 
@@ -418,9 +248,7 @@ export async function packageDesktop(name: string) {
                 ...(targets.includes(host) ? ['vscode', 'vscode-min'] : []),
                 ...targets.flatMap((target) => packageVariants(`vscode-${target}`)),
                 ...(await import('./linux.ts')).linuxPackages,
-                ...(await import('./windows.ts')).windowsPackages,
-                'vscode-translations-export',
-                'vscode-translations-import'
+                'vscode-translations-export'
             ]
                 .sort()
                 .join('\n')
@@ -428,12 +256,10 @@ export async function packageDesktop(name: string) {
         return;
     }
     if (name === 'vscode-translations-export') return exportTranslations();
-    if (name === 'vscode-translations-import') return streamToPromise(importTranslations());
     if (name === 'vscode' || name === 'vscode-min') name = `vscode-${host}${name.slice(6)}`;
     const target = targets.find((target) => packageVariants(`vscode-${target}`).includes(name));
     if (!target) {
         if (name.startsWith('vscode-linux-')) return (await import('./linux.ts')).packageLinux(name);
-        if (name.startsWith('vscode-win32-')) return (await import('./windows.ts')).packageWindows(name);
         throw new Error(`Unknown desktop target: ${name}`);
     }
     await buildDesktop(
@@ -455,15 +281,14 @@ async function buildDesktop(target: string, destination: string, min: boolean, s
     await packageNativeExtensions();
     await removeOutput(destination);
     const app = await packageApp(platform, arch, bundleDirectory('desktop', min), destination);
-    const resources = getVersionedResourcesFolder(platform, commit!);
-    if (platform === 'win32') await patchWin32Dependencies(destination, app);
     if (shouldGenerateNodeCompileCache(platform, arch, product)) {
-        await generateNodeCompileCache(platform, destination, resources, product);
+        await generateNodeCompileCache(destination, product);
     }
     return { destination, app };
 }
 
-export async function prepareInstaller(platform: 'linux' | 'win32' | 'darwin') {
+export async function prepareInstaller() {
+    const platform = 'linux';
     const arch = process.arch;
     if (platform !== process.platform || (arch !== 'x64' && arch !== 'arm64')) {
         throw new Error(`Build the ${platform} installer on a ${platform} x64 or arm64 host`);
@@ -482,29 +307,12 @@ async function exportTranslations() {
     await packageDesktopExtensions();
     const pathToMetadata = path.join(productOutput, 'nls.metadata.json');
     const extensions = fs.globSync('.build/extensions/*');
-    const pathToSetup = 'src/desktop/packaging/win32/i18n/messages.en.isl';
 
     await streamToPromise(
         merge(
             readFiles(pathToMetadata).pipe(i18n.createXlfFilesForCoreBundle()),
-            readFiles(pathToSetup).pipe(i18n.createXlfFilesForIsl()),
             Readable.from(extensions).pipe(i18n.createXlfFilesForExtensions())
         ).pipe(writeFiles('../vscode-translations-export'))
-    );
-}
-
-function importTranslations() {
-    const { values: options } = parseArgs({
-        options: { location: { type: 'string', default: '../vscode-translations-import' } },
-        strict: false
-    });
-    return merge(
-        [...i18n.defaultLanguages, ...i18n.extraLanguages].map((language) => {
-            const id = language.id;
-            return readFiles(`${options.location}/${id}/vscode-setup/messages.xlf`)
-                .pipe(i18n.prepareIslFiles(language))
-                .pipe(writeFiles(`./src/desktop/packaging/win32/i18n`));
-        })
     );
 }
 

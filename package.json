@@ -51,8 +51,6 @@
     "postinstall": "bun tools/install/postinstall.ts",
     "build": "bun build/index.ts",
     "build:linux": "bun build/linux/index.ts",
-    "build:windows": "bun build/windows/index.ts",
-    "build:macos": "bun build/macos/index.ts",
     "build:client": "bun build/client/index.ts",
     "build:workspace-web": "bun build/client/index.ts --workspace-runtime && bun run --cwd web build",
     "build:server": "bun build/server/index.ts",
