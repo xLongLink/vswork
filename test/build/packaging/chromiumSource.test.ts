@@ -14,7 +14,7 @@ import {
     CHROMIUM_BUILD_FILES,
     downloadChromiumFile,
     type HttpGetResult
-} from '../../../src/desktop/build/chromiumSource.ts';
+} from '../../../web/desktop/build/chromiumSource.ts';
 
 const script = '#!/usr/bin/env python3\nprint("hello")\n';
 const testOptions = { version: '1.2.3.4', checksumSha256: createHash('sha256').update(script).digest('hex') };

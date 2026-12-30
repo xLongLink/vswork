@@ -20,7 +20,7 @@ import { setTimeout as timeout } from 'node:timers/promises';
 
 import { type Browser, type CDPSession, chromium, type Page } from 'playwright-core';
 
-import { electronExecutable } from '../../src/desktop/build/electronVersion.ts';
+import { electronExecutable } from '../../web/desktop/build/electronVersion.ts';
 
 const root = path.resolve(import.meta.dirname, '..', '..');
 const options = parseArgs(process.argv.slice(2));
@@ -600,7 +600,7 @@ function transpileClient(): Promise<void> {
 
 function prepareCode(): Promise<void> {
     return new Promise((resolve, reject) => {
-        const child = spawn(process.execPath, [path.join(options.codeRoot, 'src/desktop/build/launch.ts')], {
+        const child = spawn(process.execPath, [path.join(options.codeRoot, 'web/desktop/build/launch.ts')], {
             cwd: options.codeRoot,
             env: process.env,
             stdio: 'inherit'

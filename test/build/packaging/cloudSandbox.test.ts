@@ -10,13 +10,13 @@ import * as fs from 'node:fs';
 import path from 'node:path';
 import { suite, test, type TestContext } from 'node:test';
 
-import { isExpectedElectronInstalled } from '../../../src/desktop/build/electronVersion.ts';
 import {
     finishCloudSandbox,
     prepareCloudSandbox,
     prepareCloudSandboxBun,
     raiseCloudSandboxFileLimit
 } from '../../../tools/install/cloudSandbox.ts';
+import { isExpectedElectronInstalled } from '../../../web/desktop/build/electronVersion.ts';
 
 const repositoryRoot = path.resolve(import.meta.dirname, '../../..');
 const packages = [
@@ -547,12 +547,12 @@ void suite('Cloud Sandbox install setup', () => {
             'tools/install/preinstall.ts',
             'tools/install/postinstall.ts',
             'tools/install/native.ts',
-            'src/server/build/install.ts',
+            'api/server/build/install.ts',
             'tools/install/nodeGypHeaders.ts',
             'tools/install/nativeBuildEnv.ts',
             'tools/install/toolchain.ts',
-            'src/desktop/build/headers/v8-source-location.h',
-            'src/desktop/build/headers/v8config.h'
+            'web/desktop/build/headers/v8-source-location.h',
+            'web/desktop/build/headers/v8config.h'
         ]) {
             copyRepositoryFile(root, file);
         }
@@ -576,9 +576,9 @@ void suite('Cloud Sandbox install setup', () => {
             path.join(root, 'electron/package.json'),
             JSON.stringify({ name: 'electron', version: '43.7.7' })
         );
-        fs.mkdirSync(path.join(root, 'src/core/build'), { recursive: true });
+        fs.mkdirSync(path.join(root, 'web/core/build'), { recursive: true });
         fs.writeFileSync(
-            path.join(root, 'src/core/build/browserLibraries.ts'),
+            path.join(root, 'web/core/build/browserLibraries.ts'),
             "import fs from 'node:fs'; export function buildBrowserLibraries() { fs.appendFileSync('calls', 'browser\\n'); }"
         );
         const manifest = path.join(root, 'package.json');
@@ -748,10 +748,10 @@ void suite('Cloud Sandbox install setup', () => {
         }
         const root = fixture(t);
         for (const file of [
-            'src/desktop/build/code.sh',
-            'src/desktop/build/dev.ts',
-            'src/desktop/build/launch.ts',
-            'src/desktop/build/electronVersion.ts',
+            'web/desktop/build/code.sh',
+            'web/desktop/build/dev.ts',
+            'web/desktop/build/launch.ts',
+            'web/desktop/build/electronVersion.ts',
             'tools/install/nativeBuildEnv.ts'
         ]) {
             const target = path.join(root, file);
@@ -762,7 +762,7 @@ void suite('Cloud Sandbox install setup', () => {
         fs.writeFileSync(path.join(root, 'product.json'), JSON.stringify({ applicationName: 'code' }));
         fs.writeFileSync(path.join(root, '.build/electron/code'), '#!/bin/sh\nprintf "%s\\n" "$@"\n', { mode: 0o755 });
         const launch = (...args: string[]) => {
-            const result = spawnSync('bash', [path.join(root, 'src/desktop/build/code.sh'), ...args], {
+            const result = spawnSync('bash', [path.join(root, 'web/desktop/build/code.sh'), ...args], {
                 encoding: 'utf8',
                 timeout: 10_000,
                 env: { ...process.env, GITHUB_ENVIRONMENT_ID: 'environment', VSCODE_SKIP_PRELAUNCH: '1' }

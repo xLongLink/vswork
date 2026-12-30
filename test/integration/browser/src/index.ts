@@ -268,7 +268,7 @@ async function launchServer(
         }
     } else {
         serverLocation = 'bun';
-        serverArgs.unshift(path.join(root, 'src/server/build/dev.mts'));
+        serverArgs.unshift(path.join(root, 'api/server/build/dev.mts'));
         process.env.VSCODE_DEV = '1';
 
         if (debug) {

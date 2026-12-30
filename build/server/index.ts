@@ -10,19 +10,19 @@ import { pipeline } from 'node:stream/promises';
 
 import { $ } from 'bun';
 
+import { ensureNode } from '../../api/server/build/node.ts';
 import product from '../../product.json' with { type: 'json' };
-import { BuildFile, readFiles, removeOutput, writeFiles } from '../../src/core/build/buildFiles.ts';
-import { readISODate } from '../../src/core/build/date.ts';
-import { getProductionDependencies, toPackagedLayout } from '../../src/core/build/dependencies.ts';
-import { filter, packageFile, readManifest, updateDependencySourceMaps } from '../../src/core/build/fileTransforms.ts';
-import { computeNLSMetadataHash } from '../../src/core/build/nls/nlsMetadata.ts';
-import { nodeModuleGlobs } from '../../src/core/build/nodeModules.ts';
-import { merge } from '../../src/core/build/streams.ts';
-import { ensureNode } from '../../src/server/build/node.ts';
-import { prepareDistribution, webAssets } from '../../src/web/build/distribution.ts';
-import { inlineMeta } from '../../src/workbench/build/inlineMeta.ts';
-import { getRipgrepExcludeFilter } from '../../src/workbench/build/ripgrep.ts';
-import { getBootstrapEntryPointsForTarget } from '../../src/workbench/build/targets.ts';
+import { BuildFile, readFiles, removeOutput, writeFiles } from '../../web/core/build/buildFiles.ts';
+import { readISODate } from '../../web/core/build/date.ts';
+import { getProductionDependencies, toPackagedLayout } from '../../web/core/build/dependencies.ts';
+import { filter, packageFile, readManifest, updateDependencySourceMaps } from '../../web/core/build/fileTransforms.ts';
+import { computeNLSMetadataHash } from '../../web/core/build/nls/nlsMetadata.ts';
+import { nodeModuleGlobs } from '../../web/core/build/nodeModules.ts';
+import { merge } from '../../web/core/build/streams.ts';
+import { prepareDistribution, webAssets } from '../../web/web/build/distribution.ts';
+import { inlineMeta } from '../../web/workbench/build/inlineMeta.ts';
+import { getRipgrepExcludeFilter } from '../../web/workbench/build/ripgrep.ts';
+import { getBootstrapEntryPointsForTarget } from '../../web/workbench/build/targets.ts';
 
 const REPO_ROOT = path.resolve(import.meta.dirname, '../..');
 const runtime = 'build/runtimes';
@@ -33,7 +33,7 @@ async function packageServer(target: 'server' | 'server-web', nodePath: string, 
     await removeOutput(destination);
 
     async function launcher(source: string, output: string) {
-        const script = await packageFile(`src/server/resources/bin/${source}-linux.sh`, `bin/${output}`, {
+        const script = await packageFile(`api/server/resources/bin/${source}-linux.sh`, `bin/${output}`, {
             VERSION: version,
             COMMIT: commit ?? '',
             APPNAME: product.applicationName
@@ -55,7 +55,7 @@ async function packageServer(target: 'server' | 'server-web', nodePath: string, 
     });
 
     const localWorkspaceExtensions = fs
-        .globSync('src/extensions/*/package.json', { cwd: REPO_ROOT })
+        .globSync('web/extensions/*/package.json', { cwd: REPO_ROOT })
         .sort()
         .filter((extensionPath) => {
             if (target === 'server-web') return true;
@@ -112,8 +112,8 @@ async function packageServer(target: 'server' | 'server-web', nodePath: string, 
     if (target === 'server-web') {
         files.push(
             readFiles(
-                webAssets.map((name) => `src/web/resources/server/${name}`),
-                { base: 'src/web' }
+                webAssets.map((name) => `web/web/resources/server/${name}`),
+                { base: 'web/web' }
             )
         );
     }

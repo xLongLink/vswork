@@ -9,7 +9,7 @@ runs:
         path: |
           ~/.bun/install/cache
           .build/native-cache
-        key: linux-${{ runner.arch }}-${{ hashFiles('bun.lock', 'build/runtimes/bun.lock', 'tools/install/**', 'src/desktop/build/headers/**', 'src/server/build/install.ts', 'src/core/build/browserLibraries.ts', 'package.json') }}
+        key: linux-${{ runner.arch }}-${{ hashFiles('bun.lock', 'build/runtimes/bun.lock', 'tools/install/**', 'web/desktop/build/headers/**', 'api/server/build/install.ts', 'web/core/build/browserLibraries.ts', 'package.json') }}
     - shell: bash
       run: |
         sudo apt-get -o Acquire::Retries=3 update

@@ -17,6 +17,6 @@
 		],
 	},
 	"include": [
-		"../../src/workbench/src/api/vscode-dts/vscode.d.ts"
+		"../../web/workbench/src/api/vscode-dts/vscode.d.ts"
 	]
 }

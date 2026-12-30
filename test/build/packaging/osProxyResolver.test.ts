@@ -9,13 +9,13 @@ import { suite, test } from 'node:test';
 import * as os from 'os';
 import * as path from 'path';
 
-import { readBunLockfile } from '../../../src/core/build/bunLock.ts';
+import { readBunLockfile } from '../../../web/core/build/bunLock.ts';
 import {
     ensureOSProxyResolverPlatformPackage,
     getOSProxyResolverExcludeFilter,
     getOSProxyResolverPlatformFiles,
     osProxyResolverPlatforms
-} from '../../../src/desktop/build/osProxyResolver.ts';
+} from '../../../web/desktop/build/osProxyResolver.ts';
 import { writeBunLockfile } from './bunLockfileFixture.ts';
 
 suite('osProxyResolver', () => {

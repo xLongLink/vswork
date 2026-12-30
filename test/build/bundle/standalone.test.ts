@@ -15,15 +15,15 @@ import * as vm from 'vm';
 
 import { SourceMapConsumer } from 'source-map';
 
-import { type BuildFile, readFiles, writeFiles } from '../../../src/core/build/buildFiles.ts';
-import { filter } from '../../../src/core/build/fileTransforms.ts';
-import { transpileFiles } from '../../../src/core/build/transpile.ts';
-import { createNLSCollector, nlsPlugin } from '../../../src/workbench/build/nls-plugin.ts';
+import { type BuildFile, readFiles, writeFiles } from '../../../web/core/build/buildFiles.ts';
+import { filter } from '../../../web/core/build/fileTransforms.ts';
+import { transpileFiles } from '../../../web/core/build/transpile.ts';
+import { createNLSCollector, nlsPlugin } from '../../../web/workbench/build/nls-plugin.ts';
 import {
     compileEarlyBootstraps,
     compileLocalizedScripts,
     compileStandaloneFiles
-} from '../../../src/workbench/build/standalone.ts';
+} from '../../../web/workbench/build/standalone.ts';
 import { parseSourceMap, stageSources } from './fixture.ts';
 
 const srcDir = stageSources('bootstrap');

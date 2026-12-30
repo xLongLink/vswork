@@ -9,8 +9,8 @@ import { suite, test, type TestContext } from 'node:test';
 import os from 'os';
 import path from 'path';
 
-import { buildProduct } from '../../../src/desktop/build/product.ts';
-import { checkApiProposalNames, generateApiProposalNames } from '../../../src/platform/build/apiProposalNames.ts';
+import { buildProduct } from '../../../web/desktop/build/product.ts';
+import { checkApiProposalNames, generateApiProposalNames } from '../../../web/platform/build/apiProposalNames.ts';
 
 const expectedRegistry = `/*---------------------------------------------------------------------------------------------
  *  Copyright (c) Microsoft Corporation. All rights reserved.
@@ -34,8 +34,8 @@ export type ApiProposalName = keyof typeof _allApiProposals;
 function createFixture(context: TestContext, registry = expectedRegistry) {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'vscode-api-proposal-names-'));
     context.after(() => fs.rmSync(root, { recursive: true, force: true }));
-    const declarationsPath = path.join(root, 'src', 'workbench', 'src', 'api', 'vscode-dts');
-    const registryPath = path.join(root, 'src', 'platform', 'src', 'extensions', 'common', 'extensionsApiProposals.ts');
+    const declarationsPath = path.join(root, 'web', 'workbench', 'src', 'api', 'vscode-dts');
+    const registryPath = path.join(root, 'web', 'platform', 'src', 'extensions', 'common', 'extensionsApiProposals.ts');
     fs.mkdirSync(declarationsPath, { recursive: true });
     fs.mkdirSync(path.dirname(registryPath), { recursive: true });
     fs.writeFileSync(path.join(declarationsPath, 'vscode.proposed.zProposal2.d.ts'), "declare module 'vscode' { }\n");
@@ -318,7 +318,7 @@ suite('API proposal registry tasks', () => {
         const root = path.resolve(import.meta.dirname, '..', '..', '..');
         const registryPath = path.join(
             root,
-            'src',
+            'web',
             'platform',
             'src',
             'extensions',

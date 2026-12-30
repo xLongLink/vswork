@@ -8,7 +8,7 @@ import { once } from 'events';
 import { suite, test } from 'node:test';
 import { Readable } from 'stream';
 
-import { mapStream, merge, streamToPromise, through } from '../../../src/core/build/streams.ts';
+import { mapStream, merge, streamToPromise, through } from '../../../web/core/build/streams.ts';
 import { collectStream } from './collectStream.ts';
 
 suite('build streams', () => {

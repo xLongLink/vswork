@@ -9,9 +9,9 @@ import { suite, test, type TestContext } from 'node:test';
 import * as os from 'os';
 import * as path from 'path';
 
-import { applyIncrementalClientChanges, copyFile } from '../../../src/core/build/transpile.ts';
-import { compileWorkbench } from '../../../src/workbench/build/standalone.ts';
-import { optimizeSvgFiles } from '../../../src/workbench/build/svg.ts';
+import { applyIncrementalClientChanges, copyFile } from '../../../web/core/build/transpile.ts';
+import { compileWorkbench } from '../../../web/workbench/build/standalone.ts';
+import { optimizeSvgFiles } from '../../../web/workbench/build/svg.ts';
 
 const sourceSvg = `<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
 	<rect x="0" y="0" width="16" height="16" fill="#ff0000"/>
@@ -86,12 +86,14 @@ suite('SVG finishing', () => {
     });
 
     test('leaves incremental development resources unoptimized', async (context) => {
-        const { root, sourceDir, outDir } = await createFixture(context);
+        const { root, outDir } = await createFixture(context);
+        const sourceDir = path.join(root, 'web/core/src');
+        await fs.promises.mkdir(sourceDir, { recursive: true });
         await fs.promises.writeFile(path.join(sourceDir, 'development.svg'), sourceSvg);
 
-        await applyIncrementalClientChanges(root, 'out', ['src/development.svg']);
+        await applyIncrementalClientChanges(root, 'out', ['web/core/src/development.svg']);
 
-        assert.strictEqual(await fs.promises.readFile(path.join(outDir, 'development.svg'), 'utf8'), sourceSvg);
+        assert.strictEqual(await fs.promises.readFile(path.join(outDir, 'vs/base/development.svg'), 'utf8'), sourceSvg);
     });
 
     test('accepts output trees without SVGs', async (context) => {
@@ -176,7 +178,7 @@ suite('SVG finishing', () => {
 
     test('preserves representative product assets', async (context) => {
         const { outDir } = await createFixture(context);
-        const sourceRoot = path.resolve(import.meta.dirname, '../../../src');
+        const sourceRoot = path.resolve(import.meta.dirname, '../../../web');
         const examples = [
             'workbench/src/contrib/welcomeGettingStarted/common/media/git.svg',
             'workbench/src/contrib/welcomeGettingStarted/common/media/openFolder.svg',

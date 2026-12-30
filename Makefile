@@ -5,10 +5,10 @@
 PORT ?= 8080-8090
 
 web:
-	bun run --cwd src/server dev --host localhost --port "$(PORT)" --launch
+	bun run --cwd api/server dev --host localhost --port "$(PORT)" --launch
 
 desktop:
-	bun run --cwd src/desktop dev $(ARGS)
+	bun run --cwd web/desktop dev $(ARGS)
 
 install:
 	bun run setup

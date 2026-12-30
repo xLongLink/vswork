@@ -20,7 +20,7 @@ function run(...command: string[]) {
 }
 
 function suite(name: string, workspace: string, tests = 'test', ...options: string[]) {
-    const extension = join(cwd, 'src/extensions', name);
+    const extension = join(cwd, 'web/extensions', name);
     console.log(`### ${name} (${tests})`);
     run(
         'test/integration/browser/src/index.ts',

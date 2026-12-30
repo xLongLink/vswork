@@ -10,18 +10,18 @@ import path from 'path';
 
 import * as JSONC from 'jsonc-parser';
 
-import { BooleanPolicy } from '../../../src/workbench/build/policies/booleanPolicy.ts';
-import { NumberPolicy } from '../../../src/workbench/build/policies/numberPolicy.ts';
-import { ObjectPolicy } from '../../../src/workbench/build/policies/objectPolicy.ts';
-import { renderGP, renderJsonPolicies, renderMacOSPolicy } from '../../../src/workbench/build/policies/render.ts';
-import { StringEnumPolicy } from '../../../src/workbench/build/policies/stringEnumPolicy.ts';
-import { StringPolicy } from '../../../src/workbench/build/policies/stringPolicy.ts';
-import type { Policy, ProductJson } from '../../../src/workbench/build/policies/types.ts';
+import { BooleanPolicy } from '../../../web/workbench/build/policies/booleanPolicy.ts';
+import { NumberPolicy } from '../../../web/workbench/build/policies/numberPolicy.ts';
+import { ObjectPolicy } from '../../../web/workbench/build/policies/objectPolicy.ts';
+import { renderGP, renderJsonPolicies, renderMacOSPolicy } from '../../../web/workbench/build/policies/render.ts';
+import { StringEnumPolicy } from '../../../web/workbench/build/policies/stringEnumPolicy.ts';
+import { StringPolicy } from '../../../web/workbench/build/policies/stringPolicy.ts';
+import type { Policy, ProductJson } from '../../../web/workbench/build/policies/types.ts';
 import type {
     CategoryDto,
     ExportedPolicyDataDto,
     PolicyDto
-} from '../../../src/workbench/src/contrib/policyExport/common/policyDto.ts';
+} from '../../../web/workbench/src/contrib/policyExport/common/policyDto.ts';
 
 const PolicyTypes = [BooleanPolicy, NumberPolicy, StringEnumPolicy, StringPolicy, ObjectPolicy];
 
@@ -475,7 +475,7 @@ suite('Policy E2E conversion', () => {
     test('should successfully parse the checked-in policyData.jsonc', async () => {
         const policyDataPath = path.join(
             import.meta.dirname,
-            '../../../src/workbench/build/policies',
+            '../../../web/workbench/build/policies',
             'policyData.jsonc'
         );
         const raw = await fs.readFile(policyDataPath, 'utf-8');

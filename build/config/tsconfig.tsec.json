@@ -11,8 +11,10 @@
 		]
 	},
 	"exclude": [
-		"../../src/workbench/src/contrib/webview/browser/pre/service-worker.js",
-		"../../src/*/tests/**",
-		"../../src/**/*.test.ts"
+		"../../web/workbench/src/contrib/webview/browser/pre/service-worker.js",
+		"../../web/*/tests/**",
+		"../../api/*/tests/**",
+		"../../web/**/*.test.ts",
+		"../../api/**/*.test.ts"
 	]
 }

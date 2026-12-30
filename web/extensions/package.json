@@ -1,0 +1,35 @@
+{
+  "name": "vscode-extensions",
+  "private": true,
+  "version": "0.0.1",
+  "license": "MIT",
+  "description": "Dependencies shared by all extensions",
+  "scripts": {
+    "build": "bun run --cwd ../.. web/extensions/build/compile.mts compile",
+    "dev": "bun run --cwd ../.. web/extensions/build/compile.mts watch",
+    "build:web": "bun build/extensionMedia.mts",
+    "watch:web": "bun build/extensionMedia.mts --watch",
+    "check": "bun build/index.mts check",
+    "test": "bun run --cwd ../.. test:integration --only-extension-host-tests",
+    "lint": "bun run --cwd ../.. lint web/extensions",
+    "clean": "bun build/index.mts clean"
+  },
+  "dependencies": {
+    "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "@vscode/vsce": "4.1.1",
+    "@vswork/core": "workspace:*",
+    "jsonc-parser": "3.3.1",
+    "path-browserify": "^1.0.1",
+    "vscode-grammar-updater": "^1.1.0",
+    "yauzl": "^3.3.1"
+  },
+  "exports": {
+    "./build/json.mts": "./build/json.mts",
+    "./build/extensions.mts": "./build/extensions.mts",
+    "./build/package.mts": "./build/package.mts",
+    "./build/vsce.mts": "./build/vsce.mts",
+    "./build/extensionMedia.mts": "./build/extensionMedia.mts"
+  }
+}

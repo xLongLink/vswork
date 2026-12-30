@@ -6,9 +6,9 @@
 import assert from 'assert';
 import { suite, test } from 'node:test';
 
-import { StringPolicy } from '../../../src/workbench/build/policies/stringPolicy.ts';
-import { type LanguageTranslations, PolicyType } from '../../../src/workbench/build/policies/types.ts';
-import type { CategoryDto, PolicyDto } from '../../../src/workbench/src/contrib/policyExport/common/policyDto.ts';
+import { StringPolicy } from '../../../web/workbench/build/policies/stringPolicy.ts';
+import { type LanguageTranslations, PolicyType } from '../../../web/workbench/build/policies/types.ts';
+import type { CategoryDto, PolicyDto } from '../../../web/workbench/src/contrib/policyExport/common/policyDto.ts';
 
 suite('StringPolicy', () => {
     const mockCategory: CategoryDto = { key: 'test.category', name: { value: 'Category1', key: 'test.category' } };

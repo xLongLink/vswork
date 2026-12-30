@@ -22,10 +22,12 @@
 	"include": [
 		"**/*.ts",
 		"**/*.mts",
-		"../src/*/build/*.ts",
-		"../src/*/build/*.mts",
-		"../src/core/build/nls/*.ts",
-		"../src/workbench/build/policies/*.ts",
+		"../web/*/build/*.ts",
+		"../api/*/build/*.ts",
+		"../web/*/build/*.mts",
+		"../api/*/build/*.mts",
+		"../web/core/build/nls/*.ts",
+		"../web/workbench/build/policies/*.ts",
 		"../test/build/**/*.ts",
 		"../test/unit/component.mts",
 		"../tools/install/**/*.ts",
@@ -33,8 +35,8 @@
 		"../test/integration/extensions.mts",
 		"../test/integration/run.mts",
 		"../test/unit/electron/run.mts",
-		"../src/desktop/build/dictation-runtime/**/*.ts",
-		"../src/desktop/packaging/**/*.ts"
+		"../web/desktop/build/dictation-runtime/**/*.ts",
+		"../web/desktop/packaging/**/*.ts"
 	],
 	"exclude": [
 		"node_modules/**",

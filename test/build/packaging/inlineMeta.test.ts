@@ -8,9 +8,9 @@ import { suite, test } from 'node:test';
 import path from 'path';
 import { Readable } from 'stream';
 
-import { BuildFile as File } from '../../../src/core/build/buildFiles.ts';
-import { inlineMeta } from '../../../src/workbench/build/inlineMeta.ts';
-import { type BuildTarget, getBootstrapEntryPointsForTarget } from '../../../src/workbench/build/targets.ts';
+import { BuildFile as File } from '../../../web/core/build/buildFiles.ts';
+import { inlineMeta } from '../../../web/workbench/build/inlineMeta.ts';
+import { type BuildTarget, getBootstrapEntryPointsForTarget } from '../../../web/workbench/build/targets.ts';
 import { collectStream } from './collectStream.ts';
 
 suite('Bootstrap package metadata', () => {

@@ -9,9 +9,9 @@ import { parseArgs } from 'node:util';
 
 import { spawn } from 'bun';
 
-import { getGitCommitDate } from '../src/core/build/date.ts';
-import { clientOutput, moduleRoots } from '../src/core/build/layout.ts';
-import { applyIncrementalClientChanges } from '../src/core/build/transpile.ts';
+import { getGitCommitDate } from '../web/core/build/date.ts';
+import { clientOutput, componentPath, moduleRoots } from '../web/core/build/layout.ts';
+import { applyIncrementalClientChanges } from '../web/core/build/transpile.ts';
 import { collectSnapshot, createBuildFastState, createBuildPlan, discoverChanges, readState } from './incremental.ts';
 import { createBuildFastPrerequisites } from './prepareClient.ts';
 
@@ -68,12 +68,12 @@ async function build(root: string, statePath: string, force: boolean, clientOnly
 
     const builds: Promise<void>[] = [];
     if (plan.client === 'full') {
-        builds.push(runCommand(root, ['src/core/build/components.ts'], 'client'));
+        builds.push(runCommand(root, ['web/core/build/components.ts'], 'client'));
     } else if (plan.client === 'incremental') {
         builds.push(runTimed('client', () => applyIncrementalClientChanges(root, clientOutput, clientChangedPaths)));
     }
     if (plan.extensions !== 'skip') {
-        const args = ['src/extensions/build/compile.mts', 'transpile'];
+        const args = ['web/extensions/build/compile.mts', 'transpile'];
         if (plan.selectedExtensions) {
             args.push('--extensions', plan.selectedExtensions.join(','));
         }
@@ -105,8 +105,10 @@ function outputStatus(root: string) {
     return {
         client:
             exists(`${clientOutput}/main.js`) &&
-            [...moduleRoots.keys()].every((name) => exists(`src/${name}/dist`) || !exists(`src/${name}/package.json`)),
-        extensions: exists('src/extensions/configuration-editing/out/configurationEditingMain.js')
+            [...moduleRoots.keys()].every(
+                (name) => exists(`${componentPath(name)}/dist`) || !exists(`${componentPath(name)}/package.json`)
+            ),
+        extensions: exists('web/extensions/configuration-editing/out/configurationEditingMain.js')
     };
 }
 

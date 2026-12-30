@@ -1,35 +1,35 @@
 {
 	"ban-document-execcommand": [
-		"../../src/workbench/src/contrib/codeEditor/electron-browser/inputClipboardActions.ts",
-		"../../src/editor/src/contrib/clipboard/browser/clipboard.ts"
+		"../../web/workbench/src/contrib/codeEditor/electron-browser/inputClipboardActions.ts",
+		"../../web/editor/src/contrib/clipboard/browser/clipboard.ts"
 	],
 	"ban-eval-calls": [
-		"../../src/workbench/src/api/worker/extHostExtensionService.ts"
+		"../../web/workbench/src/api/worker/extHostExtensionService.ts"
 	],
 	"ban-function-calls": [
-		"../../src/workbench/src/api/worker/extHostExtensionService.ts",
-		"../../src/workbench/src/contrib/notebook/browser/view/renderers/webviewPreloads.ts",
-		"../../src/workbench/tests/services/keybinding/node/keyboardMapperTestUtils.ts"
+		"../../web/workbench/src/api/worker/extHostExtensionService.ts",
+		"../../web/workbench/src/contrib/notebook/browser/view/renderers/webviewPreloads.ts",
+		"../../web/workbench/tests/services/keybinding/node/keyboardMapperTestUtils.ts"
 	],
 	"ban-trustedtypes-createpolicy": [
-		"../../src/desktop/src/electron-browser/workbench/workbench.ts",
-		"../../src/core/src/amdX.ts",
-		"../../src/core/src/browser/trustedTypes.ts",
-		"../../src/workbench/src/contrib/notebook/browser/view/renderers/webviewPreloads.ts"
+		"../../web/desktop/src/electron-browser/workbench/workbench.ts",
+		"../../web/core/src/amdX.ts",
+		"../../web/core/src/browser/trustedTypes.ts",
+		"../../web/workbench/src/contrib/notebook/browser/view/renderers/webviewPreloads.ts"
 	],
 	"ban-worker-calls": [
-		"../../src/platform/src/webWorker/browser/webWorkerServiceImpl.ts",
-		"../../src/workbench/src/services/extensions/browser/webWorkerExtensionHost.ts"
+		"../../web/platform/src/webWorker/browser/webWorkerServiceImpl.ts",
+		"../../web/workbench/src/services/extensions/browser/webWorkerExtensionHost.ts"
 	],
 	"ban-worker-importscripts": [
-		"../../src/core/src/amdX.ts",
-		"../../src/workbench/src/services/extensions/worker/polyfillNestedWorker.ts",
-		"../../src/workbench/src/api/worker/extensionHostWorker.ts"
+		"../../web/core/src/amdX.ts",
+		"../../web/workbench/src/services/extensions/worker/polyfillNestedWorker.ts",
+		"../../web/workbench/src/api/worker/extensionHostWorker.ts"
 	],
 	"ban-domparser-parsefromstring": [
-		"../../src/core/src/browser/htmlToMarkdown.ts",
-		"../../src/core/src/browser/markdownRenderer.ts",
-		"../../src/core/tests/browser/markdownRenderer.test.ts"
+		"../../web/core/src/browser/htmlToMarkdown.ts",
+		"../../web/core/src/browser/markdownRenderer.ts",
+		"../../web/core/tests/browser/markdownRenderer.test.ts"
 	],
 	"ban-element-setattribute": [
 		"**/*.ts"
@@ -38,6 +38,6 @@
 		"**/*.ts"
 	],
 	"ban-script-content-assignments": [
-		"../../src/desktop/src/electron-browser/workbench/workbench.ts"
+		"../../web/desktop/src/electron-browser/workbench/workbench.ts"
 	]
 }

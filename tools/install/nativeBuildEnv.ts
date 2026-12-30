@@ -92,7 +92,7 @@ export function getNativeBuildEnv(config?: NativeBuildConfig): NodeJS.ProcessEnv
     };
 }
 
-export const headerOverlayDir = path.resolve(import.meta.dirname, '../../src/desktop/build/headers');
+export const headerOverlayDir = path.resolve(import.meta.dirname, '../../web/desktop/build/headers');
 
 export function nodeGypArgs(root: string): string[] {
     const local = path.join(root, 'node_modules/node-gyp/bin/node-gyp.js');

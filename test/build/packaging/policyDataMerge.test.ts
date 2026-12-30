@@ -6,12 +6,12 @@
 import assert from 'assert';
 import { suite, test } from 'node:test';
 
-import { mergePolicyData } from '../../../src/workbench/build/policies/policyDataMerge.ts';
+import { mergePolicyData } from '../../../web/workbench/build/policies/policyDataMerge.ts';
 import type {
     CategoryDto,
     ExportedPolicyDataDto,
     PolicyDto
-} from '../../../src/workbench/src/contrib/policyExport/common/policyDto.ts';
+} from '../../../web/workbench/src/contrib/policyExport/common/policyDto.ts';
 
 const extensionsCategory: CategoryDto = { key: 'Extensions', name: { key: 'Extensions', value: 'Extensions' } };
 

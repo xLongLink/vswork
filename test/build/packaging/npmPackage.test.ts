@@ -14,7 +14,7 @@ import {
     ensureNpmPackage,
     type EnsureNpmPackageOptions,
     materializeNpmPackageVersion
-} from '../../../src/core/build/npmPackage.ts';
+} from '../../../web/core/build/npmPackage.ts';
 import { writeBunLockfile } from './bunLockfileFixture.ts';
 
 const name = '@github/copilot-darwin-arm64';

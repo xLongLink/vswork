@@ -8,5 +8,5 @@
     "types": ["bun"],
     "noEmit": true
   },
-  "include": ["src", "tests", "desktop", "dev.ts", "build.ts"]
+  "include": ["src", "tests", "launcher", "dev.ts", "build.ts"]
 }

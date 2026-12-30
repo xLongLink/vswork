@@ -9,7 +9,7 @@
 
 import path from 'path';
 
-import { parseBunLockfile } from '../../src/core/build/bunLock.ts';
+import { parseBunLockfile } from '../../web/core/build/bunLock.ts';
 
 export type Ecosystem = 'npm' | 'crates';
 

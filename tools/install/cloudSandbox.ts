@@ -9,7 +9,7 @@ import * as fs from 'node:fs';
 import * as os from 'node:os';
 import path from 'node:path';
 
-import { isExpectedElectronInstalled } from '../../src/desktop/build/electronVersion.ts';
+import { isExpectedElectronInstalled } from '../../web/desktop/build/electronVersion.ts';
 import { getPinnedBunVersion } from './toolchain.ts';
 
 interface SandboxSetupOptions {

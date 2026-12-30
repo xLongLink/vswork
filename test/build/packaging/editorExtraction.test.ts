@@ -9,9 +9,9 @@ import os from 'node:os';
 import path from 'node:path';
 import { test } from 'node:test';
 
-import { compileEditor } from '../../../src/editor/build/compilation.ts';
-import { extractEditor } from '../../../src/editor/build/standalone.ts';
-import { shake } from '../../../src/editor/build/treeshaking.ts';
+import { compileEditor } from '../../../web/editor/build/compilation.ts';
+import { extractEditor } from '../../../web/editor/build/standalone.ts';
+import { shake } from '../../../web/editor/build/treeshaking.ts';
 
 test('shaken editor modules compile with local exports, merged types and computed keys', (t) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), 'editor-shake-'));

@@ -18,5 +18,5 @@ jobs:
       - uses: ./.github/actions/setup-bun
         with:
           install: 'true'
-      - run: bun run --cwd src/web check
-      - run: bun run --cwd src/web build
+      - run: bun run --cwd web/web check
+      - run: bun run --cwd web/web build

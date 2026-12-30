@@ -6,7 +6,7 @@
 import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
-import { runtimePath } from '../../src/core/build/layout.ts';
+import { runtimePath } from '../../web/core/build/layout.ts';
 import { findFiles } from './glob.mts';
 
 export async function readRunList(file: string | undefined): Promise<Set<string> | undefined> {
@@ -17,7 +17,7 @@ export async function readRunList(file: string | undefined): Promise<Set<string>
     for (const line of (await readFile(file, 'utf8')).split('\n')) {
         const source = line.trim().replaceAll('\\', '/');
         if (source) {
-            files.add(runtimePath(source.replace(/^src\//, '')).replace(/\.ts$/, '.js'));
+            files.add(runtimePath(source.replace(/^(?:web|api)\//, '')).replace(/\.ts$/, '.js'));
         }
     }
     return files;
@@ -30,6 +30,6 @@ export function discoverTestFiles(out: string, runList: ReadonlySet<string> | un
 
 /** --run accepts source paths and paths to compiled files relative to the working directory. */
 export function resolveRunFile(file: string, out: string): string {
-    file = file.replace(/^src\/(.*)$/, (_, name: string) => path.join(out, runtimePath(name)));
+    file = file.replace(/^(?:web|api)\/(.*)$/, (_, name: string) => path.join(out, runtimePath(name)));
     return path.relative(out, file.replace(/\.ts$/, '.js'));
 }

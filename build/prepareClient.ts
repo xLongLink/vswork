@@ -3,18 +3,18 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { copyCodicons } from '../src/core/build/codicons.ts';
-import { apiDeclarations, writeApiProposalNames } from '../src/platform/build/apiProposalNames.ts';
+import { copyCodicons } from '../web/core/build/codicons.ts';
+import { apiDeclarations, writeApiProposalNames } from '../web/platform/build/apiProposalNames.ts';
 
-const proposals = 'src/platform/src/extensions/common/extensionsApiProposals.ts';
+const proposals = 'web/platform/src/extensions/common/extensionsApiProposals.ts';
 const prerequisites: { name: string; output?: string; run: () => void | Promise<void> }[] = [
     { name: 'copy-codicons', run: copyCodicons },
     { name: 'compile-api-proposal-names', output: proposals, run: writeApiProposalNames },
     {
         name: 'compile-extension-point-names',
-        output: 'src/workbench/src/services/extensions/common/extensionPoints.json',
+        output: 'web/workbench/src/services/extensions/common/extensionPoints.json',
         async run() {
-            (await import('../src/workbench/build/extractExtensionPoints.ts')).writeExtensionPointNames();
+            (await import('../web/workbench/build/extractExtensionPoints.ts')).writeExtensionPointNames();
         }
     }
 ];

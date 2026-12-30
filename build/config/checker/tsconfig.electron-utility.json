@@ -1,16 +1,21 @@
 {
 	"extends": "./tsconfig.node.json",
 	"include": [
-		"../../../src/*/src/**/common/**/*.ts",
-		"../../../src/*/src/**/node/**/*.ts",
-		"../../../src/*/src/**/electron-utility/**/*.ts",
-		"../../../src/editor/src/monaco.d.ts",
-		"../../../src/workbench/src/api/vscode-dts/vscode.proposed.*.d.ts",
-		"../../../src/workbench/src/api/vscode-dts/vscode.d.ts",
+		"../../../web/*/src/**/common/**/*.ts",
+		"../../../api/*/src/**/common/**/*.ts",
+		"../../../web/*/src/**/node/**/*.ts",
+		"../../../api/*/src/**/node/**/*.ts",
+		"../../../web/*/src/**/electron-utility/**/*.ts",
+		"../../../api/*/src/**/electron-utility/**/*.ts",
+		"../../../web/editor/src/monaco.d.ts",
+		"../../../web/workbench/src/api/vscode-dts/vscode.proposed.*.d.ts",
+		"../../../web/workbench/src/api/vscode-dts/vscode.d.ts",
 		"../../../node_modules/@types/trusted-types/index.d.ts",
 	],
 	"exclude": [
-		"../../../src/**/test/**",
-		"../../../src/**/fixtures/**",
+		"../../../web/**/test/**",
+		"../../../api/**/test/**",
+		"../../../web/**/fixtures/**",
+		"../../../api/**/fixtures/**",
 	]
 }

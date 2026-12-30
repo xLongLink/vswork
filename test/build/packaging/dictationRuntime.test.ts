@@ -17,7 +17,7 @@ import {
     resolveSdkPackageRoot,
     SDK_PACKAGE_NAME,
     SUPPORTED_TARGETS
-} from '../../../src/desktop/build/dictation-runtime/common.ts';
+} from '../../../web/desktop/build/dictation-runtime/common.ts';
 import {
     fetchDependencyLibraries,
     getStandardArtifacts,
@@ -25,7 +25,7 @@ import {
     normalizeOrtLibraryName,
     requiredDependencyLibraryNames,
     verifyNugetPackageHash
-} from '../../../src/desktop/build/dictation-runtime/nuget.ts';
+} from '../../../web/desktop/build/dictation-runtime/nuget.ts';
 
 const dependencies: IFoundryDependencyVersions = {
     onnxruntime: { version: '1.31.0' },
@@ -71,26 +71,11 @@ suite('dictation runtime', () => {
         ]);
     });
 
-    test('requires the platform-specific 2.x dependency names', () => {
-        assert.deepStrictEqual(
-            {
-                linux: requiredDependencyLibraryNames('linux-x64', dependencies),
-                darwin: requiredDependencyLibraryNames('darwin-arm64', dependencies),
-                win32: requiredDependencyLibraryNames('win32-arm64', dependencies)
-            },
-            {
-                linux: ['libonnxruntime.so.1', 'libonnxruntime-genai.so'],
-                darwin: ['libonnxruntime.1.dylib', 'libonnxruntime-genai.dylib'],
-                win32: ['onnxruntime.dll', 'onnxruntime-genai.dll']
-            }
-        );
-    });
-
     test('normalizes the Linux ONNX Runtime soname', () => {
         const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'dictation-runtime-test-'));
         try {
             fs.writeFileSync(path.join(directory, 'libonnxruntime.so'), 'runtime');
-            normalizeOrtLibraryName(directory, 'linux-x64', dependencies.onnxruntime.version);
+            normalizeOrtLibraryName(directory);
             assert.deepStrictEqual(fs.readdirSync(directory), ['libonnxruntime.so.1']);
         } finally {
             fs.rmSync(directory, { recursive: true, force: true });
@@ -100,10 +85,10 @@ suite('dictation runtime', () => {
     test('downloads when normalized dependency libraries are present', async () => {
         const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'dictation-runtime-test-'));
         try {
-            for (const target of ['linux-x64', 'darwin-arm64']) {
+            for (const target of ['linux-x64', 'linux-arm64']) {
                 const targetDirectory = path.join(directory, target);
                 fs.mkdirSync(targetDirectory);
-                for (const name of requiredDependencyLibraryNames(target, dependencies)) {
+                for (const name of requiredDependencyLibraryNames) {
                     fs.writeFileSync(path.join(targetDirectory, name), 'runtime');
                 }
                 await assert.rejects(
@@ -124,7 +109,7 @@ suite('dictation runtime', () => {
             const binDir = path.join(directory, 'native');
             const futureDependencies = { ...dependencies, onnxruntime: { version: '1.31.1' } };
             await assert.rejects(
-                fetchDependencyLibraries('win32-x64', getStandardArtifacts(futureDependencies), binDir, () =>
+                fetchDependencyLibraries('linux-x64', getStandardArtifacts(futureDependencies), binDir, () =>
                     Promise.reject(new Error('download attempted'))
                 ),
                 /NuGet SHA-512 pins .* must match exactly/
@@ -162,7 +147,7 @@ suite('dictation runtime', () => {
             const baseAddress = 'https://api.nuget.org/v3-flatcontainer/';
             const downloadedUrls: string[] = [];
             await assert.rejects(
-                fetchDependencyLibraries('win32-x64', getStandardArtifacts(dependencies), binDir, (url, dest) => {
+                fetchDependencyLibraries('linux-x64', getStandardArtifacts(dependencies), binDir, (url, dest) => {
                     downloadedUrls.push(url);
                     // AdmZip rejects this fixture if construction precedes hash verification.
                     return fs.promises.writeFile(dest, 'not a ZIP archive');

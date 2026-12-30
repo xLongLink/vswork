@@ -252,8 +252,8 @@ suite('dependencyReleaseAge', () => {
                 // Cargo source replacement and patches, but not the target settings of the repository.
                 cargo: [
                     registryConfigurationProblems(
-                        'src/cli/.cargo/config.toml',
-                        fs.readFileSync(path.join(repositoryRoot, 'src/cli/.cargo/config.toml'), 'utf8')
+                        'api/cli/.cargo/config.toml',
+                        fs.readFileSync(path.join(repositoryRoot, 'api/cli/.cargo/config.toml'), 'utf8')
                     ),
                     registryConfigurationProblems(
                         '.cargo/config.toml',

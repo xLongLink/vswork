@@ -25,7 +25,7 @@ export const baseArgs = [
 ];
 const fromPath =
     process.env.INTEGRATION_TEST_ELECTRON_PATH ||
-    join(root, 'src/desktop/build', process.platform === 'win32' ? 'code.bat' : 'code.sh');
+    join(root, 'web/desktop/build', process.platform === 'win32' ? 'code.bat' : 'code.sh');
 
 function mocha(label: string) {
     const timeout = label === 'vscode-colorize-perf-tests' ? 6_000_000 : 60_000;
@@ -55,12 +55,12 @@ function mocha(label: string) {
 export async function runExtensions(args: string[], launchArgs: string[], env: NodeJS.ProcessEnv = process.env) {
     const temporary = mkdtempSync(join(tmpdir(), 'extension-tests-'));
     function suite(label: string, workspace?: string, tests = '**', extension = label): TestConfiguration {
-        const extensionDevelopmentPath = join(root, 'src/extensions', extension);
+        const extensionDevelopmentPath = join(root, 'web/extensions', extension);
         return {
             label,
             platform: 'desktop',
             extensionDevelopmentPath,
-            files: `../../src/extensions/${extension}/out/${tests}/*.test.js`,
+            files: `../../web/extensions/${extension}/out/${tests}/*.test.js`,
             workspaceFolder:
                 workspace === 'temp' ? join(temporary, label) : workspace && join(extensionDevelopmentPath, workspace),
             launchArgs,

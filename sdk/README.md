@@ -55,9 +55,9 @@ It is independent of the reply to `open`.
 - [`Transport`](src/vswork/transport.py) will correlate replies with requests
   and route subscriptions over a shared connection. The wire format and
   connection mechanism are undecided.
-- The proposed bridge in `src/workbench` will authorize requests and dispatch
-  them to existing services such as [IEditorService](../src/workbench/src/services/editor/common/editorService.ts)
-  and [ICommandService](../src/platform/src/commands/common/commands.ts).
+- The proposed bridge in `web/workbench` will authorize requests and dispatch
+  them to existing services such as [IEditorService](../web/workbench/src/services/editor/common/editorService.ts)
+  and [ICommandService](../web/platform/src/commands/common/commands.ts).
   VSWork retains ownership of files, tabs, saving, and recovery.
 
 ## Proposed usage

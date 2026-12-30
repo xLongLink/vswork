@@ -5,8 +5,8 @@
 
 import path from 'node:path';
 
-import { buildBrowserLibraries } from '../../src/core/build/browserLibraries.ts';
-import { installRuntimes } from '../../src/server/build/install.ts';
+import { installRuntimes } from '../../api/server/build/install.ts';
+import { buildBrowserLibraries } from '../../web/core/build/browserLibraries.ts';
 import { finishCloudSandbox } from './cloudSandbox.ts';
 import { buildNativeModules } from './native.ts';
 import { installHeaders } from './preinstall.ts';

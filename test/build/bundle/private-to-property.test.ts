@@ -9,7 +9,7 @@ import { Script } from 'node:vm';
 
 import { type RawSourceMap, SourceMapConsumer, SourceMapGenerator } from 'source-map';
 
-import { adjustSourceMap, convertPrivateFields } from '../../../src/workbench/build/private-to-property.ts';
+import { adjustSourceMap, convertPrivateFields } from '../../../web/workbench/build/private-to-property.ts';
 import { parseSourceMap } from './fixture.ts';
 
 function runTransformed(code: string): unknown {

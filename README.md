@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="src/desktop/resources/readme/workspace.svg" width="820" alt="Code, documents, spreadsheets, design files, audio and video all open in one VSWork window." />
+<img src="web/desktop/resources/readme/workspace.svg" width="820" alt="Code, documents, spreadsheets, design files, audio and video all open in one VSWork window." />
 
 <h1>VSWork</h1>
 
@@ -28,7 +28,7 @@ One editor that can **open and edit any file**.
 
 <table width="100%">
   <tr><th width="400" align="left">Engine</th><th width="700" align="left">File type</th></tr>
-  <tr><td><a href="https://github.com/microsoft/vscode"><img src="src/desktop/resources/readme/vscode-icon.svg" width="22" align="absmiddle" alt="">&nbsp; VS Code</a></td><td>Code, text, configuration files and notebooks</td></tr>
+  <tr><td><a href="https://github.com/microsoft/vscode"><img src="web/desktop/resources/readme/vscode-icon.svg" width="22" align="absmiddle" alt="">&nbsp; VS Code</a></td><td>Code, text, configuration files and notebooks</td></tr>
   <tr><td><a href="https://github.com/storytold/wordcraft"><img src="https://raw.githubusercontent.com/storytold/wordcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.wordcraft.png" width="24" height="24" align="absmiddle" alt="">&nbsp; WordCraft</a></td><td>Documents</td></tr>
   <tr><td><a href="https://github.com/storytold/gridcraft"><img src="https://raw.githubusercontent.com/storytold/gridcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.gridcraft.png" width="24" height="24" align="absmiddle" alt="">&nbsp; GridCraft</a></td><td>Spreadsheets</td></tr>
   <tr><td><a href="https://github.com/storytold/deckcraft"><img src="https://raw.githubusercontent.com/storytold/deckcraft/main/assets/app-icon/hicolor/256x256/apps/ai.storyteller.deckcraft.png" width="24" height="24" align="absmiddle" alt="">&nbsp; DeckCraft</a></td><td>Presentations</td></tr>
@@ -89,12 +89,12 @@ token printed by the API. Only expose trusted project directories.
 | `bun run clean` | Remove client and bundle outputs and their incremental state. |
 
 For a focused Node test, use a repository-relative path:
-`bun run --cwd src/core test --run src/core/tests/common/network.test.ts`.
+`bun run --cwd web/core test --run web/core/tests/common/network.test.ts`.
 Omit `--run` and the path to test the whole component.
 
 [Development builds](build/index.ts) report file discovery, preparation, client, and extension times.
 Client and extension builds can run in parallel. Use the total for elapsed time.
-[Production bundles](src/workbench/build/bundle.ts) report entry points, localization, post-processing, source maps, and assets separately.
+[Production bundles](web/workbench/build/bundle.ts) report entry points, localization, post-processing, source maps, and assets separately.
 
 ### Build a distribution
 
@@ -128,17 +128,17 @@ For a same-origin reverse proxy, leave `remote-authority` empty and add `?remote
 
 ### Work on a module
 
-Run `bun run --cwd src/editor test` to test the editor.
+Run `bun run --cwd web/editor test` to test the editor.
 Replace `editor` with the workspace name and `test` with `build`, `check`, `lint`, or `clean`.
-The [workspace resolver](src/core/build/layout.ts) follows production dependencies when staging bundles.
+The [workspace resolver](web/core/build/layout.ts) follows production dependencies when staging bundles.
 Every pull request runs all component workflows.
 
-Run `bun run transpile-client` once before `bun run --cwd src/editor test:electron`.
+Run `bun run transpile-client` once before `bun run --cwd web/editor test:electron`.
 The [build workflow](.github/workflows/build.yml) shares that assembly across Electron suites.
 Scheduled builds also verify native installers, Chromium tests, both server packages, and Docker.
 
 Run `bun run format:check` to verify formatting.
-`bun run lint` rejects all warnings. Pass a path to check one component, for example `bun run lint src/server`.
+`bun run lint` rejects all warnings. Pass a path to check one component, for example `bun run lint api/server`.
 CI runs the same repository-wide check and publishes diagnostics in `lint-report`.
 The distribution scripts, web client
 and server also require zero warnings. Existing Code - OSS trees keep their original

@@ -9,8 +9,8 @@ import { suite, test } from 'node:test';
 import * as os from 'os';
 import * as path from 'path';
 
-import { getElectronVersion, shouldDownloadElectron } from '../../../src/desktop/build/electronVersion.ts';
-import { getServerNodeVersion } from '../../../src/server/build/nodeVersion.ts';
+import { getServerNodeVersion } from '../../../api/server/build/nodeVersion.ts';
+import { getElectronVersion, shouldDownloadElectron } from '../../../web/desktop/build/electronVersion.ts';
 
 async function writeNativeBuild(repoRoot: string): Promise<void> {
     await fs.writeFile(

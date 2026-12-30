@@ -7,13 +7,13 @@ spreadsheets, presentations, design, and media.
 
 ## Repository layout
 
-- DO keep product code and assets in `src/`.
+- DO keep backend code in `api/` and user interfaces in `web/`.
 - DO keep standalone test suites and automation in `test/`.
 - DO keep distribution assembly in `build/`.
 - DO keep build logic with the component that owns it.
 - DON'T import root distribution scripts from components.
 - DO keep distribution entry points in `build/<target>/index.ts`.
-- DO keep component build and test tasks in `src/<component>/build/`.
+- DO keep component build and test tasks in the component's `build/` directory.
 - DO preserve `extensions/` and `resources/` at the application root in packaged builds.
 
 ```text
@@ -21,27 +21,27 @@ vswork/                # Repository root
 ├── .github/           # GitHub workflows, actions, and issue templates
 ├── build/             # Compilation, bundling, and release tooling
 │   ├── linux/         # Linux desktop packages
-│   ├── windows/       # Windows installers
-│   ├── macos/         # macOS disk images
 │   ├── client/        # Standalone browser UI
 │   ├── server/        # Headless and combined server packages
 │   ├── config/        # Shared TypeScript and security checks
 │   ├── docker/        # Container image for VSWork Server
 │   └── runtimes/      # Isolated Node.js dependencies for server and web packages
-├── src/               # Product source and assets
-│   ├── artcraft/      # Rust editing engines and browser bindings
+├── api/               # Workspace API and versioned protocol
 │   ├── cli/           # Rust command-line client and remote tunnels
+│   ├── server/        # Legacy remote server and server CLI
+│   └── src/           # Supervisor and workspace workers
+├── web/               # Browser application
+│   ├── launcher/      # Thin Electron wrapper
+│   ├── artcraft/      # Browser bindings and editor builds
 │   ├── core/          # Shared utilities, bootstrap and localization
 │   │   └── build/     # Workspace compilation and runtime module paths
 │   ├── desktop/       # Electron entry points and native windows
 │   │   ├── build/     # Desktop development and launcher tasks
-│   │   ├── packaging/ # Linux and Windows installer inputs
+│   │   ├── packaging/ # Linux installer inputs
 │   │   └── resources/ # Desktop icons, launchers, completions and README image
 │   ├── editor/        # Code editor and Monaco
 │   ├── extensions/    # Built-in extensions, themes, and language support
 │   ├── platform/      # Platform services
-│   ├── server/        # Remote server and server CLI
-│   │   └── resources/ # Server launchers and CLI helpers
 │   ├── web/           # Browser entry points
 │   │   └── resources/ # Web manifest and icons
 │   └── workbench/     # Workspace UI, contributions and extension host
@@ -57,12 +57,12 @@ vswork/                # Repository root
 
 Run `bun install` at the root for web development and isolated Node tests.
 Run `bun run setup` for Platform tests and native desktop or server builds.
-Bun discovers component manifests under `src/*`. The CLI and ArtCraft use Cargo through Bun scripts.
+Bun discovers components from the root workspace list. The CLI and ArtCraft use Cargo through Bun scripts.
 
 - DO keep production dependencies acyclic.
 - DO use relative imports within a component.
 - DO give each component a workflow in `.github/workflows/`.
-- DO keep component tests in `src/<component>/tests/`, mirroring feature paths under `src/`.
+- DO keep component tests in the component's `tests/` directory, mirroring its `src/` tree.
 - DO declare each dependency in the consuming workspace's `package.json`.
 - DO use `workspace:*` for local packages and import their exported subpaths, such as `@vswork/core/common/uri.js`.
 - DON'T combine Electron native modules with the Node.js installations in `build/runtimes/`.
@@ -95,7 +95,7 @@ and Node tests. `bun run test:build` runs only build tooling tests.
 
 - DON'T edit generated `dist/` or `.build/` trees.
 - DO keep packaged entry points and `vs/` runtime module IDs stable.
-- DO update `src/core/build/layout.ts` when moving module roots.
+- DO update `web/core/build/layout.ts` when moving module roots.
 - DO verify affected bundles when changing module paths, worker entry points or localization.
 
 ## Modernize the codebase

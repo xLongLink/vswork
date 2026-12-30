@@ -8,8 +8,8 @@ import path from 'node:path';
 
 import { $ } from 'bun';
 
-import { compile } from '../../src/core/build/compile.ts';
-import { clientOutput, currentComponent } from '../../src/core/build/layout.ts';
+import { compile } from '../../web/core/build/compile.ts';
+import { clientOutput, componentPath, currentComponent } from '../../web/core/build/layout.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 
@@ -25,7 +25,7 @@ const command = runtime === 'node' ? 'test-node' : 'test:electron';
 if (args.some((arg) => arg === '--run' || arg.startsWith('--run='))) {
     await $`bun run ${command} ${args}`.cwd(root);
 } else {
-    const files = globSync(`src/${component}/tests/**/*.{test,integrationTest}.ts`, { cwd: root });
+    const files = globSync(`${componentPath(component)}/tests/**/*.{test,integrationTest}.ts`, { cwd: root });
     if (!files.some((file) => file.endsWith('.test.ts'))) {
         throw new Error(`No tests found for ${component}`);
     }

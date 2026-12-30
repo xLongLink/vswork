@@ -92,7 +92,7 @@ jobs:
         env:
           TMPDIR: ${{ runner.temp }}
           VSWORK_ELECTRON_REPORT: ${{ runner.temp }}/reports/focus
-        run: xvfb-run -a bun run test:electron --run src/platform/tests/quickinput/electron-browser/quickInputFocusOut.test.ts
+        run: xvfb-run -a bun run test:electron --run web/platform/tests/quickinput/electron-browser/quickInputFocusOut.test.ts
       - name: Run integration tests
         if: ${{ !cancelled() && steps.assemble.outcome == 'success' }}
         env:

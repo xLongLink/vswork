@@ -16,6 +16,6 @@ jobs:
         with:
           persist-credentials: false
       - uses: ./.github/actions/setup-bun
-      - run: bun run --cwd src/cli build
-      - run: bun run --cwd src/cli lint
-      - run: bun run --cwd src/cli test
+      - run: bun run --cwd api/cli build
+      - run: bun run --cwd api/cli lint
+      - run: bun run --cwd api/cli test

@@ -5,7 +5,7 @@
 
 import { $ } from 'bun';
 
-import { watchBuild } from '../src/core/build/watchBuild.ts';
+import { watchBuild } from '../web/core/build/watchBuild.ts';
 
 const project = process.argv[2] ?? 'tsconfig.json';
 await watchBuild(

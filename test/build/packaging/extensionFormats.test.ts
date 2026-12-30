@@ -11,7 +11,7 @@ import * as os from 'os';
 import * as path from 'path';
 import { pathToFileURL } from 'url';
 
-import { buildExtension } from '../../../src/extensions/build/compile.mts';
+import { buildExtension } from '../../../web/extensions/build/compile.mts';
 
 suite('extension transpilation module formats', () => {
     test('checked ES modules retain nested imports and link back to the TypeScript source', async (t) => {

@@ -14,13 +14,13 @@ import * as path from 'path';
 import { setTimeout as delay } from 'timers/promises';
 import { pathToFileURL } from 'url';
 
-import { buildExtension } from '../../../src/extensions/build/compile.mts';
+import { buildExtension } from '../../../web/extensions/build/compile.mts';
 
 suite('extension transpilation pipeline', () => {
     test('watcher recompiles source edits and recovers from compiler errors', async () => {
         const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-extension-watch-'));
         try {
-            const extension = path.join(root, 'src/extensions', 'watch-fixture');
+            const extension = path.join(root, 'web/extensions', 'watch-fixture');
             const source = path.join(extension, 'src', 'entry.ts');
             const output = path.join(extension, 'out', 'entry.js');
             await fs.mkdir(path.dirname(source), { recursive: true });
@@ -47,7 +47,7 @@ suite('extension transpilation pipeline', () => {
                     '-e',
                     `
 				process.once('message', () => process.exit(0));
-				const { buildExtension } = await import(${JSON.stringify(new URL('../../../src/extensions/build/compile.mts', import.meta.url).href)});
+				const { buildExtension } = await import(${JSON.stringify(new URL('../../../web/extensions/build/compile.mts', import.meta.url).href)});
 				await buildExtension(${JSON.stringify(path.join(extension, 'tsconfig.json'))}, "watch");
 			`
                 ],
@@ -114,7 +114,7 @@ suite('extension transpilation pipeline', () => {
         test(`classic CommonJS resolves ${kind} extensionless imports lazily`, async (t) => {
             const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-extension-import-'));
             t.after(() => fs.rm(root, { recursive: true, force: true }));
-            const extension = path.join(root, 'src/extensions/lazy');
+            const extension = path.join(root, 'web/extensions/lazy');
             await fs.mkdir(path.join(extension, 'src'), { recursive: true });
             await fs.writeFile(
                 path.join(extension, 'tsconfig.json'),
@@ -142,7 +142,7 @@ suite('extension transpilation pipeline', () => {
     test('emits loadable modules for ts, mts and cts without copying sources or declarations', async () => {
         const root = await fs.mkdtemp(path.join(os.tmpdir(), 'vscode-extension-pipeline-'));
         try {
-            const extension = path.join(root, 'src/extensions', 'pipeline-fixture');
+            const extension = path.join(root, 'web/extensions', 'pipeline-fixture');
             const source = path.join(extension, 'src');
             const out = path.join(extension, 'out');
             await fs.mkdir(source, { recursive: true });

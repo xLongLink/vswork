@@ -6,14 +6,14 @@
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-import { copyCodicons } from '../../src/core/build/codicons.ts';
+import { copyCodicons } from '../../web/core/build/codicons.ts';
 
 const root = path.resolve(import.meta.dirname, '../..');
 const {
     values: { mermaid, port }
 } = parseArgs({ options: { mermaid: { type: 'boolean' }, port: { type: 'string' } } });
 copyCodicons(root);
-const directory = mermaid ? 'src/extensions/mermaid-markdown-features/preview-src' : 'src/workbench/tests';
+const directory = mermaid ? 'web/extensions/mermaid-markdown-features/preview-src' : 'web/workbench/tests';
 const files = Array.from(new Bun.Glob(`${directory}/**/*.fixture.ts`).scanSync(root), (file) =>
     JSON.stringify(`./${file.replaceAll('\\', '/')}`)
 ).sort();
@@ -56,11 +56,11 @@ for (const file of bundle.outputs) {
 }
 const wasm = 'node_modules/vscode-oniguruma/release/onig.wasm';
 assets.set(`/${wasm}`, Bun.file(path.join(root, wasm)));
-const media = 'src/workbench/tests/browser/componentFixtures/chat/media';
+const media = 'web/workbench/tests/browser/componentFixtures/chat/media';
 for (const name of new Bun.Glob('*.png').scanSync(path.join(root, media))) {
     assets.set(`/${media}/${name}`, Bun.file(path.join(root, media, name)));
 }
-for (const file of new Bun.Glob('src/workbench/src/services/{language,themes}/media/**/*').scanSync(root)) {
+for (const file of new Bun.Glob('web/workbench/src/services/{language,themes}/media/**/*').scanSync(root)) {
     const resource = Bun.file(path.join(root, file));
     const url = encodeURI(`/${file.replaceAll('\\', '/')}`);
     assets.set(url, resource);

@@ -12,8 +12,8 @@ import { test } from 'node:test';
 
 import { extractFile, listPackage, statFile } from 'asar';
 
-import { BuildFile } from '../../../src/core/build/buildFiles.ts';
-import { createAsar } from '../../../src/desktop/build/asar.ts';
+import { BuildFile } from '../../../web/core/build/buildFiles.ts';
+import { createAsar } from '../../../web/desktop/build/asar.ts';
 
 test('ASAR unpacks hidden binaries but excludes hidden files from skipping and duplication', async (t) => {
     const root = await mkdtemp(path.join(os.tmpdir(), 'asar-'));

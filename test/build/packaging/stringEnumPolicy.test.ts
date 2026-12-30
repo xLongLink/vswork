@@ -6,9 +6,9 @@
 import assert from 'assert';
 import { suite, test } from 'node:test';
 
-import { StringEnumPolicy } from '../../../src/workbench/build/policies/stringEnumPolicy.ts';
-import { type LanguageTranslations, PolicyType } from '../../../src/workbench/build/policies/types.ts';
-import type { CategoryDto, PolicyDto } from '../../../src/workbench/src/contrib/policyExport/common/policyDto.ts';
+import { StringEnumPolicy } from '../../../web/workbench/build/policies/stringEnumPolicy.ts';
+import { type LanguageTranslations, PolicyType } from '../../../web/workbench/build/policies/types.ts';
+import type { CategoryDto, PolicyDto } from '../../../web/workbench/src/contrib/policyExport/common/policyDto.ts';
 
 suite('StringEnumPolicy', () => {
     const mockCategory: CategoryDto = { key: 'test.category', name: { value: 'Category1', key: 'test.category' } };

@@ -28,8 +28,8 @@ jobs:
       - name: Enforce zero warnings for distribution targets
         run: |
           bun run lint:targets
-          bun run --cwd src/server lint
-          bun run --cwd src/web lint
+          bun run --cwd api/server lint
+          bun run --cwd web/web lint
       - name: Enforce zero warnings across the repository
         if: ${{ !cancelled() }}
         run: |

@@ -4,12 +4,13 @@
   "type": "module",
   "scripts": {
     "dev": "bun dev.ts",
-    "desktop": "bun desktop/start.ts",
+    "desktop": "bun launcher/start.ts",
     "build": "bun build.ts",
     "check": "bun check --no-script -p tsconfig.json",
-    "test": "bun test tests"
+    "test": "bun test ./tests"
   },
   "devDependencies": {
-    "@types/bun": "1.5.0"
+    "@types/bun": "1.5.0",
+    "@types/node": "24.12.4"
   }
 }

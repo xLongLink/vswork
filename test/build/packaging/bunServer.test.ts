@@ -33,7 +33,7 @@ test('Bun server resolves declared packages from the server install and leaves u
         [
             '-e',
             `
-		import { devInjectNodeModuleLookupPath } from './src/core/src/bootstrap-node.ts';
+		import { devInjectNodeModuleLookupPath } from './web/core/src/bootstrap-node.ts';
 		devInjectNodeModuleLookupPath(${JSON.stringify(modules)});
 		console.log((await import('minimist')).default, require('minimist'), typeof (await import('semver')).valid);
 	`
@@ -46,7 +46,7 @@ test('Bun server resolves declared packages from the server install and leaves u
 test('Bun server CLI prints the product version and exits without an active window message listener', () => {
     const result = execFileSync(
         'bun',
-        ['--tsconfig-override=build/config/tsconfig.json', 'src/server/src/server-main.ts', '--version'],
+        ['--tsconfig-override=build/config/tsconfig.json', 'api/server/src/server-main.ts', '--version'],
         options
     );
     assert.equal(result.split(/\r?\n/)[0], packageJson.version);
