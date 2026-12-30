@@ -67,7 +67,7 @@
     "build-notebook": "bun ./esbuild.notebook.mts"
   },
   "devDependencies": {
-    "@types/markdown-it": "^0.0.0",
+    "@types/markdown-it": "^14.1.2",
     "@types/node": "24.x",
     "@types/vscode-notebook-renderer": "^1.60.0"
   },
