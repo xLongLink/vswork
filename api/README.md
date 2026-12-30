@@ -44,6 +44,9 @@ From `api/`, build with `docker build -t vswork-api .`. Run `docker run --rm --n
 - `stat`, `bytes`, `write`, `mkdir`, `rename` and `delete` implement the workbench file provider. Binary data uses base64. Supply a null revision to create a new file. Directories must be empty before deletion.
 - `search` lists files or searches contents when `pattern` is provided. The API uses ripgrep and reports zero-based UTF-16 positions.
 - `status`, `stage` and `unstage` use the server's Git executable when terminal access is enabled. Open the repository root as the workspace. `stage` and `unstage` take a literal file path.
+- Send `{"op":"git","action":"diff","path":"note.txt"}` for a working-tree patch. Use `staged` for the index, `blame` for line attribution and `history` for up to 100 commits. The response includes `changes`, the current `branch` and optional text `output`. Each Git command has a 30-second timeout and a 4 MiB output limit.
+- Use an empty `path` for repository operations. `commit` takes the message in `value`. `create`, `switch`, `merge` and `deleteBranch` take a local branch name in `value`. `branches` lists local branches. `fetch`, `pull` (fast-forward only) and `push` (HEAD to origin, setting upstream) use server credentials without interactive prompts.
+- `discard` restores a tracked file from the index. `ours` and `theirs` check out one side of a conflict for review before staging.
 - The server sends `{ "changed": "note.txt", "deleted": false }` notifications independently of replies for up to 512 listed directories per API.
 - If enabled, `/v1/terminal` accepts the same credentials with an optional command argument array. Send JSON input and resize messages, and consume binary output frames. Normal closure reports the process exit code in the close reason.
 

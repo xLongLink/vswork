@@ -25,6 +25,7 @@ import type { IShellLaunchConfig } from '@vswork/platform/terminal/common/termin
 import type { TunnelProviderFeatures } from '@vswork/platform/tunnel/common/tunnel.js';
 import type { IFolderToOpen, IWorkspaceToOpen } from '@vswork/platform/window/common/window.js';
 
+import type { GitRequest, GitResult } from '../../../src/protocol.js';
 import type { IAuthenticationProvider } from '../services/authentication/common/authentication.js';
 import type { EditorGroupLayout } from '../services/editor/common/editorGroupsService.js';
 import type { IPatternInfo } from '../services/search/common/search.js';
@@ -257,9 +258,10 @@ export interface IWorkbenchConstructionOptions {
     /** Host-supplied storage for an API-backed workspace. */
     readonly workspaceFileSystem?: IFileSystemProvider & {
         git(
-            op: 'status' | 'stage' | 'unstage',
-            resource?: URI
-        ): Promise<{ path: string; index: string; working: string }[]>;
+            op: 'status' | 'stage' | 'unstage' | GitRequest['action'],
+            resource?: URI,
+            value?: string
+        ): Promise<GitResult>;
         find(
             folder: URI,
             content: IPatternInfo | undefined,

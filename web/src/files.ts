@@ -1,5 +1,5 @@
 import { Connection, WorkspaceError } from './connection';
-import type { Operation } from './protocol';
+import type { GitRequest, Operation } from './protocol';
 
 export interface Resource {
     authority: string;
@@ -77,12 +77,17 @@ export function workspaceFiles(engine: Engine, root: Resource, session: () => Co
         watch() {
             return { dispose() {} };
         },
-        async git(op: 'status' | 'stage' | 'unstage', uri = root) {
-            const reply = await session().send({ op, path: relative(uri) });
+        async git(action: 'status' | 'stage' | 'unstage' | GitRequest['action'], uri = root, value?: string) {
+            const path = relative(uri);
+            const reply = await session().send(
+                action === 'status' || action === 'stage' || action === 'unstage'
+                    ? { op: action, path }
+                    : { op: 'git', action, path, value }
+            );
             if (!('changes' in reply)) {
                 throw new Error('Missing repository status.');
             }
-            return reply.changes;
+            return reply;
         },
         async find(
             uri: Resource,

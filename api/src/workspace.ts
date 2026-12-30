@@ -17,7 +17,8 @@ import {
 import { dirname, join } from 'node:path';
 
 import { importSpreadsheet } from './artcraft';
-import type { FileChange, GitChange, Operation, Reply } from './protocol';
+import { git } from './git';
+import type { FileChange, Operation, Reply } from './protocol';
 import { search } from './search';
 
 const binaryLimit = 16 * 1024 * 1024;
@@ -85,53 +86,11 @@ export function createWorkspace(root: string, notify: (change: FileChange) => vo
         return { revision: Bun.SHA256.hash(bytes, 'hex') };
     }
 
-    async function git(op: 'status' | 'stage' | 'unstage', path: string): Promise<Reply> {
-        const meta = lstatSync(join(root, '.git'), { throwIfNoEntry: false });
-        if (!meta || !(meta.isDirectory() || meta.isFile())) {
-            return { error: 'Open a Git repository root.', code: 'ENOTREPO' };
-        }
-        const run = async (...args: string[]) => {
-            const process = Bun.spawn(
-                ['git', '--no-optional-locks', '--literal-pathspecs', '-c', 'core.fsmonitor=false', ...args],
-                {
-                    cwd: root,
-                    timeout: 10000,
-                    stdin: 'ignore',
-                    stdout: 'pipe',
-                    stderr: 'ignore',
-                    env: { PATH: Bun.env.PATH, TMPDIR: Bun.env.TMPDIR }
-                }
-            );
-            const [code, stdout] = await Promise.all([process.exited, new Response(process.stdout).text()]);
-            return { success: code === 0, stdout };
-        };
-        if (op !== 'status') {
-            if (!path || path.split('/').includes('.git')) {
-                return { error: 'Select a file.' };
-            }
-            const result = op === 'stage' ? await run('add', '--', path) : await run('reset', '-q', '--', path);
-            if (!result.success) {
-                return { error: 'Git could not update the index.' };
-            }
-        }
-        const result = await run('status', '--porcelain=v1', '--no-renames', '--untracked-files=all', '-z');
-        if (!result.success) {
-            return { error: 'Git status failed.' };
-        }
-        const changes: GitChange[] = [];
-        for (const item of result.stdout.split('\0')) {
-            if (item) {
-                changes.push({ path: item.slice(3), index: item[0], working: item[1] });
-            }
-        }
-        return { changes };
-    }
-
     function execute(request: Operation): Reply | Promise<Reply> {
         const { path, op } = request;
         const target = resolvePath(path);
-        if (op === 'status' || op === 'stage' || op === 'unstage') {
-            return git(op, path);
+        if (op === 'git' || op === 'status' || op === 'stage' || op === 'unstage') {
+            return git(root, request);
         }
         if (op === 'search') {
             return search(target, request);

@@ -50,12 +50,20 @@ jobs:
           first=$!
           second=$(mktemp -d)/project
           mkdir "$second"
+          git -C "$second" init -q -b main
+          git -C "$second" config user.name Tester
+          git -C "$second" config user.email test@example.com
+          echo 'original' > "$second/example.txt"
+          git -C "$second" add example.txt
+          git -C "$second" commit -qm Original
           echo 'second fixture' > "$second/example.txt"
           PORT=8788 VSWORK_TOKEN="${VSWORK_TOKEN}-second" bun api/dist/server.js "$second" &
           trap 'kill "$first" $!' EXIT
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8788/v1/health
           curl -fsS --retry 5 --retry-connrefused http://127.0.0.1:8787/v1/health
           bun web/tests/browser.ts
+          test "$(git -C "$second" log -1 --format=%s)" = 'Browser commit'
+          test "$(git -C "$second" show HEAD:example.txt)" = 'second fixture'
       - run: tar -C ${{ matrix.app }}/dist -czf VSWork-${{ matrix.app }}.tar.gz .
       - if: github.event_name == 'push'
         uses: actions/upload-artifact@v4

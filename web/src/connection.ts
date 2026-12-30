@@ -63,6 +63,8 @@ function isReply(value: unknown): value is Reply {
     }
     if ('changes' in value) {
         return (
+            (!('branch' in value) || typeof value.branch === 'string') &&
+            (!('output' in value) || typeof value.output === 'string') &&
             records(value.changes) &&
             value.changes.every(
                 (item) =>
@@ -176,7 +178,10 @@ export class Connection {
         if (this.pending || this.socket.readyState > WebSocket.OPEN) {
             throw new Error('Workspace unavailable. Try again.');
         }
-        const timer = setTimeout(() => this.close(), 15000);
+        const timer = setTimeout(
+            () => this.close(),
+            'op' in message && ['git', 'stage', 'unstage', 'status'].includes(message.op) ? 70000 : 15000
+        );
         try {
             return await new Promise<Reply>((resolve, reject) => {
                 this.pending = { resolve, reject };

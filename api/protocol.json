@@ -45,6 +45,15 @@
       "title": "Operation",
       "oneOf": [
         {
+          "title": "GitRequest", "type": "object", "additionalProperties": false, "required": ["op","action","path"],
+          "properties": {
+            "op": { "const": "git" },
+            "action": { "enum": ["diff","staged","history","blame","branches","create","switch","deleteBranch","commit","discard","fetch","pull","push","merge","ours","theirs"] },
+            "path": { "type": "string" },
+            "value": { "type": "string", "maxLength": 16384 }
+          }
+        },
+        {
           "type": "object", "additionalProperties": false, "required": ["op","path"],
           "properties": {
             "op": { "enum": ["status", "stage", "unstage"] }, "path": { "type": "string" }
@@ -101,8 +110,10 @@
       "title": "Reply",
       "oneOf": [
         {
-          "type": "object", "additionalProperties": false, "required": ["changes"],
+          "title": "GitResult", "type": "object", "additionalProperties": false, "required": ["changes"],
           "properties": {
+            "branch": { "type": "string" },
+            "output": { "type": "string" },
             "changes": {
               "type": "array",
               "items": {

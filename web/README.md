@@ -21,6 +21,9 @@ The command palette includes **VSWork: Disconnect**, **VSWork: Reconnect**, and 
 
 - Use **Terminal: Create New Terminal** for an interactive shell.
 - Use **Tasks: Run Task** to run configured shell and process tasks. Each starts at the project root. Only approve commands you trust.
-- Open a Git repository root to view, stage and unstage changes in Source Control. Use the terminal for commits and other Git operations.
+- Open a Git repository root and select a file in **Source Control** for a unified patch of its saved changes. Stage the files you want to commit, enter a message, then select **Commit Staged Changes**.
+- Right-click a file in Explorer for **Git: File History** or **Git: Blame**.
+- Use the Source Control menu for history, local branches, merge, fetch, fast-forward pull and push to `origin`. Configure Git identity and credentials on the server.
+- Open a conflicted file to edit it, or right-click to accept the current or incoming version. Review, save and stage the result before committing.
 
 `bun run build` produces a static site in `dist/`. Use `bun run check` and `bun run test` for verification. `src/protocol.d.ts` is a generated copy of the API v1 contract. No server source is needed to build or run the client.
