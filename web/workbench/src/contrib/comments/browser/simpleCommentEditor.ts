@@ -29,7 +29,6 @@ import { InlineCompletionsController } from '@vswork/editor/contrib/inlineComple
 import { LinkDetector } from '@vswork/editor/contrib/links/browser/links.js';
 import { MessageController } from '@vswork/editor/contrib/message/browser/messageController.js';
 import { PlaceholderTextContribution } from '@vswork/editor/contrib/placeholderText/browser/placeholderTextContribution.js';
-import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import { SuggestController } from '@vswork/editor/contrib/suggest/browser/suggestController.js';
 import { IAccessibilityService } from '@vswork/platform/accessibility/common/accessibility.js';
 import { MenuId } from '@vswork/platform/actions/common/actions.js';
@@ -44,7 +43,6 @@ import { IUserInteractionService } from '@vswork/platform/userInteraction/browse
 // Allowed Editor Contributions:
 import { MenuPreventer } from '../../codeEditor/browser/menuPreventer.js';
 import { SelectionClipboardContributionID } from '../../codeEditor/browser/selectionClipboard.js';
-import { TabCompletionController } from '../../snippets/browser/tabCompletion.js';
 import { CommentContextKeys } from '../common/commentContextKeys.js';
 import { ICommentThreadWidget } from '../common/commentThreadWidget.js';
 
@@ -94,16 +92,6 @@ export class SimpleCommentEditor extends CodeEditorWidget {
                     ctor: SuggestController,
                     instantiation: EditorContributionInstantiation.Eager
                 },
-                {
-                    id: SnippetController2.ID,
-                    ctor: SnippetController2,
-                    instantiation: EditorContributionInstantiation.Lazy
-                },
-                {
-                    id: TabCompletionController.ID,
-                    ctor: TabCompletionController,
-                    instantiation: EditorContributionInstantiation.Eager
-                }, // eager because it needs to define a context key
                 ...EditorExtensionsRegistry.getSomeEditorContributions([
                     CopyPasteController.ID,
                     DropIntoEditorController.ID,

@@ -634,7 +634,6 @@ export class BrowserMain extends Disposable {
                     userDataProfileService,
                     storageService,
                     logService,
-                    uriIdentityService,
                     requestService
                 )
             );
@@ -836,7 +835,7 @@ export class BrowserMain extends Disposable {
                         const result = await dialogService.confirm({
                             message: localize(
                                 'reset user data message',
-                                'Would you like to reset your data (settings, keybindings, extensions, snippets and UI State) and reload?'
+                                'Would you like to reset your data (settings, keybindings, extensions and UI State) and reload?'
                             )
                         });
 

@@ -43,7 +43,6 @@ export interface IJSONContribution {
         result: ISuggestionsCollector
     ): Thenable<void> | null;
     collectValueSuggestions(resourceUri: Uri, location: Location, result: ISuggestionsCollector): Thenable<void> | null;
-    collectDefaultSuggestions(resourceUri: Uri, result: ISuggestionsCollector): Thenable<void>;
     resolveSuggestion?(resourceUri: Uri | undefined, item: CompletionItem): Thenable<CompletionItem | null> | null;
 }
 
@@ -155,7 +154,7 @@ export class JSONCompletionItemProvider implements CompletionItemProvider {
             log: (message: string) => console.log(message)
         };
 
-        let collectPromise: Thenable<void> | null;
+        let collectPromise: Thenable<void> | null = null;
 
         if (location.isAtPropertyKey) {
             const scanner = createScanner(document.getText(), true);
@@ -171,12 +170,8 @@ export class JSONCompletionItemProvider implements CompletionItemProvider {
                 isLast,
                 collector
             );
-        } else {
-            if (location.path.length === 0) {
-                collectPromise = this.jsonContribution.collectDefaultSuggestions(document.uri, collector);
-            } else {
-                collectPromise = this.jsonContribution.collectValueSuggestions(document.uri, location, collector);
-            }
+        } else if (location.path.length) {
+            collectPromise = this.jsonContribution.collectValueSuggestions(document.uri, location, collector);
         }
         if (collectPromise) {
             return collectPromise.then(() => {

@@ -108,7 +108,7 @@ class DropOrPasteEditProvider implements vscode.DocumentPasteEditProvider, vscod
         document: vscode.TextDocument,
         dataTransfer: vscode.DataTransfer,
         token: vscode.CancellationToken
-    ): Promise<{ insertText: vscode.SnippetString; additionalEdit: vscode.WorkspaceEdit } | undefined> {
+    ): Promise<{ insertText: string; additionalEdit: vscode.WorkspaceEdit } | undefined> {
         const imageData = await getDroppedImageData(dataTransfer, token);
         if (!imageData.length || token.isCancellationRequested) {
             return;
@@ -131,16 +131,12 @@ class DropOrPasteEditProvider implements vscode.DocumentPasteEditProvider, vscod
         const notebookUri = currentCell.notebook.uri;
         additionalEdit.set(notebookUri, [nbEdit]);
 
-        // create a snippet for paste
-        const insertText = new vscode.SnippetString();
-        newAttachment.filenames.forEach((filename, i) => {
-            insertText.appendText('![');
-            insertText.appendPlaceholder(`${filename}`);
-            insertText.appendText(`](${/\s/.test(filename) ? `<attachment:${filename}>` : `attachment:${filename}`})`);
-            if (i !== newAttachment.filenames.length - 1) {
-                insertText.appendText(' ');
-            }
-        });
+        const insertText = newAttachment.filenames
+            .map((filename) => {
+                const path = /\s/.test(filename) ? `<attachment:${filename}>` : `attachment:${filename}`;
+                return `![${filename}](${path})`;
+            })
+            .join(' ');
 
         return { insertText, additionalEdit };
     }

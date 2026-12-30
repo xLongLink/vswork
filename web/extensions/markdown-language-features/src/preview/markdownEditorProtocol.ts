@@ -64,7 +64,6 @@ const completion = z.object({
     label: z.string(),
     detail: z.optional(z.string()),
     type: z.optional(z.string()),
-    unsupported: z.optional(z.string()),
     highlightLength: z.optional(offset)
 });
 const sandbox = z.object({

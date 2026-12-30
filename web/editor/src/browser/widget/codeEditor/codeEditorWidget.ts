@@ -2771,9 +2771,7 @@ export class EditorModeContext extends Disposable {
             this._hasMultipleDocumentSelectionFormattingProvider.set(
                 this._languageFeaturesService.documentRangeFormattingEditProvider.all(model).length > 1
             );
-            this._isInEmbeddedEditor.set(
-                model.uri.scheme === Schemas.walkThroughSnippet || model.uri.scheme === Schemas.vscodeChatCodeBlock
-            );
+            this._isInEmbeddedEditor.set(model.uri.scheme === Schemas.vscodeChatCodeBlock);
         });
     }
 }

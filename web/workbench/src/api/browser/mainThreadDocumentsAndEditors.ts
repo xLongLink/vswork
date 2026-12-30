@@ -12,7 +12,6 @@ import { IEditor } from '@vswork/editor/common/editorCommon.js';
 import { ITextModel, shouldSynchronizeModel } from '@vswork/editor/common/model.js';
 import { IModelService } from '@vswork/editor/common/services/model.js';
 import { ITextModelService } from '@vswork/editor/common/services/resolverService.js';
-import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
 import { IUriIdentityService } from '@vswork/platform/uriIdentity/common/uriIdentity.js';
@@ -349,7 +348,6 @@ export class MainThreadDocumentsAndEditors extends Disposable implements IMainTh
         environmentService: IWorkbenchEnvironmentService,
         @IWorkingCopyFileService workingCopyFileService: IWorkingCopyFileService,
         @IUriIdentityService uriIdentityService: IUriIdentityService,
-        @IClipboardService private readonly _clipboardService: IClipboardService,
         @IPathService pathService: IPathService,
         @IConfigurationService configurationService: IConfigurationService,
         @IQuickDiffModelService quickDiffModelService: IQuickDiffModelService,
@@ -416,8 +414,7 @@ export class MainThreadDocumentsAndEditors extends Disposable implements IMainTh
                 apiEditor.editor,
                 { onGainedFocus() {}, onLostFocus() {} },
                 this._mainThreadDocuments,
-                this._modelService,
-                this._clipboardService
+                this._modelService
             );
 
             this._textEditors.set(apiEditor.id, mainThreadEditor);

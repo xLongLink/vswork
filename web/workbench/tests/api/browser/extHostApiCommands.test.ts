@@ -1114,10 +1114,9 @@ suite('ExtHostLanguageFeatureCommands', function () {
                         const c = new types.CompletionItem('item3');
                         c.textEdit = types.TextEdit.replace(new types.Range(0, 1, 0, 6), 'foobar'); // overwite before & after
 
-                        // snippet string!
                         const d = new types.CompletionItem('item4');
                         d.range = new types.Range(0, 1, 0, 4); // overwite before
-                        d.insertText = new types.SnippetString('foo$0bar');
+                        d.insertText = 'foo$0bar';
                         return [a, b, c, d];
                     }
                 },
@@ -1161,8 +1160,7 @@ suite('ExtHostLanguageFeatureCommands', function () {
         assert.strictEqual(range.start.character, 1);
         assert.strictEqual(range.end.line, 0);
         assert.strictEqual(range.end.character, 4);
-        assert.ok(fourth.insertText instanceof types.SnippetString);
-        assert.strictEqual(fourth.insertText.value, 'foo$0bar');
+        assert.strictEqual(fourth.insertText, 'foo$0bar');
     });
 
     testApiCmd('Suggest, return CompletionList !array', async function () {

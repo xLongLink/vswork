@@ -211,141 +211,129 @@ suite('FileUserDataProvider', () => {
     });
 
     test('exists return false for folder that does not exist', async () => {
-        const exists = await testObject.exists(userDataProfilesService.defaultProfile.snippetsHome);
+        const exists = await testObject.exists(userDataProfilesService.defaultProfile.promptsHome);
         assert.strictEqual(exists, false);
     });
 
     test('exists return true for folder that exists', async () => {
-        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'snippets'));
-        const exists = await testObject.exists(userDataProfilesService.defaultProfile.snippetsHome);
+        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'prompts'));
+        const exists = await testObject.exists(userDataProfilesService.defaultProfile.promptsHome);
         assert.strictEqual(exists, true);
     });
 
     test('read file throws error for folder', async () => {
-        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'snippets'));
-        await assert.rejects(testObject.readFile(userDataProfilesService.defaultProfile.snippetsHome));
+        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'prompts'));
+        await assert.rejects(testObject.readFile(userDataProfilesService.defaultProfile.promptsHome));
     });
 
     test('read file under folder', async () => {
-        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'snippets'));
-        await testObject.writeFile(
-            joinPath(userDataHomeOnDisk, 'snippets', 'settings.json'),
-            VSBuffer.fromString('{}')
-        );
-        const resource = joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'settings.json');
+        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'prompts'));
+        await testObject.writeFile(joinPath(userDataHomeOnDisk, 'prompts', 'settings.json'), VSBuffer.fromString('{}'));
+        const resource = joinPath(userDataProfilesService.defaultProfile.promptsHome, 'settings.json');
         const actual = await testObject.readFile(resource);
         assert.strictEqual(actual.resource.toString(), resource.toString());
         assert.strictEqual(actual.value.toString(), '{}');
     });
 
     test('read file under sub folder', async () => {
-        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'snippets', 'java'));
+        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'prompts', 'java'));
         await testObject.writeFile(
-            joinPath(userDataHomeOnDisk, 'snippets', 'java', 'settings.json'),
+            joinPath(userDataHomeOnDisk, 'prompts', 'java', 'settings.json'),
             VSBuffer.fromString('{}')
         );
-        const resource = joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'java/settings.json');
+        const resource = joinPath(userDataProfilesService.defaultProfile.promptsHome, 'java/settings.json');
         const actual = await testObject.readFile(resource);
         assert.strictEqual(actual.resource.toString(), resource.toString());
         assert.strictEqual(actual.value.toString(), '{}');
     });
 
     test('create file under folder that exists', async () => {
-        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'snippets'));
-        const resource = joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'settings.json');
+        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'prompts'));
+        const resource = joinPath(userDataProfilesService.defaultProfile.promptsHome, 'settings.json');
         const actual1 = await testObject.createFile(resource, VSBuffer.fromString('{}'));
         assert.strictEqual(actual1.resource.toString(), resource.toString());
-        const actual2 = await testObject.readFile(joinPath(userDataHomeOnDisk, 'snippets', 'settings.json'));
+        const actual2 = await testObject.readFile(joinPath(userDataHomeOnDisk, 'prompts', 'settings.json'));
         assert.strictEqual(actual2.value.toString(), '{}');
     });
 
     test('create file under folder that does not exist', async () => {
-        const resource = joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'settings.json');
+        const resource = joinPath(userDataProfilesService.defaultProfile.promptsHome, 'settings.json');
         const actual1 = await testObject.createFile(resource, VSBuffer.fromString('{}'));
         assert.strictEqual(actual1.resource.toString(), resource.toString());
-        const actual2 = await testObject.readFile(joinPath(userDataHomeOnDisk, 'snippets', 'settings.json'));
+        const actual2 = await testObject.readFile(joinPath(userDataHomeOnDisk, 'prompts', 'settings.json'));
         assert.strictEqual(actual2.value.toString(), '{}');
     });
 
     test('write to not existing file under container that exists', async () => {
-        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'snippets'));
-        const resource = joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'settings.json');
+        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'prompts'));
+        const resource = joinPath(userDataProfilesService.defaultProfile.promptsHome, 'settings.json');
         const actual1 = await testObject.writeFile(resource, VSBuffer.fromString('{}'));
         assert.strictEqual(actual1.resource.toString(), resource.toString());
-        const actual = await testObject.readFile(joinPath(userDataHomeOnDisk, 'snippets', 'settings.json'));
+        const actual = await testObject.readFile(joinPath(userDataHomeOnDisk, 'prompts', 'settings.json'));
         assert.strictEqual(actual.value.toString(), '{}');
     });
 
     test('write to not existing file under container that does not exists', async () => {
-        const resource = joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'settings.json');
+        const resource = joinPath(userDataProfilesService.defaultProfile.promptsHome, 'settings.json');
         const actual1 = await testObject.writeFile(resource, VSBuffer.fromString('{}'));
         assert.strictEqual(actual1.resource.toString(), resource.toString());
-        const actual = await testObject.readFile(joinPath(userDataHomeOnDisk, 'snippets', 'settings.json'));
+        const actual = await testObject.readFile(joinPath(userDataHomeOnDisk, 'prompts', 'settings.json'));
         assert.strictEqual(actual.value.toString(), '{}');
     });
 
     test('write to existing file under container', async () => {
-        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'snippets'));
-        await testObject.writeFile(
-            joinPath(userDataHomeOnDisk, 'snippets', 'settings.json'),
-            VSBuffer.fromString('{}')
-        );
-        const resource = joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'settings.json');
+        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'prompts'));
+        await testObject.writeFile(joinPath(userDataHomeOnDisk, 'prompts', 'settings.json'), VSBuffer.fromString('{}'));
+        const resource = joinPath(userDataProfilesService.defaultProfile.promptsHome, 'settings.json');
         const actual1 = await testObject.writeFile(resource, VSBuffer.fromString('{a:1}'));
         assert.strictEqual(actual1.resource.toString(), resource.toString());
-        const actual = await testObject.readFile(joinPath(userDataHomeOnDisk, 'snippets', 'settings.json'));
+        const actual = await testObject.readFile(joinPath(userDataHomeOnDisk, 'prompts', 'settings.json'));
         assert.strictEqual(actual.value.toString(), '{a:1}');
     });
 
     test('write file under sub container', async () => {
-        const resource = joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'java/settings.json');
+        const resource = joinPath(userDataProfilesService.defaultProfile.promptsHome, 'java/settings.json');
         const actual1 = await testObject.writeFile(resource, VSBuffer.fromString('{}'));
         assert.strictEqual(actual1.resource.toString(), resource.toString());
-        const actual = await testObject.readFile(joinPath(userDataHomeOnDisk, 'snippets', 'java', 'settings.json'));
+        const actual = await testObject.readFile(joinPath(userDataHomeOnDisk, 'prompts', 'java', 'settings.json'));
         assert.strictEqual(actual.value.toString(), '{}');
     });
 
     test('delete throws error for folder that does not exist', async () => {
-        await assert.rejects(testObject.del(userDataProfilesService.defaultProfile.snippetsHome));
+        await assert.rejects(testObject.del(userDataProfilesService.defaultProfile.promptsHome));
     });
 
     test('delete not existing file under container that exists', async () => {
-        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'snippets'));
+        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'prompts'));
         await assert.rejects(
-            testObject.del(joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'settings.json'))
+            testObject.del(joinPath(userDataProfilesService.defaultProfile.promptsHome, 'settings.json'))
         );
     });
 
     test('delete not existing file under container that does not exists', async () => {
         await assert.rejects(
-            testObject.del(joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'settings.json'))
+            testObject.del(joinPath(userDataProfilesService.defaultProfile.promptsHome, 'settings.json'))
         );
     });
 
     test('delete existing file under folder', async () => {
-        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'snippets'));
-        await testObject.writeFile(
-            joinPath(userDataHomeOnDisk, 'snippets', 'settings.json'),
-            VSBuffer.fromString('{}')
-        );
-        await testObject.del(joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'settings.json'));
-        const exists = await testObject.exists(joinPath(userDataHomeOnDisk, 'snippets', 'settings.json'));
+        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'prompts'));
+        await testObject.writeFile(joinPath(userDataHomeOnDisk, 'prompts', 'settings.json'), VSBuffer.fromString('{}'));
+        await testObject.del(joinPath(userDataProfilesService.defaultProfile.promptsHome, 'settings.json'));
+        const exists = await testObject.exists(joinPath(userDataHomeOnDisk, 'prompts', 'settings.json'));
         assert.strictEqual(exists, false);
     });
 
     test('resolve folder', async () => {
-        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'snippets'));
-        await testObject.writeFile(
-            joinPath(userDataHomeOnDisk, 'snippets', 'settings.json'),
-            VSBuffer.fromString('{}')
-        );
-        const result = await testObject.resolve(userDataProfilesService.defaultProfile.snippetsHome);
+        await testObject.createFolder(joinPath(userDataHomeOnDisk, 'prompts'));
+        await testObject.writeFile(joinPath(userDataHomeOnDisk, 'prompts', 'settings.json'), VSBuffer.fromString('{}'));
+        const result = await testObject.resolve(userDataProfilesService.defaultProfile.promptsHome);
         assert.ok(result.isDirectory);
         assert.ok(result.children !== undefined);
         assert.strictEqual(result.children.length, 1);
         assert.strictEqual(
             result.children[0].resource.toString(),
-            joinPath(userDataProfilesService.defaultProfile.snippetsHome, 'settings.json').toString()
+            joinPath(userDataProfilesService.defaultProfile.promptsHome, 'settings.json').toString()
         );
     });
 
@@ -542,8 +530,8 @@ suite('FileUserDataProvider - Watching', () => {
 
     test('file under folder created change event', (done) => {
         disposables.add(testObject.watch(rootUserDataResource, { excludes: [], recursive: false }));
-        const expected = joinPath(rootUserDataResource, 'snippets', 'settings.json');
-        const target = joinPath(rootFileResource, 'snippets', 'settings.json');
+        const expected = joinPath(rootUserDataResource, 'prompts', 'settings.json');
+        const target = joinPath(rootFileResource, 'prompts', 'settings.json');
         disposables.add(
             testObject.onDidChangeFile((e) => {
                 if (isEqual(e[0].resource, expected) && e[0].type === FileChangeType.ADDED) {
@@ -556,8 +544,8 @@ suite('FileUserDataProvider - Watching', () => {
 
     test('file under folder updated change event', (done) => {
         disposables.add(testObject.watch(rootUserDataResource, { excludes: [], recursive: false }));
-        const expected = joinPath(rootUserDataResource, 'snippets', 'settings.json');
-        const target = joinPath(rootFileResource, 'snippets', 'settings.json');
+        const expected = joinPath(rootUserDataResource, 'prompts', 'settings.json');
+        const target = joinPath(rootFileResource, 'prompts', 'settings.json');
         disposables.add(
             testObject.onDidChangeFile((e) => {
                 if (isEqual(e[0].resource, expected) && e[0].type === FileChangeType.UPDATED) {
@@ -570,8 +558,8 @@ suite('FileUserDataProvider - Watching', () => {
 
     test('file under folder deleted change event', (done) => {
         disposables.add(testObject.watch(rootUserDataResource, { excludes: [], recursive: false }));
-        const expected = joinPath(rootUserDataResource, 'snippets', 'settings.json');
-        const target = joinPath(rootFileResource, 'snippets', 'settings.json');
+        const expected = joinPath(rootUserDataResource, 'prompts', 'settings.json');
+        const target = joinPath(rootFileResource, 'prompts', 'settings.json');
         disposables.add(
             testObject.onDidChangeFile((e) => {
                 if (isEqual(e[0].resource, expected) && e[0].type === FileChangeType.DELETED) {

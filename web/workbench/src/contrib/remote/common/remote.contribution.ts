@@ -392,7 +392,6 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
                 'remote.portsAttributes',
                 'Set properties that are applied when a specific port number is forwarded. For example:\n\n```\n"3000": {\n  "label": "Application"\n},\n"40000-55000": {\n  "onAutoForward": "ignore"\n},\n".+\\\\/server.js": {\n "onAutoForward": "openPreview"\n}\n```'
             ),
-            defaultSnippets: [{ body: { '${1:3000}': { label: '${2:Application}', onAutoForward: 'openPreview' } } }],
             errorMessage: localize(
                 'remote.portsAttributes.patternError',
                 'Must be a port number, range of port numbers, or regular expression.'
@@ -464,7 +463,6 @@ Registry.as<IConfigurationRegistry>(ConfigurationExtensions.Configuration).regis
                     )
                 }
             },
-            defaultSnippets: [{ body: { onAutoForward: 'ignore' } }],
             markdownDescription: localize(
                 'remote.portsAttributes.defaults',
                 'Set default properties that are applied to all ports that don\'t get properties from the setting {0}. For example:\n\n```\n{\n  "onAutoForward": "ignore"\n}\n```',

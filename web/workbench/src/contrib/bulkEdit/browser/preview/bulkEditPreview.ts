@@ -23,7 +23,6 @@ import { ILanguageService } from '@vswork/editor/common/languages/language.js';
 import { createTextBufferFactoryFromSnapshot } from '@vswork/editor/common/model/textModel.js';
 import { IModelService } from '@vswork/editor/common/services/model.js';
 import { ITextModelContentProvider, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
-import { SnippetParser } from '@vswork/editor/contrib/snippet/browser/snippetParser.js';
 import { IFileService } from '@vswork/platform/files/common/files.js';
 import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 
@@ -331,12 +330,7 @@ export class BulkFileOperations {
                         if (this.checked.isChecked(edit)) {
                             result.push(
                                 Promise.resolve(
-                                    EditOperation.replaceMove(
-                                        Range.lift(edit.textEdit.range),
-                                        !edit.textEdit.insertAsSnippet
-                                            ? edit.textEdit.text
-                                            : SnippetParser.asInsertText(edit.textEdit.text)
-                                    )
+                                    EditOperation.replaceMove(Range.lift(edit.textEdit.range), edit.textEdit.text)
                                 )
                             );
                         }

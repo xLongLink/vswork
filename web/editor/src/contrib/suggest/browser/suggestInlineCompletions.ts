@@ -8,7 +8,6 @@ import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { FuzzyScore } from '@vswork/core/common/filters.js';
 import { Iterable } from '@vswork/core/common/iterator.js';
 import { Disposable, RefCountedDisposable } from '@vswork/core/common/lifecycle.js';
-import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
 
 import { ICodeEditor } from '../../../browser/editorBrowser.js';
 import { ICodeEditorService } from '../../../browser/services/codeEditorService.js';
@@ -20,7 +19,6 @@ import { IWordAtPosition } from '../../../common/core/wordHelper.js';
 import { registerEditorFeature } from '../../../common/editorFeatures.js';
 import {
     Command,
-    CompletionItemInsertTextRule,
     CompletionItemProvider,
     CompletionTriggerKind,
     InlineCompletion,
@@ -47,7 +45,7 @@ class SuggestInlineCompletion implements InlineCompletion {
 
     constructor(
         readonly range: IRange,
-        readonly insertText: string | { snippet: string },
+        readonly insertText: string,
         readonly filterText: string,
         readonly additionalTextEdits: ISingleEditOperation[] | undefined,
         readonly command: Command | undefined,
@@ -111,11 +109,7 @@ class InlineCompletionResults extends RefCountedDisposable implements InlineComp
                 item.editInsertEnd.lineNumber,
                 item.editInsertEnd.column + this.completionModel.lineContext.characterCountDelta // end PLUS character delta
             );
-            const insertText =
-                item.completion.insertTextRules &&
-                item.completion.insertTextRules & CompletionItemInsertTextRule.InsertAsSnippet
-                    ? { snippet: item.completion.insertText }
-                    : item.completion.insertText;
+            const { insertText } = item.completion;
 
             result.push(
                 new SuggestInlineCompletion(
@@ -144,7 +138,6 @@ export class SuggestInlineCompletions extends Disposable implements InlineComple
     constructor(
         @ILanguageFeaturesService
         private readonly _languageFeatureService: ILanguageFeaturesService,
-        @IClipboardService private readonly _clipboardService: IClipboardService,
         @ISuggestMemoryService
         private readonly _suggestMemoryService: ISuggestMemoryService,
         @ICodeEditorService private readonly _editorService: ICodeEditorService
@@ -236,7 +229,6 @@ export class SuggestInlineCompletions extends Disposable implements InlineComple
                 model,
                 position,
                 new CompletionOptions(
-                    undefined,
                     SuggestModel.createSuggestFilter(editor).itemKind,
                     triggerCharacterInfo?.providers
                 ),
@@ -247,20 +239,13 @@ export class SuggestInlineCompletions extends Disposable implements InlineComple
                 token
             );
 
-            let clipboardText: string | undefined;
-            if (completions.needsClipboard) {
-                clipboardText = await this._clipboardService.readText();
-            }
-
             const completionModel = new CompletionModel(
                 completions.items,
                 position.column,
                 new LineContext(leadingLineContents, 0),
                 WordDistance.None,
                 editor.getOption(EditorOption.suggest),
-                editor.getOption(EditorOption.snippetSuggestions),
-                { boostFullMatch: false, firstMatchCanBeWeak: false },
-                clipboardText
+                { boostFullMatch: false, firstMatchCanBeWeak: false }
             );
             result = new InlineCompletionResults(
                 model,

@@ -10,7 +10,6 @@ import { URI } from '@vswork/core/common/uri.js';
 import { ResourceTextEdit } from '../../../browser/services/bulkEditService.js';
 import { Range } from '../../../common/core/range.js';
 import { DocumentDropEdit, DocumentPasteEdit, DropYieldTo, WorkspaceEdit } from '../../../common/languages.js';
-import { SnippetParser } from '../../snippet/browser/snippetParser.js';
 
 /**
  * Given a {@link DropOrPasteEdit} and set of ranges, creates a {@link WorkspaceEdit} that applies the insert text from
@@ -22,7 +21,7 @@ export function createCombinedWorkspaceEdit(
     edit: DocumentPasteEdit | DocumentDropEdit
 ): WorkspaceEdit {
     // If the edit insert text is empty, skip applying at each range
-    if (typeof edit.insertText === 'string' ? edit.insertText === '' : edit.insertText.snippet === '') {
+    if (edit.insertText === '') {
         return { edits: edit.additionalEdit?.edits ?? [] };
     }
 
@@ -32,11 +31,7 @@ export function createCombinedWorkspaceEdit(
                 (range) =>
                     new ResourceTextEdit(uri, {
                         range,
-                        text:
-                            typeof edit.insertText === 'string'
-                                ? SnippetParser.escape(edit.insertText) + '$0'
-                                : edit.insertText.snippet,
-                        insertAsSnippet: true
+                        text: edit.insertText
                     })
             ),
             ...(edit.additionalEdit?.edits ?? [])

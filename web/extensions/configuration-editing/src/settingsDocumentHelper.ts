@@ -29,15 +29,6 @@ export class SettingsDocument {
             return this.provideFilesAssociationsCompletionItems(location, position);
         }
 
-        // files.exclude, search.exclude, explorer.autoRevealExclude
-        if (
-            location.path[0] === 'files.exclude' ||
-            location.path[0] === 'search.exclude' ||
-            location.path[0] === 'explorer.autoRevealExclude'
-        ) {
-            return this.provideExcludeCompletionItems(location, position);
-        }
-
         // files.defaultLanguage
         if (location.path[0] === 'files.defaultLanguage') {
             return this.provideLanguageCompletionItems(location, position);
@@ -66,11 +57,6 @@ export class SettingsDocument {
                 range,
                 true
             );
-        }
-
-        // remote.portsAttributes
-        if (location.path[0] === 'remote.portsAttributes' && location.path.length === 2 && location.isAtPropertyKey) {
-            return this.providePortsAttributesCompletionItem(this.getReplaceRange(location, position));
         }
 
         return this.provideLanguageOverridesCompletionItems(location, position);
@@ -329,140 +315,10 @@ export class SettingsDocument {
         location: Location,
         position: vscode.Position
     ): Promise<vscode.CompletionItem[]> {
-        const completions: vscode.CompletionItem[] = [];
-
-        if (location.path.length === 2) {
-            // Key
-            if (location.path[1] === '') {
-                const range = this.getReplaceRange(location, position);
-
-                completions.push(
-                    this.newSnippetCompletionItem({
-                        label: vscode.l10n.t('Files with Extension'),
-                        documentation: vscode.l10n.t(
-                            'Map all files matching the glob pattern in their filename to the language with the given identifier.'
-                        ),
-                        snippet: location.isAtPropertyKey
-                            ? '"*.${1:extension}": "${2:language}"'
-                            : '{ "*.${1:extension}": "${2:language}" }',
-                        range
-                    })
-                );
-
-                completions.push(
-                    this.newSnippetCompletionItem({
-                        label: vscode.l10n.t('Files with Path'),
-                        documentation: vscode.l10n.t(
-                            'Map all files matching the absolute path glob pattern in their path to the language with the given identifier.'
-                        ),
-                        snippet: location.isAtPropertyKey
-                            ? '"/${1:path to file}/*.${2:extension}": "${3:language}"'
-                            : '{ "/${1:path to file}/*.${2:extension}": "${3:language}" }',
-                        range
-                    })
-                );
-            } else if (this.isCompletingPropertyValue(location, position)) {
-                // Value
-                return this.provideLanguageCompletionItemsForLanguageOverrides(
-                    this.getReplaceRange(location, position)
-                );
-            }
+        if (location.path.length === 2 && this.isCompletingPropertyValue(location, position)) {
+            return this.provideLanguageCompletionItemsForLanguageOverrides(this.getReplaceRange(location, position));
         }
-
-        return completions;
-    }
-
-    private provideExcludeCompletionItems(location: Location, position: vscode.Position): vscode.CompletionItem[] {
-        const completions: vscode.CompletionItem[] = [];
-
-        // Key
-        if (location.path.length === 1 || (location.path.length === 2 && location.path[1] === '')) {
-            const range = this.getReplaceRange(location, position);
-
-            completions.push(
-                this.newSnippetCompletionItem({
-                    label: vscode.l10n.t('Files by Extension'),
-                    documentation: vscode.l10n.t('Match all files of a specific file extension.'),
-                    snippet:
-                        location.path.length === 2 ? '"**/*.${1:extension}": true' : '{ "**/*.${1:extension}": true }',
-                    range
-                })
-            );
-
-            completions.push(
-                this.newSnippetCompletionItem({
-                    label: vscode.l10n.t('Files with Multiple Extensions'),
-                    documentation: vscode.l10n.t('Match all files with any of the file extensions.'),
-                    snippet:
-                        location.path.length === 2
-                            ? '"**/*.{ext1,ext2,ext3}": true'
-                            : '{ "**/*.{ext1,ext2,ext3}": true }',
-                    range
-                })
-            );
-
-            completions.push(
-                this.newSnippetCompletionItem({
-                    label: vscode.l10n.t('Files with Siblings by Name'),
-                    documentation: vscode.l10n.t(
-                        'Match files that have siblings with the same name but a different extension.'
-                    ),
-                    snippet:
-                        location.path.length === 2
-                            ? '"**/*.${1:source-extension}": { "when": "$(basename).${2:target-extension}" }'
-                            : '{ "**/*.${1:source-extension}": { "when": "$(basename).${2:target-extension}" } }',
-                    range
-                })
-            );
-
-            completions.push(
-                this.newSnippetCompletionItem({
-                    label: vscode.l10n.t('Folder by Name (Top Level)'),
-                    documentation: vscode.l10n.t('Match a top level folder with a specific name.'),
-                    snippet: location.path.length === 2 ? '"${1:name}": true' : '{ "${1:name}": true }',
-                    range
-                })
-            );
-
-            completions.push(
-                this.newSnippetCompletionItem({
-                    label: vscode.l10n.t('Folders with Multiple Names (Top Level)'),
-                    documentation: vscode.l10n.t('Match multiple top level folders.'),
-                    snippet:
-                        location.path.length === 2
-                            ? '"{folder1,folder2,folder3}": true'
-                            : '{ "{folder1,folder2,folder3}": true }',
-                    range
-                })
-            );
-
-            completions.push(
-                this.newSnippetCompletionItem({
-                    label: vscode.l10n.t('Folder by Name (Any Location)'),
-                    documentation: vscode.l10n.t('Match a folder with a specific name in any location.'),
-                    snippet: location.path.length === 2 ? '"**/${1:name}": true' : '{ "**/${1:name}": true }',
-                    range
-                })
-            );
-        }
-
-        // Value
-        else if (location.path.length === 2 && this.isCompletingPropertyValue(location, position)) {
-            const range = this.getReplaceRange(location, position);
-            completions.push(this.newSimpleCompletionItem('true', range));
-            completions.push(
-                this.newSnippetCompletionItem({
-                    label: vscode.l10n.t('Files with Siblings by Name'),
-                    documentation: vscode.l10n.t(
-                        'Match files that have siblings with the same name but a different extension.'
-                    ),
-                    snippet: '{ "when": "$(basename).${1:extension}" }',
-                    range
-                })
-            );
-        }
-
-        return completions;
+        return [];
     }
 
     private async provideLanguageCompletionItems(
@@ -556,31 +412,6 @@ export class SettingsDocument {
         return [];
     }
 
-    private providePortsAttributesCompletionItem(range: vscode.Range): vscode.CompletionItem[] {
-        return [
-            this.newSnippetCompletionItem({
-                label: '"3000"',
-                documentation: 'Single Port Attribute',
-                range,
-                snippet:
-                    '\n  "${1:3000}": {\n    "label": "${2:Application}",\n    "onAutoForward": "${3:openPreview}"\n  }\n'
-            }),
-            this.newSnippetCompletionItem({
-                label: '"5000-6000"',
-                documentation: 'Ranged Port Attribute',
-                range,
-                snippet: '\n  "${1:40000-55000}": {\n    "onAutoForward": "${2:ignore}"\n  }\n'
-            }),
-            this.newSnippetCompletionItem({
-                label: '".+\\\\/server.js"',
-                documentation: 'Command Match Port Attribute',
-                range,
-                snippet:
-                    '\n  "${1:.+\\\\/server.js}": {\n    "label": "${2:Application}",\n    "onAutoForward": "${3:openPreview}"\n  }\n'
-            })
-        ];
-    }
-
     private newSimpleCompletionItem(
         text: string,
         range: vscode.Range,
@@ -592,20 +423,6 @@ export class SettingsDocument {
         item.detail = description;
         item.insertText = insertText ? insertText : text;
         item.range = range;
-        return item;
-    }
-
-    private newSnippetCompletionItem(o: {
-        label: string;
-        documentation?: string;
-        snippet: string;
-        range: vscode.Range;
-    }): vscode.CompletionItem {
-        const item = new vscode.CompletionItem(o.label);
-        item.kind = vscode.CompletionItemKind.Value;
-        item.documentation = o.documentation;
-        item.insertText = new vscode.SnippetString(o.snippet);
-        item.range = o.range;
         return item;
     }
 }

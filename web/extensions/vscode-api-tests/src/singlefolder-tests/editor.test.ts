@@ -6,11 +6,8 @@
 import * as assert from 'assert';
 
 import {
-    env,
     Position,
     Range,
-    Selection,
-    SnippetString,
     TextDocument,
     TextEditor,
     TextEditorCursorStyle,
@@ -51,62 +48,6 @@ suite('vscode API - editors', () => {
         });
     }
 
-    test('insert snippet', () => {
-        const snippetString = new SnippetString()
-            .appendText('This is a ')
-            .appendTabstop()
-            .appendPlaceholder('placeholder')
-            .appendText(' snippet');
-
-        return withRandomFileEditor('', (editor, doc) => {
-            return editor.insertSnippet(snippetString).then((inserted) => {
-                assert.ok(inserted);
-                assert.strictEqual(doc.getText(), 'This is a placeholder snippet');
-                assert.ok(doc.isDirty);
-            });
-        });
-    });
-
-    test('insert snippet with clipboard variables', async function () {
-        const old = await env.clipboard.readText();
-
-        const newValue = 'INTEGRATION-TESTS';
-        await env.clipboard.writeText(newValue);
-
-        const actualValue = await env.clipboard.readText();
-
-        if (actualValue !== newValue) {
-            // clipboard not working?!?
-            this.skip();
-            return;
-        }
-
-        const snippetString = new SnippetString('running: $CLIPBOARD');
-
-        await withRandomFileEditor('', async (editor, doc) => {
-            const inserted = await editor.insertSnippet(snippetString);
-            assert.ok(inserted);
-            assert.strictEqual(doc.getText(), 'running: INTEGRATION-TESTS');
-            assert.ok(doc.isDirty);
-        });
-
-        await env.clipboard.writeText(old);
-    });
-
-    test('insert snippet with replacement, editor selection', () => {
-        const snippetString = new SnippetString().appendText('has been');
-
-        return withRandomFileEditor('This will be replaced', (editor, doc) => {
-            editor.selection = new Selection(new Position(0, 5), new Position(0, 12));
-
-            return editor.insertSnippet(snippetString).then((inserted) => {
-                assert.ok(inserted);
-                assert.strictEqual(doc.getText(), 'This has been replaced');
-                assert.ok(doc.isDirty);
-            });
-        });
-    });
-
     /**
      * Given :
      * This is line 1
@@ -120,40 +61,6 @@ suite('vscode API - editors', () => {
      * The 3rd line should not be auto-indented, as the edit already
      * contains the necessary adjustment.
      */
-    test('insert snippet with replacement, avoid adjusting indentation', () => {
-        const snippetString = new SnippetString().appendText('This is line 2\n  This is line 3');
-
-        return withRandomFileEditor('This is line 1\n  ', (editor, doc) => {
-            editor.selection = new Selection(new Position(1, 3), new Position(1, 3));
-
-            return editor
-                .insertSnippet(snippetString, undefined, {
-                    undoStopAfter: false,
-                    undoStopBefore: false,
-                    keepWhitespace: true
-                })
-                .then((inserted) => {
-                    assert.ok(inserted);
-                    assert.strictEqual(doc.getText(), 'This is line 1\n  This is line 2\n  This is line 3');
-                    assert.ok(doc.isDirty);
-                });
-        });
-    });
-
-    test('insert snippet with replacement, selection as argument', () => {
-        const snippetString = new SnippetString().appendText('has been');
-
-        return withRandomFileEditor('This will be replaced', (editor, doc) => {
-            const selection = new Selection(new Position(0, 5), new Position(0, 12));
-
-            return editor.insertSnippet(snippetString, selection).then((inserted) => {
-                assert.ok(inserted);
-                assert.strictEqual(doc.getText(), 'This has been replaced');
-                assert.ok(doc.isDirty);
-            });
-        });
-    });
-
     test('make edit', () => {
         return withRandomFileEditor('', (editor, doc) => {
             return editor

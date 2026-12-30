@@ -40,7 +40,6 @@ import { ViewModel } from '../../../../src/common/viewModel/viewModelImpl.js';
 import { InlineCompletionsController } from '../../../../src/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
 import { InlineCompletionsModel } from '../../../../src/contrib/inlineCompletions/browser/model/inlineCompletionsModel.js';
 import { InlineSuggestionsView } from '../../../../src/contrib/inlineCompletions/browser/view/inlineSuggestionsView.js';
-import { SnippetController2 } from '../../../../src/contrib/snippet/browser/snippetController2.js';
 import { SuggestController } from '../../../../src/contrib/suggest/browser/suggestController.js';
 import { ISuggestMemoryService } from '../../../../src/contrib/suggest/browser/suggestMemory.js';
 import {
@@ -276,7 +275,6 @@ async function withAsyncTestCodeEditorAndInlineCompletionsModel(
                 { ...options, serviceCollection },
                 async (editor, editorViewModel, instantiationService) => {
                     instantiationService.stubInstance(InlineSuggestionsView, { dispose: () => {} });
-                    editor.registerAndInstantiateContribution(SnippetController2.ID, SnippetController2);
                     editor.registerAndInstantiateContribution(SuggestController.ID, SuggestController);
                     editor.registerAndInstantiateContribution(
                         InlineCompletionsController.ID,

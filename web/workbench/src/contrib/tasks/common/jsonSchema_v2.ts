@@ -306,19 +306,6 @@ const group: IJSONSchema = {
             }
         }
     ],
-    defaultSnippets: [
-        {
-            body: { kind: 'build', isDefault: true },
-            description: nls.localize(
-                'JsonSchema.tasks.group.defaultBuild',
-                'Marks the task as the default build task.'
-            )
-        },
-        {
-            body: { kind: 'test', isDefault: true },
-            description: nls.localize('JsonSchema.tasks.group.defaultTest', 'Marks the task as the default test task.')
-        }
-    ],
     description: nls.localize(
         'JsonSchema.tasks.group',
         'Defines to which execution group this task belongs to. It supports "build" to add it to the build group and "test" to add it to the test group.'

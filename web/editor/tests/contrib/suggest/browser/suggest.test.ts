@@ -14,11 +14,7 @@ import { Range } from '../../../../src/common/core/range.js';
 import { LanguageFeatureRegistry } from '../../../../src/common/languageFeatureRegistry.js';
 import { CompletionItemKind, CompletionItemProvider } from '../../../../src/common/languages.js';
 import { TextModel } from '../../../../src/common/model/textModel.js';
-import {
-    CompletionOptions,
-    provideSuggestionItems,
-    SnippetSortOrder
-} from '../../../../src/contrib/suggest/browser/suggest.js';
+import { CompletionOptions, provideSuggestionItems } from '../../../../src/contrib/suggest/browser/suggest.js';
 import { createTextModel } from '../../../common/testTextModel.js';
 
 suite('Suggest', function () {
@@ -39,13 +35,13 @@ suite('Suggest', function () {
                         suggestions: [
                             {
                                 label: 'aaa',
-                                kind: CompletionItemKind.Snippet,
+                                kind: CompletionItemKind.Text,
                                 insertText: 'aaa',
                                 range: Range.fromPositions(pos)
                             },
                             {
                                 label: 'zzz',
-                                kind: CompletionItemKind.Snippet,
+                                kind: CompletionItemKind.Text,
                                 insertText: 'zzz',
                                 range: Range.fromPositions(pos)
                             },
@@ -69,12 +65,12 @@ suite('Suggest', function () {
 
     ensureNoDisposablesAreLeakedInTestSuite();
 
-    test('sort - snippet inline', async function () {
+    test('sort by label', async function () {
         const { items, disposable } = await provideSuggestionItems(
             registry,
             model,
             new Position(1, 1),
-            new CompletionOptions(SnippetSortOrder.Inline)
+            new CompletionOptions()
         );
         assert.strictEqual(items.length, 3);
         assert.strictEqual(items[0].completion.label, 'aaa');
@@ -83,40 +79,12 @@ suite('Suggest', function () {
         disposable.dispose();
     });
 
-    test('sort - snippet top', async function () {
+    test('filter by kind', async function () {
         const { items, disposable } = await provideSuggestionItems(
             registry,
             model,
             new Position(1, 1),
-            new CompletionOptions(SnippetSortOrder.Top)
-        );
-        assert.strictEqual(items.length, 3);
-        assert.strictEqual(items[0].completion.label, 'aaa');
-        assert.strictEqual(items[1].completion.label, 'zzz');
-        assert.strictEqual(items[2].completion.label, 'fff');
-        disposable.dispose();
-    });
-
-    test('sort - snippet bottom', async function () {
-        const { items, disposable } = await provideSuggestionItems(
-            registry,
-            model,
-            new Position(1, 1),
-            new CompletionOptions(SnippetSortOrder.Bottom)
-        );
-        assert.strictEqual(items.length, 3);
-        assert.strictEqual(items[0].completion.label, 'fff');
-        assert.strictEqual(items[1].completion.label, 'aaa');
-        assert.strictEqual(items[2].completion.label, 'zzz');
-        disposable.dispose();
-    });
-
-    test('sort - snippet none', async function () {
-        const { items, disposable } = await provideSuggestionItems(
-            registry,
-            model,
-            new Position(1, 1),
-            new CompletionOptions(undefined, new Set<CompletionItemKind>().add(CompletionItemKind.Snippet))
+            new CompletionOptions(new Set<CompletionItemKind>().add(CompletionItemKind.Text))
         );
         assert.strictEqual(items.length, 1);
         assert.strictEqual(items[0].completion.label, 'fff');
@@ -147,7 +115,7 @@ suite('Suggest', function () {
             registry,
             model,
             new Position(1, 1),
-            new CompletionOptions(undefined, undefined, new Set<CompletionItemProvider>().add(foo))
+            new CompletionOptions(undefined, new Set<CompletionItemProvider>().add(foo))
         )
             .then(({ items, disposable }) => {
                 registration.dispose();
@@ -190,7 +158,7 @@ suite('Suggest', function () {
             registry,
             model,
             new Position(0, 0),
-            new CompletionOptions(undefined, undefined, new Set<CompletionItemProvider>().add(foo))
+            new CompletionOptions(undefined, new Set<CompletionItemProvider>().add(foo))
         );
         registration.dispose();
 

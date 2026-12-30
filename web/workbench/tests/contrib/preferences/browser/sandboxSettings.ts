@@ -268,7 +268,6 @@ export const sandboxSettings: IStringDictionary<IConfigurationPropertySchema> = 
         ),
         type: ['object', 'null'],
         default: null,
-        defaultSnippets: [{ body: { '${1:ENV_VAR_NAME}': { injectHosts: ['${2:api.example.com}'] } } }],
         propertyNames: {
             description: localize(
                 'agentSandbox.credentialEnvVars.name',
@@ -278,7 +277,6 @@ export const sandboxSettings: IStringDictionary<IConfigurationPropertySchema> = 
         },
         additionalProperties: {
             type: 'object',
-            defaultSnippets: [{ body: { injectHosts: ['${1:api.example.com}'] } }],
             properties: {
                 injectHosts: {
                     type: 'array',
@@ -286,8 +284,7 @@ export const sandboxSettings: IStringDictionary<IConfigurationPropertySchema> = 
                         'agentSandbox.credentialEnvVars.injectHosts',
                         "HTTPS destination hosts where the sandbox may inject this environment variable's value. Host patterns are validated by the runtime."
                     ),
-                    items: { type: 'string' },
-                    defaultSnippets: [{ body: ['${1:api.example.com}'] }]
+                    items: { type: 'string' }
                 }
             },
             required: ['injectHosts'],

@@ -24,7 +24,6 @@ import { getKeybindingsContentFromSyncContent } from './keybindingsSync.js';
 import { getMcpContentFromSyncContent } from './mcpSync.js';
 import { parsePrompts } from './promptsSync/promptsSync.js';
 import { parseSettingsSyncContent } from './settingsSync.js';
-import { parseSnippets } from './snippetsSync.js';
 import { getTasksContentFromSyncContent } from './tasksSync.js';
 import { parseUserDataProfilesManifest, stringifyLocalProfiles } from './userDataProfilesManifestSync.js';
 import {
@@ -201,8 +200,6 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
                 return this.getTasksAssociatedResources(uri, profile);
             case SyncResource.Mcp:
                 return this.getMcpAssociatedResources(uri, profile);
-            case SyncResource.Snippets:
-                return this.getSnippetsAssociatedResources(uri, profile);
             case SyncResource.Prompts:
                 return this.getPromptsAssociatedResources(uri, profile);
             case SyncResource.GlobalState:
@@ -307,8 +304,6 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
                 return this.resolveTasksNodeContent(syncData, node);
             case SyncResource.Mcp:
                 return this.resolveMcpNodeContent(syncData, node);
-            case SyncResource.Snippets:
-                return this.resolveSnippetsNodeContent(syncData, node);
             case SyncResource.Prompts:
                 return this.resolvePromptsNodeContent(syncData, node);
             case SyncResource.GlobalState:
@@ -344,8 +339,6 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
             case SyncResource.Tasks:
                 return null;
             case SyncResource.Mcp:
-                return null;
-            case SyncResource.Snippets:
                 return null;
             case SyncResource.Prompts:
                 return null;
@@ -413,33 +406,6 @@ export class UserDataSyncResourceProviderService implements IUserDataSyncResourc
                 return getTasksContentFromSyncContent(syncData.content, this.logService);
         }
         return null;
-    }
-
-    private async getSnippetsAssociatedResources(
-        uri: URI,
-        profile: IUserDataProfile | undefined
-    ): Promise<{ resource: URI; comparableResource: URI }[]> {
-        const content = await this.resolveContent(uri);
-        if (content) {
-            const syncData = this.parseSyncData(content, SyncResource.Snippets);
-            if (syncData) {
-                const snippets = parseSnippets(syncData);
-                const result = [];
-                for (const snippet of Object.keys(snippets)) {
-                    const resource = this.extUri.joinPath(uri, snippet);
-                    const comparableResource = profile
-                        ? this.extUri.joinPath(profile.snippetsHome, snippet)
-                        : this.extUri.joinPath(uri, UserDataSyncResourceProviderService.NOT_EXISTING_RESOURCE);
-                    result.push({ resource, comparableResource });
-                }
-                return result;
-            }
-        }
-        return [];
-    }
-
-    private resolveSnippetsNodeContent(syncData: ISyncData, node: string): string | null {
-        return parseSnippets(syncData)[node] || null;
     }
 
     private async getPromptsAssociatedResources(

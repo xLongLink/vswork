@@ -130,9 +130,7 @@ function registerVariableCompletions(pattern: string): vscode.Disposable {
                         label: `\${${variable.label}}`,
                         range,
                         insertText: variable.param
-                            ? new vscode.SnippetString(`\${${variable.label}:`)
-                                  .appendPlaceholder(variable.param)
-                                  .appendText('}')
+                            ? `\${${variable.label}:${variable.param}}`
                             : `\${${variable.label}}`,
                         detail: variable.detail
                     }));

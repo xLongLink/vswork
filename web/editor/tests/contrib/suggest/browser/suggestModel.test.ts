@@ -7,7 +7,7 @@ import assert from 'assert';
 import { ModifierKeyEmitter } from '@vswork/core/browser/dom.js';
 import { timeout } from '@vswork/core/common/async.js';
 import { Event } from '@vswork/core/common/event.js';
-import { Disposable, DisposableStore, toDisposable } from '@vswork/core/common/lifecycle.js';
+import { Disposable, DisposableStore } from '@vswork/core/common/lifecycle.js';
 import { URI } from '@vswork/core/common/uri.js';
 import { mock } from '@vswork/core/tests/common/mock.js';
 import { runWithFakedTimers } from '@vswork/core/tests/common/timeTravelScheduler.js';
@@ -55,8 +55,6 @@ import { ILanguageFeaturesService } from '../../../../src/common/services/langua
 import { LanguageFeaturesService } from '../../../../src/common/services/languageFeaturesService.js';
 import { InlineCompletionsController } from '../../../../src/contrib/inlineCompletions/browser/controller/inlineCompletionsController.js';
 import { InlineSuggestionsView } from '../../../../src/contrib/inlineCompletions/browser/view/inlineSuggestionsView.js';
-import { SnippetController2 } from '../../../../src/contrib/snippet/browser/snippetController2.js';
-import { getSnippetSuggestSupport, setSnippetSuggestSupport } from '../../../../src/contrib/suggest/browser/suggest.js';
 import { SuggestController } from '../../../../src/contrib/suggest/browser/suggestController.js';
 import { ISuggestMemoryService } from '../../../../src/contrib/suggest/browser/suggestMemory.js';
 import { LineContext, SuggestModel } from '../../../../src/contrib/suggest/browser/suggestModel.js';
@@ -93,10 +91,8 @@ function createMockEditor(model: TextModel, languageFeaturesService: ILanguageFe
             ]
         )
     });
-    const ctrl = editor.registerAndInstantiateContribution(SnippetController2.ID, SnippetController2);
     editor.hasWidgetFocus = () => true;
 
-    editor.registerDisposable(ctrl);
     editor.registerDisposable(storeService);
     return editor;
 }
@@ -886,7 +882,6 @@ suite('SuggestModel - TriggerAndCancelOracle', function () {
                 }
             }
             const ctrl: TestCtrl = editor.registerAndInstantiateContribution(TestCtrl.ID, TestCtrl);
-            editor.registerAndInstantiateContribution(SnippetController2.ID, SnippetController2);
 
             await assertEvent(
                 sugget.onDidSuggest,
@@ -907,7 +902,7 @@ suite('SuggestModel - TriggerAndCancelOracle', function () {
         });
     });
 
-    test('Completion unexpectedly triggers on second keypress of an edit group in a snippet #43523', function () {
+    test('Completion unexpectedly triggers on second keypress of an edit group #43523', function () {
         disposables.add(registry.register({ scheme: 'test' }, alwaysSomethingSupport));
 
         return withOracle((model, editor) => {
@@ -1410,92 +1405,6 @@ suite('SuggestModel - TriggerAndCancelOracle', function () {
                     assert.strictEqual(event.triggerOptions.triggerCharacter, '.');
                     assert.strictEqual(event.triggerOptions.triggerKind, CompletionTriggerKind.TriggerCharacter);
                     assert.strictEqual(event.completionModel.items.length, 1);
-                }
-            );
-        });
-    });
-
-    test('Snippets gone from IntelliSense #173244', function () {
-        const snippetProvider: CompletionItemProvider = {
-            _debugDisplayName: 'test',
-            provideCompletionItems(doc, pos, _ctx) {
-                return {
-                    suggestions: [
-                        {
-                            label: 'log',
-                            kind: CompletionItemKind.Snippet,
-                            insertText: 'log',
-                            range: getDefaultSuggestRange(doc, pos)
-                        }
-                    ]
-                };
-            }
-        };
-        const old = setSnippetSuggestSupport(snippetProvider);
-
-        disposables.add(
-            toDisposable(() => {
-                if (getSnippetSuggestSupport() === snippetProvider) {
-                    setSnippetSuggestSupport(old);
-                }
-            })
-        );
-
-        disposables.add(
-            registry.register(
-                { scheme: 'test' },
-                {
-                    _debugDisplayName: 'test',
-                    triggerCharacters: ['.'],
-                    provideCompletionItems(doc, pos, _ctx) {
-                        return {
-                            suggestions: [
-                                {
-                                    label: 'locals',
-                                    kind: CompletionItemKind.Property,
-                                    insertText: 'locals',
-                                    range: getDefaultSuggestRange(doc, pos)
-                                }
-                            ],
-                            incomplete: true
-                        };
-                    }
-                }
-            )
-        );
-
-        return withOracle(async function (model, editor) {
-            await assertEvent(
-                model.onDidSuggest,
-                () => {
-                    editor.setValue('');
-                    editor.setSelection(new Selection(1, 1, 1, 1));
-                    editor.trigger('keyboard', Handler.Type, { text: 'l' });
-                },
-                (event) => {
-                    assert.strictEqual(event.triggerOptions.auto, true);
-                    assert.strictEqual(event.triggerOptions.triggerCharacter, undefined);
-                    assert.strictEqual(event.triggerOptions.triggerKind, undefined);
-                    assert.strictEqual(event.completionModel.items.length, 2);
-                    assert.strictEqual(event.completionModel.items[0].textLabel, 'locals');
-                    assert.strictEqual(event.completionModel.items[1].textLabel, 'log');
-                }
-            );
-
-            await assertEvent(
-                model.onDidSuggest,
-                () => {
-                    editor.trigger('keyboard', Handler.Type, { text: 'o' });
-                },
-                (event) => {
-                    assert.strictEqual(
-                        event.triggerOptions.triggerKind,
-                        CompletionTriggerKind.TriggerForIncompleteCompletions
-                    );
-                    assert.strictEqual(event.triggerOptions.auto, true);
-                    assert.strictEqual(event.completionModel.items.length, 2);
-                    assert.strictEqual(event.completionModel.items[0].textLabel, 'locals');
-                    assert.strictEqual(event.completionModel.items[1].textLabel, 'log');
                 }
             );
         });
@@ -2010,7 +1919,6 @@ suite('SuggestModel - offWhenInlineCompletions with InlineCompletionsController'
                     { serviceCollection },
                     async (editor, _editorViewModel, instantiationService) => {
                         instantiationService.stubInstance(InlineSuggestionsView, { dispose: () => {} });
-                        editor.registerAndInstantiateContribution(SnippetController2.ID, SnippetController2);
                         editor.registerAndInstantiateContribution(
                             InlineCompletionsController.ID,
                             InlineCompletionsController

@@ -57,7 +57,7 @@ suite('Markdown editor image paste', () => {
         await vscode.workspace.fs.delete(root, { recursive: true });
     });
 
-    test('creates exact image bytes and replaces the selection with resolved Markdown, not snippet syntax', async () => {
+    test('creates exact image bytes and replaces the selection with Markdown', async () => {
         const result = await paste.paste(request());
         assert.strictEqual(document.getText(), '# Title\r\n\r\n![alt text](image.png)');
         assert.deepStrictEqual(result, { offset: text.text.length, version: { serverRevision: 2, clientRevision: 0 } });
@@ -67,7 +67,7 @@ suite('Markdown editor image paste', () => {
         );
     });
 
-    test('uses the same naming and Markdown snippet as code-editor image paste', async () => {
+    test('uses the same naming and Markdown as code-editor image paste', async () => {
         const data = new vscode.DataTransfer();
         const item = new vscode.DataTransferItem('');
         item.asFile = () => ({
@@ -84,7 +84,7 @@ suite('Markdown editor image paste', () => {
                 CopyFilesSettings.MediaFiles,
                 token.token
             );
-            assert.strictEqual(normal?.snippet.value, '![$' + '{1:alt text}](image.png)');
+            assert.strictEqual(normal?.text, '![alt text](image.png)');
             await paste.paste(request());
             assert.ok(document.getText().endsWith('![alt text](image.png)'));
         } finally {

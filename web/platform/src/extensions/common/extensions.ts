@@ -94,10 +94,6 @@ export interface IMenu {
     group?: string;
 }
 
-export interface ISnippet {
-    language: string;
-}
-
 export interface ITheme {
     label: string;
 }
@@ -264,7 +260,6 @@ export interface IExtensionContributions {
     keybindings?: IKeyBinding[];
     languages?: ILanguage[];
     menus?: { [context: string]: IMenu[] };
-    snippets?: ISnippet[];
     themes?: ITheme[];
     iconThemes?: ITheme[];
     productIconThemes?: ITheme[];
@@ -369,7 +364,6 @@ export const EXTENSION_CATEGORIES = [
     'Notebooks',
     'Programming Languages',
     'SCM Providers',
-    'Snippets',
     'Testing',
     'Themes',
     'Visualization',

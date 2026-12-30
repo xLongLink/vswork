@@ -217,7 +217,6 @@ suite('Edit session sync', () => {
                     tasksResource: URI.file('tasksResource'),
                     mcpResource: URI.file('mcp.json'),
                     languageModelsResource: URI.file('chatLanguageModels.json'),
-                    snippetsHome: URI.file('snippetsHome'),
                     promptsHome: URI.file('promptsHome'),
                     extensionsResource: URI.file('extensionsResource'),
                     cacheHome: URI.file('cacheHome'),

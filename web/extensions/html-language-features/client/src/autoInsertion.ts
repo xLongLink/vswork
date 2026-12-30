@@ -6,7 +6,6 @@
 import {
     Disposable,
     Position,
-    SnippetString,
     TextDocument,
     TextDocumentChangeEvent,
     TextDocumentChangeReason,
@@ -102,14 +101,24 @@ export function activateAutoInsertion(
                         const activeDocument = activeEditor.document;
                         if (document === activeDocument && activeDocument.version === version) {
                             const selections = activeEditor.selections;
-                            if (selections.length && selections.some((s) => s.active.isEqual(position))) {
-                                activeEditor.insertSnippet(
-                                    new SnippetString(text),
-                                    selections.map((s) => s.active)
-                                );
-                            } else {
-                                activeEditor.insertSnippet(new SnippetString(text), position);
-                            }
+                            const positions = selections.some((s) => s.active.isEqual(position))
+                                ? selections.map((s) => s.active)
+                                : [position];
+                            const value = text.replace('$0', '');
+                            void activeEditor
+                                .edit(
+                                    (builder) => {
+                                        for (const pos of positions) {
+                                            builder.insert(pos, value);
+                                        }
+                                    },
+                                    { undoStopBefore: false, undoStopAfter: false }
+                                )
+                                .then((applied) => {
+                                    if (applied) {
+                                        activeEditor.selections = selections;
+                                    }
+                                });
                         }
                     }
                 }

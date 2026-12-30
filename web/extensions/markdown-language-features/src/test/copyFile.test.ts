@@ -88,7 +88,7 @@ suite('resolveCopyDestination', () => {
         assert.strictEqual(dest.toString(), 'test://projects/project/sub/png.img');
     });
 
-    test('Should support escaping snippet variables ', () => {
+    test('Should support escaping destination variables ', () => {
         const documentUri = vscode.Uri.parse('test://projects/project/sub/readme.md');
 
         // Escape leading '$'

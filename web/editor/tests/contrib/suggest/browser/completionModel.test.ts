@@ -6,15 +6,11 @@ import assert from 'assert';
 
 import { ensureNoDisposablesAreLeakedInTestSuite } from '@vswork/core/tests/common/utils.js';
 
-import { EditorOptions, InternalSuggestOptions } from '../../../../src/common/config/editorOptions.js';
+import { EditorOptions } from '../../../../src/common/config/editorOptions.js';
 import { IPosition } from '../../../../src/common/core/position.js';
 import * as languages from '../../../../src/common/languages.js';
 import { CompletionModel } from '../../../../src/contrib/suggest/browser/completionModel.js';
-import {
-    CompletionItem,
-    getSuggestionComparator,
-    SnippetSortOrder
-} from '../../../../src/contrib/suggest/browser/suggest.js';
+import { CompletionItem, defaultComparator } from '../../../../src/contrib/suggest/browser/suggest.js';
 import { WordDistance } from '../../../../src/contrib/suggest/browser/wordDistance.js';
 
 export function createSuggestItem(
@@ -50,41 +46,6 @@ export function createSuggestItem(
     return new CompletionItem(position, suggestion, container, provider);
 }
 suite('CompletionModel', function () {
-    const defaultOptions = <InternalSuggestOptions>{
-        insertMode: 'insert',
-        snippetsPreventQuickSuggestions: true,
-        filterGraceful: true,
-        localityBonus: false,
-        shareSuggestSelections: false,
-        showIcons: true,
-        showMethods: true,
-        showFunctions: true,
-        showConstructors: true,
-        showDeprecated: true,
-        showFields: true,
-        showVariables: true,
-        showClasses: true,
-        showStructs: true,
-        showInterfaces: true,
-        showModules: true,
-        showProperties: true,
-        showEvents: true,
-        showOperators: true,
-        showUnits: true,
-        showValues: true,
-        showConstants: true,
-        showEnums: true,
-        showEnumMembers: true,
-        showKeywords: true,
-        showWords: true,
-        showColors: true,
-        showFiles: true,
-        showReferences: true,
-        showFolders: true,
-        showTypeParameters: true,
-        showSnippets: true
-    };
-
     let model: CompletionModel;
 
     setup(function () {
@@ -94,7 +55,6 @@ suite('CompletionModel', function () {
             { leadingLineContent: 'foo', characterCountDelta: 0 },
             WordDistance.None,
             EditorOptions.suggest.defaultValue,
-            EditorOptions.snippetSuggestions.defaultValue,
             undefined
         );
     });
@@ -126,13 +86,12 @@ suite('CompletionModel', function () {
             { leadingLineContent: 'foo', characterCountDelta: 0 },
             WordDistance.None,
             EditorOptions.suggest.defaultValue,
-            EditorOptions.snippetSuggestions.defaultValue,
             undefined
         );
         assert.strictEqual(incompleteModel.getIncompleteProvider().size, 1);
     });
 
-    test('Fuzzy matching of snippets stopped working with inline snippet suggestions #49895', function () {
+    test('Fuzzy matching of suggestions #49895', function () {
         const completeItem1 = createSuggestItem('foobar1', 1, undefined, false, { lineNumber: 1, column: 2 });
         const completeItem2 = createSuggestItem('foobar2', 1, undefined, false, { lineNumber: 1, column: 2 });
         const completeItem3 = createSuggestItem('foobar3', 1, undefined, false, { lineNumber: 1, column: 2 });
@@ -146,7 +105,6 @@ suite('CompletionModel', function () {
             { leadingLineContent: 'f', characterCountDelta: 0 },
             WordDistance.None,
             EditorOptions.suggest.defaultValue,
-            EditorOptions.snippetSuggestions.defaultValue,
             undefined
         );
         assert.strictEqual(model.getIncompleteProvider().size, 1);
@@ -166,7 +124,6 @@ suite('CompletionModel', function () {
             { leadingLineContent: '   <', characterCountDelta: 0 },
             WordDistance.None,
             EditorOptions.suggest.defaultValue,
-            EditorOptions.snippetSuggestions.defaultValue,
             undefined
         );
 
@@ -179,72 +136,6 @@ suite('CompletionModel', function () {
         assert.strictEqual(d.completion.label, 'p');
     });
 
-    test('keep snippet sorting with prefix: top, #25495', function () {
-        model = new CompletionModel(
-            [
-                createSuggestItem('Snippet1', 1, languages.CompletionItemKind.Snippet),
-                createSuggestItem('tnippet2', 1, languages.CompletionItemKind.Snippet),
-                createSuggestItem('semver', 1, languages.CompletionItemKind.Property)
-            ],
-            1,
-            { leadingLineContent: 's', characterCountDelta: 0 },
-            WordDistance.None,
-            defaultOptions,
-            'top',
-            undefined
-        );
-
-        assert.strictEqual(model.items.length, 2);
-        const [a, b] = model.items;
-        assert.strictEqual(a.completion.label, 'Snippet1');
-        assert.strictEqual(b.completion.label, 'semver');
-        assert.ok(a.score < b.score); // snippet really promoted
-    });
-
-    test('keep snippet sorting with prefix: bottom, #25495', function () {
-        model = new CompletionModel(
-            [
-                createSuggestItem('snippet1', 1, languages.CompletionItemKind.Snippet),
-                createSuggestItem('tnippet2', 1, languages.CompletionItemKind.Snippet),
-                createSuggestItem('Semver', 1, languages.CompletionItemKind.Property)
-            ],
-            1,
-            { leadingLineContent: 's', characterCountDelta: 0 },
-            WordDistance.None,
-            defaultOptions,
-            'bottom',
-            undefined
-        );
-
-        assert.strictEqual(model.items.length, 2);
-        const [a, b] = model.items;
-        assert.strictEqual(a.completion.label, 'Semver');
-        assert.strictEqual(b.completion.label, 'snippet1');
-        assert.ok(a.score < b.score); // snippet really demoted
-    });
-
-    test('keep snippet sorting with prefix: inline, #25495', function () {
-        model = new CompletionModel(
-            [
-                createSuggestItem('snippet1', 1, languages.CompletionItemKind.Snippet),
-                createSuggestItem('tnippet2', 1, languages.CompletionItemKind.Snippet),
-                createSuggestItem('Semver', 1)
-            ],
-            1,
-            { leadingLineContent: 's', characterCountDelta: 0 },
-            WordDistance.None,
-            defaultOptions,
-            'inline',
-            undefined
-        );
-
-        assert.strictEqual(model.items.length, 2);
-        const [a, b] = model.items;
-        assert.strictEqual(a.completion.label, 'snippet1');
-        assert.strictEqual(b.completion.label, 'Semver');
-        assert.ok(a.score > b.score); // snippet really demoted
-    });
-
     test('filterText seems ignored in autocompletion, #26874', function () {
         const item1 = createSuggestItem('Map - java.util', 1, undefined, undefined, undefined, undefined, 'Map');
         const item2 = createSuggestItem('Map - java.util', 1);
@@ -255,7 +146,6 @@ suite('CompletionModel', function () {
             { leadingLineContent: 'M', characterCountDelta: 0 },
             WordDistance.None,
             EditorOptions.suggest.defaultValue,
-            EditorOptions.snippetSuggestions.defaultValue,
             undefined
         );
 
@@ -284,7 +174,7 @@ suite('CompletionModel', function () {
             '00001',
             'source'
         );
-        const items = [item1, item2].sort(getSuggestionComparator(SnippetSortOrder.Inline));
+        const items = [item1, item2].sort(defaultComparator);
 
         model = new CompletionModel(
             items,
@@ -292,7 +182,6 @@ suite('CompletionModel', function () {
             { leadingLineContent: '  ', characterCountDelta: 0 },
             WordDistance.None,
             EditorOptions.suggest.defaultValue,
-            EditorOptions.snippetSuggestions.defaultValue,
             undefined
         );
 
@@ -308,7 +197,7 @@ suite('CompletionModel', function () {
         const itemAAA = createSuggestItem({ label: 'AAA' }, 0, languages.CompletionItemKind.Operator, false);
         const itemIII = createSuggestItem('III', 0, languages.CompletionItemKind.Operator, false);
 
-        const cmp = getSuggestionComparator(SnippetSortOrder.Inline);
+        const cmp = defaultComparator;
         const actual = [itemZZZ, itemAAA, itemIII].sort(cmp);
 
         assert.deepStrictEqual(actual, [itemAAA, itemIII, itemZZZ]);
@@ -327,7 +216,6 @@ suite('CompletionModel', function () {
             { leadingLineContent: '', characterCountDelta: 0 },
             WordDistance.None,
             EditorOptions.suggest.defaultValue,
-            EditorOptions.snippetSuggestions.defaultValue,
             undefined
         );
 
@@ -359,7 +247,6 @@ suite('CompletionModel', function () {
             { leadingLineContent: '', characterCountDelta: 0 },
             WordDistance.None,
             EditorOptions.suggest.defaultValue,
-            EditorOptions.snippetSuggestions.defaultValue,
             undefined
         );
 
@@ -386,7 +273,6 @@ suite('CompletionModel', function () {
             { leadingLineContent: '', characterCountDelta: 0 },
             WordDistance.None,
             EditorOptions.suggest.defaultValue,
-            EditorOptions.snippetSuggestions.defaultValue,
             undefined
         );
 

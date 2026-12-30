@@ -404,22 +404,19 @@ class InlinedCodeAction extends vscode.CodeAction {
         }
 
         if (response.body.renameLocation) {
-            // Disable renames in interactive playground https://github.com/microsoft/vscode/issues/75137
-            if (this.document.uri.scheme !== fileSchemes.walkThroughSnippet) {
-                this.command = {
-                    command: CompositeCommand.ID,
-                    title: '',
-                    arguments: coalesce([
-                        this.command,
-                        {
-                            command: 'editor.action.rename',
-                            arguments: [
-                                [this.document.uri, typeConverters.Position.fromLocation(response.body.renameLocation)]
-                            ]
-                        }
-                    ])
-                };
-            }
+            this.command = {
+                command: CompositeCommand.ID,
+                title: '',
+                arguments: coalesce([
+                    this.command,
+                    {
+                        command: 'editor.action.rename',
+                        arguments: [
+                            [this.document.uri, typeConverters.Position.fromLocation(response.body.renameLocation)]
+                        ]
+                    }
+                ])
+            };
         }
     }
 

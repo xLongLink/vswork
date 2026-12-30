@@ -3759,10 +3759,6 @@ declare namespace monaco.editor {
 		 */
 		acceptSuggestionOnCommitCharacter?: boolean;
 		/**
-		 * Enable snippet suggestions. Default to 'true'.
-		 */
-		snippetSuggestions?: 'top' | 'bottom' | 'inline' | 'none';
-		/**
 		 * Copying without a selection copies the current line.
 		 */
 		emptySelectionClipboard?: boolean;
@@ -3787,7 +3783,7 @@ declare namespace monaco.editor {
 		/**
 		 * Enable tab completion.
 		 */
-		tabCompletion?: 'on' | 'off' | 'onlySnippets';
+		tabCompletion?: 'on' | 'off';
 		/**
 		 * Enable selection highlight.
 		 * Defaults to true.
@@ -4873,10 +4869,6 @@ declare namespace monaco.editor {
 		 */
 		filterGraceful?: boolean;
 		/**
-		 * Prevent quick suggestions when a snippet is active. Defaults to true.
-		 */
-		snippetsPreventQuickSuggestions?: boolean;
-		/**
 		 * Favors words that appear close to the cursor.
 		 */
 		localityBonus?: boolean;
@@ -5025,10 +5017,6 @@ declare namespace monaco.editor {
 		 * Show user-suggestions.
 		 */
 		showUsers?: boolean;
-		/**
-		 * Show snippet-suggestions.
-		 */
-		showSnippets?: boolean;
 	}
 
 	export interface ISmartSelectOptions {
@@ -5229,55 +5217,54 @@ declare namespace monaco.editor {
 		selectOnLineNumbers = 128,
 		showFoldingControls = 129,
 		showUnused = 130,
-		snippetSuggestions = 131,
-		smartSelect = 132,
-		smoothScrolling = 133,
-		stickyScroll = 134,
-		stickyTabStops = 135,
-		stopRenderingLineAfter = 136,
-		suggest = 137,
-		suggestFontSize = 138,
-		suggestLineHeight = 139,
-		suggestOnTriggerCharacters = 140,
-		suggestSelection = 141,
-		tabCompletion = 142,
-		tabIndex = 143,
-		trimWhitespaceOnDelete = 144,
-		unicodeHighlighting = 145,
-		unusualLineTerminators = 146,
-		useShadowDOM = 147,
-		useTabStops = 148,
-		wordBreak = 149,
-		wordSegmenterLocales = 150,
-		wordSeparators = 151,
-		wordWrap = 152,
-		wordWrapBreakAfterCharacters = 153,
-		wordWrapBreakBeforeCharacters = 154,
-		wordWrapColumn = 155,
-		wordWrapOverride1 = 156,
-		wordWrapOverride2 = 157,
-		wrappingIndent = 158,
-		wrappingStrategy = 159,
-		showDeprecated = 160,
-		inertialScroll = 161,
-		inlayHints = 162,
-		wrapOnEscapedLineFeeds = 163,
-		wordWrapIndicator = 164,
-		effectiveCursorStyle = 165,
-		editorClassName = 166,
-		pixelRatio = 167,
-		tabFocusMode = 168,
-		layoutInfo = 169,
-		wrappingInfo = 170,
-		defaultColorDecorators = 171,
-		colorDecoratorsActivatedOn = 172,
-		inlineCompletionsAccessibilityVerbose = 173,
-		effectiveEditContext = 174,
-		scrollOnMiddleClick = 175,
-		effectiveAllowVariableFonts = 176,
-		doubleClickSelectsBlock = 177,
-		fullwidthCharacterWidth = 178,
-		effectiveFullwidthCharacterWidth = 179
+		smartSelect = 131,
+		smoothScrolling = 132,
+		stickyScroll = 133,
+		stickyTabStops = 134,
+		stopRenderingLineAfter = 135,
+		suggest = 136,
+		suggestFontSize = 137,
+		suggestLineHeight = 138,
+		suggestOnTriggerCharacters = 139,
+		suggestSelection = 140,
+		tabCompletion = 141,
+		tabIndex = 142,
+		trimWhitespaceOnDelete = 143,
+		unicodeHighlighting = 144,
+		unusualLineTerminators = 145,
+		useShadowDOM = 146,
+		useTabStops = 147,
+		wordBreak = 148,
+		wordSegmenterLocales = 149,
+		wordSeparators = 150,
+		wordWrap = 151,
+		wordWrapBreakAfterCharacters = 152,
+		wordWrapBreakBeforeCharacters = 153,
+		wordWrapColumn = 154,
+		wordWrapOverride1 = 155,
+		wordWrapOverride2 = 156,
+		wrappingIndent = 157,
+		wrappingStrategy = 158,
+		showDeprecated = 159,
+		inertialScroll = 160,
+		inlayHints = 161,
+		wrapOnEscapedLineFeeds = 162,
+		wordWrapIndicator = 163,
+		effectiveCursorStyle = 164,
+		editorClassName = 165,
+		pixelRatio = 166,
+		tabFocusMode = 167,
+		layoutInfo = 168,
+		wrappingInfo = 169,
+		defaultColorDecorators = 170,
+		colorDecoratorsActivatedOn = 171,
+		inlineCompletionsAccessibilityVerbose = 172,
+		effectiveEditContext = 173,
+		scrollOnMiddleClick = 174,
+		effectiveAllowVariableFonts = 175,
+		doubleClickSelectsBlock = 176,
+		fullwidthCharacterWidth = 177,
+		effectiveFullwidthCharacterWidth = 178
 	}
 
 	export const EditorOptions: {
@@ -5420,7 +5407,6 @@ declare namespace monaco.editor {
 		showUnused: IEditorOption<EditorOption.showUnused, boolean>;
 		showDeprecated: IEditorOption<EditorOption.showDeprecated, boolean>;
 		inlayHints: IEditorOption<EditorOption.inlayHints, Readonly<Required<IEditorInlayHintsOptions>>>;
-		snippetSuggestions: IEditorOption<EditorOption.snippetSuggestions, 'none' | 'inline' | 'top' | 'bottom'>;
 		smartSelect: IEditorOption<EditorOption.smartSelect, Readonly<Required<ISmartSelectOptions>>>;
 		smoothScrolling: IEditorOption<EditorOption.smoothScrolling, boolean>;
 		stopRenderingLineAfter: IEditorOption<EditorOption.stopRenderingLineAfter, number>;
@@ -5431,7 +5417,7 @@ declare namespace monaco.editor {
 		suggestLineHeight: IEditorOption<EditorOption.suggestLineHeight, number>;
 		suggestOnTriggerCharacters: IEditorOption<EditorOption.suggestOnTriggerCharacters, boolean>;
 		suggestSelection: IEditorOption<EditorOption.suggestSelection, 'first' | 'recentlyUsed' | 'recentlyUsedByPrefix'>;
-		tabCompletion: IEditorOption<EditorOption.tabCompletion, 'off' | 'on' | 'onlySnippets'>;
+		tabCompletion: IEditorOption<EditorOption.tabCompletion, 'off' | 'on'>;
 		tabIndex: IEditorOption<EditorOption.tabIndex, number>;
 		trimWhitespaceOnDelete: IEditorOption<EditorOption.trimWhitespaceOnDelete, boolean>;
 		unicodeHighlight: IEditorOption<EditorOption.unicodeHighlighting, Required<Readonly<IUnicodeHighlightOptions>>>;
@@ -5490,7 +5476,6 @@ declare namespace monaco.editor {
 		syntaxHighlightingEnabled?: boolean;
 		suppressSuggestions?: boolean;
 		minShowDelay?: number;
-		suppressInSnippetMode?: boolean;
 		/**
 		 * Does not clear active inline suggestions when the editor loses focus.
 		 */
@@ -7368,8 +7353,7 @@ declare namespace monaco.languages {
 		TypeParameter = 24,
 		User = 25,
 		Issue = 26,
-		Tool = 27,
-		Snippet = 28
+		Tool = 27
 	}
 
 	export interface CompletionItemLabel {
@@ -7388,11 +7372,7 @@ declare namespace monaco.languages {
 		 * Adjust whitespace/indentation of multiline insert texts to
 		 * match the current line indentation.
 		 */
-		KeepWhitespace = 1,
-		/**
-		 * `insertText` is a snippet.
-		 */
-		InsertAsSnippet = 4
+		KeepWhitespace = 1
 	}
 
 	export interface CompletionItemRanges {
@@ -7401,7 +7381,7 @@ declare namespace monaco.languages {
 	}
 
 	/**
-	 * A completion item represents a text snippet that is
+	 * A completion item represents text that is
 	 * proposed to complete text that is being typed.
 	 */
 	export interface CompletionItem {
@@ -7449,7 +7429,7 @@ declare namespace monaco.languages {
 		 */
 		preselect?: boolean;
 		/**
-		 * A string or snippet that should be inserted in a document when selecting
+		 * A string that should be inserted in a document when selecting
 		 * this completion.
 		 */
 		insertText: string;
@@ -7633,8 +7613,7 @@ declare namespace monaco.languages {
 		readonly range: IRange;
 		readonly text: string;
 		readonly completionKind: CompletionItemKind;
-		readonly isSnippetText: boolean;
-		constructor(range: IRange, text: string, completionKind: CompletionItemKind, isSnippetText: boolean);
+		constructor(range: IRange, text: string, completionKind: CompletionItemKind);
 		equals(other: SelectedSuggestionInfo): boolean;
 	}
 
@@ -7644,12 +7623,8 @@ declare namespace monaco.languages {
 		 * If the text contains a line break, the range must end at the end of a line.
 		 * If existing text should be replaced, the existing text must be a prefix of the text to insert.
 		 *
-		 * The text can also be a snippet. In that case, a preview with default parameters is shown.
-		 * When accepting the suggestion, the full snippet is inserted.
 		 */
-		readonly insertText: string | {
-			snippet: string;
-		} | undefined;
+		readonly insertText: string | undefined;
 		/**
 		 * The range to replace.
 		 * Must begin and end on the same line.
@@ -8501,10 +8476,7 @@ declare namespace monaco.languages {
 
 	export interface IWorkspaceTextEdit {
 		resource: Uri;
-		textEdit: TextEdit & {
-			insertAsSnippet?: boolean;
-			keepWhitespace?: boolean;
-		};
+		textEdit: TextEdit;
 		versionId: number | undefined;
 		metadata?: WorkspaceEditMetadata;
 	}

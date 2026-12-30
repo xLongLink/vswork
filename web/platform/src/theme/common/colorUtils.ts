@@ -7,7 +7,7 @@ import { assertNever } from '@vswork/core/common/assert.js';
 import { RunOnceScheduler } from '@vswork/core/common/async.js';
 import { Color, RGBA } from '@vswork/core/common/color.js';
 import { Emitter, Event } from '@vswork/core/common/event.js';
-import { IJSONSchema, IJSONSchemaSnippet } from '@vswork/core/common/jsonSchema.js';
+import { IJSONSchema } from '@vswork/core/common/jsonSchema.js';
 import { Disposable } from '@vswork/core/common/lifecycle.js';
 import * as nls from '@vswork/core/nls.js';
 
@@ -146,17 +146,11 @@ export interface IColorRegistry {
      * Update the default color of a color identifier.
      */
     updateDefaultColor(id: string, defaults: ColorDefaults | ColorValue | null): void;
-
-    /**
-     * Notify when the color theme or settings change.
-     */
-    notifyThemeUpdate(theme: IColorTheme): void;
 }
 
 type IJSONSchemaForColors = IJSONSchema & {
-    properties: { [name: string]: { oneOf: [IJSONSchemaWithSnippets, IJSONSchema] } };
+    properties: Record<string, IJSONSchema>;
 };
-type IJSONSchemaWithSnippets = IJSONSchema & { defaultSnippets: IJSONSchemaSnippet[] };
 
 class ColorRegistry extends Disposable implements IColorRegistry {
     private readonly _onDidChangeSchema = this._register(new Emitter<void>());
@@ -181,17 +175,6 @@ class ColorRegistry extends Disposable implements IColorRegistry {
         };
     }
 
-    public notifyThemeUpdate(colorThemeData: IColorTheme) {
-        for (const key of Object.keys(this.colorsById)) {
-            const color = colorThemeData.getColor(key);
-            if (color) {
-                this.colorSchema.properties[key].oneOf[0].defaultSnippets[0].body =
-                    `\${1:${Color.Format.CSS.formatHexA(color, true)}}`;
-            }
-        }
-        this._onDidChangeSchema.fire();
-    }
-
     public registerColor(
         id: string,
         defaults: ColorDefaults | ColorValue | null,
@@ -207,10 +190,9 @@ class ColorRegistry extends Disposable implements IColorRegistry {
             deprecationMessage
         };
         this.colorsById[id] = colorContribution;
-        const propertySchema: IJSONSchemaWithSnippets = {
+        const propertySchema: IJSONSchema = {
             type: 'string',
-            format: 'color-hex',
-            defaultSnippets: [{ body: '${1:#ff0000}' }]
+            format: 'color-hex'
         };
         if (deprecationMessage) {
             propertySchema.deprecationMessage = deprecationMessage;

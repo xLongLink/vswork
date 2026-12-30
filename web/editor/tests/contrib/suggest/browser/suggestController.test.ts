@@ -24,13 +24,12 @@ import { IWorkspaceContextService } from '@vswork/platform/workspace/common/work
 
 import { Range } from '../../../../src/common/core/range.js';
 import { Selection } from '../../../../src/common/core/selection.js';
-import { CompletionItemInsertTextRule, CompletionItemKind } from '../../../../src/common/languages.js';
+import { CompletionItemKind } from '../../../../src/common/languages.js';
 import { TextModel } from '../../../../src/common/model/textModel.js';
 import { IEditorWorkerService } from '../../../../src/common/services/editorWorker.js';
 import { ILanguageFeaturesService } from '../../../../src/common/services/languageFeatures.js';
 import { LanguageFeaturesService } from '../../../../src/common/services/languageFeaturesService.js';
 import { DeleteLinesAction } from '../../../../src/contrib/linesOperations/browser/linesOperations.js';
-import { SnippetController2 } from '../../../../src/contrib/snippet/browser/snippetController2.js';
 import { SuggestController } from '../../../../src/contrib/suggest/browser/suggestController.js';
 import { ISuggestMemoryService } from '../../../../src/contrib/suggest/browser/suggestMemory.js';
 import { createTestCodeEditor, ITestCodeEditor } from '../../../browser/testCodeEditor.js';
@@ -101,8 +100,39 @@ suite('SuggestController', function () {
         );
         editor = disposables.add(createTestCodeEditor(model, { serviceCollection }));
 
-        editor.registerAndInstantiateContribution(SnippetController2.ID, SnippetController2);
         controller = editor.registerAndInstantiateContribution(SuggestController.ID, SuggestController);
+    });
+
+    test('completion replaces matching prefixes at each cursor and preserves literal text', async function () {
+        disposables.add(
+            languageFeaturesService.completionProvider.register(
+                { scheme: 'test-ctrl' },
+                {
+                    _debugDisplayName: 'test',
+                    provideCompletionItems() {
+                        return {
+                            suggestions: [
+                                {
+                                    kind: CompletionItemKind.Text,
+                                    label: 'price',
+                                    insertText: 'price = $1',
+                                    range: new Range(1, 1, 1, 3)
+                                }
+                            ]
+                        };
+                    }
+                }
+            )
+        );
+        editor.setValue('pr\npr\nx ');
+        editor.setSelections([new Selection(1, 3, 1, 3), new Selection(2, 3, 2, 3), new Selection(3, 3, 3, 3)]);
+        const suggested = Event.toPromise(controller.model.onDidSuggest);
+        controller.triggerSuggest();
+        await suggested;
+        controller.acceptSelectedSuggestion(false, false);
+        assert.strictEqual(editor.getValue(), 'price = $1\nprice = $1\nx price = $1');
+        await model.undo();
+        assert.strictEqual(editor.getValue(), 'pr\npr\nx ');
     });
 
     test('postfix completion reports incorrect position #86984', async function () {
@@ -115,10 +145,9 @@ suite('SuggestController', function () {
                         return {
                             suggestions: [
                                 {
-                                    kind: CompletionItemKind.Snippet,
+                                    kind: CompletionItemKind.Text,
                                     label: 'let',
-                                    insertText: 'let ${1:name} = foo$0',
-                                    insertTextRules: CompletionItemInsertTextRule.InsertAsSnippet,
+                                    insertText: 'let name = foo',
                                     range: { startLineNumber: 1, startColumn: 9, endLineNumber: 1, endColumn: 11 },
                                     additionalTextEdits: [
                                         {
@@ -165,7 +194,7 @@ suite('SuggestController', function () {
                         return {
                             suggestions: [
                                 {
-                                    kind: CompletionItemKind.Snippet,
+                                    kind: CompletionItemKind.Text,
                                     label: 'let',
                                     insertText: 'hello',
                                     range: Range.fromPositions(pos),
@@ -220,7 +249,7 @@ suite('SuggestController', function () {
                         return {
                             suggestions: [
                                 {
-                                    kind: CompletionItemKind.Snippet,
+                                    kind: CompletionItemKind.Text,
                                     label: 'let',
                                     insertText: 'hello',
                                     range: Range.fromPositions(pos)
@@ -281,7 +310,7 @@ suite('SuggestController', function () {
                         return {
                             suggestions: [
                                 {
-                                    kind: CompletionItemKind.Snippet,
+                                    kind: CompletionItemKind.Text,
                                     label: 'let',
                                     insertText: 'hello',
                                     range: Range.fromPositions(pos)
@@ -348,7 +377,7 @@ suite('SuggestController', function () {
                         return {
                             suggestions: [
                                 {
-                                    kind: CompletionItemKind.Snippet,
+                                    kind: CompletionItemKind.Text,
                                     label: 'let',
                                     insertText: 'hello',
                                     range: Range.fromPositions(pos)
@@ -408,7 +437,7 @@ suite('SuggestController', function () {
                         return {
                             suggestions: [
                                 {
-                                    kind: CompletionItemKind.Snippet,
+                                    kind: CompletionItemKind.Text,
                                     label: 'let',
                                     insertText: 'hello',
                                     range: Range.fromPositions(pos)
@@ -473,13 +502,13 @@ suite('SuggestController', function () {
                         return {
                             suggestions: [
                                 {
-                                    kind: CompletionItemKind.Snippet,
+                                    kind: CompletionItemKind.Text,
                                     label: 'let',
                                     insertText: 'hello',
                                     range: Range.fromPositions(pos)
                                 },
                                 {
-                                    kind: CompletionItemKind.Snippet,
+                                    kind: CompletionItemKind.Text,
                                     label: 'let',
                                     insertText: 'hallo',
                                     range: Range.fromPositions(pos)
@@ -715,7 +744,7 @@ suite('SuggestController', function () {
                         return {
                             suggestions: [
                                 {
-                                    kind: CompletionItemKind.Snippet,
+                                    kind: CompletionItemKind.Text,
                                     label: 'aaa',
                                     insertText: 'aaa',
                                     range: Range.fromPositions(pos),

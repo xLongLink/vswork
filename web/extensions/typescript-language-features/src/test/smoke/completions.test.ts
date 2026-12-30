@@ -24,9 +24,7 @@ const insertModes = Object.freeze(['insert', 'replace']);
 suite.skip('TypeScript Completions', () => {
     const configDefaults = Object.freeze<VsCodeConfiguration>({
         [Config.autoClosingBrackets]: 'always',
-        [Config.completeFunctionCalls]: false,
         [Config.insertMode]: 'insert',
-        [Config.snippetSuggestions]: 'none',
         [Config.suggestSelection]: 'first',
         [Config.quoteStyle]: 'double'
     });
@@ -146,47 +144,6 @@ suite.skip('TypeScript Completions', () => {
                 `f('abc.abc')`
             )
         );
-    });
-
-    test('completeFunctionCalls should complete function parameters when at end of word', async () => {
-        await updateConfig(testDocumentUri, { [Config.completeFunctionCalls]: true });
-
-        // Complete with-in word
-        const editor = await createTestEditor(testDocumentUri, `function abcdef(x, y, z) { }`, `abcdef$0`);
-
-        await acceptFirstSuggestion(testDocumentUri, _disposables);
-
-        assertEditorContents(editor, joinLines(`function abcdef(x, y, z) { }`, `abcdef(x, y, z)`));
-    });
-
-    test.skip('completeFunctionCalls should complete function parameters when within word', async () => {
-        await updateConfig(testDocumentUri, { [Config.completeFunctionCalls]: true });
-
-        const editor = await createTestEditor(testDocumentUri, `function abcdef(x, y, z) { }`, `abcd$0ef`);
-
-        await acceptFirstSuggestion(testDocumentUri, _disposables);
-
-        assertEditorContents(editor, joinLines(`function abcdef(x, y, z) { }`, `abcdef(x, y, z)`));
-    });
-
-    test('completeFunctionCalls should not complete function parameters at end of word if we are already in something that looks like a function call, #18131', async () => {
-        await updateConfig(testDocumentUri, { [Config.completeFunctionCalls]: true });
-
-        const editor = await createTestEditor(testDocumentUri, `function abcdef(x, y, z) { }`, `abcdef$0(1, 2, 3)`);
-
-        await acceptFirstSuggestion(testDocumentUri, _disposables);
-
-        assertEditorContents(editor, joinLines(`function abcdef(x, y, z) { }`, `abcdef(1, 2, 3)`));
-    });
-
-    test.skip('completeFunctionCalls should not complete function parameters within word if we are already in something that looks like a function call, #18131', async () => {
-        await updateConfig(testDocumentUri, { [Config.completeFunctionCalls]: true });
-
-        const editor = await createTestEditor(testDocumentUri, `function abcdef(x, y, z) { }`, `abcd$0ef(1, 2, 3)`);
-
-        await acceptFirstSuggestion(testDocumentUri, _disposables);
-
-        assertEditorContents(editor, joinLines(`function abcdef(x, y, z) { }`, `abcdef(1, 2, 3)`));
     });
 
     test('should not de-prioritize `this.member` suggestion, #74164', async () => {

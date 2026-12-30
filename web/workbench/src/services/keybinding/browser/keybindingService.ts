@@ -1130,7 +1130,6 @@ class KeybindingsJsonSchema {
         items: {
             required: ['key'],
             type: 'object',
-            defaultSnippets: [{ body: { key: '$1', command: '$2', when: '$3' } }],
             properties: {
                 key: {
                     type: 'string',

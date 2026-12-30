@@ -51,7 +51,6 @@ import './contrib/sectionHeaders/browser/sectionHeaders.js';
 import './contrib/semanticTokens/browser/documentSemanticTokens.js';
 import './contrib/semanticTokens/browser/viewportSemanticTokens.js';
 import './contrib/smartSelect/browser/smartSelect.js';
-import './contrib/snippet/browser/snippetController2.js';
 import './contrib/stickyScroll/browser/stickyScrollContribution.js';
 import './contrib/structuralDiff/common/structuralDiff.contribution.js';
 import './contrib/suggest/browser/suggestController.js';

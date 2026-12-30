@@ -73,8 +73,6 @@ export function getSyncAreaLabel(source: SyncResource): string {
             return localize('settings', 'Settings');
         case SyncResource.Keybindings:
             return localize('keybindings', 'Keyboard Shortcuts');
-        case SyncResource.Snippets:
-            return localize('snippets', 'Snippets');
         case SyncResource.Prompts:
             return localize('prompts', 'Prompts and Instructions');
         case SyncResource.Tasks:

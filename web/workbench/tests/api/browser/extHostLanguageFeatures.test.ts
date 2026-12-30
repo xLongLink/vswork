@@ -1879,10 +1879,7 @@ suite('ExtHostLanguageFeatures', function () {
                 languageFeaturesService.completionProvider,
                 model,
                 new EditorPosition(1, 1),
-                new CompletionOptions(
-                    undefined,
-                    new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet)
-                )
+                new CompletionOptions()
             );
             assert.strictEqual(value.items.length, 1);
             assert.strictEqual(value.items[0].completion.insertText, 'testing2');
@@ -1923,10 +1920,7 @@ suite('ExtHostLanguageFeatures', function () {
                 languageFeaturesService.completionProvider,
                 model,
                 new EditorPosition(1, 1),
-                new CompletionOptions(
-                    undefined,
-                    new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet)
-                )
+                new CompletionOptions()
             );
             assert.strictEqual(value.items.length, 1);
             assert.strictEqual(value.items[0].completion.insertText, 'weak-selector');
@@ -1967,10 +1961,7 @@ suite('ExtHostLanguageFeatures', function () {
                 languageFeaturesService.completionProvider,
                 model,
                 new EditorPosition(1, 1),
-                new CompletionOptions(
-                    undefined,
-                    new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet)
-                )
+                new CompletionOptions()
             );
             assert.strictEqual(value.items.length, 2);
             assert.strictEqual(value.items[0].completion.insertText, 'strong-1'); // sort by label
@@ -2012,10 +2003,7 @@ suite('ExtHostLanguageFeatures', function () {
                 languageFeaturesService.completionProvider,
                 model,
                 new EditorPosition(1, 1),
-                new CompletionOptions(
-                    undefined,
-                    new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet)
-                )
+                new CompletionOptions()
             );
             assert.strictEqual(value.items[0].container.incomplete, false);
             value.disposable.dispose();
@@ -2042,10 +2030,7 @@ suite('ExtHostLanguageFeatures', function () {
                 languageFeaturesService.completionProvider,
                 model,
                 new EditorPosition(1, 1),
-                new CompletionOptions(
-                    undefined,
-                    new Set<languages.CompletionItemKind>().add(languages.CompletionItemKind.Snippet)
-                )
+                new CompletionOptions()
             ).then((model) => {
                 assert.strictEqual(model.items[0].container.incomplete, true);
                 model.disposable.dispose();

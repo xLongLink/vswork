@@ -709,7 +709,6 @@ export const terminalContributionsDescriptor: IExtensionPointDescriptor<ITermina
                 items: {
                     type: 'object',
                     required: ['id', 'title'],
-                    defaultSnippets: [{ body: { id: '$1', title: '$2' } }],
                     properties: {
                         id: {
                             description: nls.localize(
@@ -772,7 +771,6 @@ export const terminalContributionsDescriptor: IExtensionPointDescriptor<ITermina
                 items: {
                     type: 'object',
                     required: ['id'],
-                    defaultSnippets: [{ body: { id: '$1', description: '$2' } }],
                     properties: {
                         description: {
                             description: nls.localize(

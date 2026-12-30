@@ -8,7 +8,6 @@ import { EditorExtensionsRegistry } from '@vswork/editor/browser/editorExtension
 import { ICodeEditorWidgetOptions } from '@vswork/editor/browser/widget/codeEditor/codeEditorWidget.js';
 import { IEditorOptions } from '@vswork/editor/common/config/editorOptions.js';
 import { ContextMenuController } from '@vswork/editor/contrib/contextmenu/browser/contextmenu.js';
-import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import { SuggestController } from '@vswork/editor/contrib/suggest/browser/suggestController.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import {
@@ -19,7 +18,6 @@ import {
 } from '@vswork/platform/theme/common/colorRegistry.js';
 import { registerThemingParticipant } from '@vswork/platform/theme/common/themeService.js';
 
-import { TabCompletionController } from '../../snippets/browser/tabCompletion.js';
 import { MenuPreventer } from './menuPreventer.js';
 import { SelectionClipboardContributionID } from './selectionClipboard.js';
 
@@ -64,9 +62,7 @@ export function getSimpleCodeEditorWidgetOptions(): ICodeEditorWidgetOptions {
             MenuPreventer.ID,
             SelectionClipboardContributionID,
             ContextMenuController.ID,
-            SuggestController.ID,
-            SnippetController2.ID,
-            TabCompletionController.ID
+            SuggestController.ID
         ])
     };
 }

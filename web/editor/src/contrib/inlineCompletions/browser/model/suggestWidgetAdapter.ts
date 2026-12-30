@@ -14,14 +14,8 @@ import { ObservableCodeEditor } from '../../../../browser/observableCodeEditor.j
 import { TextReplacement } from '../../../../common/core/edits/textEdit.js';
 import { Position } from '../../../../common/core/position.js';
 import { Range } from '../../../../common/core/range.js';
-import {
-    CompletionItemInsertTextRule,
-    CompletionItemKind,
-    SelectedSuggestionInfo
-} from '../../../../common/languages.js';
+import { CompletionItemKind, SelectedSuggestionInfo } from '../../../../common/languages.js';
 import { ITextModel } from '../../../../common/model.js';
-import { SnippetParser } from '../../../snippet/browser/snippetParser.js';
-import { SnippetSession } from '../../../snippet/browser/snippetSession.js';
 import { CompletionItem } from '../../../suggest/browser/suggest.js';
 import { SuggestController } from '../../../suggest/browser/suggestController.js';
 import { singleTextEditAugments, singleTextRemoveCommonPrefix } from './singleTextEditHelpers.js';
@@ -217,30 +211,12 @@ export class SuggestItemInfo {
         item: CompletionItem,
         toggleMode: boolean
     ): SuggestItemInfo {
-        let { insertText } = item.completion;
-        let isSnippetText = false;
-        if (item.completion.insertTextRules! & CompletionItemInsertTextRule.InsertAsSnippet) {
-            const snippet = new SnippetParser().parse(insertText);
-
-            if (snippet.children.length < 100) {
-                // Adjust whitespace is expensive.
-                SnippetSession.adjustWhitespace(model, position, true, snippet);
-            }
-
-            insertText = snippet.toString();
-            isSnippetText = true;
-        }
-
         const info = suggestController.getOverwriteInfo(item, toggleMode);
-
+        const start = position.delta(0, -info.overwriteBefore);
         return new SuggestItemInfo(
-            Range.fromPositions(
-                position.delta(0, -info.overwriteBefore),
-                position.delta(0, Math.max(info.overwriteAfter, 0))
-            ),
-            insertText,
+            Range.fromPositions(start, position.delta(0, Math.max(info.overwriteAfter, 0))),
+            item.getInsertText(model, start),
             item.completion.kind,
-            isSnippetText,
             item.container.incomplete ?? false
         );
     }
@@ -249,7 +225,6 @@ export class SuggestItemInfo {
         public readonly range: Range,
         public readonly insertText: string,
         public readonly completionItemKind: CompletionItemKind,
-        public readonly isSnippetText: boolean,
         public readonly listIncomplete: boolean
     ) {}
 
@@ -257,13 +232,12 @@ export class SuggestItemInfo {
         return (
             this.range.equalsRange(other.range) &&
             this.insertText === other.insertText &&
-            this.completionItemKind === other.completionItemKind &&
-            this.isSnippetText === other.isSnippetText
+            this.completionItemKind === other.completionItemKind
         );
     }
 
     public toSelectedSuggestionInfo(): SelectedSuggestionInfo {
-        return new SelectedSuggestionInfo(this.range, this.insertText, this.completionItemKind, this.isSnippetText);
+        return new SelectedSuggestionInfo(this.range, this.insertText, this.completionItemKind);
     }
 
     public getSingleTextEdit(): TextReplacement {

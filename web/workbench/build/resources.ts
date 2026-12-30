@@ -12,7 +12,6 @@ import { type RawSourceMap, SourceMapConsumer } from 'source-map';
 import { rewriteSourceMappingURL } from './source-map-url.ts';
 
 const uiResources = [
-    'vs/workbench/contrib/snippets/browser/media/*.code-snippets',
     'vs/workbench/services/themes/media/**/*',
     'vs/workbench/services/language/media/**/*',
     'vs/editor/common/languages/highlights/*.scm',

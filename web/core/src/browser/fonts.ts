@@ -3,9 +3,7 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IJSONSchemaSnippet } from '../common/jsonSchema.js';
-import { isElectron, isMacintosh, isWindows } from '../common/platform.js';
-import { mainWindow } from './window.js';
+import { isMacintosh, isWindows } from '../common/platform.js';
 
 /**
  * The best font-family to be used in CSS based on the platform:
@@ -20,29 +18,3 @@ export const DEFAULT_FONT_FAMILY = isWindows
     : isMacintosh
       ? '-apple-system, BlinkMacSystemFont, sans-serif'
       : 'system-ui, "Ubuntu", "Droid Sans", sans-serif';
-
-interface FontData {
-    readonly family: string;
-}
-
-export const getFonts = async (): Promise<string[]> => {
-    try {
-        const windowWithFonts = mainWindow as typeof mainWindow & { queryLocalFonts(): Promise<FontData[]> };
-        const fonts = await windowWithFonts.queryLocalFonts();
-        return fonts.map((font) => font.family);
-    } catch (error) {
-        console.error(`Failed to query fonts: ${error}`);
-        return [];
-    }
-};
-
-export const getFontSnippets = async (): Promise<IJSONSchemaSnippet[]> => {
-    if (!isElectron) {
-        return [];
-    }
-    const fonts = await getFonts();
-    const snippets: IJSONSchemaSnippet[] = fonts.map((font) => {
-        return { body: `${font}` };
-    });
-    return snippets;
-};

@@ -3,14 +3,12 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { getFontSnippets } from '@vswork/core/browser/fonts.js';
 import { Codicon } from '@vswork/core/common/codicons.js';
-import { onUnexpectedError } from '@vswork/core/common/errors.js';
 import { KeyCode, KeyMod } from '@vswork/core/common/keyCodes.js';
 import { FileAccess } from '@vswork/core/common/network.js';
 import { isMacintosh } from '@vswork/core/common/platform.js';
 import { localize, localize2 } from '@vswork/core/nls.js';
-import { registerEditorFontConfigurations } from '@vswork/editor/common/config/editorConfigurationSchema.js';
+import '@vswork/editor/common/config/editorConfigurationSchema.js';
 import { EditorContextKeys } from '@vswork/editor/common/editorContextKeys.js';
 import { ICommandAction } from '@vswork/platform/action/common/action.js';
 import { Categories } from '@vswork/platform/action/common/actionCommonCategories.js';
@@ -1925,5 +1923,3 @@ MenuRegistry.appendMenuItem(MenuId.MenubarGoMenu, {
 });
 
 //#endregion
-
-registerEditorFontConfigurations(getFontSnippets)?.catch(onUnexpectedError);

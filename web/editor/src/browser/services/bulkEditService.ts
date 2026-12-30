@@ -63,7 +63,7 @@ export class ResourceTextEdit extends ResourceEdit implements IWorkspaceTextEdit
 
     constructor(
         readonly resource: URI,
-        readonly textEdit: TextEdit & { insertAsSnippet?: boolean; keepWhitespace?: boolean },
+        readonly textEdit: TextEdit,
         readonly versionId: number | undefined = undefined,
         metadata?: WorkspaceEditMetadata
     ) {

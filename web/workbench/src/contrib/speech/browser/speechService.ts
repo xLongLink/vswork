@@ -47,7 +47,6 @@ const speechProvidersExtensionPoint = ExtensionsRegistry.registerExtensionPoint<
         items: {
             additionalProperties: false,
             type: 'object',
-            defaultSnippets: [{ body: { name: '', description: '' } }],
             required: ['name'],
             properties: {
                 name: {

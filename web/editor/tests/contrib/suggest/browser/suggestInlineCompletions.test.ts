@@ -99,7 +99,7 @@ suite('Suggest Inline Completions', function () {
                                 insertText: 'hey',
                                 label: 'hey',
                                 range,
-                                kind: CompletionItemKind.Snippet
+                                kind: CompletionItemKind.Text
                             });
                             return { suggestions };
                         }
@@ -150,35 +150,6 @@ suite('Suggest Inline Completions', function () {
                 CancellationToken.None
             );
             assert.ok(result === undefined);
-        }
-    });
-
-    test('Snippets show in inline suggestions even though they are turned off #175190', async function () {
-        const completions: SuggestInlineCompletions = disposables.add(insta.createInstance(SuggestInlineCompletions));
-
-        {
-            // unfiltered
-            const result = await completions.provideInlineCompletions(
-                model,
-                new Position(1, 3),
-                context,
-                CancellationToken.None
-            );
-            assert.strictEqual(result?.items.length, 3);
-            completions.disposeInlineCompletions(result);
-        }
-
-        {
-            // filtered
-            editor.updateOptions({ suggest: { showSnippets: false } });
-            const result = await completions.provideInlineCompletions(
-                model,
-                new Position(1, 3),
-                context,
-                CancellationToken.None
-            );
-            assert.strictEqual(result?.items.length, 2);
-            completions.disposeInlineCompletions(result);
         }
     });
 });

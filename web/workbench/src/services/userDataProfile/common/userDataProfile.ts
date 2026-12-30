@@ -69,7 +69,6 @@ export interface IUserDataProfileTemplate {
     readonly settings?: string;
     readonly keybindings?: string;
     readonly tasks?: string;
-    readonly snippets?: string;
     readonly globalState?: string;
     readonly mcp?: string;
 }

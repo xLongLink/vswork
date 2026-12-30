@@ -21,7 +21,6 @@ import { readUnifiedConfig, UnifiedConfigurationScope } from '../utils/configura
 import FileConfigurationManager from './fileConfigurationManager';
 import { applyCodeAction } from './util/codeAction';
 import { conditionalRegistration, requireSomeCapability } from './util/dependentRegistration';
-import { snippetForFunctionCall } from './util/snippetForFunctionCall';
 import * as Previewer from './util/textRendering';
 
 interface DotAccessorContext {
@@ -35,9 +34,6 @@ interface CompletionContext {
 
     readonly dotAccessorContext?: DotAccessorContext;
 
-    readonly enableCallCompletions: boolean;
-    readonly completeFunctionCalls: boolean;
-
     readonly wordRange: vscode.Range | undefined;
     readonly line: string;
     readonly optionalReplacementRange: vscode.Range | undefined;
@@ -49,8 +45,6 @@ type ResolvedCompletionItem = {
 };
 
 class MyCompletionItem extends vscode.CompletionItem {
-    public readonly useCodeSnippet: boolean;
-
     constructor(
         public readonly position: vscode.Position,
         public readonly document: vscode.TextDocument,
@@ -79,7 +73,7 @@ class MyCompletionItem extends vscode.CompletionItem {
             }
         }
 
-        const { sourceDisplay, isSnippet } = tsEntry;
+        const { sourceDisplay } = tsEntry;
         if (sourceDisplay) {
             this.label = { label, description: Previewer.asPlainTextWithLinks(sourceDisplay, client) };
         }
@@ -90,9 +84,6 @@ class MyCompletionItem extends vscode.CompletionItem {
 
         this.preselect = tsEntry.isRecommended;
         this.position = position;
-        this.useCodeSnippet =
-            completionContext.completeFunctionCalls &&
-            (this.kind === vscode.CompletionItemKind.Function || this.kind === vscode.CompletionItemKind.Method);
 
         this.range = this.getRangeFromReplacementSpan(tsEntry, completionContext);
         this.commitCharacters = MyCompletionItem.getCommitCharacters(
@@ -100,15 +91,10 @@ class MyCompletionItem extends vscode.CompletionItem {
             tsEntry,
             defaultCommitCharacters
         );
-        this.insertText =
-            isSnippet && tsEntry.insertText ? new vscode.SnippetString(tsEntry.insertText) : tsEntry.insertText;
+        this.insertText = tsEntry.insertText;
         this.filterText = tsEntry.filterText || this.getFilterText(completionContext.line, tsEntry.insertText);
 
-        if (
-            completionContext.isMemberCompletion &&
-            completionContext.dotAccessorContext &&
-            !(this.insertText instanceof vscode.SnippetString)
-        ) {
+        if (completionContext.isMemberCompletion && completionContext.dotAccessorContext) {
             this.filterText = completionContext.dotAccessorContext.text + (this.insertText || this.textLabel);
             if (!this.range) {
                 const replacementRange = this.completionContext.wordRange;
@@ -221,33 +207,6 @@ class MyCompletionItem extends vscode.CompletionItem {
             }
             const additionalTextEdits = codeAction.additionalTextEdits;
 
-            if (this.useCodeSnippet) {
-                const shouldCompleteFunction = await this.isValidFunctionCompletionContext(
-                    client,
-                    filepath,
-                    this.position,
-                    this.document,
-                    token
-                );
-                if (shouldCompleteFunction) {
-                    const { snippet, parameterCount } = snippetForFunctionCall(
-                        { ...this, label: this.textLabel },
-                        detail.displayParts
-                    );
-                    this.insertText = snippet;
-                    if (parameterCount > 0) {
-                        //Fix for https://github.com/microsoft/vscode/issues/104059
-                        //Don't show parameter hints if "editor.parameterHints.enabled": false
-                        if (vscode.workspace.getConfiguration('editor.parameterHints').get('enabled')) {
-                            commands.push({
-                                title: 'triggerParameterHints',
-                                command: 'editor.action.triggerParameterHints'
-                            });
-                        }
-                    }
-                }
-            }
-
             return { commands, edits: additionalTextEdits };
         })();
 
@@ -281,52 +240,6 @@ class MyCompletionItem extends vscode.CompletionItem {
         Previewer.appendDocumentationAsMarkdown(documentation, detail.documentation, detail.tags, client);
         documentation.baseUri = baseUri;
         return documentation.value.length ? documentation : undefined;
-    }
-
-    private async isValidFunctionCompletionContext(
-        client: ITypeScriptServiceClient,
-        filepath: string,
-        position: vscode.Position,
-        document: vscode.TextDocument,
-        token: vscode.CancellationToken
-    ): Promise<boolean> {
-        // Workaround for https://github.com/microsoft/TypeScript/issues/12677
-        // Don't complete function calls inside of destructive assignments or imports
-        try {
-            const args: Proto.FileLocationRequestArgs = typeConverters.Position.toFileLocationRequestArgs(
-                filepath,
-                position
-            );
-            const response = await client.execute('quickinfo', args, token);
-            if (response.type === 'response' && response.body) {
-                switch (response.body.kind) {
-                    case PConst.Kind.variable:
-                    case PConst.Kind.let:
-                    case PConst.Kind.const:
-                    case PConst.Kind.alias:
-                        return false;
-                }
-            }
-        } catch {
-            // Noop
-        }
-
-        const line = document.lineAt(position.line);
-        // Don't complete function call if there is already something that looks like a function call
-        // https://github.com/microsoft/vscode/issues/18131
-
-        const after = line.text.slice(position.character);
-        if (after.match(/^[a-z_$0-9]*\s*\(/gi)) {
-            return false;
-        }
-
-        // Don't complete function call if it looks like a jsx tag.
-        const before = line.text.slice(0, position.character);
-        if (before.match(/<\s*[\w]*$/gi)) {
-            return false;
-        }
-
-        return true;
     }
 
     private getCodeActions(
@@ -525,7 +438,6 @@ class MyCompletionItem extends vscode.CompletionItem {
             entry.commitCharacters ?? (defaultCommitCharacters ? Array.from(defaultCommitCharacters) : undefined);
         if (commitCharacters) {
             if (
-                context.enableCallCompletions &&
                 !context.isNewIdentifierLocation &&
                 entry.kind !== PConst.Kind.warning &&
                 entry.kind !== PConst.Kind.string
@@ -544,10 +456,7 @@ class MyCompletionItem extends vscode.CompletionItem {
             return undefined;
         }
 
-        commitCharacters = ['.', ',', ';'];
-        if (context.enableCallCompletions) {
-            commitCharacters.push('(');
-        }
+        commitCharacters = ['.', ',', ';', '('];
 
         return commitCharacters;
     }
@@ -661,14 +570,12 @@ class ApplyCompletionCodeActionCommand implements Command {
 }
 
 interface CompletionConfiguration {
-    readonly completeFunctionCalls: boolean;
     readonly nameSuggestions: boolean;
     readonly pathSuggestions: boolean;
     readonly autoImportSuggestions: boolean;
     readonly importStatementSuggestions: boolean;
 }
 
-const completeFunctionCalls = 'suggest.completeFunctionCalls';
 const nameSuggestions = 'suggest.names';
 const pathSuggestions = 'suggest.paths';
 const autoImportSuggestions = 'suggest.autoImports';
@@ -676,10 +583,6 @@ const importStatementSuggestions = 'suggest.importStatements';
 
 function getConfigurationForResource(modeId: string, scope: UnifiedConfigurationScope): CompletionConfiguration {
     return {
-        completeFunctionCalls: readUnifiedConfig<boolean>(completeFunctionCalls, false, {
-            scope: scope,
-            fallbackSection: modeId
-        }),
         pathSuggestions: readUnifiedConfig<boolean>(pathSuggestions, true, { scope: scope, fallbackSection: modeId }),
         autoImportSuggestions: readUnifiedConfig<boolean>(autoImportSuggestions, true, {
             scope: scope,
@@ -813,10 +716,8 @@ class TypeScriptCompletionItemProvider implements vscode.CompletionItemProvider<
             isNewIdentifierLocation,
             isMemberCompletion,
             dotAccessorContext,
-            enableCallCompletions: !completionConfiguration.completeFunctionCalls,
             wordRange,
             line: line.text,
-            completeFunctionCalls: completionConfiguration.completeFunctionCalls,
             optionalReplacementRange
         };
 

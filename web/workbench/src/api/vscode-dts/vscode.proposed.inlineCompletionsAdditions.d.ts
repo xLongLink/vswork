@@ -36,8 +36,6 @@ declare module 'vscode' {
     }
 
     export interface InlineCompletionItem {
-        // insertText: string | SnippetString | undefined;
-
         /** If set to `true`, this item is treated as inline edit. */
         isInlineEdit?: boolean;
 

@@ -16,9 +16,9 @@ import {
     audioEditKind,
     baseLinkEditKind,
     createInsertUriListEdit,
-    createUriListSnippet,
+    createUriListText,
     DropOrPasteEdit,
-    getSnippetLabelAndKind,
+    getLinkLabelAndKind,
     imageEditKind,
     linkEditKind,
     videoEditKind
@@ -81,7 +81,7 @@ export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProv
             return;
         }
 
-        const dropEdit = new vscode.DocumentDropEdit(edit.snippet);
+        const dropEdit = new vscode.DocumentDropEdit(edit.text);
         dropEdit.title = edit.label;
         dropEdit.kind = edit.kind;
         dropEdit.additionalEdit = edit.additionalEdits;
@@ -114,7 +114,7 @@ export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProv
             return;
         }
 
-        const pasteEdit = new vscode.DocumentPasteEdit(edit.snippet, edit.label, edit.kind);
+        const pasteEdit = new vscode.DocumentPasteEdit(edit.text, edit.label, edit.kind);
         pasteEdit.additionalEdit = edit.additionalEdits;
         pasteEdit.yieldTo = [...this.#yieldTo, ...edit.yieldTo];
         return [pasteEdit];
@@ -217,7 +217,7 @@ export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProv
         return {
             label: edit.label,
             kind: edit.kind,
-            snippet: new vscode.SnippetString(''),
+            text: '',
             additionalEdits,
             yieldTo: []
         };
@@ -286,8 +286,8 @@ export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProv
             return;
         }
 
-        const snippet = createUriListSnippet(document.uri, fileEntries);
-        if (!snippet) {
+        const link = createUriListText(document.uri, fileEntries);
+        if (!link) {
             return;
         }
 
@@ -301,8 +301,8 @@ export class ResourcePasteOrDropProvider implements vscode.DocumentPasteEditProv
             }
         }
 
-        const { label, kind } = getSnippetLabelAndKind(snippet);
-        return { snippet: snippet.snippet, label, kind, additionalEdits, yieldTo: [] };
+        const { label, kind } = getLinkLabelAndKind(link);
+        return { text: link.text, label, kind, additionalEdits, yieldTo: [] };
     }
 }
 

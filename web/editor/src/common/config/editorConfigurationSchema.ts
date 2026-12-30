@@ -3,7 +3,6 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import type { IJSONSchemaSnippet } from '@vswork/core/common/jsonSchema.js';
 import * as nls from '@vswork/core/nls.js';
 import {
     ConfigurationScope,
@@ -576,13 +575,3 @@ export function isDiffEditorConfigurationKey(key: string): boolean {
 
 const configurationRegistry = Registry.as<IConfigurationRegistry>(Extensions.Configuration);
 configurationRegistry.registerConfiguration(editorConfiguration);
-
-export async function registerEditorFontConfigurations(getFontSnippets: () => Promise<IJSONSchemaSnippet[]>) {
-    const editorKeysWithFont = ['editor.fontFamily'];
-    const fontSnippets = await getFontSnippets();
-    for (const key of editorKeysWithFont) {
-        if (editorConfiguration.properties && editorConfiguration.properties[key]) {
-            editorConfiguration.properties[key].defaultSnippets = fontSnippets;
-        }
-    }
-}

@@ -61,22 +61,22 @@ export function inferredProjectCompilerOptions(
     return projectConfig;
 }
 
-function inferredProjectConfigSnippet(version: API, projectType: ProjectType, config: TypeScriptServiceConfiguration) {
+function inferredProjectConfig(version: API, projectType: ProjectType, config: TypeScriptServiceConfiguration) {
     const baseConfig = inferredProjectCompilerOptions(version, projectType, config);
     if (projectType === ProjectType.TypeScript) {
         delete baseConfig.allowImportingTsExtensions;
     }
 
     const compilerOptions = Object.keys(baseConfig).map((key) => `"${key}": ${JSON.stringify(baseConfig[key])}`);
-    return new vscode.SnippetString(`{
+    return `{
 	"compilerOptions": {
-		${compilerOptions.join(',\n\t\t')}$0
+		${compilerOptions.join(',\n\t\t')}
 	},
 	"exclude": [
 		"node_modules",
 		"**/node_modules/*"
 	]
-}`);
+}`;
 }
 
 export async function openOrCreateConfig(
@@ -97,7 +97,9 @@ export async function openOrCreateConfig(
         const doc = await vscode.workspace.openTextDocument(configFile.with({ scheme: 'untitled' }));
         const editor = await vscode.window.showTextDocument(doc, col);
         if (editor.document.getText().length === 0) {
-            await editor.insertSnippet(inferredProjectConfigSnippet(version, projectType, configuration));
+            await editor.edit((builder) =>
+                builder.insert(new vscode.Position(0, 0), inferredProjectConfig(version, projectType, configuration))
+            );
         }
         return editor;
     }

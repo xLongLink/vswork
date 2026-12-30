@@ -68,30 +68,6 @@ suite('Completions in settings.json', () => {
 
     test('files.associations', async () => {
         {
-            const content = ['{', '  "files.associations": {', '    |', '  }', '}'].join('\n');
-            const resultText = [
-                '{',
-                '  "files.associations": {',
-                '    "*.${1:extension}": "${2:language}"',
-                '  }',
-                '}'
-            ].join('\n');
-            const expected = { label: 'Files with Extension', resultText };
-            await testCompletion(testFile, 'jsonc', content, expected);
-        }
-        {
-            const content = ['{', '  "files.associations": {', '    |', '  }', '}'].join('\n');
-            const resultText = [
-                '{',
-                '  "files.associations": {',
-                '    "/${1:path to file}/*.${2:extension}": "${3:language}"',
-                '  }',
-                '}'
-            ].join('\n');
-            const expected = { label: 'Files with Path', resultText };
-            await testCompletion(testFile, 'jsonc', content, expected);
-        }
-        {
             const content = ['{', '  "files.associations": {', '    "*.extension": "|bat"', '  }', '}'].join('\n');
             const resultText = ['{', '  "files.associations": {', '    "*.extension": "json"', '  }', '}'].join('\n');
             const expected = { label: '"json"', resultText };
@@ -106,26 +82,6 @@ suite('Completions in settings.json', () => {
         {
             const content = ['{', '  "files.associations": {', '    "*.extension": "bat"  |', '  }', '}'].join('\n');
             const expected = { label: '"json"', notAvailable: true };
-            await testCompletion(testFile, 'jsonc', content, expected);
-        }
-    });
-    test('files.exclude', async () => {
-        {
-            const content = ['{', '  "files.exclude": {', '    |', '  }', '}'].join('\n');
-            const resultText = ['{', '  "files.exclude": {', '    "**/*.${1:extension}": true', '  }', '}'].join('\n');
-            const expected = { label: 'Files by Extension', resultText };
-            await testCompletion(testFile, 'jsonc', content, expected);
-        }
-        {
-            const content = ['{', '  "files.exclude": {', '    "**/*.extension": |true', '  }', '}'].join('\n');
-            const resultText = [
-                '{',
-                '  "files.exclude": {',
-                '    "**/*.extension": { "when": "$(basename).${1:extension}" }',
-                '  }',
-                '}'
-            ].join('\n');
-            const expected = { label: 'Files with Siblings by Name', resultText };
             await testCompletion(testFile, 'jsonc', content, expected);
         }
     });
@@ -172,13 +128,6 @@ suite('Completions in settings.json', () => {
         {
             const content = ['{', '\t"remote.extensionKind": {', '\t\t|', '\t}', '}'].join('\n');
             const expected = { label: 'vscode.npm' };
-            await testCompletion(testFile, 'jsonc', content, expected);
-        }
-    });
-    test('remote.portsAttributes', async () => {
-        {
-            const content = ['{', '  "remote.portsAttributes": {', '    |', '  }', '}'].join('\n');
-            const expected = { label: '"3000"' };
             await testCompletion(testFile, 'jsonc', content, expected);
         }
     });
@@ -433,7 +382,7 @@ async function testCompletion(testFileName: string, languageId: string, content:
             const match = matches[0];
             if (match.range && match.insertText) {
                 const range = match.range instanceof vscode.Range ? match.range : match.range.replacing;
-                const text = typeof match.insertText === 'string' ? match.insertText : match.insertText.value;
+                const text = match.insertText;
 
                 await editor.edit((eb) => eb.replace(range, text));
                 assert.strictEqual(editor.document.getText(), expected.resultText);

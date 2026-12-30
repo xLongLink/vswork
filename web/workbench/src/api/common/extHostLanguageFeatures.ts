@@ -58,7 +58,6 @@ import {
     SemanticTokens,
     SemanticTokensEdit,
     SemanticTokensEdits,
-    SnippetString,
     SymbolInformation,
     syntaxTokenType
 } from './extHostTypes.js';
@@ -848,7 +847,7 @@ class DocumentPasteEditProvider {
                 ),
             kind: edit.kind,
             yieldTo: edit.yieldTo?.map((x) => x.value),
-            insertText: typeof edit.insertText === 'string' ? edit.insertText : { snippet: edit.insertText.value },
+            insertText: edit.insertText,
             additionalEdit: edit.additionalEdit
                 ? typeConvert.WorkspaceEdit.from(edit.additionalEdit, undefined)
                 : undefined
@@ -858,7 +857,7 @@ class DocumentPasteEditProvider {
     async resolvePasteEdit(
         id: extHostProtocol.ChainedCacheId,
         token: CancellationToken
-    ): Promise<{ insertText?: string | vscode.SnippetString; additionalEdit?: extHostProtocol.IWorkspaceEditDto }> {
+    ): Promise<{ insertText?: string; additionalEdit?: extHostProtocol.IWorkspaceEditDto }> {
         const [sessionId, itemId] = id;
         const item = this._editsCache.get(sessionId, itemId);
         if (!item || !this._provider.resolveDocumentPasteEdit) {
@@ -1628,10 +1627,6 @@ class CompletionsAdapter {
             result[extHostProtocol.ISuggestDataDtoField.insertText] = item.textEdit.newText;
         } else if (typeof item.insertText === 'string') {
             result[extHostProtocol.ISuggestDataDtoField.insertText] = item.insertText;
-        } else if (item.insertText instanceof SnippetString) {
-            result[extHostProtocol.ISuggestDataDtoField.insertText] = item.insertText.value;
-            result[extHostProtocol.ISuggestDataDtoField.insertTextRules]! |=
-                languages.CompletionItemInsertTextRule.InsertAsSnippet;
         }
 
         // 'overwrite[Before|After]'-logic
@@ -1820,12 +1815,7 @@ class InlineCompletionAdapter {
 
                 const insertText = item.insertText;
                 return {
-                    insertText:
-                        insertText === undefined
-                            ? undefined
-                            : typeof insertText === 'string'
-                              ? insertText
-                              : { snippet: insertText.value },
+                    insertText,
                     range: item.range ? typeConvert.Range.from(item.range) : undefined,
                     showRange:
                         this._isAdditionsProposedApiEnabled && item.showRange
@@ -2560,7 +2550,7 @@ class DocumentDropEditAdapter {
                 ),
             kind: edit.kind?.value,
             yieldTo: edit.yieldTo?.map((x) => x.value),
-            insertText: typeof edit.insertText === 'string' ? edit.insertText : { snippet: edit.insertText.value },
+            insertText: edit.insertText,
             additionalEdit: edit.additionalEdit
                 ? typeConvert.WorkspaceEdit.from(edit.additionalEdit, undefined)
                 : undefined

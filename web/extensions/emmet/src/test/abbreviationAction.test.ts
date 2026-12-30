@@ -57,15 +57,15 @@ const invokeCompletionContext: CompletionContext = {
 suite('Tests for Expand Abbreviations (HTML)', () => {
     teardown(closeAllEditors);
 
-    test('Expand snippets (HTML)', () => {
+    test('Expand abbreviations (HTML)', () => {
         return testExpandAbbreviation('html', new Selection(3, 23, 3, 23), 'img', '<img src="" alt="">');
     });
 
-    test('Expand snippets in completion list (HTML)', () => {
+    test('Expand abbreviations in completion list (HTML)', () => {
         return testHtmlCompletionProvider(new Selection(3, 23, 3, 23), 'img', '<img src="" alt="">');
     });
 
-    test('Expand snippets when no parent node (HTML)', () => {
+    test('Expand abbreviations when no parent node (HTML)', () => {
         return withRandomFileEditor('img', 'html', async (editor, _doc) => {
             editor.selection = new Selection(0, 3, 0, 3);
             await expandEmmetAbbreviation(null);
@@ -74,7 +74,7 @@ suite('Tests for Expand Abbreviations (HTML)', () => {
         });
     });
 
-    test('Expand snippets when no parent node in completion list (HTML)', () => {
+    test('Expand abbreviations when no parent node in completion list (HTML)', () => {
         return withRandomFileEditor('img', 'html', async (editor, _doc) => {
             editor.selection = new Selection(0, 3, 0, 3);
             const cancelSrc = new CancellationTokenSource();
@@ -113,11 +113,11 @@ suite('Tests for Expand Abbreviations (HTML)', () => {
         return testHtmlCompletionProvider(new Selection(5, 25, 5, 25), 'ul>li', '<ul>\n\t<li></li>\n</ul>');
     });
 
-    test('Expand text that is neither an abbreviation nor a snippet to tags (HTML)', () => {
+    test('Expand text that is not an abbreviation to tags (HTML)', () => {
         return testExpandAbbreviation('html', new Selection(4, 20, 4, 27), 'hithere', '<hithere></hithere>');
     });
 
-    test('Do not Expand text that is neither an abbreviation nor a snippet to tags in completion list (HTML)', () => {
+    test('Do not Expand text that is not an abbreviation to tags in completion list (HTML)', () => {
         return testHtmlCompletionProvider(new Selection(4, 20, 4, 27), 'hithere', '<hithere></hithere>', true);
     });
 

@@ -1308,36 +1308,6 @@ declare module 'vscode' {
         ): Thenable<boolean>;
 
         /**
-         * Insert a {@link SnippetString snippet} and put the editor into snippet mode. "Snippet mode"
-         * means the editor adds placeholders and additional cursors so that the user can complete
-         * or accept the snippet.
-         *
-         * @param snippet The snippet to insert in this edit.
-         * @param location Position or range at which to insert the snippet, defaults to the current editor selection or selections.
-         * @param options The undo/redo behavior around this edit. By default, undo stops will be created before and after this edit.
-         * @returns A promise that resolves with a value indicating if the snippet could be inserted. Note that the promise does not signal
-         * that the snippet is completely filled-in or accepted.
-         */
-        insertSnippet(
-            snippet: SnippetString,
-            location?: Position | Range | readonly Position[] | readonly Range[],
-            options?: {
-                /**
-                 * Add undo stop before making the edits.
-                 */
-                readonly undoStopBefore: boolean;
-                /**
-                 * Add undo stop after making the edits.
-                 */
-                readonly undoStopAfter: boolean;
-                /**
-                 * Keep whitespace of the {@link SnippetString.value} as is.
-                 */
-                readonly keepWhitespace?: boolean;
-            }
-        ): Thenable<boolean>;
-
-        /**
          * Adds a set of decorations to the text editor. If a set of decorations already exists with
          * the given {@link TextEditorDecorationType decoration type}, they will be replaced. If
          * `rangesOrOptions` is empty, the existing decorations with the given {@link TextEditorDecorationType decoration type}
@@ -3812,58 +3782,6 @@ declare module 'vscode' {
     }
 
     /**
-     * A snippet edit represents an interactive edit that is performed by
-     * the editor.
-     *
-     * *Note* that a snippet edit can always be performed as a normal {@link TextEdit text edit}.
-     * This will happen when no matching editor is open or when a {@link WorkspaceEdit workspace edit}
-     * contains snippet edits for multiple files. In that case only those that match the active editor
-     * will be performed as snippet edits and the others as normal text edits.
-     */
-    export class SnippetTextEdit {
-        /**
-         * Utility to create a replace snippet edit.
-         *
-         * @param range A range.
-         * @param snippet A snippet string.
-         * @returns A new snippet edit object.
-         */
-        static replace(range: Range, snippet: SnippetString): SnippetTextEdit;
-
-        /**
-         * Utility to create an insert snippet edit.
-         *
-         * @param position A position, will become an empty range.
-         * @param snippet A snippet string.
-         * @returns A new snippet edit object.
-         */
-        static insert(position: Position, snippet: SnippetString): SnippetTextEdit;
-
-        /**
-         * The range this edit applies to.
-         */
-        range: Range;
-
-        /**
-         * The {@link SnippetString snippet} this edit will perform.
-         */
-        snippet: SnippetString;
-
-        /**
-         * Whether the snippet edit should be applied with existing whitespace preserved.
-         */
-        keepWhitespace?: boolean;
-
-        /**
-         * Create a new snippet edit.
-         *
-         * @param range A range.
-         * @param snippet A snippet string.
-         */
-        constructor(range: Range, snippet: SnippetString);
-    }
-
-    /**
      * A notebook edit represents edits that should be applied to the contents of a notebook.
      */
     export class NotebookEdit {
@@ -4021,20 +3939,20 @@ declare module 'vscode' {
         has(uri: Uri): boolean;
 
         /**
-         * Set (and replace) text edits or snippet edits for a resource.
+         * Set (and replace) text edits for a resource.
          *
          * @param uri A resource identifier.
          * @param edits An array of edits.
          */
-        set(uri: Uri, edits: ReadonlyArray<TextEdit | SnippetTextEdit>): void;
+        set(uri: Uri, edits: ReadonlyArray<TextEdit>): void;
 
         /**
-         * Set (and replace) text edits or snippet edits with metadata for a resource.
+         * Set (and replace) text edits with metadata for a resource.
          *
          * @param uri A resource identifier.
          * @param edits An array of edits.
          */
-        set(uri: Uri, edits: ReadonlyArray<[TextEdit | SnippetTextEdit, WorkspaceEditEntryMetadata | undefined]>): void;
+        set(uri: Uri, edits: ReadonlyArray<[TextEdit, WorkspaceEditEntryMetadata | undefined]>): void;
 
         /**
          * Set (and replace) notebook edits for a resource.
@@ -4145,83 +4063,6 @@ declare module 'vscode' {
          * @returns A shallow copy of `[Uri, TextEdit[]]`-tuples.
          */
         entries(): [Uri, TextEdit[]][];
-    }
-
-    /**
-     * A snippet string is a template which allows to insert text
-     * and to control the editor cursor when insertion happens.
-     *
-     * A snippet can define tab stops and placeholders with `$1`, `$2`
-     * and `${3:foo}`. `$0` defines the final tab stop, it defaults to
-     * the end of the snippet. Variables are defined with `$name` and
-     * `${name:default value}`. Also see
-     * [the full snippet syntax](https://code.visualstudio.com/docs/editor/userdefinedsnippets#_create-your-own-snippets).
-     */
-    export class SnippetString {
-        /**
-         * The snippet string.
-         */
-        value: string;
-
-        /**
-         * Create a new snippet string.
-         *
-         * @param value A snippet string.
-         */
-        constructor(value?: string);
-
-        /**
-         * Builder-function that appends the given string to
-         * the {@linkcode SnippetString.value value} of this snippet string.
-         *
-         * @param string A value to append 'as given'. The string will be escaped.
-         * @returns This snippet string.
-         */
-        appendText(string: string): SnippetString;
-
-        /**
-         * Builder-function that appends a tabstop (`$1`, `$2` etc) to
-         * the {@linkcode SnippetString.value value} of this snippet string.
-         *
-         * @param number The number of this tabstop, defaults to an auto-increment
-         * value starting at 1.
-         * @returns This snippet string.
-         */
-        appendTabstop(number?: number): SnippetString;
-
-        /**
-         * Builder-function that appends a placeholder (`${1:value}`) to
-         * the {@linkcode SnippetString.value value} of this snippet string.
-         *
-         * @param value The value of this placeholder - either a string or a function
-         * with which a nested snippet can be created.
-         * @param number The number of this tabstop, defaults to an auto-increment
-         * value starting at 1.
-         * @returns This snippet string.
-         */
-        appendPlaceholder(value: string | ((snippet: SnippetString) => any), number?: number): SnippetString;
-
-        /**
-         * Builder-function that appends a choice (`${1|a,b,c|}`) to
-         * the {@linkcode SnippetString.value value} of this snippet string.
-         *
-         * @param values The values for choices - the array of strings
-         * @param number The number of this tabstop, defaults to an auto-increment
-         * value starting at 1.
-         * @returns This snippet string.
-         */
-        appendChoice(values: readonly string[], number?: number): SnippetString;
-
-        /**
-         * Builder-function that appends a variable (`${VAR}`) to
-         * the {@linkcode SnippetString.value value} of this snippet string.
-         *
-         * @param name The name of the variable - excluding the `$`.
-         * @param defaultValue The default value which is used when the variable name cannot
-         * be resolved - either a string or a function with which a nested snippet can be created.
-         * @returns This snippet string.
-         */
-        appendVariable(name: string, defaultValue: string | ((snippet: SnippetString) => any)): SnippetString;
     }
 
     /**
@@ -4941,10 +4782,6 @@ declare module 'vscode' {
          */
         Keyword = 13,
         /**
-         * The `Snippet` completion item kind.
-         */
-        Snippet = 14,
-        /**
          * The `Color` completion item kind.
          */
         Color = 15,
@@ -5006,7 +4843,7 @@ declare module 'vscode' {
     }
 
     /**
-     * A completion item represents a text snippet that is proposed to complete text that is being typed.
+     * A completion item represents text that is proposed to complete text that is being typed.
      *
      * It is sufficient to create a completion item from just a {@link CompletionItem.label label}. In that
      * case the completion item will replace the {@link TextDocument.getWordRangeAtPosition word}
@@ -5082,11 +4919,11 @@ declare module 'vscode' {
         preselect?: boolean;
 
         /**
-         * A string or snippet that should be inserted in a document when selecting
+         * A string that should be inserted in a document when selecting
          * this completion. When `falsy` the {@link CompletionItem.label label}
          * is used.
          */
-        insertText?: string | SnippetString;
+        insertText?: string;
 
         /**
          * A range or a insert and replace range selecting the text that should be replaced by this completion item.
@@ -5380,7 +5217,7 @@ declare module 'vscode' {
     }
 
     /**
-     * An inline completion item represents a text snippet that is proposed inline to complete text that is being typed.
+     * An inline completion item represents text that is proposed inline to complete text that is being typed.
      *
      * @see {@link InlineCompletionItemProvider.provideInlineCompletionItems}
      */
@@ -5389,7 +5226,7 @@ declare module 'vscode' {
          * The text to replace the range with. Must be set.
          * Is used both for the preview and the accept operation.
          */
-        insertText: string | SnippetString;
+        insertText: string;
 
         /**
          * A text that is used to decide if this inline completion should be shown. When `falsy`
@@ -5419,7 +5256,7 @@ declare module 'vscode' {
          * @param range The range to replace. If not set, the word at the requested position will be used.
          * @param command An optional {@link Command} that is executed *after* inserting this completion.
          */
-        constructor(insertText: string | SnippetString, range?: Range, command?: Command);
+        constructor(insertText: string, range?: Range, command?: Command);
     }
 
     /**
@@ -6310,9 +6147,9 @@ declare module 'vscode' {
         yieldTo?: readonly DocumentDropOrPasteEditKind[];
 
         /**
-         * The text or snippet to insert at the drop location.
+         * The text to insert at the drop location.
          */
-        insertText: string | SnippetString;
+        insertText: string;
 
         /**
          * An optional additional edit to apply on drop.
@@ -6320,11 +6157,11 @@ declare module 'vscode' {
         additionalEdit?: WorkspaceEdit;
 
         /**
-         * @param insertText The text or snippet to insert at the drop location.
+         * @param insertText The text to insert at the drop location.
          * @param title Human readable label that describes the edit.
          * @param kind {@link DocumentDropOrPasteEditKind Kind} of the edit.
          */
-        constructor(insertText: string | SnippetString, title?: string, kind?: DocumentDropOrPasteEditKind);
+        constructor(insertText: string, title?: string, kind?: DocumentDropOrPasteEditKind);
     }
 
     /**
@@ -6508,11 +6345,11 @@ declare module 'vscode' {
         kind: DocumentDropOrPasteEditKind;
 
         /**
-         * The text or snippet to insert at the pasted locations.
+         * The text to insert at the pasted locations.
          *
          * If your edit requires more advanced insertion logic, set this to an empty string and provide an {@link DocumentPasteEdit.additionalEdit additional edit} instead.
          */
-        insertText: string | SnippetString;
+        insertText: string;
 
         /**
          * An optional additional edit to apply on paste.
@@ -6529,11 +6366,11 @@ declare module 'vscode' {
         /**
          * Create a new paste edit.
          *
-         * @param insertText The text or snippet to insert at the pasted locations.
+         * @param insertText The text to insert at the pasted locations.
          * @param title Human readable label that describes the edit.
          * @param kind {@link DocumentDropOrPasteEditKind Kind} of the edit.
          */
-        constructor(insertText: string | SnippetString, title: string, kind: DocumentDropOrPasteEditKind);
+        constructor(insertText: string, title: string, kind: DocumentDropOrPasteEditKind);
     }
 
     /**

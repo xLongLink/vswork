@@ -24,15 +24,15 @@ class DropOrPasteResourceProvider implements vscode.DocumentDropEditProvider, vs
             return;
         }
 
-        const snippet = this.createUriListSnippet(document.uri, uriList);
-        if (!snippet || token.isCancellationRequested) {
+        const link = this.createUriListText(document.uri, uriList);
+        if (!link || token.isCancellationRequested) {
             return;
         }
 
         return {
             kind: this.kind,
-            title: snippet.label,
-            insertText: snippet.snippet.value,
+            title: link.label,
+            insertText: link.text,
             yieldTo: this.pasteAsCssUrlByDefault(document, position)
                 ? []
                 : [vscode.DocumentDropOrPasteEditKind.Empty.append('uri')]
@@ -51,16 +51,16 @@ class DropOrPasteResourceProvider implements vscode.DocumentDropEditProvider, vs
             return;
         }
 
-        const snippet = this.createUriListSnippet(document.uri, uriList);
-        if (!snippet || token.isCancellationRequested) {
+        const link = this.createUriListText(document.uri, uriList);
+        if (!link || token.isCancellationRequested) {
             return;
         }
 
         return [
             {
                 kind: this.kind,
-                title: snippet.label,
-                insertText: snippet.snippet.value,
+                title: link.label,
+                insertText: link.text,
                 yieldTo: this.pasteAsCssUrlByDefault(document, ranges[0].start)
                     ? []
                     : [vscode.DocumentDropOrPasteEditKind.Empty.append('uri')]
@@ -86,28 +86,28 @@ class DropOrPasteResourceProvider implements vscode.DocumentDropEditProvider, vs
         return new UriList(uris.map((uri) => ({ uri, str: uri.toString(true) })));
     }
 
-    private createUriListSnippet(
+    private createUriListText(
         docUri: vscode.Uri,
         uriList: UriList
-    ): { readonly snippet: vscode.SnippetString; readonly label: string } | undefined {
+    ): { readonly text: string; readonly label: string } | undefined {
         if (!uriList.entries.length) {
             return;
         }
 
-        const snippet = new vscode.SnippetString();
+        let text = '';
         for (let i = 0; i < uriList.entries.length; i++) {
             const uri = uriList.entries[i];
             const relativePath = getRelativePath(getDocumentDir(docUri), uri.uri);
             const urlText = relativePath ?? uri.str;
 
-            snippet.appendText(`url(${urlText})`);
+            text += `url(${urlText})`;
             if (i !== uriList.entries.length - 1) {
-                snippet.appendText(' ');
+                text += ' ';
             }
         }
 
         return {
-            snippet,
+            text,
             label:
                 uriList.entries.length > 1
                     ? vscode.l10n.t('Insert url() Functions')

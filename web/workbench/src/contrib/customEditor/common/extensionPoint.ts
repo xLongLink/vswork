@@ -77,7 +77,6 @@ const customEditorsContributionSchema = {
             description: nls.localize('contributes.selector', 'Set of globs that the custom editor is enabled for.'),
             items: {
                 type: 'object',
-                defaultSnippets: [{ body: { filenamePattern: '$1' } }],
                 additionalProperties: false,
                 properties: {
                     filenamePattern: {
@@ -153,17 +152,6 @@ export const customEditorsExtensionPoint = ExtensionsRegistry.registerExtensionP
     jsonSchema: {
         description: nls.localize('contributes.customEditors', 'Contributed custom editors.'),
         type: 'array',
-        defaultSnippets: [
-            {
-                body: [
-                    {
-                        [Fields.viewType]: '$1',
-                        [Fields.displayName]: '$2',
-                        [Fields.selector]: [{ filenamePattern: '$3' }]
-                    }
-                ]
-            }
-        ],
         items: customEditorsContributionSchema
     },
     activationEventsGenerator: function* (contribs: readonly ICustomEditorsExtensionPoint[]) {

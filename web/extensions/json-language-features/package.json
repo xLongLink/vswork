@@ -16,7 +16,6 @@
   "activationEvents": [
     "onLanguage:json",
     "onLanguage:jsonc",
-    "onLanguage:snippets",
     "onCommand:json.validate"
   ],
   "main": "./client/out/node/jsonClientMain",
@@ -157,12 +156,6 @@
         "editor.suggest.insertMode": "replace"
       },
       "[jsonc]": {
-        "editor.quickSuggestions": {
-          "strings": true
-        },
-        "editor.suggest.insertMode": "replace"
-      },
-      "[snippets]": {
         "editor.quickSuggestions": {
           "strings": true
         },

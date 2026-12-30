@@ -84,10 +84,6 @@ suite('UserDataProfileService (Common)', () => {
             joinPath(environmentService.userRoamingDataHome, 'settings.json').toString()
         );
         assert.strictEqual(
-            testObject.defaultProfile.snippetsHome.toString(),
-            joinPath(environmentService.userRoamingDataHome, 'snippets').toString()
-        );
-        assert.strictEqual(
             testObject.defaultProfile.tasksResource.toString(),
             joinPath(environmentService.userRoamingDataHome, 'tasks.json').toString()
         );
@@ -222,14 +218,6 @@ suite('UserDataProfileService (Common)', () => {
             profile.keybindingsResource.toString(),
             testObject.defaultProfile.keybindingsResource.toString()
         );
-    });
-
-    test('profile using default profile for snippets', async () => {
-        const profile = await testObject.createNamedProfile('name', { useDefaultFlags: { snippets: true } });
-
-        assert.strictEqual(profile.isDefault, false);
-        assert.deepStrictEqual(profile.useDefaultFlags, { snippets: true });
-        assert.strictEqual(profile.snippetsHome.toString(), testObject.defaultProfile.snippetsHome.toString());
     });
 
     test('profile using default profile for tasks', async () => {

@@ -349,7 +349,6 @@ export const codiconsLibrary = {
     symbolProperty: register('symbol-property', 0xeb65),
     wrench: register('wrench', 0xeb65),
     wrenchSubaction: register('wrench-subaction', 0xeb65),
-    symbolSnippet: register('symbol-snippet', 0xeb66),
     tasklist: register('tasklist', 0xeb67),
     telescope: register('telescope', 0xeb68),
     textSize: register('text-size', 0xeb69),

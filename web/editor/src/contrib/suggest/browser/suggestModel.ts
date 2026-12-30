@@ -12,7 +12,6 @@ import { DisposableStore, dispose, IDisposable } from '@vswork/core/common/lifec
 import { registerAutorunSelfDisposable } from '@vswork/core/common/observable.js';
 import { getLeadingWhitespace, isHighSurrogate, isLowSurrogate } from '@vswork/core/common/strings.js';
 import { assertType } from '@vswork/core/common/types.js';
-import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IContextKeyService } from '@vswork/platform/contextkey/common/contextkey.js';
 import { IEnvironmentService } from '@vswork/platform/environment/common/environment.js';
@@ -36,16 +35,13 @@ import { IEditorWorkerService } from '../../../common/services/editorWorker.js';
 import { ILanguageFeaturesService } from '../../../common/services/languageFeatures.js';
 import { getInlineCompletionsController } from '../../inlineCompletions/browser/controller/common.js';
 import { InlineCompletionContextKeys } from '../../inlineCompletions/browser/controller/inlineCompletionContextKeys.js';
-import { SnippetController2 } from '../../snippet/browser/snippetController2.js';
 import { CompletionModel } from './completionModel.js';
 import {
     CompletionDurations,
     CompletionItem,
     CompletionOptions,
-    getSnippetSuggestSupport,
     provideSuggestionItems,
-    QuickSuggestionsOptions,
-    SnippetSortOrder
+    QuickSuggestionsOptions
 } from './suggest.js';
 import { WordDistance } from './wordDistance.js';
 
@@ -72,7 +68,6 @@ export interface SuggestTriggerOptions {
     readonly retrigger?: boolean;
     readonly triggerKind?: CompletionTriggerKind;
     readonly triggerCharacter?: string;
-    readonly clipboardText?: string;
     completionOptions?: Partial<CompletionOptions>;
 }
 
@@ -200,7 +195,6 @@ export class SuggestModel implements IDisposable {
         private readonly _editor: ICodeEditor,
         @IEditorWorkerService
         private readonly _editorWorkerService: IEditorWorkerService,
-        @IClipboardService private readonly _clipboardService: IClipboardService,
         @ITelemetryService private readonly _telemetryService: ITelemetryService,
         @ILogService private readonly _logService: ILogService,
         @IContextKeyService private readonly _contextKeyService: IContextKeyService,
@@ -297,10 +291,6 @@ export class SuggestModel implements IDisposable {
                 let set = this._supportsByTriggerCharacter.get(ch);
                 if (!set) {
                     set = new Set();
-                    const suggestSupport = getSnippetSuggestSupport();
-                    if (suggestSupport) {
-                        set.add(suggestSupport);
-                    }
                     this._supportsByTriggerCharacter.set(ch, set);
                 }
                 set.add(support);
@@ -366,7 +356,6 @@ export class SuggestModel implements IDisposable {
                 triggerKind: CompletionTriggerKind.TriggerCharacter,
                 triggerCharacter: lastChar,
                 retrigger: Boolean(this._completionModel),
-                clipboardText: this._completionModel?.clipboardText,
                 completionOptions: { providerFilter: supports, providerItemsToReuse }
             });
         }
@@ -517,14 +506,6 @@ export class SuggestModel implements IDisposable {
     private _doTriggerQuickSuggest(): void {
         if (QuickSuggestionsOptions.isAllOff(this._editor.getOption(EditorOption.quickSuggestions))) {
             // not enabled
-            return;
-        }
-
-        if (
-            this._editor.getOption(EditorOption.suggest).snippetsPreventQuickSuggestions &&
-            SnippetController2.get(this._editor)?.isInSnippet()
-        ) {
-            // no quick suggestion when in snippet mode
             return;
         }
 
@@ -706,25 +687,8 @@ export class SuggestModel implements IDisposable {
 
         this._requestToken = new CancellationTokenSource();
 
-        // kind filter and snippet sort rules
-        const snippetSuggestions = this._editor.getOption(EditorOption.snippetSuggestions);
-        let snippetSortOrder = SnippetSortOrder.Inline;
-        switch (snippetSuggestions) {
-            case 'top':
-                snippetSortOrder = SnippetSortOrder.Top;
-                break;
-            // 	↓ that's the default anyways...
-            // case 'inline':
-            // 	snippetSortOrder = SnippetSortOrder.Inline;
-            // 	break;
-            case 'bottom':
-                snippetSortOrder = SnippetSortOrder.Bottom;
-                break;
-        }
-
         const { itemKind: itemKindFilter, showDeprecated } = SuggestModel.createSuggestFilter(this._editor);
         const completionOptions = new CompletionOptions(
-            snippetSortOrder,
             options.completionOptions?.kindFilter ?? itemKindFilter,
             options.completionOptions?.providerFilter,
             options.completionOptions?.providerItemsToReuse,
@@ -742,32 +706,15 @@ export class SuggestModel implements IDisposable {
         );
 
         Promise.all([completions, wordDistance])
-            .then(async ([completions, wordDistance]) => {
+            .then(([completions, wordDistance]) => {
                 this._requestToken?.dispose();
 
-                if (!this._editor.hasModel()) {
-                    completions.disposable.dispose();
-                    return;
-                }
-
-                let clipboardText = options?.clipboardText;
-                if (!clipboardText && completions.needsClipboard) {
-                    clipboardText = await this._clipboardService.readText();
-                }
-
-                if (this._triggerState === undefined) {
+                if (!this._editor.hasModel() || this._triggerState === undefined) {
                     completions.disposable.dispose();
                     return;
                 }
 
                 const model = this._editor.getModel();
-                // const items = completions.items;
-
-                // if (existing) {
-                // 	const cmpFn = getSuggestionComparator(snippetSortOrder);
-                // 	items = items.concat(existing.items).sort(cmpFn);
-                // }
-
                 const ctx = new LineContext(model, this._editor.getPosition(), options);
                 const fuzzySearchOptions = {
                     ...FuzzyScoreOptions.default,
@@ -782,9 +729,7 @@ export class SuggestModel implements IDisposable {
                     },
                     wordDistance,
                     this._editor.getOption(EditorOption.suggest),
-                    this._editor.getOption(EditorOption.snippetSuggestions),
-                    fuzzySearchOptions,
-                    clipboardText
+                    fuzzySearchOptions
                 );
 
                 // store containers so that they can be disposed later
@@ -839,14 +784,7 @@ export class SuggestModel implements IDisposable {
     }
 
     static createSuggestFilter(editor: ICodeEditor): { itemKind: Set<CompletionItemKind>; showDeprecated: boolean } {
-        // kind filter and snippet sort rules
         const result = new Set<CompletionItemKind>();
-
-        // snippet setting
-        const snippetSuggestions = editor.getOption(EditorOption.snippetSuggestions);
-        if (snippetSuggestions === 'none') {
-            result.add(CompletionItemKind.Snippet);
-        }
 
         // type setting
         const suggestOptions = editor.getOption(EditorOption.suggest);
@@ -925,9 +863,6 @@ export class SuggestModel implements IDisposable {
         if (!suggestOptions.showTypeParameters) {
             result.add(CompletionItemKind.TypeParameter);
         }
-        if (!suggestOptions.showSnippets) {
-            result.add(CompletionItemKind.Snippet);
-        }
         if (!suggestOptions.showUsers) {
             result.add(CompletionItemKind.User);
         }
@@ -983,7 +918,6 @@ export class SuggestModel implements IDisposable {
                 this.trigger({
                     auto: this._context.triggerOptions.auto,
                     retrigger: true,
-                    clipboardText: this._completionModel.clipboardText,
                     completionOptions: { providerItemsToReuse: map }
                 });
             }
@@ -1011,7 +945,6 @@ export class SuggestModel implements IDisposable {
                 auto: this._context.triggerOptions.auto,
                 triggerKind: CompletionTriggerKind.TriggerForIncompleteCompletions,
                 retrigger: true,
-                clipboardText: this._completionModel.clipboardText,
                 completionOptions: { providerFilter, providerItemsToReuse }
             });
         } else {

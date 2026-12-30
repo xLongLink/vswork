@@ -429,7 +429,7 @@ suite('migrateOptions', () => {
         assert.deepStrictEqual(migrate({ acceptSuggestionOnEnter: false }), { acceptSuggestionOnEnter: 'off' });
     });
     test('tabCompletion', () => {
-        assert.deepStrictEqual(migrate({ tabCompletion: true }), { tabCompletion: 'onlySnippets' });
+        assert.deepStrictEqual(migrate({ tabCompletion: true }), { tabCompletion: 'on' });
         assert.deepStrictEqual(migrate({ tabCompletion: false }), { tabCompletion: 'off' });
     });
     test('suggest.filteredTypes', () => {
@@ -461,8 +461,7 @@ suite('migrateOptions', () => {
                         file: false,
                         reference: false,
                         folder: false,
-                        typeParameter: false,
-                        snippet: false
+                        typeParameter: false
                     }
                 }
             }),
@@ -493,8 +492,7 @@ suite('migrateOptions', () => {
                     showFiles: false,
                     showReferences: false,
                     showFolders: false,
-                    showTypeParameters: false,
-                    showSnippets: false
+                    showTypeParameters: false
                 }
             }
         );

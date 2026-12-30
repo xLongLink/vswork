@@ -90,8 +90,7 @@ suite('SuggestWidget', () => {
             position.column,
             { leadingLineContent: 'a', characterCountDelta: 0 },
             WordDistance.None,
-            editor.getOption(EditorOption.suggest),
-            editor.getOption(EditorOption.snippetSuggestions)
+            editor.getOption(EditorOption.suggest)
         );
         const widget = store.add(instantiationService.createInstance(SuggestWidget, editor));
 

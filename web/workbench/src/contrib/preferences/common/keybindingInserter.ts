@@ -12,13 +12,13 @@ import { Position } from '@vswork/editor/common/core/position.js';
 import { Range } from '@vswork/editor/common/core/range.js';
 import { ITextModel } from '@vswork/editor/common/model.js';
 
-export interface InsertSnippetResult {
+export interface InsertionPoint {
     position: Position;
     prepend: string;
     append: string;
 }
 
-export class SmartSnippetInserter {
+export class KeybindingInserter {
     private static hasOpenBrace(scanner: JSONScanner): boolean {
         while (scanner.scan() !== JSONSyntaxKind.EOF) {
             const kind = scanner.getToken();
@@ -47,7 +47,7 @@ export class SmartSnippetInserter {
         return new Position(lineCount, model.getLineMaxColumn(lineCount));
     }
 
-    static insertSnippet(model: ITextModel, _position: Position): InsertSnippetResult {
+    static findInsertionPoint(model: ITextModel, _position: Position): InsertionPoint {
         const desiredPosition = model.getValueLengthInRange(new Range(1, 1, _position.lineNumber, _position.column));
 
         // <INVALID> [ <BEFORE_OBJECT> { <INVALID> } <AFTER_OBJECT>, <BEFORE_OBJECT> { <INVALID> } <AFTER_OBJECT> ] <INVALID>

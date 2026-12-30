@@ -309,185 +309,7 @@ export const schema: IJSONSchema = {
             ),
             type: 'array',
             items: {
-                type: 'string',
-                defaultSnippets: [
-                    {
-                        label: 'onWebviewPanel',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onWebviewPanel',
-                            'An activation event emitted when a webview is loaded of a certain viewType'
-                        ),
-                        body: 'onWebviewPanel:viewType'
-                    },
-                    {
-                        label: 'onLanguage',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onLanguage',
-                            'An activation event emitted whenever a file that resolves to the specified language gets opened.'
-                        ),
-                        body: 'onLanguage:${1:languageId}'
-                    },
-                    {
-                        label: 'onCommand',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onCommand',
-                            'An activation event emitted whenever the specified command gets invoked.'
-                        ),
-                        body: 'onCommand:${2:commandId}'
-                    },
-                    {
-                        label: 'workspaceContains',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.workspaceContains',
-                            'An activation event emitted whenever a folder is opened that contains at least a file matching the specified glob pattern.'
-                        ),
-                        body: 'workspaceContains:${4:filePattern}'
-                    },
-                    {
-                        label: 'onStartupFinished',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onStartupFinished',
-                            'An activation event emitted after the start-up finished (after all `*` activated extensions have finished activating).'
-                        ),
-                        body: 'onStartupFinished'
-                    },
-                    {
-                        label: 'onTaskType',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onTaskType',
-                            'An activation event emitted whenever tasks of a certain type need to be listed or resolved.'
-                        ),
-                        body: 'onTaskType:${1:taskType}'
-                    },
-                    {
-                        label: 'onFileSystem',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onFileSystem',
-                            'An activation event emitted whenever a file or folder is accessed with the given scheme.'
-                        ),
-                        body: 'onFileSystem:${1:scheme}'
-                    },
-                    {
-                        label: 'onEditSession',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onEditSession',
-                            'An activation event emitted whenever an edit session is accessed with the given scheme.'
-                        ),
-                        body: 'onEditSession:${1:scheme}'
-                    },
-                    {
-                        label: 'onSearch',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onSearch',
-                            'An activation event emitted whenever a search is started in the folder with the given scheme.'
-                        ),
-                        body: 'onSearch:${7:scheme}'
-                    },
-                    {
-                        label: 'onView',
-                        body: 'onView:${5:viewId}',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onView',
-                            'An activation event emitted whenever the specified view is expanded.'
-                        )
-                    },
-                    {
-                        label: 'onUri',
-                        body: 'onUri',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onUri',
-                            'An activation event emitted whenever a system-wide Uri directed towards this extension is open.'
-                        )
-                    },
-                    {
-                        label: 'onOpenExternalUri',
-                        body: 'onOpenExternalUri',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onOpenExternalUri',
-                            'An activation event emitted whenever a external uri (such as an http or https link) is being opened.'
-                        )
-                    },
-                    {
-                        label: 'onCustomEditor',
-                        body: 'onCustomEditor:${9:viewType}',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onCustomEditor',
-                            'An activation event emitted whenever the specified custom editor becomes visible.'
-                        )
-                    },
-                    {
-                        label: 'onNotebook',
-                        body: 'onNotebook:${1:type}',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onNotebook',
-                            'An activation event emitted whenever the specified notebook document is opened.'
-                        )
-                    },
-                    {
-                        label: 'onAuthenticationRequest',
-                        body: 'onAuthenticationRequest:${11:authenticationProviderId}',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onAuthenticationRequest',
-                            'An activation event emitted whenever sessions are requested from the specified authentication provider.'
-                        )
-                    },
-                    {
-                        label: 'onRenderer',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onRenderer',
-                            'An activation event emitted whenever a notebook output renderer is used.'
-                        ),
-                        body: 'onRenderer:${11:rendererId}'
-                    },
-                    {
-                        label: 'onTerminalProfile',
-                        body: 'onTerminalProfile:${1:terminalId}',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onTerminalProfile',
-                            'An activation event emitted when a specific terminal profile is launched.'
-                        )
-                    },
-                    {
-                        label: 'onTerminalQuickFixRequest',
-                        body: 'onTerminalQuickFixRequest:${1:quickFixId}',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onTerminalQuickFixRequest',
-                            'An activation event emitted when a command matches the selector associated with this ID'
-                        )
-                    },
-                    {
-                        label: 'onWalkthrough',
-                        body: 'onWalkthrough:${1:walkthroughID}',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onWalkthrough',
-                            'An activation event emitted when a specified walkthrough is opened.'
-                        )
-                    },
-                    {
-                        label: 'onTerminal',
-                        body: 'onTerminal:{1:shellType}',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onTerminal',
-                            'An activation event emitted when a terminal of the given shell type is opened.'
-                        )
-                    },
-                    {
-                        label: 'onTerminalShellIntegration',
-                        body: 'onTerminalShellIntegration:${1:shellType}',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.onTerminalShellIntegration',
-                            'An activation event emitted when terminal shell integration is activated for the given shell type.'
-                        )
-                    },
-                    {
-                        label: '*',
-                        description: nls.localize(
-                            'vscode.extension.activationEvents.star',
-                            'An activation event emitted on VS Code startup. To ensure a great end user experience, please use this activation event in your extension only when no other activation events combination works in your use-case.'
-                        ),
-                        body: '*'
-                    }
-                ]
+                type: 'string'
             }
         },
         badges: {
@@ -563,44 +385,7 @@ export const schema: IJSONSchema = {
             ),
             type: 'array',
             items: extensionKindSchema,
-            default: ['workspace'],
-            defaultSnippets: [
-                {
-                    body: ['ui'],
-                    description: nls.localize(
-                        'extensionKind.ui',
-                        'Define an extension which can run only on the local machine when connected to remote window.'
-                    )
-                },
-                {
-                    body: ['workspace'],
-                    description: nls.localize(
-                        'extensionKind.workspace',
-                        'Define an extension which can run only on the remote machine when connected remote window.'
-                    )
-                },
-                {
-                    body: ['ui', 'workspace'],
-                    description: nls.localize(
-                        'extensionKind.ui-workspace',
-                        'Define an extension which can run on either side, with a preference towards running on the local machine.'
-                    )
-                },
-                {
-                    body: ['workspace', 'ui'],
-                    description: nls.localize(
-                        'extensionKind.workspace-ui',
-                        'Define an extension which can run on either side, with a preference towards running on the remote machine.'
-                    )
-                },
-                {
-                    body: [],
-                    description: nls.localize(
-                        'extensionKind.empty',
-                        'Define an extension which cannot run in a remote context, neither on the local, nor on the remote machine.'
-                    )
-                }
-            ]
+            default: ['workspace']
         },
         capabilities: {
             description: nls.localize(
@@ -615,10 +400,6 @@ export const schema: IJSONSchema = {
                         'Declares whether the extension should be enabled in virtual workspaces. A virtual workspace is a workspace which is not backed by any on-disk resources. When false, this extension will be automatically disabled in virtual workspaces. Default is true.'
                     ),
                     type: ['boolean', 'object'],
-                    defaultSnippets: [
-                        { label: 'limited', body: { supported: '${1:limited}', description: '${2}' } },
-                        { label: 'false', body: { supported: false, description: '${2}' } }
-                    ],
                     default: Object.getOwnPropertyDescriptor(Boolean.prototype, 'valueOf')
                         ?.value as typeof Boolean.prototype.valueOf,
                     properties: {
@@ -660,7 +441,6 @@ export const schema: IJSONSchema = {
                     ),
                     type: 'object',
                     required: ['supported'],
-                    defaultSnippets: [{ body: { supported: '${1:limited}', description: '${2}' } }],
                     properties: {
                         supported: {
                             markdownDescription: nls.localize(
@@ -709,7 +489,6 @@ export const schema: IJSONSchema = {
                 'Specify the location from where users can sponsor your extension.'
             ),
             type: 'object',
-            defaultSnippets: [{ body: { url: '${1:https:}' } }],
             properties: {
                 url: {
                     description: nls.localize(

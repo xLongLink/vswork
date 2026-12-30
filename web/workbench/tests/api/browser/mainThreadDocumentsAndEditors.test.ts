@@ -22,7 +22,6 @@ import { TestCodeEditorService } from '@vswork/editor/tests/browser/editorTestSe
 import { createTestCodeEditor, ITestCodeEditor } from '@vswork/editor/tests/browser/testCodeEditor.js';
 import { TestLanguageConfigurationService } from '@vswork/editor/tests/common/modes/testLanguageConfigurationService.js';
 import { TestTreeSitterLibraryService } from '@vswork/editor/tests/common/services/testTreeSitterLibraryService.js';
-import { IClipboardService } from '@vswork/platform/clipboard/common/clipboardService.js';
 import { ITextEditorDiffInformation } from '@vswork/platform/editor/common/editor.js';
 import { IFileService, IFileSystemProviderCapabilitiesChangeEvent } from '@vswork/platform/files/common/files.js';
 import { ServiceCollection } from '@vswork/platform/instantiation/common/serviceCollection.js';
@@ -170,11 +169,6 @@ suite('MainThreadDocumentsAndEditors', () => {
                 TestEnvironmentService,
                 new TestWorkingCopyFileService(),
                 new UriIdentityService(fileService),
-                new (class extends mock<IClipboardService>() {
-                    override readText() {
-                        return Promise.resolve('clipboard_contents');
-                    }
-                })(),
                 new TestPathService(),
                 new TestConfigurationService(),
                 new (class extends mock<IQuickDiffModelService>() {

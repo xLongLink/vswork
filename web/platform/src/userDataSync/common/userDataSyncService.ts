@@ -27,7 +27,6 @@ import { KeybindingsSynchroniser } from './keybindingsSync.js';
 import { McpSynchroniser } from './mcpSync.js';
 import { PromptsSynchronizer } from './promptsSync/promptsSync.js';
 import { SettingsSynchroniser } from './settingsSync.js';
-import { SnippetsSynchroniser } from './snippetsSync.js';
 import { isSyncObject } from './syncData.js';
 import { TasksSynchroniser } from './tasksSync.js';
 import { UserDataProfilesManifestSynchroniser } from './userDataProfilesManifestSync.js';
@@ -1011,8 +1010,6 @@ class ProfileSynchronizer extends Disposable {
                 return this.instantiationService.createInstance(SettingsSynchroniser, this.profile, this.collection);
             case SyncResource.Keybindings:
                 return this.instantiationService.createInstance(KeybindingsSynchroniser, this.profile, this.collection);
-            case SyncResource.Snippets:
-                return this.instantiationService.createInstance(SnippetsSynchroniser, this.profile, this.collection);
             case SyncResource.Prompts:
                 return this.instantiationService.createInstance(PromptsSynchronizer, this.profile, this.collection);
             case SyncResource.Tasks:
@@ -1208,8 +1205,6 @@ class ProfileSynchronizer extends Disposable {
                 return 0;
             case SyncResource.Keybindings:
                 return 1;
-            case SyncResource.Snippets:
-                return 2;
             case SyncResource.Tasks:
                 return 3;
             case SyncResource.Mcp:

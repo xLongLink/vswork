@@ -18,21 +18,16 @@ import { IEditorWorkerService } from '@vswork/editor/common/services/editorWorke
 import { IModelService } from '@vswork/editor/common/services/model.js';
 import { IResolvedTextEditorModel, ITextModelService } from '@vswork/editor/common/services/resolverService.js';
 import { TextModelEditSource } from '@vswork/editor/common/textModelEditSource.js';
-import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
-import { SnippetParser } from '@vswork/editor/contrib/snippet/browser/snippetParser.js';
-import { ISnippetEdit } from '@vswork/editor/contrib/snippet/browser/snippetSession.js';
 import { IProgress } from '@vswork/platform/progress/common/progress.js';
 import { IUndoRedoService, UndoRedoGroup, UndoRedoSource } from '@vswork/platform/undoRedo/common/undoRedo.js';
 
 type ValidationResult = { canApply: true } | { canApply: false; reason: URI };
 
-type ISingleSnippetEditOperation = ISingleEditOperation & { insertAsSnippet?: boolean; keepWhitespace?: boolean };
-
 class ModelEditTask implements IDisposable {
     readonly model: ITextModel;
 
     private _expectedModelVersionId: number | undefined;
-    protected _edits: ISingleSnippetEditOperation[];
+    protected _edits: ISingleEditOperation[];
     protected _newEol: EndOfLineSequence | undefined;
 
     constructor(private readonly _modelReference: IReference<IResolvedTextEditorModel>) {
@@ -80,11 +75,7 @@ class ModelEditTask implements IDisposable {
         } else {
             range = Range.lift(textEdit.range);
         }
-        this._edits.push({
-            ...EditOperation.replaceMove(range, textEdit.text),
-            insertAsSnippet: textEdit.insertAsSnippet,
-            keepWhitespace: textEdit.keepWhitespace
-        });
+        this._edits.push(EditOperation.replaceMove(range, textEdit.text));
     }
 
     validate(): ValidationResult {
@@ -103,28 +94,12 @@ class ModelEditTask implements IDisposable {
 
     apply(reason?: TextModelEditSource): void {
         if (this._edits.length > 0) {
-            this._edits = this._edits
-                .map(this._transformSnippetStringToInsertText.bind(this)) // no editor -> no snippet mode
-                .sort((a, b) => Range.compareRangesUsingStarts(a.range, b.range));
+            this._edits = this._edits.sort((a, b) => Range.compareRangesUsingStarts(a.range, b.range));
             this.model.pushEditOperations(null, this._edits, () => null, undefined, reason);
         }
         if (this._newEol !== undefined) {
             this.model.pushEOL(this._newEol);
         }
-    }
-
-    protected _transformSnippetStringToInsertText(edit: ISingleSnippetEditOperation): ISingleSnippetEditOperation {
-        // transform a snippet edit (and only those) into a normal text edit
-        // for that we need to parse the snippet and get its actual text, e.g without placeholder
-        // or variable syntaxes
-        if (!edit.insertAsSnippet) {
-            return edit;
-        }
-        if (!edit.text) {
-            return edit;
-        }
-        const text = SnippetParser.asInsertText(edit.text);
-        return { ...edit, insertAsSnippet: false, text };
     }
 }
 
@@ -149,27 +124,8 @@ class EditorEditTask extends ModelEditTask {
         }
 
         if (this._edits.length > 0) {
-            const snippetCtrl = SnippetController2.get(this._editor);
-            if (snippetCtrl && this._edits.some((edit) => edit.insertAsSnippet)) {
-                // some edit is a snippet edit -> use snippet controller and ISnippetEdits
-                const snippetEdits: ISnippetEdit[] = [];
-                for (const edit of this._edits) {
-                    if (edit.range && edit.text !== null) {
-                        snippetEdits.push({
-                            range: Range.lift(edit.range),
-                            template: edit.insertAsSnippet ? edit.text : SnippetParser.escape(edit.text),
-                            keepWhitespace: edit.keepWhitespace
-                        });
-                    }
-                }
-                snippetCtrl.apply(snippetEdits, { undoStopBefore: false, undoStopAfter: false });
-            } else {
-                // normal edit
-                this._edits = this._edits
-                    .map(this._transformSnippetStringToInsertText.bind(this)) // mixed edits (snippet and normal) -> no snippet mode
-                    .sort((a, b) => Range.compareRangesUsingStarts(a.range, b.range));
-                this._editor.executeEdits(reason, this._edits);
-            }
+            this._edits.sort((a, b) => Range.compareRangesUsingStarts(a.range, b.range));
+            this._editor.executeEdits(reason, this._edits);
         }
         if (this._newEol !== undefined) {
             if (this._editor.hasModel()) {
@@ -348,7 +304,7 @@ export class BulkTextEdits {
                     return;
                 }
 
-                // group edits by type (snippet, metadata, or simple) and make simple groups more minimal
+                // group edits by type (metadata, or simple) and make simple groups more minimal
 
                 const makeGroupMoreMinimal = async (start: number, end: number) => {
                     const oldEdits = edits.slice(start, end);
@@ -374,7 +330,7 @@ export class BulkTextEdits {
                 let start = 0;
                 let i = 0;
                 for (; i < edits.length; i++) {
-                    if (edits[i].textEdit.insertAsSnippet || edits[i].metadata) {
+                    if (edits[i].metadata) {
                         await makeGroupMoreMinimal(start, i); // grouped edits until now
                         task.addEdit(edits[i]); // this edit
                         start = i + 1;

@@ -3,12 +3,9 @@
  *  Licensed under the MIT License. See License.txt in the project root for license information.
  *--------------------------------------------------------------------------------------------*/
 
-import { homedir } from 'os';
-
 import * as vscode from 'vscode';
 
 import { activateEmmetExtension } from '../emmetCommon';
-import { setHomeDir } from '../util';
 
 export function activate(context: vscode.ExtensionContext) {
     context.subscriptions.push(
@@ -17,6 +14,5 @@ export function activate(context: vscode.ExtensionContext) {
         })
     );
 
-    setHomeDir(vscode.Uri.file(homedir()));
     activateEmmetExtension(context);
 }

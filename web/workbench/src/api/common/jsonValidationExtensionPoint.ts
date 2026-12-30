@@ -37,10 +37,8 @@ const configurationExtPoint = ExtensionsRegistry.registerExtensionPoint<IJSONVal
     jsonSchema: {
         description: nls.localize('contributes.jsonValidation', 'Contributes json schema configuration.'),
         type: 'array',
-        defaultSnippets: [{ body: [{ fileMatch: '${1:file.json}', url: '${2:url}' }] }],
         items: {
             type: 'object',
-            defaultSnippets: [{ body: { fileMatch: '${1:file.json}', url: '${2:url}' } }],
             properties: {
                 fileMatch: {
                     type: ['string', 'array'],
@@ -71,10 +69,8 @@ const registryExtPoint = ExtensionsRegistry.registerExtensionPoint<IJSONValidati
             'Contributes a JSON validation registry. The registry can be a dynamic resource from a filesystem provider and allows associations to change at runtime.'
         ),
         type: 'array',
-        defaultSnippets: [{ body: [{ url: '${1:url}' }] }],
         items: {
             type: 'object',
-            defaultSnippets: [{ body: { url: '${1:url}' } }],
             properties: {
                 url: {
                     description: nls.localize(

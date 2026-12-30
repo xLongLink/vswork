@@ -41,8 +41,7 @@ import {
     InlineSuggestData,
     InlineSuggestionList,
     PartialAcceptance,
-    RenameInfo,
-    SnippetInfo
+    RenameInfo
 } from './provideInlineCompletions.js';
 import { TextModelValueReference } from './textModelValueReference.js';
 
@@ -67,7 +66,6 @@ export type InlineSuggestionAction = IInlineSuggestionActionEdit | IInlineSugges
 export interface IInlineSuggestionActionEdit {
     kind: 'edit';
     textReplacement: TextReplacement;
-    snippetInfo: SnippetInfo | undefined;
     stringEdit: StringEdit;
     target: TextModelValueReference;
     alternativeAction: InlineSuggestAlternativeAction | undefined;
@@ -344,7 +342,6 @@ export class InlineCompletionItem extends InlineSuggestionItemBase {
             trimmedEdit,
             textEdit,
             textEdit.range,
-            action.snippetInfo,
             data.additionalTextEdits,
             data,
             identity,
@@ -360,7 +357,6 @@ export class InlineCompletionItem extends InlineSuggestionItemBase {
         private readonly _trimmedEdit: StringReplacement,
         private readonly _textEdit: TextReplacement,
         private readonly _originalRange: Range,
-        public readonly snippetInfo: SnippetInfo | undefined,
         public readonly additionalTextEdits: readonly ISingleEditOperation[],
 
         data: InlineSuggestData,
@@ -375,7 +371,6 @@ export class InlineCompletionItem extends InlineSuggestionItemBase {
         return {
             kind: 'edit',
             textReplacement: this.getSingleTextEdit(),
-            snippetInfo: this.snippetInfo,
             stringEdit: new StringEdit([this._trimmedEdit]),
             alternativeAction: undefined,
             target: this.originalTextRef
@@ -396,7 +391,6 @@ export class InlineCompletionItem extends InlineSuggestionItemBase {
             this._trimmedEdit,
             this._textEdit,
             this._originalRange,
-            this.snippetInfo,
             this.additionalTextEdits,
             this._data,
             identity,
@@ -434,7 +428,6 @@ export class InlineCompletionItem extends InlineSuggestionItemBase {
             trimmedEdit,
             newTextEdit,
             this._originalRange,
-            this.snippetInfo,
             this.additionalTextEdits,
             this._data,
             this.identity,
@@ -475,7 +468,6 @@ export class InlineEditItem extends InlineSuggestionItemBase {
     public static createForTest(textModel: TextModelValueReference, range: Range, newText: string): InlineEditItem {
         const action: IInlineSuggestDataAction = {
             kind: 'edit',
-            snippetInfo: undefined,
             insertText: newText,
             range: range,
             uri: textModel.uri,
@@ -512,7 +504,6 @@ export class InlineEditItem extends InlineSuggestionItemBase {
 
             action = {
                 kind: 'edit',
-                snippetInfo: data.action.snippetInfo,
                 stringEdit: offsetEdit,
                 textReplacement: singleTextEdit,
                 alternativeAction: data.action.alternativeAction,
@@ -538,7 +529,6 @@ export class InlineEditItem extends InlineSuggestionItemBase {
         return new InlineEditItem(action, data, identity, edits, hint, false, textModel.getVersionId(), textModel);
     }
 
-    public readonly snippetInfo: SnippetInfo | undefined = undefined;
     public readonly additionalTextEdits: readonly ISingleEditOperation[] = [];
     public readonly isInlineEdit = true;
 
@@ -639,7 +629,6 @@ export class InlineEditItem extends InlineSuggestionItemBase {
             newAction = {
                 kind: 'edit',
                 textReplacement: newTextEdit,
-                snippetInfo: this.snippetInfo,
                 stringEdit: newEdit,
                 alternativeAction: this.action.alternativeAction,
                 target: updatedTarget

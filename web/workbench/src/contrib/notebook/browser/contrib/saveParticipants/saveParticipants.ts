@@ -33,7 +33,6 @@ import {
     FormattingMode,
     getDocumentFormattingEditsWithSelectedProvider
 } from '@vswork/editor/contrib/format/browser/format.js';
-import { SnippetController2 } from '@vswork/editor/contrib/snippet/browser/snippetController2.js';
 import { IConfigurationService } from '@vswork/platform/configuration/common/configuration.js';
 import { IInstantiationService, ServicesAccessor } from '@vswork/platform/instantiation/common/instantiation.js';
 import { ILogService } from '@vswork/platform/log/common/log.js';
@@ -234,16 +233,6 @@ class TrimWhitespaceParticipant extends NotebookSaveParticipant {
                         prevSelection = activeCellEditor.getSelections() ?? [];
                         if (isAutoSaved) {
                             cursors = prevSelection.map((s) => s.getPosition()); // get initial cursor positions
-                            const snippetsRange = SnippetController2.get(activeCellEditor)?.getSessionEnclosingRange();
-                            if (snippetsRange) {
-                                for (
-                                    let lineNumber = snippetsRange.startLineNumber;
-                                    lineNumber <= snippetsRange.endLineNumber;
-                                    lineNumber++
-                                ) {
-                                    cursors.push(new Position(lineNumber, model.getLineMaxColumn(lineNumber)));
-                                }
-                            }
                         }
                     }
 

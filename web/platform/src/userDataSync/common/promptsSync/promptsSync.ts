@@ -54,7 +54,6 @@ export function parsePrompts(syncData: ISyncData): IStringDictionary<string> {
 
 /**
  * Synchronizer class for the "user" prompt files.
- * Adopted from {@link SnippetsSynchroniser}.
  */
 export class PromptsSynchronizer extends AbstractSynchroniser implements IUserDataSynchroniser {
     protected readonly version: number = 1;

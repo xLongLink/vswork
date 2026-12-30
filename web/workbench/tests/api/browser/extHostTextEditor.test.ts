@@ -133,7 +133,6 @@ suite('ExtHostTextEditorOptions', () => {
             $tryRevealRange: undefined!,
             $trySetSelections: undefined!,
             $tryApplyEdits: undefined!,
-            $tryInsertSnippet: undefined!,
             $getDiffInformation: undefined!
         };
         opts = new ExtHostTextEditorOptions(
